@@ -1,6 +1,6 @@
 # A03-G06-EmergencyLink
 
-##Emergency Link
+## Emergency Link
 
 EmergencyLink is an emergency dispatch application that streamlines the workflow of a 911 emergency dispatcher. EmergencyLink empowers 911 emergency dispatchers to quickly and easily send First Responders who will arrive to support callers as fast as possible. 
 
