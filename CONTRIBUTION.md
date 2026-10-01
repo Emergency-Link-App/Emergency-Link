@@ -8,12 +8,12 @@
 
 # Who Review Whom
 
-    |Author | Reviewer | Backup |
-    |---|---|----| 
-    |Kevin   | Charles | Labib |
-    |Labib   | Ikram | Kevin |
-    |Charles | Labib | Ikram |
-    |Ikram   | Kevin | Charles |
+| Author | Reviewer | Backup |
+|--------|----------|--------|
+|Kevin   | Charles | Labib |
+|Labib   | Ikram | Kevin |
+|Charles | Labib | Ikram |
+|Ikram   | Kevin | Charles |
 
 # What Definition of Done
 
