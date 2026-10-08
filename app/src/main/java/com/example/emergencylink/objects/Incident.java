@@ -4,7 +4,7 @@ import com.example.emergencylink.Exceptions.IncorrectDescription;
 
 public class Incident {
 
-    private int id;
+    private int id; //I'd for Incident auto increment from db
     private String title;
     private String description;
     private String location;
