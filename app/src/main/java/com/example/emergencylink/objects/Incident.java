@@ -1,4 +1,4 @@
-package com.example.emergencylink;
+package com.example.emergencylink.objects;
 
 import com.example.emergencylink.Exceptions.IncorrectDescription;
 
