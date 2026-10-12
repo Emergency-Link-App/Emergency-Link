@@ -1,8 +1,7 @@
-package com.example.emergencylink;
+package com.example.emergencylink.objects;
 
 import static org.junit.Assert.assertEquals;
 import com.example.emergencylink.Exceptions.IncorrectDescription;
-import com.example.emergencylink.objects.Incident;
 
 import org.junit.Test;
 
