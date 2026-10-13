@@ -19,7 +19,7 @@
 
 A story is done when
 
-- Tests are created are created for feature
+- Tests are created for feature
 - Merge conflicts are resolved
 - Merge is complete
 
