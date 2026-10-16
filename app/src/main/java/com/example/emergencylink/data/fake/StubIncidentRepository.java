@@ -4,13 +4,17 @@ import com.example.emergencylink.objects.Incident;
 import java.util.*;
 public class StubIncidentRepository implements IncidentRepository {
     private final ArrayList<Incident> incidents;
+    private int lastId;
     public StubIncidentRepository(){
         this.incidents = new ArrayList<Incident>();
+        this.lastId = 0;
     }
 
+
     @Override
-    public Incident add(Incident incident){
+    public Incident add(Incident incident) throws IllegalArgumentException {
         this.incidents.add(incident);
+        incident.setId(++lastId);
         return incident;
     }
 

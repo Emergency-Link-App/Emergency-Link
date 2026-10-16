@@ -9,15 +9,19 @@ public class Incident {
     private String description;
     private String location;
     private String status;
+    private IncidentType type;
 
     //Constructor
-    public Incident(int id, String title, String description, String location, String status) throws IncorrectDescription {
+    public Incident(int id, String title, String location, IncidentType type){
+        this.id = id;
+        this.title = title;
+        this.location = location;
+        this.type = type;
+    }
+    public Incident(int id, String title, String description, String location, String status){
         this.id = id;
         this.title = title;
         this.description = description;
-        if(description == null || description.isEmpty()){
-            throw new IncorrectDescription();
-        }
         this.location = location;
         this.status = status;
     }
@@ -26,6 +30,8 @@ public class Incident {
     public int getId() {
         return id;
     }
+    public IncidentType getType(){return this.type;}
+    public void setId(int id){this.id = id;}
 
     public String getTitle() {
         return title;
