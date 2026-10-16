@@ -10,7 +10,6 @@ public class StubIncidentRepository implements IncidentRepository {
         this.lastId = 0;
     }
 
-
     @Override
     public Incident add(Incident incident) throws IllegalArgumentException {
         this.incidents.add(incident);
