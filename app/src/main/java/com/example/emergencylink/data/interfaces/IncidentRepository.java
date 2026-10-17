@@ -1,9 +1,10 @@
 package com.example.emergencylink.data.interfaces;
 import com.example.emergencylink.objects.Incident;
 import java.util.Optional;
+import java.util.ArrayList;
 public interface IncidentRepository extends Repository<Incident>{
     Incident add(Incident incident);
 
-    Optional<Incident> getById(int id);
-
+    Incident getById(int id);
+    ArrayList<Incident> getAll();
 }
