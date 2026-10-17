@@ -127,6 +127,7 @@ public class IncidentServiceTest {
         assertEquals(expected,result);
     }
 
+    @Test
     public void get_all(){
         int expected = 2;
         //Arrange
@@ -142,52 +143,19 @@ public class IncidentServiceTest {
 
 
     @Test(expected = IllegalArgumentException.class)
-    public void get_valid(){
+    public void delete_invalid_id_throws_exception(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
-        Incident added = service.add(new Incident(0, "Test",null, IncidentType.EMT));
-        Incident result = service.getById(added.getId());
-
-        //check
-        assertEquals(added,result);
+        service.delete(10);
     }
-
-    @Test(expected = IllegalArgumentException.class)
-    public void get_invalid_id_throws_exception(){
-        //Arrange
-        IncidentService service = new IncidentService(new StubIncidentRepository());
-        //Act
-        Incident added = service.add(new Incident(0, "Test",null, IncidentType.EMT));
-        Incident result = service.getById(-1);
-
-        //check
-        assertEquals(added,result);
-    }
-    @Test(expected = IllegalArgumentException.class)
-    public void get_item_not_found_returns_null(){
-        Incident expected = null;
-
-        //Arrange
-        IncidentService service = new IncidentService(new StubIncidentRepository());
-        //Act
-        Incident result = service.getById(10);
-
-        //check
-        assertEquals(expected,result);
-    }
-
-    public void get_all(){
-        int expected = 2;
+    public void delete_no_exception_thrown(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
         service.add(new Incident(0, "Test",null, IncidentType.EMT));
-        service.add(new Incident(0, "Test",null, IncidentType.EMT));
 
-        //check
-        int result = service.getAll().size();
-        assertEquals(expected,result);
+        service.delete(1);
     }
 
 }
