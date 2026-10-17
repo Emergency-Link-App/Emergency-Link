@@ -73,6 +73,75 @@ public class IncidentServiceTest {
     }
 
     @Test(expected = IllegalArgumentException.class)
+    public void delete_InvalidId_throws_exception(){
+        //Arrange
+        IncidentService service = new IncidentService(new StubIncidentRepository());
+        //Act
+        Incident i = new Incident(10, "Test","123", IncidentType.EMT);
+        service.delete(i.getId());
+    }
+
+    //Delete Tests
+    @Test()
+    public void delete(){
+        //Arrange
+        IncidentService service = new IncidentService(new StubIncidentRepository());
+        Incident i = service.add(new Incident(0,"123","123",IncidentType.EMT));
+        //Act
+        service.delete(i.getId());
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void get_valid(){
+        //Arrange
+        IncidentService service = new IncidentService(new StubIncidentRepository());
+        //Act
+        Incident added = service.add(new Incident(0, "Test",null, IncidentType.EMT));
+        Incident result = service.getById(added.getId());
+
+        //check
+        assertEquals(added,result);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void get_invalid_id_throws_exception(){
+        //Arrange
+        IncidentService service = new IncidentService(new StubIncidentRepository());
+        //Act
+        Incident added = service.add(new Incident(0, "Test",null, IncidentType.EMT));
+        Incident result = service.getById(-1);
+
+        //check
+        assertEquals(added,result);
+    }
+    @Test(expected = IllegalArgumentException.class)
+    public void get_item_not_found_returns_null(){
+        Incident expected = null;
+
+        //Arrange
+        IncidentService service = new IncidentService(new StubIncidentRepository());
+        //Act
+        Incident result = service.getById(10);
+
+        //check
+        assertEquals(expected,result);
+    }
+
+    public void get_all(){
+        int expected = 2;
+        //Arrange
+        IncidentService service = new IncidentService(new StubIncidentRepository());
+        //Act
+        service.add(new Incident(0, "Test",null, IncidentType.EMT));
+        service.add(new Incident(0, "Test",null, IncidentType.EMT));
+
+        //check
+        int result = service.getAll().size();
+        assertEquals(expected,result);
+    }
+
+
+    @Test(expected = IllegalArgumentException.class)
     public void get_valid(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());

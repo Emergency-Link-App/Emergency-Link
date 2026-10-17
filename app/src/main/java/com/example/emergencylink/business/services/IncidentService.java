@@ -37,4 +37,9 @@ public class IncidentService {
 
         return incidentRepo.add(incident);
     }
+
+    public void delete(int id){
+        if(incidentRepo.getById(id) ==null){throw new IllegalArgumentException("Incident with id" + id +"does not exist"); }
+        incidentRepo.deleteById(id);
+    }
 }

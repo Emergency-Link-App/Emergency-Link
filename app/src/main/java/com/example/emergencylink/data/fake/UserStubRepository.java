@@ -4,6 +4,8 @@ import com.example.emergencylink.objects.User;
 import java.util.ArrayList;
 import java.util.Optional;
 
+import kotlin.NotImplementedError;
+
 public class UserStubRepository implements UserRepository {
     private ArrayList<User> users;
     public UserStubRepository(){
@@ -35,4 +37,10 @@ public class UserStubRepository implements UserRepository {
         //Not implemented Yet
         return null;
     }
+
+    @Override
+    public void deleteById(int id) {
+        throw new NotImplementedError("Not Implemented");
+    }
+
 }

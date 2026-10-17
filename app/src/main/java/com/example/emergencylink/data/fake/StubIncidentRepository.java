@@ -19,6 +19,11 @@ public class StubIncidentRepository implements IncidentRepository {
     }
 
 
+    /**
+     * retreives an incident by
+     * @param id
+     * @return
+     */
     @Override
    public Incident getById(int id) {
         for(Incident incident : incidents){
@@ -38,6 +43,15 @@ public class StubIncidentRepository implements IncidentRepository {
         return cloneList();
     }
 
+    @Override
+    public void deleteById(int id) {
+        for(Incident incident : incidents){
+            if(incident.getId()==id){
+                incidents.remove(incident);
+            }
+        }
+    }
+
     /**
      * Creates a deep copy of the arrayList.
      * @return
@@ -49,4 +63,6 @@ public class StubIncidentRepository implements IncidentRepository {
         }
         return newList;
     }
+
+
 }
