@@ -12,14 +12,7 @@ import java.util.ArrayList;
  */
 public class UserService implements Service<User> {
 
-    private final UserRepository repo;      //user persistence
-
-    /**
-     * Constructor to instantiate user services repo
-     */
-    public UserService(){
-        this.repo =  new UserStubRepository();
-    }
+    private static final UserRepository repo = new UserStubRepository();      //user persistence
 
     /**
      * fetch an object with a given id from persistence
