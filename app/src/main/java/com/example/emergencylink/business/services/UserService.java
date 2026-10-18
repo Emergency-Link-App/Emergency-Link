@@ -33,7 +33,7 @@ public class UserService implements Service<User> {
      */
     @Override
     public ArrayList<User> getAll() {
-        return null;
+        return repo.getAll();
     }
 
     /**
