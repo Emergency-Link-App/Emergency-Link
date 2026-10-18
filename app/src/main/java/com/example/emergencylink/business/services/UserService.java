@@ -1,6 +1,6 @@
 package com.example.emergencylink.business.services;
 
-import com.example.emergencylink.Exceptions.IdDoesNotExist;
+import com.example.emergencylink.Exceptions.IdAlreadyExists;
 import com.example.emergencylink.data.fake.UserStubRepository;
 import com.example.emergencylink.data.interfaces.UserRepository;
 import com.example.emergencylink.objects.User;
@@ -12,7 +12,7 @@ import java.util.ArrayList;
  */
 public class UserService implements Service<User> {
 
-    private static final UserRepository repo = new UserStubRepository();      //user persistence
+    private final UserRepository repo = new UserStubRepository();      //user persistence
 
     /**
      * fetch an object with a given id from persistence
@@ -20,7 +20,6 @@ public class UserService implements Service<User> {
      * @param id id of object
      * @return object with the given id, otherwise null
      * @throws IllegalArgumentException with invalid id
-     * @throws IdDoesNotExist when no user is found
      */
     @Override
     public User getById(int id) {
@@ -29,12 +28,7 @@ public class UserService implements Service<User> {
         if(id == User.InvalidId) throw argErrorHelper("User ID is invalid");
 
         //search repo by ID for user
-        User user = repo.getById(id);
-
-        //validate that a user is found
-        if(user == null) throw new IdDoesNotExist("User ID does not exists");
-
-        return user;
+        return repo.getById(id);
     }
 
     /**
@@ -53,12 +47,18 @@ public class UserService implements Service<User> {
      * @param user object to add
      * @return added object if successful
      * @throws IllegalArgumentException with invalid id
+     * @throws IdAlreadyExists when userId already exists in the system
      */
     @Override
     public User add(User user) {
 
         //user validation
         validateUser(user);
+
+        boolean emptyList = getAll().isEmpty();
+
+        //check if userId already exists in persistence
+        if(!emptyList && getById(user.getId()) != null) throw new IdAlreadyExists("UserId already exists");
 
         //add to repo and return the object that was added
         return repo.add(user);
