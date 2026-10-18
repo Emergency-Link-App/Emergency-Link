@@ -1,8 +1,7 @@
 package com.example.emergencylink.Business;
 
 import static org.junit.Assert.assertEquals;
-
-import com.example.emergencylink.Exceptions.InvalidIncidentException;
+import com.example.emergencylink.Exceptions.*;
 import com.example.emergencylink.data.fake.StubIncidentRepository;
 import com.example.emergencylink.Business.services.IncidentService;
 import com.example.emergencylink.objects.Incident;
@@ -10,6 +9,11 @@ import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
 import org.junit.Test;
 public class IncidentServiceTest {
+
+    //=============================
+    //ADD tests
+    //=============================
+
 
     @Test(expected = IllegalArgumentException.class)
     public void add_with_existing_id(){
@@ -74,26 +78,13 @@ public class IncidentServiceTest {
         service.add(i);
     }
 
-    @Test(expected = IllegalArgumentException.class)
-    public void delete_InvalidId_throws_exception(){
-        //Arrange
-        IncidentService service = new IncidentService(new StubIncidentRepository());
-        //Act
-        Incident i = new Incident(10, "Test","123",IncidentStatus.NEW, IncidentType.EMT);
-        service.delete(i.getId());
-    }
 
-    //Delete Tests
-    @Test()
-    public void delete(){
-        //Arrange
-        IncidentService service = new IncidentService(new StubIncidentRepository());
-        Incident i = service.add(new Incident(0,"123","123",IncidentStatus.NEW,IncidentType.EMT));
-        //Act
-        service.delete(i.getId());
-    }
+    //=============================
+    //GET tests
+    //=============================
 
-    @Test(expected = IllegalArgumentException.class)
+
+    @Test(expected = InvalidIdException.class)
     //Fixed this since you are hoping for an exception by ID. Setting type null would throw that exception.
     public void get_invalid_id_throws_exception(){
         //Arrange
@@ -105,7 +96,7 @@ public class IncidentServiceTest {
         //check
         assertEquals(added,result);
     }
-    @Test(expected = IllegalArgumentException.class)
+    @Test(expected = IncidentDoesNotExistException.class)
     public void get_item_not_found_returns_null(){
         Incident expected = null;
 
@@ -132,8 +123,22 @@ public class IncidentServiceTest {
         assertEquals(expected,result);
     }
 
+    //=============================
+    //Tests for delete
+    //=============================
 
-    @Test(expected = IllegalArgumentException.class)
+
+    @Test()
+    public void delete(){
+        //Arrange
+        IncidentService service = new IncidentService(new StubIncidentRepository());
+        Incident i = service.add(new Incident(0,"123","123",IncidentStatus.NEW,IncidentType.EMT));
+        //Act
+        service.delete(i.getId());
+    }
+
+
+    @Test(expected = IncidentDoesNotExistException.class)
     public void delete_invalid_id_throws_exception(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
@@ -149,6 +154,74 @@ public class IncidentServiceTest {
         service.add(new Incident(0, "Test","Test",IncidentStatus.NEW, IncidentType.EMT));
 
         service.delete(1);
+    }
+
+    //=================================
+    //Test for updates
+    //=================================
+
+    @Test
+    public void update_status_successfully() {
+        // Arrange
+        IncidentService service =
+                new IncidentService(new StubIncidentRepository());
+
+        Incident added = service.add(
+                new Incident(
+                        0, "Test", "Test",
+                        IncidentStatus.NEW,
+                        IncidentType.EMT
+                )
+        );
+
+        // Act
+        service.updateStatus(
+                added.getId(),
+                IncidentStatus.IN_PROGRESS
+        );
+
+        // Assert
+        Incident result = service.getById(added.getId());
+
+        assertEquals(IncidentStatus.IN_PROGRESS, result.getStatus());
+    }
+
+    @Test(expected = InvalidIncidentStatus.class)
+    public void update_null_status_throws_exception() {
+        // Arrange
+        IncidentService service =
+                new IncidentService(new StubIncidentRepository());
+
+        Incident added = service.add(
+                new Incident(
+                        0, "Test", "Test",
+                        IncidentStatus.NEW,
+                        IncidentType.EMT
+                )
+        );
+
+        // Act
+        service.updateStatus(added.getId(), null);
+    }
+
+    @Test(expected = InvalidIdException.class)
+    public void update_invalid_id_throws_exception() {
+        // Arrange
+        IncidentService service =
+                new IncidentService(new StubIncidentRepository());
+
+        // Act
+        service.updateStatus(0, IncidentStatus.NEW);
+    }
+
+    @Test(expected = IncidentDoesNotExistException.class)
+    public void update_nonexistent_incident_throws_exception() {
+        // Arrange
+        IncidentService service =
+                new IncidentService(new StubIncidentRepository());
+
+        // Act
+        service.updateStatus(1, IncidentStatus.NEW);
     }
 
 }

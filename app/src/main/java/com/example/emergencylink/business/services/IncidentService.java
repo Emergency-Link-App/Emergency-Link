@@ -1,8 +1,13 @@
 package com.example.emergencylink.Business.services;
+import com.example.emergencylink.Exceptions.IncidentDoesNotExistException;
+import com.example.emergencylink.Exceptions.InvalidIdException;
 import com.example.emergencylink.Exceptions.InvalidIncidentException;
 import com.example.emergencylink.Business.validators.IncidentValidator;
+import com.example.emergencylink.Exceptions.InvalidIncidentStatus;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.data.interfaces.IncidentRepository;
+import com.example.emergencylink.objects.IncidentStatus;
+
 import java.util.ArrayList;
 import java.util.List;
 public class IncidentService {
@@ -15,20 +20,30 @@ public class IncidentService {
 
     /**
      * Returns an incident based on the provided id.
-     * @param
-     * @return
+     * @param id - Unique identifier for incidents
+     * @return Incident - the found incident
      */
     public Incident getById(int id){
-        if(id <1){throw new IllegalArgumentException("Invalid id, must be greater than 0");}
+        checkNegID(id);
         Incident result =  incidentRepo.getById(id);
-        if(result == null){throw new IllegalArgumentException("Incident with ID: " + id +" does not exist");}
-
+        if(result == null){throw new IncidentDoesNotExistException(id);}
         return result;
     }
 
+    /**
+     * Returns all the incidents in the current list
+     * @return Incident - all the available incidents
+     */
     public ArrayList<Incident> getAll(){
         return incidentRepo.getAll();
     }
+
+
+    /**
+     * Takes an incident and adds it to the list
+     * @param incident - the incident that needs to be added
+     * @return Incident - the added incident
+     */
 
     public Incident add(Incident incident){
         if(incident == null) {throw new IllegalArgumentException("Incident is required");}
@@ -41,9 +56,42 @@ public class IncidentService {
         return incidentRepo.add(incident);
     }
 
+    /**
+     * Updates the Incident, if exists, by the new given status
+     * @param id for the current incident
+     * @param status the new status
+     */
+    public void updateStatus(int id, IncidentStatus status){
+        //input check
+        if(status == null){throw new InvalidIncidentStatus();}
+        checkNegID(id);
+        checkIncidentExists(id);
+
+        incidentRepo.updateStatus(id,status);
+    }
+
+    /**
+     * Deletes an existing incident with the id given.
+     * @param id - Unique identifier for incidents
+     */
     public void delete(int id){
-        if(id<1){throw new IllegalArgumentException("Incident ID must be greater than 0");}
-        if(incidentRepo.getById(id)==null){ throw new IllegalArgumentException("Incident with ID "+ id +" does not exist");}
+        checkNegID(id);
+        checkIncidentExists(id);
         incidentRepo.deleteById(id);
+    }
+
+
+    //===============================================
+    //HELPERS
+    //===============================================
+
+    //To avoid dry
+    private void checkIncidentExists(int id){
+        if(incidentRepo.getById(id)==null){throw new IncidentDoesNotExistException(id);}
+    }
+
+    //To avoid dry
+    private void checkNegID(int id){
+        if(id<1){throw new InvalidIdException();}
     }
 }

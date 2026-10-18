@@ -1,7 +1,8 @@
 package com.example.emergencylink.data.fake;
 import com.example.emergencylink.data.interfaces.IncidentRepository;
 import com.example.emergencylink.objects.Incident;
-import java.util.*;
+import com.example.emergencylink.objects.IncidentStatus;
+
 import java.util.ArrayList;
 public class StubIncidentRepository implements IncidentRepository {
     private final ArrayList<Incident> incidents;
@@ -34,6 +35,7 @@ public class StubIncidentRepository implements IncidentRepository {
         return null;
     }
 
+
     /**
      * returns an interable object of lists.
      * @return
@@ -46,6 +48,16 @@ public class StubIncidentRepository implements IncidentRepository {
     @Override
     public void deleteById(int id) {
         incidents.removeIf(incident-> incident.getId() == id);
+    }
+
+    @Override
+    /**
+     * Updates the status of the existing Incident
+     * @return void
+     */
+    public void updateStatus(int id, IncidentStatus status) {
+        Incident existingIncident = getById(id);
+        existingIncident.setStatus(status);
     }
 
     /**
