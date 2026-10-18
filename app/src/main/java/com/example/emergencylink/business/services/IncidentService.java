@@ -1,11 +1,13 @@
-package com.example.emergencylink.Business.services;
+package com.example.emergencylink.business.services;
 import com.example.emergencylink.Exceptions.IncidentDoesNotExistException;
 import com.example.emergencylink.Exceptions.InvalidIdException;
 import com.example.emergencylink.Exceptions.InvalidIncidentException;
-import com.example.emergencylink.Business.validators.IncidentValidator;
+import com.example.emergencylink.business.validators.IncidentValidator;
+import com.example.emergencylink.Exceptions.InvalidIncidentPriority;
 import com.example.emergencylink.Exceptions.InvalidIncidentStatus;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.data.interfaces.IncidentRepository;
+import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 
 import java.util.ArrayList;
@@ -71,6 +73,21 @@ public class IncidentService {
     }
 
     /**
+     * Updates the Incident, if exists, by the new given priority
+     * @param id for the current incident
+     * @param priority the new priority
+     */
+    public void updatePriority(int id, IncidentPriority priority){
+        //input check
+        if(priority == null){throw new InvalidIncidentPriority();}
+        checkNegID(id);
+        checkIncidentExists(id);
+
+        incidentRepo.updatePriority(id,priority);
+    }
+
+
+    /**
      * Deletes an existing incident with the id given.
      * @param id - Unique identifier for incidents
      */
@@ -79,7 +96,6 @@ public class IncidentService {
         checkIncidentExists(id);
         incidentRepo.deleteById(id);
     }
-
 
     //===============================================
     //HELPERS

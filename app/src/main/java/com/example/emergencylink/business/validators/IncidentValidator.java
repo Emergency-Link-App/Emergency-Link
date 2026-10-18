@@ -1,4 +1,4 @@
-package com.example.emergencylink.Business.validators;
+package com.example.emergencylink.business.validators;
 import java.util.ArrayList;
 import java.util.List;
 import com.example.emergencylink.objects.Incident;

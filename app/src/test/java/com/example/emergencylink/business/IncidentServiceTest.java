@@ -1,9 +1,9 @@
-package com.example.emergencylink.Business;
+package com.example.emergencylink.business;
 
 import static org.junit.Assert.assertEquals;
 import com.example.emergencylink.Exceptions.*;
 import com.example.emergencylink.data.fake.StubIncidentRepository;
-import com.example.emergencylink.Business.services.IncidentService;
+import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
@@ -284,4 +284,86 @@ public class IncidentServiceTest {
         service.updateStatus(1, IncidentStatus.NEW);
     }
 
+    //=================================
+    //Test for priority updates
+    //=================================
+
+    @Test
+    public void update_priority_successfully() {
+        // Arrange
+        IncidentService service = new IncidentService(new StubIncidentRepository());
+
+        Incident added = service.add(
+                new Incident(
+                        0, "Test", "Test",
+                        IncidentStatus.NEW,
+                        IncidentType.EMT, IncidentPriority.LOW
+                )
+        );
+
+        // Act
+        service.updatePriority(added.getId(), IncidentPriority.HIGH);
+
+        // Assert
+        Incident result = service.getById(added.getId());
+
+        assertEquals(IncidentPriority.HIGH, result.getPriority());
+    }
+
+    @Test
+    public void update_priority_which_is_already_high() {
+        // Arrange
+        IncidentService service = new IncidentService(new StubIncidentRepository());
+
+        Incident added = service.add(
+                new Incident(
+                        0, "Test", "Test",
+                        IncidentStatus.NEW,
+                        IncidentType.EMT, IncidentPriority.HIGH
+                )
+        );
+
+        // Act
+        service.updatePriority(added.getId(), IncidentPriority.HIGH);
+
+        // Assert
+        Incident result = service.getById(added.getId());
+
+        assertEquals(IncidentPriority.HIGH, result.getPriority());
+    }
+
+    @Test(expected = InvalidIncidentPriority.class)
+    public void update_null_priority_throws_exception() {
+        // Arrange
+        IncidentService service = new IncidentService(new StubIncidentRepository());
+
+        Incident added = service.add(
+                new Incident(
+                        0, "Test", "Test",
+                        IncidentStatus.NEW,
+                        IncidentType.EMT , IncidentPriority.LOW
+                )
+        );
+
+        // Act
+        service.updatePriority(added.getId(), null);
+    }
+
+    @Test(expected = InvalidIdException.class)
+    public void update_priority_invalid_id_throws_exception() {
+        // Arrange
+        IncidentService service = new IncidentService(new StubIncidentRepository());
+
+        // Act
+        service.updatePriority(0, IncidentPriority.LOW);
+    }
+
+    @Test(expected = IncidentDoesNotExistException.class)
+    public void update_priority_nonexistent_incident_throws_exception() {
+        // Arrange
+        IncidentService service = new IncidentService(new StubIncidentRepository());
+
+        // Act
+        service.updatePriority(1, IncidentPriority.HIGH);
+    }
 }
