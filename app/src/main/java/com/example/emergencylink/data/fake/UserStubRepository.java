@@ -7,7 +7,7 @@ import java.util.Optional;
 import kotlin.NotImplementedError;
 
 public class UserStubRepository implements UserRepository {
-    private ArrayList<User> users;
+    private final ArrayList<User> users;
     public UserStubRepository(){
         this.users = new ArrayList<>();
     }
@@ -35,7 +35,8 @@ public class UserStubRepository implements UserRepository {
     @Override
     public ArrayList<User> getAll(){
         //Not implemented Yet
-        return null;
+        //TODO
+        return users;
     }
 
     @Override
