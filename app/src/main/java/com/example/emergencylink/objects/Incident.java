@@ -63,6 +63,7 @@ public class Incident {
         return status;
     }
 
+
     //=============================================================
     //SETTERS
     //=============================================================
@@ -70,5 +71,8 @@ public class Incident {
     public void setId(int id){this.id = id;}
     public void setStatus(IncidentStatus status) {
         this.status = status;
+    }
+    public void setPriority(IncidentPriority priority) {
+        this.priority = priority;
     }
 }

@@ -1,6 +1,7 @@
 package com.example.emergencylink.data.fake;
 import com.example.emergencylink.data.interfaces.IncidentRepository;
 import com.example.emergencylink.objects.Incident;
+import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 
 import java.util.ArrayList;
@@ -58,6 +59,16 @@ public class StubIncidentRepository implements IncidentRepository {
     public void updateStatus(int id, IncidentStatus status) {
         Incident existingIncident = getById(id);
         existingIncident.setStatus(status);
+    }
+
+    @Override
+    /**
+     * Updates the priority of the existing Incident
+     * @return void
+     */
+    public void updatePriority(int id, IncidentPriority priority) {
+        Incident existingIncident = getById(id);
+        existingIncident.setPriority(priority);
     }
 
     /**
