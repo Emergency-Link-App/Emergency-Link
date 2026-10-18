@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.Optional;
 
 public class UserStubRepository implements UserRepository {
-    private ArrayList<User> users;
+    private final ArrayList<User> users;
     public UserStubRepository(){
         this.users = new ArrayList<>();
     }
@@ -34,6 +34,6 @@ public class UserStubRepository implements UserRepository {
     public ArrayList<User> getAll(){
         //Not implemented Yet
         //TODO
-        return null;
+        return users;
     }
 }
