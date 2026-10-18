@@ -1,6 +1,6 @@
-package com.example.emergencylink.business.services;
+package com.example.emergencylink.Business.services;
 import com.example.emergencylink.Exceptions.InvalidIncidentException;
-import com.example.emergencylink.business.validators.IncidentValidator;
+import com.example.emergencylink.Business.validators.IncidentValidator;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.data.interfaces.IncidentRepository;
 import java.util.ArrayList;
