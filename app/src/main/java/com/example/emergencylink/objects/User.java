@@ -10,19 +10,16 @@ public  class User {
     protected UserType userType;  //user type [firstResponder, admin, civilian, manager]
 
     //Constructor
-    public User(int id, String fName, String lName, UserType userType){
-        this.id = id;
-        this.fName = fName;
-        this.lName = lName;
-        this.userType = userType;
-    }
-
-
-    //Constructor
     public User(int id, String fName, String lName){
         this.id = id;
         this.fName = fName;
         this.lName = lName;
+    }
+
+    //Constructor
+    public User(int id, String fName, String lName, UserType userType){
+        this(id, fName, lName);
+        this.userType = userType;
     }
 
     //Getters & Setters
