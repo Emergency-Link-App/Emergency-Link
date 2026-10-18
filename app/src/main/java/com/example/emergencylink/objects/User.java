@@ -25,6 +25,11 @@ public abstract class User {
         this.userType = userType;
     }
 
+    /**Inheritance method that validates users
+     * @throws IllegalArgumentException with invalid objects
+     */
+    public abstract void validateUser();
+
     //Getters & Setters
     public int getId() {
         return id;

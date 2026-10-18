@@ -83,6 +83,10 @@ public class UserService implements Service<User> {
         if(user.getLName().isEmpty()) throw argErrorHelper("User last name cannot be empty string");
         if(user.getLName() == null) throw argErrorHelper("User last name cannot be null");
         if(user.getUserType() == null) throw argErrorHelper("User type cannot be null");
+
+        //validate subclass components
+        //throw IllegalArgumentException
+        user.validateUser();
     }
 
     /**Helper method to throw the Illegal argument exception.

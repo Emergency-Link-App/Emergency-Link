@@ -25,6 +25,17 @@ public class FirstResponder extends User{
         this.status = FirstResponderStatus.Unavailable;
     }
 
+    /**
+     * subclass validation.
+     * Specifically validates attr of first responder that are unique to it
+     * @throws IllegalArgumentException with invalid objects
+     */
+    @Override
+    public void validateUser(){
+        if(type == null) throw new IllegalArgumentException("First responder type cannot be null");
+        if(status == null) throw new IllegalArgumentException("First responder status cannot be null");
+    };
+
     //Getters & Setters
     public IncidentType getType() {
         return type;
