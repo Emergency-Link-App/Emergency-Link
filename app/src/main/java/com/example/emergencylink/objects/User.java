@@ -3,8 +3,11 @@ package com.example.emergencylink.objects;
 /**
  * Abstract class represents the parent class for all user types
  */
-public  class User {
-    protected int id;             //userID
+public abstract class User {
+
+    public static final int InvalidId = -1;     //invalid user ID
+
+    protected int id = InvalidId;   //userID initialized to -1
     protected String fName;       //first name
     protected String lName;       // last name
     protected UserType userType;  //user type [firstResponder, admin, civilian, manager]
