@@ -1,15 +1,22 @@
 package com.example.emergencylink.business.services;
 
+import com.example.emergencylink.Exceptions.IdDoesNotExist;
 import com.example.emergencylink.data.fake.UserStubRepository;
 import com.example.emergencylink.data.interfaces.UserRepository;
 import com.example.emergencylink.objects.User;
 
 import java.util.ArrayList;
 
+/**
+ * Service class bridged the user object class and the persistence layer
+ */
 public class UserService implements Service<User> {
 
-    private final UserRepository repo;
+    private final UserRepository repo;      //user persistence
 
+    /**
+     * Constructor to instantiate user services repo
+     */
     public UserService(){
         this.repo =  new UserStubRepository();
     }
@@ -20,10 +27,21 @@ public class UserService implements Service<User> {
      * @param id id of object
      * @return object with the given id, otherwise null
      * @throws IllegalArgumentException with invalid id
+     * @throws IdDoesNotExist when no user is found
      */
     @Override
     public User getById(int id) {
-        return null;
+
+        //id validation
+        if(id == User.InvalidId) throw argErrorHelper("User ID is invalid");
+
+        //search repo by ID for user
+        User user = repo.getById(id);
+
+        //validate that a user is found
+        if(user == null) throw new IdDoesNotExist("User ID does not exists");
+
+        return user;
     }
 
     /**
@@ -41,7 +59,7 @@ public class UserService implements Service<User> {
      *
      * @param user object to add
      * @return added object if successful
-     * @throws IllegalArgumentException with invalid objects
+     * @throws IllegalArgumentException with invalid id
      */
     @Override
     public User add(User user) {
@@ -55,6 +73,7 @@ public class UserService implements Service<User> {
 
     /**Helper method to validate users
      * @param user user to validate
+     * @throws IllegalArgumentException with invalid objects
      */
     private void validateUser(User user){
         if(user == null) throw argErrorHelper("User cannot be null");
