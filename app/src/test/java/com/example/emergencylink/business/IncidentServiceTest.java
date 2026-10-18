@@ -5,6 +5,7 @@ import com.example.emergencylink.Exceptions.*;
 import com.example.emergencylink.data.fake.StubIncidentRepository;
 import com.example.emergencylink.Business.services.IncidentService;
 import com.example.emergencylink.objects.Incident;
+import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
 import org.junit.Test;
@@ -20,7 +21,7 @@ public class IncidentServiceTest {
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
-        Incident i = new Incident(1000, "Test","Test", IncidentStatus.NEW, IncidentType.EMT);
+        Incident i = new Incident(1000, "Test","Test", IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW);
         service.add(i);
     }
 
@@ -29,7 +30,7 @@ public class IncidentServiceTest {
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
-        Incident i = new Incident(0,"Test", "Test",IncidentStatus.NEW, null);
+        Incident i = new Incident(0,"Test", "Test",IncidentStatus.NEW, null, IncidentPriority.LOW);
         service.add(i);
     }
 
@@ -38,7 +39,7 @@ public class IncidentServiceTest {
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
-        Incident i = new Incident(0, null, "Test",IncidentStatus.NEW, IncidentType.EMT);
+        Incident i = new Incident(0, null, "Test",IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW);
         service.add(i);
     }
 
@@ -47,7 +48,7 @@ public class IncidentServiceTest {
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
-        Incident i = new Incident(0, "Test",null,IncidentStatus.NEW, IncidentType.EMT);
+        Incident i = new Incident(0, "Test",null,IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW);
         service.add(i);
     }
 
@@ -65,7 +66,7 @@ public class IncidentServiceTest {
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
-        Incident i = new Incident(0, "","Test", IncidentStatus.NEW,IncidentType.EMT);
+        Incident i = new Incident(0, "","Test", IncidentStatus.NEW,IncidentType.EMT, IncidentPriority.LOW);
         service.add(i);
     }
 
@@ -74,10 +75,69 @@ public class IncidentServiceTest {
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
-        Incident i = new Incident(0, "Test","", IncidentStatus.NEW,IncidentType.EMT);
+        Incident i = new Incident(0, "Test","", IncidentStatus.NEW,IncidentType.EMT, IncidentPriority.LOW);
         service.add(i);
     }
 
+    @Test
+    public void add_with_priority_successfully() {
+        // Arrange
+        IncidentService service =
+                new IncidentService(new StubIncidentRepository());
+
+        Incident incident = new Incident(
+                0,
+                "Test",
+                "Test",
+                IncidentStatus.NEW,
+                IncidentType.EMT,
+                IncidentPriority.LOW
+        );
+
+        // Act
+        Incident added = service.add(incident);
+
+        // Assert
+        assertEquals(IncidentPriority.LOW, added.getPriority());
+    }
+
+    @Test
+    public void copy_constructor_preserves_priority() {
+        // Arrange
+        Incident original = new Incident(
+                0,
+                "Test",
+                "Test",
+                IncidentStatus.NEW,
+                IncidentType.EMT,
+                IncidentPriority.LOW
+        );
+
+        // Act
+        Incident copy = new Incident(original);
+
+        // Assert
+        assertEquals(original.getPriority(), copy.getPriority());
+    }
+
+    @Test(expected = InvalidIncidentException.class)
+    public void add_with_null_priority() {
+        // Arrange
+        IncidentService service =
+                new IncidentService(new StubIncidentRepository());
+
+        Incident incident = new Incident(
+                0,
+                "Test",
+                "Test",
+                IncidentStatus.NEW,
+                IncidentType.EMT,
+                null
+        );
+
+        // Act
+        service.add(incident);
+    }
 
     //=============================
     //GET tests
@@ -90,7 +150,7 @@ public class IncidentServiceTest {
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
-        Incident added = service.add(new Incident(0, "Test","Test",IncidentStatus.NEW, IncidentType.EMT));
+        Incident added = service.add(new Incident(0, "Test","Test",IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW));
         Incident result = service.getById(-1);
 
         //check
@@ -115,8 +175,8 @@ public class IncidentServiceTest {
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
-        service.add(new Incident(0, "Test","Test", IncidentStatus.NEW,IncidentType.EMT));
-        service.add(new Incident(0, "Test","Test",IncidentStatus.NEW, IncidentType.EMT));
+        service.add(new Incident(0, "Test","Test", IncidentStatus.NEW,IncidentType.EMT, IncidentPriority.LOW));
+        service.add(new Incident(0, "Test","Test",IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW));
 
         //check
         int result = service.getAll().size();
@@ -132,7 +192,7 @@ public class IncidentServiceTest {
     public void delete(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
-        Incident i = service.add(new Incident(0,"123","123",IncidentStatus.NEW,IncidentType.EMT));
+        Incident i = service.add(new Incident(0,"123","123",IncidentStatus.NEW,IncidentType.EMT, IncidentPriority.LOW));
         //Act
         service.delete(i.getId());
     }
@@ -151,7 +211,7 @@ public class IncidentServiceTest {
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
-        service.add(new Incident(0, "Test","Test",IncidentStatus.NEW, IncidentType.EMT));
+        service.add(new Incident(0, "Test","Test",IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW));
 
         service.delete(1);
     }
@@ -170,7 +230,7 @@ public class IncidentServiceTest {
                 new Incident(
                         0, "Test", "Test",
                         IncidentStatus.NEW,
-                        IncidentType.EMT
+                        IncidentType.EMT, IncidentPriority.LOW
                 )
         );
 
@@ -196,7 +256,7 @@ public class IncidentServiceTest {
                 new Incident(
                         0, "Test", "Test",
                         IncidentStatus.NEW,
-                        IncidentType.EMT
+                        IncidentType.EMT , IncidentPriority.LOW
                 )
         );
 
