@@ -10,6 +10,7 @@ public class IncidentValidator {
         if(isBlank(incident.getTitle())) errors.add("Title is Required");
         if(isBlank(incident.getLocation())) errors.add("Location is Required");
         if(incident.getType() == null) errors.add("Type is Required");
+        if(incident.getPriority() == null) errors.add("Priority Level is Required");
 
         return errors;
     }

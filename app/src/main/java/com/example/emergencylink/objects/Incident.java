@@ -8,22 +8,24 @@ public class Incident {
     private String location;
     private IncidentStatus status;
     private IncidentType type;
+    private IncidentPriority priority;
 
     //Constructors
 
     //Required Fields Constructor,  generally this should be the mainly required fields
-    public Incident(int id, String title, String location, IncidentStatus status, IncidentType type){
+    public Incident(int id, String title, String location, IncidentStatus status, IncidentType type, IncidentPriority priority){
         this.id = id;
         this.title = title;
         this.location = location;
         this.type = type;
         this.status = status;
+        this.priority = priority;
     }
 
 
     /**
      * Copy constructor for incident class.
-     * @param other
+     * @param other incident to be copied
      */
     public Incident(Incident other){
         this.id = other.getId();
@@ -32,14 +34,18 @@ public class Incident {
         this.location = other.getLocation();
         this.status = other.getStatus();
         this.type = other.getType();
+        this.priority = other.getPriority();
     }
 
-    //getters
+    //=============================================================
+    //GETTERS
+    //=============================================================
+    public  IncidentPriority getPriority(){return priority;}
+
     public int getId() {
         return id;
     }
     public IncidentType getType(){return this.type;}
-    public void setId(int id){this.id = id;}
 
     public String getTitle() {
         return title;
@@ -57,7 +63,11 @@ public class Incident {
         return status;
     }
 
-    //Status Updater for implementing IncidentUpdate
+    //=============================================================
+    //SETTERS
+    //=============================================================
+
+    public void setId(int id){this.id = id;}
     public void setStatus(IncidentStatus status) {
         this.status = status;
     }
