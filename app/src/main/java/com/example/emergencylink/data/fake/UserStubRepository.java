@@ -15,13 +15,24 @@ public class UserStubRepository implements UserRepository {
         return user;
     }
 
+    /**
+     * returns retrieves a user by the provided id. returns null if no users exists with the Id.
+     * @param id
+     * @return
+     */
     @Override
-    public Optional<User> getById(int id) {
+    public User getById(int id) {
         for(User user : this.users){
             if(user.getId()==id){
-                return Optional.of(user);
+                return user;
             }
         }
-        return Optional.empty();
+        return null;
+    }
+
+    @Override
+    public ArrayList<User> getAll(){
+        //Not implemented Yet
+        return null;
     }
 }

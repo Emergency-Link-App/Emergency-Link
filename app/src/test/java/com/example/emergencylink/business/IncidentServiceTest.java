@@ -1,5 +1,7 @@
 package com.example.emergencylink.business;
 
+import static org.junit.Assert.assertEquals;
+
 import com.example.emergencylink.data.fake.StubIncidentRepository;
 import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.objects.Incident;
@@ -69,4 +71,54 @@ public class IncidentServiceTest {
         Incident i = new Incident(0, "Test","", IncidentType.EMT);
         service.add(i);
     }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void get_valid(){
+        //Arrange
+        IncidentService service = new IncidentService(new StubIncidentRepository());
+        //Act
+        Incident added = service.add(new Incident(0, "Test",null, IncidentType.EMT));
+        Incident result = service.getById(added.getId());
+
+        //check
+        assertEquals(added,result);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void get_invalid_id_throws_exception(){
+        //Arrange
+        IncidentService service = new IncidentService(new StubIncidentRepository());
+        //Act
+        Incident added = service.add(new Incident(0, "Test",null, IncidentType.EMT));
+        Incident result = service.getById(-1);
+
+        //check
+        assertEquals(added,result);
+    }
+    @Test(expected = IllegalArgumentException.class)
+    public void get_item_not_found_returns_null(){
+        Incident expected = null;
+
+        //Arrange
+        IncidentService service = new IncidentService(new StubIncidentRepository());
+        //Act
+        Incident result = service.getById(10);
+
+        //check
+        assertEquals(expected,result);
+    }
+
+    public void get_all(){
+        int expected = 2;
+        //Arrange
+        IncidentService service = new IncidentService(new StubIncidentRepository());
+        //Act
+        service.add(new Incident(0, "Test",null, IncidentType.EMT));
+        service.add(new Incident(0, "Test",null, IncidentType.EMT));
+
+        //check
+        int result = service.getAll().size();
+        assertEquals(expected,result);
+    }
+
 }

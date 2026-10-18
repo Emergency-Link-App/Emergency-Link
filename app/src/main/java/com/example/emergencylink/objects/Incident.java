@@ -26,6 +26,19 @@ public class Incident {
         this.status = status;
     }
 
+    /**
+     * Copy constructor for incident class.
+     * @param other
+     */
+    public Incident(Incident other){
+        this.id = other.getId();
+        this.title = other.getTitle();
+        this.description = other.getDescription();
+        this.location = other.getLocation();
+        this.status = other.getStatus();
+        this.type = other.getType();
+    }
+
     //getters
     public int getId() {
         return id;
@@ -48,4 +61,5 @@ public class Incident {
     public String getStatus() {
         return status;
     }
+
 }
