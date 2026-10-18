@@ -1,10 +1,12 @@
-package com.example.emergencylink.business;
+package com.example.emergencylink.Business;
 
 import static org.junit.Assert.assertEquals;
 
+import com.example.emergencylink.Exceptions.InvalidIncidentException;
 import com.example.emergencylink.data.fake.StubIncidentRepository;
-import com.example.emergencylink.business.services.IncidentService;
+import com.example.emergencylink.Business.services.IncidentService;
 import com.example.emergencylink.objects.Incident;
+import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
 import org.junit.Test;
 public class IncidentServiceTest {
@@ -14,34 +16,34 @@ public class IncidentServiceTest {
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
-        Incident i = new Incident(1000, "Test","Test","test", IncidentType.EMT);
+        Incident i = new Incident(1000, "Test","Test", IncidentStatus.NEW, IncidentType.EMT);
         service.add(i);
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test(expected = InvalidIncidentException.class)
     public void add_with_null_type(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
-        Incident i = new Incident(0,"Test", "Test","test", null);
+        Incident i = new Incident(0,"Test", "Test",IncidentStatus.NEW, null);
         service.add(i);
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test(expected = InvalidIncidentException.class)
     public void add_with_null_title(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
-        Incident i = new Incident(0, null, "Test","test", IncidentType.EMT);
+        Incident i = new Incident(0, null, "Test",IncidentStatus.NEW, IncidentType.EMT);
         service.add(i);
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test(expected = InvalidIncidentException.class)
     public void add_with_null_location(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
-        Incident i = new Incident(0, "Test",null,"Test", IncidentType.EMT);
+        Incident i = new Incident(0, "Test",null,IncidentStatus.NEW, IncidentType.EMT);
         service.add(i);
     }
 
@@ -54,21 +56,21 @@ public class IncidentServiceTest {
         service.add(i);
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test(expected = InvalidIncidentException.class)
     public void add_with_empty_title(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
-        Incident i = new Incident(0, "","Test", "Test",IncidentType.EMT);
+        Incident i = new Incident(0, "","Test", IncidentStatus.NEW,IncidentType.EMT);
         service.add(i);
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test(expected = InvalidIncidentException.class)
     public void add_with_empty_location(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
-        Incident i = new Incident(0, "Test","", "Test",IncidentType.EMT);
+        Incident i = new Incident(0, "Test","", IncidentStatus.NEW,IncidentType.EMT);
         service.add(i);
     }
 
@@ -77,7 +79,7 @@ public class IncidentServiceTest {
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
-        Incident i = new Incident(10, "Test","123","Test", IncidentType.EMT);
+        Incident i = new Incident(10, "Test","123",IncidentStatus.NEW, IncidentType.EMT);
         service.delete(i.getId());
     }
 
@@ -86,29 +88,18 @@ public class IncidentServiceTest {
     public void delete(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
-        Incident i = service.add(new Incident(0,"123","123","Test",IncidentType.EMT));
+        Incident i = service.add(new Incident(0,"123","123",IncidentStatus.NEW,IncidentType.EMT));
         //Act
         service.delete(i.getId());
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void get_valid(){
-        //Arrange
-        IncidentService service = new IncidentService(new StubIncidentRepository());
-        //Act
-        Incident added = service.add(new Incident(0,"Test", "Test",null, IncidentType.EMT));
-        Incident result = service.getById(added.getId());
-
-        //check
-        assertEquals(added,result);
-    }
-
-    @Test(expected = IllegalArgumentException.class)
+    //Fixed this since you are hoping for an exception by ID. Setting type null would throw that exception.
     public void get_invalid_id_throws_exception(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
-        Incident added = service.add(new Incident(0, "Test","Test",null, IncidentType.EMT));
+        Incident added = service.add(new Incident(0, "Test","Test",IncidentStatus.NEW, IncidentType.EMT));
         Incident result = service.getById(-1);
 
         //check
@@ -133,8 +124,8 @@ public class IncidentServiceTest {
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
-        service.add(new Incident(0, "Test","Test", "Test",IncidentType.EMT));
-        service.add(new Incident(0, "Test","Test","Test", IncidentType.EMT));
+        service.add(new Incident(0, "Test","Test", IncidentStatus.NEW,IncidentType.EMT));
+        service.add(new Incident(0, "Test","Test",IncidentStatus.NEW, IncidentType.EMT));
 
         //check
         int result = service.getAll().size();
@@ -155,7 +146,7 @@ public class IncidentServiceTest {
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
-        service.add(new Incident(0, "Test","Test","Test", IncidentType.EMT));
+        service.add(new Incident(0, "Test","Test",IncidentStatus.NEW, IncidentType.EMT));
 
         service.delete(1);
     }
