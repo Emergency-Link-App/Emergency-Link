@@ -45,11 +45,7 @@ public class StubIncidentRepository implements IncidentRepository {
 
     @Override
     public void deleteById(int id) {
-        for(Incident incident : incidents){
-            if(incident.getId()==id){
-                incidents.remove(incident);
-            }
-        }
+        incidents.removeIf(incident-> incident.getId() == id);
     }
 
     /**
