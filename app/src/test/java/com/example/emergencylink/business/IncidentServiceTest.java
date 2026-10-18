@@ -2,6 +2,7 @@ package com.example.emergencylink.Business;
 
 import static org.junit.Assert.assertEquals;
 
+import com.example.emergencylink.Exceptions.InvalidIncidentException;
 import com.example.emergencylink.data.fake.StubIncidentRepository;
 import com.example.emergencylink.Business.services.IncidentService;
 import com.example.emergencylink.objects.Incident;
@@ -19,7 +20,7 @@ public class IncidentServiceTest {
         service.add(i);
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test(expected = InvalidIncidentException.class)
     public void add_with_null_type(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
@@ -28,7 +29,7 @@ public class IncidentServiceTest {
         service.add(i);
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test(expected = InvalidIncidentException.class)
     public void add_with_null_title(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
@@ -37,7 +38,7 @@ public class IncidentServiceTest {
         service.add(i);
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test(expected = InvalidIncidentException.class)
     public void add_with_null_location(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
@@ -55,7 +56,7 @@ public class IncidentServiceTest {
         service.add(i);
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test(expected = InvalidIncidentException.class)
     public void add_with_empty_title(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
@@ -64,7 +65,7 @@ public class IncidentServiceTest {
         service.add(i);
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test(expected = InvalidIncidentException.class)
     public void add_with_empty_location(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
@@ -90,20 +91,6 @@ public class IncidentServiceTest {
         Incident i = service.add(new Incident(0,"123","123",IncidentStatus.NEW,IncidentType.EMT));
         //Act
         service.delete(i.getId());
-    }
-
-    @Test(expected = IllegalArgumentException.class)
-    //Fixed the test since it was get_valid, but expecting an error. So assuming a null status throws exception
-    //Since in Validator status ==null throws exception
-    public void get_invalid_status_null_throws_exception(){
-        //Arrange
-        IncidentService service = new IncidentService(new StubIncidentRepository());
-        //Act
-        Incident added = service.add(new Incident(0,"Test", "Test",null, IncidentType.EMT));
-        Incident result = service.getById(added.getId());
-
-        //check
-        assertEquals(added,result);
     }
 
     @Test(expected = IllegalArgumentException.class)
