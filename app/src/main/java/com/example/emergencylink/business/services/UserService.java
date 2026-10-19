@@ -1,6 +1,7 @@
 package com.example.emergencylink.business.services;
 
 import com.example.emergencylink.Exceptions.IdAlreadyExists;
+import com.example.emergencylink.Exceptions.InvalidIdException;
 import com.example.emergencylink.data.fake.UserStubRepository;
 import com.example.emergencylink.data.interfaces.UserRepository;
 import com.example.emergencylink.objects.User;
@@ -48,6 +49,7 @@ public class UserService implements Service<User> {
      * @return added object if successful
      * @throws IllegalArgumentException with invalid id
      * @throws IdAlreadyExists when userId already exists in the system
+     * @throws InvalidIdException with invalid id
      */
     @Override
     public User add(User user) {
@@ -67,16 +69,26 @@ public class UserService implements Service<User> {
     /**Helper method to validate users
      * @param user user to validate
      * @throws IllegalArgumentException with invalid objects
+     * @throws InvalidIdException with invalid id
      */
     private void validateUser(User user){
+
+        //make sure object is not null
         if(user == null) throw argErrorHelper("User cannot be null");
-        if(user.getId() == User.InvalidId) throw argErrorHelper("User ID is invalid");
-        if(user.getFName().isEmpty()) throw argErrorHelper("User first name cannot be empty string");
-        if(user.getFName() == null) throw argErrorHelper("User first name cannot be null");
-        if(user.getLName().isEmpty()) throw argErrorHelper("User last name cannot be empty string");
-        if(user.getLName() == null) throw argErrorHelper("User last name cannot be null");
+
+        //extract names
+        String fName = user.getFName();
+        String lName = user.getLName();
+
+        //validate attr
+        if(user.getId() == User.InvalidId) throw new InvalidIdException();
+        if(fName == null) throw argErrorHelper("User first name cannot be null");
+        if(lName == null) throw argErrorHelper("User last name cannot be null");
+        if(fName.trim().isEmpty()) throw argErrorHelper("User first name cannot be empty string or space");
+        if(lName.trim().isEmpty()) throw argErrorHelper("User last name cannot be empty string or space");
         if(user.getUserType() == null) throw argErrorHelper("User type cannot be null");
 
+        //TODO: discuss max string lengths
         //validate subclass components
         //throw IllegalArgumentException
         user.validateUser();

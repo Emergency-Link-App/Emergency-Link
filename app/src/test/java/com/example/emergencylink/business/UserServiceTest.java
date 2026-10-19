@@ -1,66 +1,228 @@
 package com.example.emergencylink.business;
 
 import com.example.emergencylink.Exceptions.IdAlreadyExists;
+import com.example.emergencylink.Exceptions.InvalidIdException;
 import com.example.emergencylink.business.services.Service;
 import com.example.emergencylink.business.services.UserService;
-import com.example.emergencylink.objects.Admin;
 import com.example.emergencylink.objects.Civilian;
 import com.example.emergencylink.objects.FirstResponder;
-import com.example.emergencylink.objects.IncidentType;
-import com.example.emergencylink.objects.Manager;
 import com.example.emergencylink.objects.User;
 
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThrows;
 
 public class UserServiceTest {
 
-    private final User goodCivilian = new Civilian(100, "John", "Smith");
-    private final User goodAdmin = new Admin(101, "Sam", "Picker");
-    private final User goodFirstResponder = new FirstResponder(102, "Jessica", "Harrington", IncidentType.EMT);
-    private final User goodManager = new Manager(103, "Oblong", "Head");
+    /**
+     * Test if a proper user can be added to persistence reliably
+     */
+    @Test
+    public void addGoodUserTest(){
+        Service<User> userService = initService();
 
+        User user = new Civilian(101, "Sam", "Picker");
+
+        //empty list
+        assertEquals(0, userService.getAll().size());
+
+        userService.add(user);
+
+        //add 1 user
+        assertEquals(1, userService.getAll().size());
+    }
 
     /**
      * Test if proper users can be added to persistence reliably
      */
     @Test
-    public void addGoodUserTest(){
-        Service<User> userService = new UserService();
+    public void addMultiGoodUserTest(){
+        Service<User> userService = initService();
+
+        User user1 = new Civilian(101, "Sam", "Picker");
+        User user2 = new Civilian(102, "Jessica", "Harrington");
+        User user3 = new Civilian(103, "Oblong", "Head");
 
         //empty list
         assertEquals(0, userService.getAll().size());
 
-        userService.add(goodCivilian);
-
-        //add 1 user
-        assertEquals(1, userService.getAll().size());
-
-        userService.add(goodAdmin);
-        userService.add(goodFirstResponder);
-        userService.add(goodManager);
+        userService.add(user1);
+        userService.add(user2);
+        userService.add(user3);
 
         //add multiple user
-        assertEquals(4, userService.getAll().size());
+        assertEquals(3, userService.getAll().size());
 
     }
 
     /**
      * Test if duplicate userIds are not added to persistence
      */
-    @Test
+    @Test(expected = IdAlreadyExists.class)
     public void addUserSameId(){
-        Service<User> userService = new UserService();
+        Service<User> userService = initService();
 
-        //same ID as goodCivilian
-        User badCivilian = new Civilian(100, "John", "Connor");
+        User user1 = new Civilian(101, "test", "test");
+        User user2 = new Civilian(101, "test", "test"); //same ID as user1
 
         //empty list
         assertEquals(0, userService.getAll().size());
 
-        userService.add(goodCivilian);
+        userService.add(user1);
+        userService.add(user2);   //adding user with the same ID
+    }
 
-        assertThrows(IdAlreadyExists.class, () ->{userService.add(badCivilian);});
+    /**
+     * Test for adding a null user
+     */
+    @Test(expected = IllegalArgumentException.class)
+    public void nullUserTest(){
+        Service<User> userService = initService();
+
+        //adding null user
+        userService.add(null);
+    }
+
+    /**
+     * Test for adding user with invalid id
+     */
+    @Test(expected = InvalidIdException.class)
+    public void invalidIdTest(){
+        Service<User> userService = initService();
+
+        User civ = new Civilian(-1, "test", "test");
+
+        //adding invalid ID
+        userService.add(civ);
+    }
+
+    /**
+     * Test for adding a user with invalid first name [""]
+     */
+    @Test(expected = IllegalArgumentException.class)
+    public void invalidFNameEmptyTest(){
+        Service<User> userService = initService();
+
+        User civ = new Civilian(1, "", "test");
+
+        //adding invalid first name
+        userService.add(civ);
+    }
+
+    /**
+     * Test for adding a user with invalid first name ["space"]
+     */
+    @Test(expected = IllegalArgumentException.class)
+    public void invalidFNameSpaceTest(){
+        Service<User> userService = initService();
+
+        User civ = new Civilian(1, " ", "test");
+
+        //adding invalid first name
+        userService.add(civ);
+    }
+
+    /**
+     * Test for adding a user with invalid first name [null]
+     */
+    @Test(expected = IllegalArgumentException.class)
+    public void invalidFNameNullTest(){
+        Service<User> userService = initService();
+
+        User civ = new Civilian(1, null, "test");
+
+        //adding invalid first name
+        userService.add(civ);
+    }
+
+    /**
+     * Test for adding a user with invalid last name [""]
+     */
+    @Test(expected = IllegalArgumentException.class)
+    public void invalidLNameEmptyTest(){
+        Service<User> userService = initService();
+
+        User civ = new Civilian(1, "test", "");
+
+        //adding invalid last name
+        userService.add(civ);
+    }
+
+    /**
+     * Test for adding a user with invalid last name ["space"]
+     */
+    @Test(expected = IllegalArgumentException.class)
+    public void invalidLNameSpaceTest(){
+        Service<User> userService = initService();
+
+        User civ = new Civilian(1, "test", " ");
+
+        //adding invalid last name
+        userService.add(civ);
+    }
+
+    /**
+     * Test for adding a user with invalid last name [null]
+     */
+    @Test(expected = IllegalArgumentException.class)
+    public void invalidLNameNullTest(){
+        Service<User> userService = initService();
+
+        User civ = new Civilian(1, "test", null);
+
+        //adding invalid last name
+        userService.add(civ);
+    }
+
+    /**
+     * Test for adding a user with invalid user type
+     */
+    @Test(expected = IllegalArgumentException.class)
+    public void invalidUserTypeTest(){
+        Service<User> userService = initService();
+
+        User civ = new Civilian(1, "test", "test");
+
+        //set user type to null
+        civ.setUserType(null);
+
+        //adding invalid user type
+        userService.add(civ);
+    }
+
+    /**
+     * Test for adding first responder with invalid type
+     */
+    @Test(expected = IllegalArgumentException.class)
+    public void invalidFRTypeTest(){
+        Service<User> userService = initService();
+
+        //type is never initialized
+        User firstResponder = new FirstResponder(1, "test", "test");
+
+        //adding invalid first responder type
+        userService.add(firstResponder);
+    }
+
+    /**
+     * Test for adding first responder with invalid status
+     */
+    @Test(expected = IllegalArgumentException.class)
+    public void invalidFRStatusTest(){
+        Service<User> userService = initService();
+
+        FirstResponder firstResponder = new FirstResponder(1, "test", "test");
+
+        //set first responder status to null
+        firstResponder.setStatus(null);
+
+        //adding invalid first responder status
+        userService.add(firstResponder);
+    }
+
+    /**Helper method that instantiates a UserService class
+     * @return instance of UserServices
+     */
+    private Service<User> initService(){
+        return new UserService();
     }
 }
