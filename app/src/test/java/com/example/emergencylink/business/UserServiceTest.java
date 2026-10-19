@@ -10,6 +10,8 @@ import com.example.emergencylink.objects.User;
 
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 
 public class UserServiceTest {
 
@@ -217,6 +219,51 @@ public class UserServiceTest {
 
         //adding invalid first responder status
         userService.add(firstResponder);
+    }
+
+    /**
+     * Test if a proper user can be added to persistence reliably
+     */
+    @Test
+    public void getGoodUserTest(){
+        Service<User> userService = initService();
+
+        User user = new Civilian(101, "Sam", "Picker");
+
+        userService.add(user);
+
+        //check that a user is retrieved
+        assertNotNull(userService.getById(user.getId()));
+    }
+
+    /**
+     * Test if a bad user ID throws errors as expected
+     */
+    @Test(expected = IllegalArgumentException.class)
+    public void invalidGetUserIdTest(){
+        Service<User> userService = initService();
+
+        //search invalid ID
+        userService.getById(-1);
+    }
+
+    /**
+     * Test if a user that does not exist can be returned
+     */
+    @Test
+    public void invalidGetUserNullTest(){
+        Service<User> userService = initService();
+
+        User user1 = new Civilian(101, "Sam", "Picker");
+        User user2 = new Civilian(102, "Jessica", "Harrington");
+        User user3 = new Civilian(103, "Oblong", "Head");
+
+        userService.add(user1);
+        userService.add(user2);
+        userService.add(user3);
+
+        //search ID that does not exist
+        assertNull(userService.getById(100));
     }
 
     /**Helper method that instantiates a UserService class
