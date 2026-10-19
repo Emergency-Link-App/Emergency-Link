@@ -8,6 +8,8 @@ import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.data.interfaces.IncidentRepository;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
+import com.example.emergencylink.objects.IncidentType;
+
 import java.util.ArrayList;
 import java.util.List;
 public class IncidentService implements Service<Incident>{
@@ -97,6 +99,28 @@ public class IncidentService implements Service<Incident>{
         incidentRepo.deleteById(id);
 
         //Knock the view to prompt deleted. Or show the list of incidents.
+    }
+
+    public Incident updateInfo(int id, String title, String description, String location) {
+        checkNegID(id);
+        checkIncidentExists(id);
+        if(title == null){throw new IllegalArgumentException("Title for an incident is required.");}
+        if(location == null){throw new IllegalArgumentException("Location for the incident is required.");}
+
+
+        //finding incident
+        Incident existingIncident = incidentRepo.getById(id);
+
+        //validating incident
+        List<String> errors = incidentValidator.validate(new Incident(0, title, location, IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW));
+        if(!errors.isEmpty()) {
+            throw new InvalidIncidentException(errors);
+        }
+
+        // After validation:
+        existingIncident.setInfo(title, description, location);
+        //Send back to persistence to save
+        return existingIncident;
     }
 
     //===============================================
