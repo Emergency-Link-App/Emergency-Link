@@ -1,5 +1,7 @@
 package com.example.emergencylink.objects;
 
+import java.util.ArrayList;
+
 public class Incident {
 
     private int id; //I'd for Incident auto increment from db
@@ -9,6 +11,7 @@ public class Incident {
     private IncidentStatus status;
     private IncidentType type;
     private IncidentPriority priority;
+    private ArrayList<FirstResponder> assignedResponders;
 
     //Constructors
 
@@ -21,6 +24,7 @@ public class Incident {
         this.type = type;
         this.status = status;
         this.priority = priority;
+        this.assignedResponders = new ArrayList<>();
     }
 
 
@@ -36,6 +40,7 @@ public class Incident {
         this.status = other.getStatus();
         this.type = other.getType();
         this.priority = other.getPriority();
+        this.assignedResponders = new ArrayList<>(other.assignedResponders);
     }
 
     //=============================================================
@@ -63,6 +68,9 @@ public class Incident {
     public IncidentStatus getStatus() {
         return status;
     }
+    public ArrayList<FirstResponder> getAssignedResponders() {
+        return new ArrayList<>(assignedResponders);
+    }
 
 
     //=============================================================
@@ -70,4 +78,18 @@ public class Incident {
     //=============================================================
 
     public void setId(int id){this.id = id;}
+
+    public void setStatus(IncidentStatus status) {
+        this.status = status;
+    }
+
+    public void addAssignedResponder(FirstResponder responder) {
+        if (responder == null) {throw new IllegalArgumentException("First responder cannot be null");}
+
+        if (!assignedResponders.contains(responder)) {assignedResponders.add(responder);}
+    }
+
+    public void removeAssignedResponder(FirstResponder responder) {
+        assignedResponders.remove(responder);
+    }
 }
