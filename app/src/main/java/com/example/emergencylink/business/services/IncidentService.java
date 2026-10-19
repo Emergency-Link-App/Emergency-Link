@@ -1,14 +1,19 @@
 package com.example.emergencylink.business.services;
+import com.example.emergencylink.Exceptions.FirstResponderUnavailableException;
 import com.example.emergencylink.Exceptions.IdAlreadyExists;
 import com.example.emergencylink.Exceptions.IncidentDoesNotExistException;
 import com.example.emergencylink.Exceptions.InvalidIdException;
 import com.example.emergencylink.Exceptions.InvalidIncidentException;
+import com.example.emergencylink.Exceptions.UserTypeMismatchException;
 import com.example.emergencylink.business.validators.IncidentValidator;
+import com.example.emergencylink.objects.FirstResponder;
+import com.example.emergencylink.objects.FirstResponderStatus;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.data.interfaces.IncidentRepository;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
+import com.example.emergencylink.objects.User;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,7 +31,7 @@ public class IncidentService implements Service<Incident>{
      * @return Incident - the found incident or null
      */
     public Incident getById(int id){
-        checkNegID(id);
+        checkNegIncidentID(id);
         return incidentRepo.getById(id);
     }
 
@@ -66,7 +71,7 @@ public class IncidentService implements Service<Incident>{
     public Incident updateStatus(int id, IncidentStatus status){
         //input check //fixed
         if(status == null){throw new IllegalArgumentException("Incident Status is required.");}
-        checkNegID(id);
+        checkNegIncidentID(id);
         checkIncidentExists(id);
 
         Incident existingIncident = incidentRepo.getById(id);
@@ -83,7 +88,7 @@ public class IncidentService implements Service<Incident>{
     public Incident updatePriority(int id, IncidentPriority priority){
         //input check
         if(priority == null){throw new IllegalArgumentException("Incident Priority level is required.");}
-        checkNegID(id);
+        checkNegIncidentID(id);
         checkIncidentExists(id);
 
         Incident existingIncident = incidentRepo.getById(id);
@@ -100,7 +105,7 @@ public class IncidentService implements Service<Incident>{
      * @param id - Unique identifier for incidents
      */
     public void delete(int id){
-        checkNegID(id);
+        checkNegIncidentID(id);
         checkIncidentExists(id);
         incidentRepo.deleteById(id);
 
@@ -108,7 +113,7 @@ public class IncidentService implements Service<Incident>{
     }
 
     public Incident updateInfo(int id, String title, String description, String location) {
-        checkNegID(id);
+        checkNegIncidentID(id);
         checkIncidentExists(id);
         if(title == null){throw new IllegalArgumentException("Title for an incident is required.");}
         if(location == null){throw new IllegalArgumentException("Location for the incident is required.");}
@@ -130,6 +135,32 @@ public class IncidentService implements Service<Incident>{
         return existingIncident;
     }
 
+    /**
+     * Assigns a First Responder to an incident
+     * @param incidentId - for the current incident
+     * @param user - the first responder that is going to be assigned this
+     */
+    public void assignFirstResponder(int incidentId, User user) {
+        checkNegIncidentID(incidentId);
+        checkIncidentExists(incidentId);
+        checkReqUser(user);
+        user.validateUser();
+        validateUserTypeFirstResponder(user);
+
+        FirstResponder firstResponder = (FirstResponder) user;
+        Incident existingIncident = incidentRepo.getById(incidentId);
+
+        //Check to make sure first responder is available
+        validateFirstResponderAvailability(firstResponder);
+
+        //Assigning first responder to incident and changing status
+        existingIncident.addAssignedResponder(firstResponder);
+        existingIncident.setStatus(IncidentStatus.IN_PROGRESS);
+
+        //Assigning incident to first responder and changing status
+        firstResponder.setStatus(FirstResponderStatus.Responding);
+    }
+
     //===============================================
     //HELPERS
     //===============================================
@@ -140,7 +171,23 @@ public class IncidentService implements Service<Incident>{
     }
 
     //To avoid dry
-    private void checkNegID(int id){
+    private void checkNegIncidentID(int id){
         if(id<1){throw new InvalidIdException();}
+    }
+
+    private void validateUserTypeFirstResponder(User user){
+        if (!(user instanceof FirstResponder)) {throw new UserTypeMismatchException();}
+    }
+
+    private void validateFirstResponderAvailability(FirstResponder firstResponder){
+        if(firstResponder.getStatus() != FirstResponderStatus.Available){
+            throw new FirstResponderUnavailableException("The requested first responder is unavailable or already responding");
+        }
+    }
+
+    private void checkReqUser(User user){
+        if(user == null){
+            throw new IllegalArgumentException("The user is required");
+        }
     }
 }
