@@ -50,33 +50,6 @@ public class StubIncidentRepository implements IncidentRepository {
         incidents.removeIf(incident-> incident.getId() == id);
     }
 
-
-    /**
-     * Updates the status of the existing Incident
-     * @param id unique identifier of incidents
-     * @param status The new status that needs to be updated to
-     * @return existingIncident to check if update was done properly
-     */
-    @Override
-    public Incident updateStatus(int id, IncidentStatus status) {
-        Incident existingIncident = getById(id);
-        existingIncident.setStatus(status);
-        return existingIncident;
-    }
-
-    /**
-     * Updates the priority of the existing Incident
-     * @param id unique identifier of incidents
-     * @param priority the new priority needed to update
-     * @return existingIncident to check if the update for priority was done properly
-     */
-    @Override
-    public Incident updatePriority(int id, IncidentPriority priority) {
-        Incident existingIncident = getById(id);
-        existingIncident.setPriority(priority);
-        return existingIncident;
-    }
-
     /**
      * Creates a deep copy of the arrayList.
      * @return
