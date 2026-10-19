@@ -9,6 +9,6 @@ public interface IncidentRepository extends Repository<Incident>{
     Incident getById(int id);
     ArrayList<Incident> getAll();
     void deleteById(int id);
-    void updateStatus(int id, IncidentStatus status);
-    void updatePriority(int id, IncidentPriority priority);
+    Incident updateStatus(int id, IncidentStatus status);
+    Incident updatePriority(int id, IncidentPriority priority);
 }
