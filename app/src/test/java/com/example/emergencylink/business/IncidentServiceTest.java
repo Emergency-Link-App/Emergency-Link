@@ -354,4 +354,166 @@ public class IncidentServiceTest {
         // Act
         service.updatePriority(1, IncidentPriority.HIGH);
     }
+
+    //==================================================
+    //Test for Incident Information Updates
+    //===================================================
+    @Test
+    public void update_info_successfully() {
+        // Arrange
+        IncidentService service =
+                new IncidentService(new StubIncidentRepository());
+
+        Incident added = service.add(
+                new Incident(
+                        0, "Old title", "Old location",
+                        IncidentStatus.NEW,
+                        IncidentType.EMT,
+                        IncidentPriority.LOW
+                )
+        );
+
+        // Act
+        Incident result = service.updateInfo(
+                added.getId(),
+                "Updated title",
+                "Updated description",
+                "Updated location"
+        );
+
+        // Assert
+        assertEquals("Updated title", result.getTitle());
+        assertEquals("Updated description", result.getDescription());
+        assertEquals("Updated location", result.getLocation());
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void update_info_with_null_description_throws_exception() {
+        // Arrange
+        IncidentService service =
+                new IncidentService(new StubIncidentRepository());
+
+        Incident added = service.add(
+                new Incident(
+                        0, "Old title", "Old location",
+                        IncidentStatus.NEW,
+                        IncidentType.EMT,
+                        IncidentPriority.LOW
+                )
+        );
+
+        // Act
+        service.updateInfo(
+                added.getId(), "Old hut", null, "Location"
+        );
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void update_info_with_null_title_throws_exception() {
+        // Arrange
+        IncidentService service =
+                new IncidentService(new StubIncidentRepository());
+
+        Incident added = service.add(
+                new Incident(
+                        0, "Old title", "Old location",
+                        IncidentStatus.NEW,
+                        IncidentType.EMT,
+                        IncidentPriority.LOW
+                )
+        );
+
+        // Act
+        service.updateInfo(
+                added.getId(), null, "Description", "Location"
+        );
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void update_info_with_null_location_throws_exception() {
+        // Arrange
+        IncidentService service =
+                new IncidentService(new StubIncidentRepository());
+
+        Incident added = service.add(
+                new Incident(
+                        0, "Old title", "Old location",
+                        IncidentStatus.NEW,
+                        IncidentType.EMT,
+                        IncidentPriority.LOW
+                )
+        );
+
+        // Act
+        service.updateInfo(
+                added.getId(), "Title", "Description", null
+        );
+    }
+
+    @Test(expected = InvalidIncidentException.class)
+    public void update_info_with_empty_title_throws_exception() {
+        // Arrange
+        IncidentService service =
+                new IncidentService(new StubIncidentRepository());
+
+        Incident added = service.add(
+                new Incident(
+                        0, "Old title", "Old location",
+                        IncidentStatus.NEW,
+                        IncidentType.EMT,
+                        IncidentPriority.LOW
+                )
+        );
+
+        // Act
+        service.updateInfo(
+                added.getId(), "", "Description", "Location"
+        );
+    }
+
+    @Test(expected = InvalidIncidentException.class)
+    public void update_info_with_empty_location_throws_exception() {
+        // Arrange
+        IncidentService service =
+                new IncidentService(new StubIncidentRepository());
+
+        Incident added = service.add(
+                new Incident(
+                        0, "Old title", "Old location",
+                        IncidentStatus.NEW,
+                        IncidentType.EMT,
+                        IncidentPriority.LOW
+                )
+        );
+
+        // Act
+        service.updateInfo(
+                added.getId(), "Title", "Description", ""
+        );
+    }
+
+    @Test(expected = InvalidIdException.class)
+    public void update_info_with_invalid_id_throws_exception() {
+        // Arrange
+        IncidentService service =
+                new IncidentService(new StubIncidentRepository());
+
+        // Act
+        service.updateInfo(
+                0, "Title", "Description", "Location"
+        );
+    }
+
+    @Test(expected = IncidentDoesNotExistException.class)
+    public void update_info_with_nonexistent_incident_throws_exception() {
+        // Arrange
+        IncidentService service =
+                new IncidentService(new StubIncidentRepository());
+
+        // Act
+        service.updateInfo(
+                999, "Title", "Description", "Location"
+        );
+    }
+
 }

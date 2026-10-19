@@ -70,7 +70,7 @@ public class IncidentService implements Service<Incident>{
         checkIncidentExists(id);
 
         Incident existingIncident = incidentRepo.getById(id);
-        existingIncident.setStatus(status);
+        existingIncident.setStatus(status); //send to persistence to save
 
         return existingIncident;
     }
@@ -89,7 +89,7 @@ public class IncidentService implements Service<Incident>{
         Incident existingIncident = incidentRepo.getById(id);
         existingIncident.setPriority(priority);
 
-        return existingIncident;
+        return existingIncident; //send to persistence to save
 
         //Knock the view to prompt updated or show the update.
     }
@@ -112,6 +112,7 @@ public class IncidentService implements Service<Incident>{
         checkIncidentExists(id);
         if(title == null){throw new IllegalArgumentException("Title for an incident is required.");}
         if(location == null){throw new IllegalArgumentException("Location for the incident is required.");}
+        if(description==null){throw new IllegalArgumentException("Description for the incident has to be empty or filled.");}
 
 
         //finding incident
