@@ -1,4 +1,5 @@
 package com.example.emergencylink.business.services;
+import com.example.emergencylink.Exceptions.IdAlreadyExists;
 import com.example.emergencylink.Exceptions.IncidentDoesNotExistException;
 import com.example.emergencylink.Exceptions.InvalidIdException;
 import com.example.emergencylink.Exceptions.InvalidIncidentException;
@@ -9,7 +10,7 @@ import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import java.util.ArrayList;
 import java.util.List;
-public class IncidentService {
+public class IncidentService implements Service<Incident>{
     private final IncidentRepository incidentRepo;
     private final IncidentValidator incidentValidator;
     public IncidentService(IncidentRepository incidentRepo){
@@ -20,13 +21,11 @@ public class IncidentService {
     /**
      * Returns an incident based on the provided id.
      * @param id - Unique identifier for incidents
-     * @return Incident - the found incident
+     * @return Incident - the found incident or null
      */
     public Incident getById(int id){
         checkNegID(id);
-        Incident result =  incidentRepo.getById(id);
-        if(result == null){throw new IncidentDoesNotExistException(id);}
-        return result;
+        return incidentRepo.getById(id);
     }
 
     /**
@@ -38,15 +37,17 @@ public class IncidentService {
     }
 
 
-    /**
-     * Takes an incident and adds it to the list
-     * @param incident - the incident that needs to be added
-     * @return Incident - the added incident
+    /**Add Incident to persistence
+     * @param incident incident to add
+     * @return added incident if successful
+     * @throws IllegalArgumentException with invalid objects
+     * @throws InvalidIncidentException when Information about Incident is invalidated
+     * @throws IdAlreadyExists when IncidentId already exist in the system
      */
 
     public Incident add(Incident incident){
         if(incident == null) {throw new IllegalArgumentException("Incident is required");}
-        if(incident.getId()!=0){throw new IllegalArgumentException("Incident already has ID, use update");}
+        if(incident.getId()!=0){throw new IdAlreadyExists("Incident already has ID, use update");}
 
         List<String> errors = incidentValidator.validate(incident);
         if(!errors.isEmpty()) {

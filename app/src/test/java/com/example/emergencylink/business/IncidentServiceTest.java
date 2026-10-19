@@ -16,7 +16,7 @@ public class IncidentServiceTest {
     //=============================
 
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test(expected = IdAlreadyExists.class)
     public void add_with_existing_id(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
@@ -156,8 +156,8 @@ public class IncidentServiceTest {
         //check
         assertEquals(added,result);
     }
-    @Test(expected = IncidentDoesNotExistException.class)
-    public void get_item_not_found_returns_null(){
+    @Test
+    public void get_incident_not_found_returns_null(){
         Incident expected = null;
 
         //Arrange
