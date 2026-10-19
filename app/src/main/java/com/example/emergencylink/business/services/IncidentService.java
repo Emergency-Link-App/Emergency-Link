@@ -67,7 +67,10 @@ public class IncidentService implements Service<Incident>{
         checkNegID(id);
         checkIncidentExists(id);
 
-        return incidentRepo.updateStatus(id,status);
+        Incident existingIncident = incidentRepo.getById(id);
+        existingIncident.setStatus(status);
+
+        return existingIncident;
     }
 
     /**
@@ -81,7 +84,10 @@ public class IncidentService implements Service<Incident>{
         checkNegID(id);
         checkIncidentExists(id);
 
-        return incidentRepo.updatePriority(id,priority);
+        Incident existingIncident = incidentRepo.getById(id);
+        existingIncident.setPriority(priority);
+
+        return existingIncident;
 
         //Knock the view to prompt updated or show the update.
     }
@@ -105,7 +111,7 @@ public class IncidentService implements Service<Incident>{
 
     //To avoid dry
     private void checkIncidentExists(int id){
-        if(incidentRepo.getById(id)==null){throw new IncidentDoesNotExistException(id);}
+        if(getById(id)==null){throw new IncidentDoesNotExistException(id);}
     }
 
     //To avoid dry
