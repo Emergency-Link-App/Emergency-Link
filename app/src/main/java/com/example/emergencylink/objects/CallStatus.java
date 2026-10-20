@@ -6,6 +6,6 @@ package com.example.emergencylink.objects;
  * <p>Responding - out responding to call
  * <p>Unavailable - unable to take a call
  */
-public enum FirstResponderStatus {
+public enum CallStatus {
     Available, Responding, Unavailable
 }
