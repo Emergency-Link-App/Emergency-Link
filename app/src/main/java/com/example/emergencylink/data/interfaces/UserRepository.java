@@ -5,5 +5,5 @@ public interface UserRepository extends Repository<User> {
     User add(User user);
     User getById(int id);
     ArrayList<User> getAll();
-
+    User updateUser(User user);
 }
