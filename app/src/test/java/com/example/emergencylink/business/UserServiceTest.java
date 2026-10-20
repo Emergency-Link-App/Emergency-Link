@@ -268,7 +268,7 @@ public class UserServiceTest {
     }
 
     /**
-     * Test if a user that does not exist can be returned
+     * Test for invalid dispatcher status
      */
     @Test(expected = IllegalArgumentException.class)
     public void invalidDispatcherStatusTest(){
