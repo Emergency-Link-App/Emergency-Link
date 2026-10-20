@@ -5,6 +5,20 @@ public class Manager extends User{
         super(id, fName, lName, UserType.Manager);
     }
 
+    public Manager(Manager user) {
+        super(user);
+    }
+
+    /**
+     * Clone the current instance of user
+     *
+     * @return a cloned instance of the current instance
+     */
+    @Override
+    public User cloneUser() {
+        return new Manager(this);
+    }
+
     /**
      * Inheritance method that validates users
      */

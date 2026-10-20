@@ -5,6 +5,20 @@ public class Admin extends User{
         super(id, fName, lName, UserType.Admin);
     }
 
+    public Admin(Admin admin){
+        super(admin);
+    }
+
+    /**
+     * Clone the current instance of user
+     *
+     * @return a cloned instance of the current instance
+     */
+    @Override
+    public User cloneUser() {
+        return new Admin(this);
+    }
+
     /**
      * Inheritance method that validates users
      */
