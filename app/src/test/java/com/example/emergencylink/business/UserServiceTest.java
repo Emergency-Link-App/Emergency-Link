@@ -5,6 +5,7 @@ import com.example.emergencylink.Exceptions.InvalidIdException;
 import com.example.emergencylink.business.services.Service;
 import com.example.emergencylink.business.services.UserService;
 import com.example.emergencylink.objects.Civilian;
+import com.example.emergencylink.objects.Dispatcher;
 import com.example.emergencylink.objects.FirstResponder;
 import com.example.emergencylink.objects.User;
 
@@ -264,6 +265,19 @@ public class UserServiceTest {
 
         //search ID that does not exist
         assertNull(userService.getById(100));
+    }
+
+    /**
+     * Test if a user that does not exist can be returned
+     */
+    @Test(expected = IllegalArgumentException.class)
+    public void invalidDispatcherStatusTest(){
+        Service<User> userService = initService();
+
+        Dispatcher user1 = new Dispatcher(1000, "Sam", "Picker");
+        user1.setStatus(null);
+
+        userService.add(user1);
     }
 
     /**Helper method that instantiates a UserService class
