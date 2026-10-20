@@ -2,7 +2,7 @@ package com.example.emergencylink.business;
 
 import static org.junit.Assert.assertEquals;
 import com.example.emergencylink.Exceptions.*;
-import com.example.emergencylink.data.fake.StubIncidentRepository;
+import com.example.emergencylink.persistence.fake.StubIncidentRepository;
 import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;

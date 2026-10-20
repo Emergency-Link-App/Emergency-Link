@@ -1,4 +1,4 @@
-package com.example.emergencylink.data.fake;
+package com.example.emergencylink.persistence.fake;
 import com.example.emergencylink.data.interfaces.UserRepository;
 import com.example.emergencylink.objects.User;
 import java.util.ArrayList;
