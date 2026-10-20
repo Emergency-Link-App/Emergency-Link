@@ -13,7 +13,7 @@ import java.util.ArrayList;
  */
 public class UserService implements Service<User> {
 
-    private final UserRepository repo = new UserStubRepository();      //user persistence
+    private final UserRepository repo = UserStubRepository.InitRepo();      //user persistence
 
     /**
      * fetch an object with a given id from persistence
