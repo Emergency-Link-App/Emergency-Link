@@ -52,29 +52,19 @@ public class StubIncidentRepository implements IncidentRepository {
 
 
     /**
-     * Updates the status of the existing Incident
-     * @param id unique identifier of incidents
-     * @param status The new status that needs to be updated to
-     * @return existingIncident to check if update was done properly
+     * Replaces the updated incident with the outdated incident
+     * @param incident the incident with the updated attributes
+     * @return incident the updated correct incident
      */
     @Override
-    public Incident updateStatus(int id, IncidentStatus status) {
-        Incident existingIncident = getById(id);
-        existingIncident.setStatus(status);
-        return existingIncident;
-    }
-
-    /**
-     * Updates the priority of the existing Incident
-     * @param id unique identifier of incidents
-     * @param priority the new priority needed to update
-     * @return existingIncident to check if the update for priority was done properly
-     */
-    @Override
-    public Incident updatePriority(int id, IncidentPriority priority) {
-        Incident existingIncident = getById(id);
-        existingIncident.setPriority(priority);
-        return existingIncident;
+    public Incident update(Incident incident) {
+        for (int i = 0; i < incidents.size(); i++) {
+            if (incidents.get(i).getId() == incident.getId()) {
+                incidents.set(i, incident);
+                return incident;
+            }
+        }
+        return null;
     }
 
     /**
