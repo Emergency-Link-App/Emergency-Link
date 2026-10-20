@@ -61,19 +61,7 @@ public class UserStubRepository implements UserRepository {
      */
     @Override
     public void deleteById(int id) {
-
-        //loop through all the users
-        for(int i = 0; i < this.users.size(); i++){
-
-            User user = this.users.get(i);
-
-            //if there is a match delete the user and stop the loop
-            if(user.getId() == id){
-                this.users.remove(i);
-                break;
-            }
-        }
-
+        this.users.removeIf(user -> user.getId() == id);
     }
 
 }
