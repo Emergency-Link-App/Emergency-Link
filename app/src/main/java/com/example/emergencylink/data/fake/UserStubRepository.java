@@ -25,7 +25,7 @@ public class UserStubRepository implements UserRepository {
     public User getById(int id) {
         for(User user : this.users){
             if(user.getId()==id){
-                return user;
+                return user.cloneUser();
             }
         }
         return null;
