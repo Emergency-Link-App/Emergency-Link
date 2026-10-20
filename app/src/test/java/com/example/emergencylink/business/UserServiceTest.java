@@ -2,11 +2,14 @@ package com.example.emergencylink.business;
 
 import com.example.emergencylink.Exceptions.IdAlreadyExists;
 import com.example.emergencylink.Exceptions.InvalidIdException;
+import com.example.emergencylink.Exceptions.UserTypeMismatchException;
 import com.example.emergencylink.business.services.Service;
 import com.example.emergencylink.business.services.UserService;
+import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.Civilian;
 import com.example.emergencylink.objects.Dispatcher;
 import com.example.emergencylink.objects.FirstResponder;
+import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.User;
 
 import org.junit.Test;
@@ -336,6 +339,84 @@ public class UserServiceTest {
         //update persistence
         ((UserService) userService).update(user);
     }
+
+    //=========================================================//
+    //============Availability update tests================//
+    //=========================================================//
+
+
+    /**
+     * Test for successful update of first responder availability
+     */
+    @Test
+    public void goodUpdateAvailabilityTest(){
+        Service<User> userService = initService();
+
+        FirstResponder responder = new FirstResponder(
+                1, "test", "test", IncidentType.EMT
+        );
+
+        userService.add(responder);
+
+        //change availability
+        CallStatus expected = CallStatus.Available;
+
+        //update persistence
+        ((UserService) userService).updateFirstResponderAvailability(responder, expected);
+
+        //check updated availability
+        FirstResponder result = (FirstResponder) userService.getById(1);
+
+        assertEquals(expected, result.getStatus());
+    }
+
+    /**
+     * Test for update of availability for user that does not exist
+     */
+    @Test(expected = InvalidIdException.class)
+    public void invalidUpdateAvailabilityTest(){
+        Service<User> userService = initService();
+
+        FirstResponder responder = new FirstResponder(
+                1, "test", "test", IncidentType.EMT
+        );
+
+        //update availability for user not in persistence
+        ((UserService) userService).updateFirstResponderAvailability(
+                responder, CallStatus.Available
+        );
+    }
+
+    /**
+     * Test for updating availability with a null user
+     */
+    @Test(expected = IllegalArgumentException.class)
+    public void nullUpdateAvailabilityTest(){
+        Service<User> userService = initService();
+
+        //update availability for null user
+        ((UserService) userService).updateFirstResponderAvailability(
+                null, CallStatus.Available
+        );
+    }
+
+    /**
+     * Test for updating availability of a civilian
+     */
+    @Test(expected = UserTypeMismatchException.class)
+    public void civilianUpdateAvailabilityTest(){
+        Service<User> userService = initService();
+
+        User civilian = new Civilian(1, "test", "test");
+
+        userService.add(civilian);
+
+        //attempt to update civilian availability
+        ((UserService) userService).updateFirstResponderAvailability(
+                civilian, CallStatus.Available
+        );
+    }
+
 
     /**Helper method that instantiates a UserService class
      * @return instance of UserServices
