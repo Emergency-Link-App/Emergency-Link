@@ -12,6 +12,7 @@ public class IncidentValidator {
         if(incident.getType() == null) errors.add("Type is Required");
         if(incident.getPriority() == null) errors.add("Priority Level is Required");
         if(incident.getStatus() == null) errors.add("Status is Required.");
+        if(incident.getDescription() == null) errors.add("Description cannot be null.");
 
         return errors;
     }

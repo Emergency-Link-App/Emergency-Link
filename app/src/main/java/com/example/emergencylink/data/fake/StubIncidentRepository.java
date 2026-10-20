@@ -50,6 +50,12 @@ public class StubIncidentRepository implements IncidentRepository {
         incidents.removeIf(incident-> incident.getId() == id);
     }
 
+
+    /**
+     * Replaces the updated incident with the outdated incident
+     * @param incident the incident with the updated attributes
+     * @return incident the updated correct incident
+     */
     @Override
     public Incident update(Incident incident) {
         for (int i = 0; i < incidents.size(); i++) {

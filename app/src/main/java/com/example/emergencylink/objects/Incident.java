@@ -13,9 +13,10 @@ public class Incident {
     //Constructors
 
     //Required Fields Constructor,  generally this should be the mainly required fields
-    public Incident(int id, String title, String location, IncidentStatus status, IncidentType type, IncidentPriority priority){
+    public Incident(int id, String title,String description, String location, IncidentStatus status, IncidentType type, IncidentPriority priority){
         this.id = id;
         this.title = title;
+        this.description = description; //can be empty
         this.location = location;
         this.type = type;
         this.status = status;

@@ -73,6 +73,12 @@ public class IncidentService implements Service<Incident>{
         //Knock the view to prompt deleted. Or show the list of incidents.
     }
 
+    /**
+     * Validates the updated incident for updating the current incident
+     * @param incident the updated incident
+     * @return incident the correct updated one
+     */
+
     public Incident update(Incident incident) {
         if (incident == null) {
             throw new IllegalArgumentException("Incident is required.");
@@ -86,10 +92,7 @@ public class IncidentService implements Service<Incident>{
             throw new InvalidIncidentException(errors);
         }
 
-        // Save the current state before updating
-        Incident existingIncident = incidentRepo.getById(incident.getId());
-        history.computeIfAbsent(incident.getId(), id -> new Stack<>())
-                .push(new IncidentMemento(existingIncident));
+        saveCurrentSnapshot(incident.getId());
 
         return incidentRepo.update(incident);
     }
@@ -124,5 +127,16 @@ public class IncidentService implements Service<Incident>{
     //To avoid dry
     private void checkNegID(int id){
         if(id<1){throw new InvalidIdException();}
+    }
+
+    /**
+     * Saves the current incident snapshot for restore
+     * @param currentId the id for the incident that needs to be updated
+     */
+    private void saveCurrentSnapshot(int currentId){
+        // Save the current state before updating
+        Incident existingIncident = incidentRepo.getById(currentId);
+        history.computeIfAbsent(currentId, id -> new Stack<>())
+                .push(new IncidentMemento(existingIncident));
     }
 }
