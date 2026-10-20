@@ -69,16 +69,4 @@ public class Incident {
     //=============================================================
 
     public void setId(int id){this.id = id;}
-    public void setStatus(IncidentStatus status) {
-        this.status = status;
-    }
-    public void setPriority(IncidentPriority priority) {
-        this.priority = priority;
-    }
-
-    public void setInfo(String title, String description, String location) {
-        this.title = title;
-        this.description = description;
-        this.location = location;
-    }
 }

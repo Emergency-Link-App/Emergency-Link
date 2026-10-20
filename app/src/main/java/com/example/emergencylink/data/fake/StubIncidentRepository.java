@@ -51,18 +51,14 @@ public class StubIncidentRepository implements IncidentRepository {
     }
 
     @Override
-    public Incident updatePriority(int id, IncidentPriority priority){
-        Incident existingIncident = getById(id);
-        existingIncident.setPriority(priority);
-
-        return existingIncident;
-    }
-
-    public Incident updateStatus(int id, IncidentStatus status){
-        Incident existingIncident = getById(id);
-        existingIncident.setStatus(status);
-
-        return existingIncident;
+    public Incident update(Incident incident) {
+        for (int i = 0; i < incidents.size(); i++) {
+            if (incidents.get(i).getId() == incident.getId()) {
+                incidents.set(i, incident);
+                return incident;
+            }
+        }
+        return null;
     }
 
     /**

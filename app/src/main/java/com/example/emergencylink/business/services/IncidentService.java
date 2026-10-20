@@ -6,15 +6,18 @@ import com.example.emergencylink.Exceptions.InvalidIncidentException;
 import com.example.emergencylink.business.validators.IncidentValidator;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.data.interfaces.IncidentRepository;
-import com.example.emergencylink.objects.IncidentPriority;
-import com.example.emergencylink.objects.IncidentStatus;
-import com.example.emergencylink.objects.IncidentType;
+import com.example.emergencylink.objects.IncidentMemento;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Stack;
+
 public class IncidentService implements Service<Incident>{
     private final IncidentRepository incidentRepo;
     private final IncidentValidator incidentValidator;
+    private final Map<Integer, Stack<IncidentMemento>> history = new HashMap<>();
     public IncidentService(IncidentRepository incidentRepo){
         this.incidentRepo = incidentRepo;
         this.incidentValidator = new IncidentValidator();
@@ -59,67 +62,54 @@ public class IncidentService implements Service<Incident>{
     }
 
     /**
-     * Updates the Incident, if exists, by the new given status
-     * @param id for the current incident
-     * @param status the new status
-     */
-    public Incident updateStatus(int id, IncidentStatus status){
-        //input check //fixed
-        if(status == null){throw new IllegalArgumentException("Incident Status is required.");}
-        checkNegID(id);
-        checkIncidentExists(id);
-        return incidentRepo.updateStatus(id,status);
-    }
-
-    /**
-     * Updates the Incident, if exists, by the new given priority
-     * @param id for the current incident
-     * @param priority the new priority
-     */
-    public Incident updatePriority(int id, IncidentPriority priority){
-        //input check
-        if(priority == null){throw new IllegalArgumentException("Incident Priority level is required.");}
-        checkNegID(id);
-        checkIncidentExists(id);
-        return incidentRepo.updatePriority(id,priority);
-
-        //Knock the view to prompt updated or show the update.
-    }
-
-
-    /**
      * Deletes an existing incident with the id given.
      * @param id - Unique identifier for incidents
      */
     public void delete(int id){
         checkNegID(id);
-        checkIncidentExists(id);
+        checkIncidentDoesNotExist(id);
         incidentRepo.deleteById(id);
 
         //Knock the view to prompt deleted. Or show the list of incidents.
     }
 
-    public Incident updateInfo(int id, String title, String description, String location) {
-        checkNegID(id);
-        checkIncidentExists(id);
-        if(title == null){throw new IllegalArgumentException("Title for an incident is required.");}
-        if(location == null){throw new IllegalArgumentException("Location for the incident is required.");}
-        if(description==null){throw new IllegalArgumentException("Description for the incident has to be empty or filled.");}
+    public Incident update(Incident incident) {
+        if (incident == null) {
+            throw new IllegalArgumentException("Incident is required.");
+        }
 
+        checkNegID(incident.getId());
+        checkIncidentDoesNotExist(incident.getId());
 
-        //finding incident
-        Incident existingIncident = incidentRepo.getById(id);
-
-        //validating incident
-        List<String> errors = incidentValidator.validate(new Incident(0, title, location, IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW));
-        if(!errors.isEmpty()) {
+        List<String> errors = incidentValidator.validate(incident);
+        if (!errors.isEmpty()) {
             throw new InvalidIncidentException(errors);
         }
 
-        // After validation:
-        existingIncident.setInfo(title, description, location);
-        //Send back to persistence to save
-        return existingIncident;
+        // Save the current state before updating
+        Incident existingIncident = incidentRepo.getById(incident.getId());
+        history.computeIfAbsent(incident.getId(), id -> new Stack<>())
+                .push(new IncidentMemento(existingIncident));
+
+        return incidentRepo.update(incident);
+    }
+
+    public Incident undoUpdate(int id) {
+        checkNegID(id);
+        checkIncidentDoesNotExist(id);
+
+        Stack<IncidentMemento> incidentHistory = history.get(id);
+
+        if (incidentHistory == null || incidentHistory.isEmpty()) {
+            throw new IllegalStateException(
+                    "No previous update to undo for incident " + id
+            );
+        }
+
+        IncidentMemento memento = incidentHistory.pop();
+        Incident restoredIncident = memento.restore();
+
+        return incidentRepo.update(restoredIncident);
     }
 
     //===============================================
@@ -127,7 +117,7 @@ public class IncidentService implements Service<Incident>{
     //===============================================
 
     //To avoid dry
-    private void checkIncidentExists(int id){
+    private void checkIncidentDoesNotExist(int id){
         if(incidentRepo.getById(id)==null){throw new IncidentDoesNotExistException(id);}
     }
 
