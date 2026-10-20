@@ -124,7 +124,7 @@ public class IncidentService implements Service<Incident>{
         Incident existingIncident = incidentRepo.getById(id);
 
         //validating incident
-        List<String> errors = incidentValidator.validate(new Incident(0, title, location, IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW));
+        List<String> errors = incidentValidator.validate(new Incident(0, title,description,location, IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW));
         if(!errors.isEmpty()) {
             throw new InvalidIncidentException(errors);
         }
@@ -136,11 +136,29 @@ public class IncidentService implements Service<Incident>{
     }
 
     /**
+     * Updates and validates the Incident, if exists
+     * @param newIncident for the new incident
+     * @return Incident - the updated incident
+     */
+    public Incident updateIncident(Incident newIncident){
+
+        if(newIncident == null){throw new IllegalArgumentException("Incident is required");}
+
+        incidentValidator.validate(newIncident);
+
+        //check if Incident exists
+        checkIncidentExists(newIncident.getId());
+
+
+        return incidentRepo.updateIncident(newIncident);
+    }
+    /**
      * Assigns a First Responder to an incident
      * @param incidentId - for the current incident
      * @param user - the first responder that is going to be assigned this
+     * @return Incident - the updated incident
      */
-    public void assignFirstResponder(int incidentId, User user) {
+    public Incident assignFirstResponder(int incidentId, User user) {
         checkNegIncidentID(incidentId);
         checkIncidentExists(incidentId);
         checkReqUser(user);
@@ -154,11 +172,13 @@ public class IncidentService implements Service<Incident>{
         validateFirstResponderAvailability(firstResponder);
 
         //Assigning first responder to incident and changing status
-        existingIncident.addAssignedResponder(firstResponder);
+        existingIncident.addAssignedResponder(firstResponder.getId());
         existingIncident.setStatus(IncidentStatus.IN_PROGRESS);
 
-        //Assigning incident to first responder and changing status
-        firstResponder.setStatus(FirstResponderStatus.Responding);
+        incidentRepo.updateIncident(existingIncident);
+
+        //send back to presentation
+        return existingIncident;
     }
 
     //===============================================

@@ -50,6 +50,20 @@ public class StubIncidentRepository implements IncidentRepository {
         incidents.removeIf(incident-> incident.getId() == id);
     }
 
+    @Override
+    public Incident updateIncident(Incident newIncident) {
+        //find incident
+        for(int index = 0; index < this.incidents.size(); index++){
+            if(this.incidents.get(index).getId() == newIncident.getId()){
+                //TODO: Can compare and log changes here before updating, but for later :)
+                this.incidents.set(index, newIncident);
+                return this.incidents.get(index);
+            }
+        }
+
+        return null;
+    }
+
     /**
      * Creates a deep copy of the arrayList.
      * @return
