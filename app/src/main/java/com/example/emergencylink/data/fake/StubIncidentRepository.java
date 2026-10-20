@@ -30,7 +30,7 @@ public class StubIncidentRepository implements IncidentRepository {
    public Incident getById(int id) {
         for(Incident incident : incidents){
             if(incident.getId()==id) {
-                return incident;
+                return new Incident(incident);
             }
         }
         return null;
