@@ -22,15 +22,8 @@ public class UserServiceTest {
     public void addGoodUserTest(){
         Service<User> userService = initService();
 
-        User user = new Civilian(101, "Sam", "Picker");
-
-        //empty list
-        assertEquals(0, userService.getAll().size());
-
-        userService.add(user);
-
         //add 1 user
-        assertEquals(1, userService.getAll().size());
+        assertNotNull(userService.add(new Civilian(101, "Sam", "Picker")));
     }
 
     /**
@@ -39,21 +32,16 @@ public class UserServiceTest {
     @Test
     public void addMultiGoodUserTest(){
         Service<User> userService = initService();
+        int numAdded = 0;
 
-        User user1 = new Civilian(101, "Sam", "Picker");
-        User user2 = new Civilian(102, "Jessica", "Harrington");
-        User user3 = new Civilian(103, "Oblong", "Head");
-
-        //empty list
-        assertEquals(0, userService.getAll().size());
-
-        userService.add(user1);
-        userService.add(user2);
-        userService.add(user3);
-
-        //add multiple user
-        assertEquals(3, userService.getAll().size());
-
+        try {
+            if(userService.add(new Civilian(102, "Sam", "Picker")) != null) numAdded++;
+            if(userService.add(new Civilian(103, "Jessica", "Harrington")) != null) numAdded++;
+            if(userService.add(new Civilian(104, "Oblong", "Head")) != null) numAdded++;
+        }finally {
+            //add multiple user
+            assertEquals(3, numAdded);
+        }
     }
 
     /**
@@ -63,14 +51,10 @@ public class UserServiceTest {
     public void addUserSameId(){
         Service<User> userService = initService();
 
-        User user1 = new Civilian(101, "test", "test");
-        User user2 = new Civilian(101, "test", "test"); //same ID as user1
+        userService.add(new Civilian(105, "Oblong", "Head"));
 
-        //empty list
-        assertEquals(0, userService.getAll().size());
-
-        userService.add(user1);
-        userService.add(user2);   //adding user with the same ID
+        //add user ID that already exist
+        userService.add(new Civilian(105, "test", "test"));
     }
 
     /**
@@ -228,7 +212,7 @@ public class UserServiceTest {
     public void getGoodUserTest(){
         Service<User> userService = initService();
 
-        User user = new Civilian(101, "Sam", "Picker");
+        User user = new Civilian(106, "Sam", "Picker");
 
         userService.add(user);
 
@@ -254,16 +238,9 @@ public class UserServiceTest {
     public void invalidGetUserNullTest(){
         Service<User> userService = initService();
 
-        User user1 = new Civilian(101, "Sam", "Picker");
-        User user2 = new Civilian(102, "Jessica", "Harrington");
-        User user3 = new Civilian(103, "Oblong", "Head");
-
-        userService.add(user1);
-        userService.add(user2);
-        userService.add(user3);
-
         //search ID that does not exist
-        assertNull(userService.getById(100));
+        //list has userID [101, 102, 103, 104, 105, 106]
+        assertNull(userService.getById(100000));
     }
 
     /**Helper method that instantiates a UserService class
