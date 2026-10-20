@@ -3,13 +3,10 @@ import com.example.emergencylink.Exceptions.IncidentDoesNotExistException;
 import com.example.emergencylink.Exceptions.InvalidIdException;
 import com.example.emergencylink.Exceptions.InvalidIncidentException;
 import com.example.emergencylink.business.validators.IncidentValidator;
-import com.example.emergencylink.Exceptions.InvalidIncidentPriority;
-import com.example.emergencylink.Exceptions.InvalidIncidentStatus;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.data.interfaces.IncidentRepository;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
-
 import java.util.ArrayList;
 import java.util.List;
 public class IncidentService {
@@ -63,13 +60,13 @@ public class IncidentService {
      * @param id for the current incident
      * @param status the new status
      */
-    public void updateStatus(int id, IncidentStatus status){
-        //input check
-        if(status == null){throw new InvalidIncidentStatus();}
+    public Incident updateStatus(int id, IncidentStatus status){
+        //input check //fixed
+        if(status == null){throw new IllegalArgumentException("Incident Status is required.");}
         checkNegID(id);
         checkIncidentExists(id);
 
-        incidentRepo.updateStatus(id,status);
+        return incidentRepo.updateStatus(id,status);
     }
 
     /**
@@ -77,13 +74,15 @@ public class IncidentService {
      * @param id for the current incident
      * @param priority the new priority
      */
-    public void updatePriority(int id, IncidentPriority priority){
+    public Incident updatePriority(int id, IncidentPriority priority){
         //input check
-        if(priority == null){throw new InvalidIncidentPriority();}
+        if(priority == null){throw new IllegalArgumentException("Incident Priority level is required.");}
         checkNegID(id);
         checkIncidentExists(id);
 
-        incidentRepo.updatePriority(id,priority);
+        return incidentRepo.updatePriority(id,priority);
+
+        //Knock the view to prompt updated or show the update.
     }
 
 
@@ -95,6 +94,8 @@ public class IncidentService {
         checkNegID(id);
         checkIncidentExists(id);
         incidentRepo.deleteById(id);
+
+        //Knock the view to prompt deleted. Or show the list of incidents.
     }
 
     //===============================================

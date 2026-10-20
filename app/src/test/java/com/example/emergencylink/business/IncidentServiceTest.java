@@ -227,26 +227,18 @@ public class IncidentServiceTest {
                 new IncidentService(new StubIncidentRepository());
 
         Incident added = service.add(
-                new Incident(
-                        0, "Test", "Test",
-                        IncidentStatus.NEW,
-                        IncidentType.EMT, IncidentPriority.LOW
-                )
+                new Incident(0, "Test", "Test", IncidentStatus.NEW,
+                        IncidentType.EMT, IncidentPriority.LOW)
         );
 
         // Act
-        service.updateStatus(
-                added.getId(),
-                IncidentStatus.IN_PROGRESS
-        );
+        Incident result = service.updateStatus(added.getId(), IncidentStatus.IN_PROGRESS);
 
         // Assert
-        Incident result = service.getById(added.getId());
-
         assertEquals(IncidentStatus.IN_PROGRESS, result.getStatus());
     }
 
-    @Test(expected = InvalidIncidentStatus.class)
+    @Test(expected = IllegalArgumentException.class)
     public void update_null_status_throws_exception() {
         // Arrange
         IncidentService service =
@@ -302,11 +294,9 @@ public class IncidentServiceTest {
         );
 
         // Act
-        service.updatePriority(added.getId(), IncidentPriority.HIGH);
+        Incident result = service.updatePriority(added.getId(), IncidentPriority.HIGH);
 
         // Assert
-        Incident result = service.getById(added.getId());
-
         assertEquals(IncidentPriority.HIGH, result.getPriority());
     }
 
@@ -324,15 +314,13 @@ public class IncidentServiceTest {
         );
 
         // Act
-        service.updatePriority(added.getId(), IncidentPriority.HIGH);
+        Incident result = service.updatePriority(added.getId(), IncidentPriority.HIGH);
 
         // Assert
-        Incident result = service.getById(added.getId());
-
         assertEquals(IncidentPriority.HIGH, result.getPriority());
     }
 
-    @Test(expected = InvalidIncidentPriority.class)
+    @Test(expected = IllegalArgumentException.class)
     public void update_null_priority_throws_exception() {
         // Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
