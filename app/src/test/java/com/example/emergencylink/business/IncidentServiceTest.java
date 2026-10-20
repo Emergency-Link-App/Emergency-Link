@@ -16,8 +16,8 @@ public class IncidentServiceTest {
     //=============================
 
 
-    @Test(expected = IdAlreadyExists.class)
-    public void add_with_existing_id(){
+    @Test(expected = IllegalArgumentException.class)
+    public void addWithExistingId(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
@@ -26,7 +26,7 @@ public class IncidentServiceTest {
     }
 
     @Test(expected = InvalidIncidentException.class)
-    public void add_with_null_type(){
+    public void addWithNullType(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
@@ -35,7 +35,7 @@ public class IncidentServiceTest {
     }
 
     @Test(expected = InvalidIncidentException.class)
-    public void add_with_null_title(){
+    public void addWithNullTitle(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
@@ -44,7 +44,7 @@ public class IncidentServiceTest {
     }
 
     @Test(expected = InvalidIncidentException.class)
-    public void add_with_null_location(){
+    public void addWithNullLocation(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
@@ -53,7 +53,7 @@ public class IncidentServiceTest {
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void add_with_null_incident(){
+    public void addWithNullIncident(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
@@ -62,7 +62,7 @@ public class IncidentServiceTest {
     }
 
     @Test(expected = InvalidIncidentException.class)
-    public void add_with_empty_title(){
+    public void addWithEmptyTitle(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
@@ -71,7 +71,7 @@ public class IncidentServiceTest {
     }
 
     @Test(expected = InvalidIncidentException.class)
-    public void add_with_empty_location(){
+    public void addWithEmptyLocation(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
@@ -80,7 +80,7 @@ public class IncidentServiceTest {
     }
 
     @Test
-    public void add_with_priority_successfully() {
+    public void addWithPrioritySuccessfully() {
         // Arrange
         IncidentService service =
                 new IncidentService(new StubIncidentRepository());
@@ -102,7 +102,7 @@ public class IncidentServiceTest {
     }
 
     @Test
-    public void copy_constructor_preserves_priority() {
+    public void copyConstructorPreservesPriority() {
         // Arrange
         Incident original = new Incident(
                 0,
@@ -121,7 +121,7 @@ public class IncidentServiceTest {
     }
 
     @Test(expected = InvalidIncidentException.class)
-    public void add_with_null_priority() {
+    public void addWithNullPriority() {
         // Arrange
         IncidentService service =
                 new IncidentService(new StubIncidentRepository());
@@ -146,7 +146,7 @@ public class IncidentServiceTest {
 
     @Test(expected = InvalidIdException.class)
     //Fixed this since you are hoping for an exception by ID. Setting type null would throw that exception.
-    public void get_invalid_id_throws_exception(){
+    public void getInvalidIdThrowsException(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
@@ -157,7 +157,7 @@ public class IncidentServiceTest {
         assertEquals(added,result);
     }
     @Test
-    public void get_incident_not_found_returns_null(){
+    public void getIncidentNotFoundReturnsNull(){
         Incident expected = null;
 
         //Arrange
@@ -170,7 +170,7 @@ public class IncidentServiceTest {
     }
 
     @Test
-    public void get_all(){
+    public void getAll(){
         int expected = 2;
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
@@ -199,7 +199,7 @@ public class IncidentServiceTest {
 
 
     @Test(expected = IncidentDoesNotExistException.class)
-    public void delete_invalid_id_throws_exception(){
+    public void deleteInvalidIdThrowsException(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
@@ -207,7 +207,7 @@ public class IncidentServiceTest {
     }
 
     @Test
-    public void delete_no_exception_thrown(){
+    public void deleteNoExceptionThrown(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
@@ -221,7 +221,7 @@ public class IncidentServiceTest {
     //=================================
 
     @Test
-    public void update_status_successfully() {
+    public void updateStatusSuccessfully() {
         // Arrange
         IncidentService service =
                 new IncidentService(new StubIncidentRepository());
@@ -239,7 +239,7 @@ public class IncidentServiceTest {
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void update_null_status_throws_exception() {
+    public void updateNullStatusThrowsException() {
         // Arrange
         IncidentService service =
                 new IncidentService(new StubIncidentRepository());
@@ -257,7 +257,7 @@ public class IncidentServiceTest {
     }
 
     @Test(expected = InvalidIdException.class)
-    public void update_invalid_id_throws_exception() {
+    public void updateInvalidIdThrowsException() {
         // Arrange
         IncidentService service =
                 new IncidentService(new StubIncidentRepository());
@@ -267,7 +267,7 @@ public class IncidentServiceTest {
     }
 
     @Test(expected = IncidentDoesNotExistException.class)
-    public void update_nonexistent_incident_throws_exception() {
+    public void updateNonexistentIncidentThrowsException() {
         // Arrange
         IncidentService service =
                 new IncidentService(new StubIncidentRepository());
@@ -281,7 +281,7 @@ public class IncidentServiceTest {
     //=================================
 
     @Test
-    public void update_priority_successfully() {
+    public void updatePrioritySuccessfully() {
         // Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
 
@@ -301,7 +301,7 @@ public class IncidentServiceTest {
     }
 
     @Test
-    public void update_priority_which_is_already_high() {
+    public void updatePriorityWhichIsAlreadyHigh() {
         // Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
 
@@ -321,7 +321,7 @@ public class IncidentServiceTest {
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void update_null_priority_throws_exception() {
+    public void updateNullPriorityThrowsException() {
         // Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
 
@@ -338,7 +338,7 @@ public class IncidentServiceTest {
     }
 
     @Test(expected = InvalidIdException.class)
-    public void update_priority_invalid_id_throws_exception() {
+    public void updatePriorityInvalidIdThrowsException() {
         // Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
 
@@ -347,7 +347,7 @@ public class IncidentServiceTest {
     }
 
     @Test(expected = IncidentDoesNotExistException.class)
-    public void update_priority_nonexistent_incident_throws_exception() {
+    public void updatePriorityNonExistentIncidentThrowsException() {
         // Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
 

@@ -25,7 +25,7 @@ public interface Service<T> {
      * @param obj object to add
      * @return added object if successful
      * @throws IllegalArgumentException with invalid objects
-     * @throws IdAlreadyExists when I'd already exist in the system
+     * @throws IdAlreadyExists when id already exist in the system
      */
     public T add(T obj);
 }

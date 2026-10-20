@@ -47,7 +47,7 @@ public class IncidentService implements Service<Incident>{
 
     public Incident add(Incident incident){
         if(incident == null) {throw new IllegalArgumentException("Incident is required");}
-        if(incident.getId()!=0){throw new IdAlreadyExists("Incident already has ID, use update");}
+        if(incident.getId()!=0){throw new IllegalArgumentException("Incident already has been assigned an id, use update");}
 
         List<String> errors = incidentValidator.validate(incident);
         if(!errors.isEmpty()) {
@@ -67,10 +67,7 @@ public class IncidentService implements Service<Incident>{
         checkNegID(id);
         checkIncidentExists(id);
 
-        Incident existingIncident = incidentRepo.getById(id);
-        existingIncident.setStatus(status);
-
-        return existingIncident;
+        return incidentRepo.updateStatus(id,status);
     }
 
     /**
@@ -83,11 +80,7 @@ public class IncidentService implements Service<Incident>{
         if(priority == null){throw new IllegalArgumentException("Incident Priority level is required.");}
         checkNegID(id);
         checkIncidentExists(id);
-
-        Incident existingIncident = incidentRepo.getById(id);
-        existingIncident.setPriority(priority);
-
-        return existingIncident;
+        return incidentRepo.updatePriority(id,priority);
 
         //Knock the view to prompt updated or show the update.
     }
@@ -111,7 +104,7 @@ public class IncidentService implements Service<Incident>{
 
     //To avoid dry
     private void checkIncidentExists(int id){
-        if(getById(id)==null){throw new IncidentDoesNotExistException(id);}
+        if(incidentRepo.getById(id)==null){throw new IncidentDoesNotExistException(id);}
     }
 
     //To avoid dry

@@ -50,6 +50,21 @@ public class StubIncidentRepository implements IncidentRepository {
         incidents.removeIf(incident-> incident.getId() == id);
     }
 
+    @Override
+    public Incident updatePriority(int id, IncidentPriority priority){
+        Incident existingIncident = getById(id);
+        existingIncident.setPriority(priority);
+
+        return existingIncident;
+    }
+
+    public Incident updateStatus(int id, IncidentStatus status){
+        Incident existingIncident = getById(id);
+        existingIncident.setStatus(status);
+
+        return existingIncident;
+    }
+
     /**
      * Creates a deep copy of the arrayList.
      * @return
