@@ -122,11 +122,13 @@ public class IncidentService{
      * Assigns a First Responder to an incident
      * @param incidentId - for the current incident
      * @param user - the first responder that is going to be assigned this
+     * @return Incident - the updated incident
      */
-    public void assignFirstResponder(int incidentId, User user) {
+    public Incident assignFirstResponder(int incidentId, User user) {
         checkNegID(incidentId);
         checkIncidentDoesNotExist(incidentId);
         if(user == null){throw new IllegalArgumentException("The user is required");}
+
         user.validateUser();
         validateUserTypeFirstResponder(user);
 
@@ -137,11 +139,13 @@ public class IncidentService{
         validateFirstResponderAvailability(firstResponder);
 
         //Assigning first responder to incident and changing status
-        existingIncident.addAssignedResponder(firstResponder);
+        existingIncident.addAssignedResponder(firstResponder.getId());
         existingIncident.setStatus(IncidentStatus.IN_PROGRESS);
 
-        //Assigning incident to first responder and changing status
-        firstResponder.setStatus(CallStatus.Responding);
+        incidentRepo.updateIncident(existingIncident);
+
+        //send back to presentation
+        return existingIncident;
     }
 
     //===============================================

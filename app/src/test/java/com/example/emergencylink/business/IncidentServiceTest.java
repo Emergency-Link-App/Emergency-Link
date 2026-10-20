@@ -464,6 +464,7 @@ public class IncidentServiceTest {
         //Act
         service.undoUpdate(100);
     }
+
     // ==============================================
     // Tests for First Responder Assignment
     // ==============================================
@@ -476,7 +477,7 @@ public class IncidentServiceTest {
         IncidentService service = new IncidentService(repo);
 
         Incident incident = new Incident(
-                1, "test","test", "test",
+                1, "test", "test","Test",
                 IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.HIGH
         );
         repo.add(incident);
@@ -493,7 +494,7 @@ public class IncidentServiceTest {
         assertEquals(IncidentStatus.IN_PROGRESS, incident.getStatus());
         assertEquals(CallStatus.Responding, responder.getStatus());
         assertEquals(1, incident.getAssignedResponders().size());
-        assertEquals(responder, incident.getAssignedResponders().get(0));
+        assertEquals((Integer)responder.getId(), incident.getAssignedResponders().get(0));
     }
 
     @Test(expected = InvalidIdException.class)
@@ -531,7 +532,7 @@ public class IncidentServiceTest {
         IncidentService service = new IncidentService(repo);
 
         Incident incident = new Incident(
-                1, "test","test", "test",
+                1, "test", "test","Test",
                 IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.HIGH
         );
         repo.add(incident);
@@ -568,7 +569,7 @@ public class IncidentServiceTest {
         IncidentService service = new IncidentService(repo);
 
         Incident incident = new Incident(
-                1, "test","test", "test",
+                1, "test", "test","Test",
                 IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.HIGH
         );
         repo.add(incident);
@@ -589,7 +590,7 @@ public class IncidentServiceTest {
         IncidentService service = new IncidentService(repo);
 
         Incident incident = new Incident(
-                1, "test","test", "test",
+                1, "test", "test","Test",
                 IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.HIGH
         );
         repo.add(incident);
@@ -611,10 +612,8 @@ public class IncidentServiceTest {
         // Check
         assertEquals(IncidentStatus.IN_PROGRESS, incident.getStatus());
         assertEquals(2, incident.getAssignedResponders().size());
-        assertEquals(responder1, incident.getAssignedResponders().get(0));
-        assertEquals(responder2, incident.getAssignedResponders().get(1));
-        assertEquals(CallStatus.Responding, responder1.getStatus());
-        assertEquals(CallStatus.Responding, responder2.getStatus());
+        assertEquals((Integer)responder1.getId(), incident.getAssignedResponders().get(0));
+        assertEquals((Integer)responder2.getId(), incident.getAssignedResponders().get(1));
     }
 
     @Test
@@ -624,7 +623,7 @@ public class IncidentServiceTest {
         IncidentService service = new IncidentService(repo);
 
         Incident incident = new Incident(
-                1, "test","test", "test",
+                1, "test", "test","Test",
                 IncidentStatus.IN_PROGRESS, IncidentType.EMT, IncidentPriority.HIGH
         );
         repo.add(incident);
@@ -640,7 +639,6 @@ public class IncidentServiceTest {
         // Check
         assertEquals(IncidentStatus.IN_PROGRESS, incident.getStatus());
         assertEquals(1, incident.getAssignedResponders().size());
-        assertEquals(responder, incident.getAssignedResponders().get(0));
-        assertEquals(CallStatus.Responding, responder.getStatus());
+        assertEquals((Integer)responder.getId(), incident.getAssignedResponders().get(0));
     }
 }

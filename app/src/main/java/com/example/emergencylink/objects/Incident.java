@@ -11,16 +11,18 @@ public class Incident {
     private IncidentStatus status;
     private IncidentType type;
     private IncidentPriority priority;
-    private ArrayList<FirstResponder> assignedResponders;
+    private ArrayList<Integer> assignedResponders;
 
     //Constructors
 
     //Required Fields Constructor,  generally this should be the mainly required fields
-    public Incident(int id, String title,String description, String location, IncidentStatus status, IncidentType type, IncidentPriority priority){
+
+    public Incident(int id, String title, String description,String location, IncidentStatus status, IncidentType type, IncidentPriority priority){
         this.id = id;
         this.title = title;
         this.description = description; //can be empty
         this.location = location;
+        this.description = description;
         this.type = type;
         this.status = status;
         this.priority = priority;
@@ -42,6 +44,7 @@ public class Incident {
         this.priority = other.getPriority();
         this.assignedResponders = new ArrayList<>(other.assignedResponders);
     }
+
 
     //=============================================================
     //GETTERS
@@ -68,7 +71,7 @@ public class Incident {
     public IncidentStatus getStatus() {
         return status;
     }
-    public ArrayList<FirstResponder> getAssignedResponders() {
+    public ArrayList<Integer> getAssignedResponders() {
         return new ArrayList<>(assignedResponders);
     }
 
@@ -83,13 +86,13 @@ public class Incident {
         this.status = status;
     }
 
-    public void addAssignedResponder(FirstResponder responder) {
-        if (responder == null) {throw new IllegalArgumentException("First responder cannot be null");}
+    public void addAssignedResponder(int responder) {
+        if (responder < 1 ) {throw new IllegalArgumentException("First responder id is not valid");}
 
         if (!assignedResponders.contains(responder)) {assignedResponders.add(responder);}
     }
 
-    public void removeAssignedResponder(FirstResponder responder) {
+    public void removeAssignedResponder(int responder) {
         assignedResponders.remove(responder);
     }
 }
