@@ -10,7 +10,7 @@ import com.example.emergencylink.business.validators.IncidentValidator;
 import com.example.emergencylink.objects.FirstResponder;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.Incident;
-import com.example.emergencylink.data.interfaces.IncidentRepository;
+import com.example.emergencylink.persistence.interfaces.IncidentRepository;
 import com.example.emergencylink.objects.IncidentMemento;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.User;

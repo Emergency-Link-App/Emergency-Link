@@ -1,10 +1,16 @@
-package com.example.emergencylink.data.fake;
-import com.example.emergencylink.data.interfaces.IncidentRepository;
+package com.example.emergencylink.persistence.fake;
+import com.example.emergencylink.persistence.interfaces.IncidentRepository;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
+import com.example.emergencylink.persistence.query.IncidentQuery;
 
 import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
 public class StubIncidentRepository implements IncidentRepository {
     private final ArrayList<Incident> incidents;
     private int lastId;
@@ -36,6 +42,38 @@ public class StubIncidentRepository implements IncidentRepository {
         return null;
     }
 
+    /**
+     * Find
+     */
+    @Override
+    public List<Incident> find(IncidentQuery query){
+        Predicate<Incident> p = incident -> true;
+        if(query.getId() != null){
+            p = p.and(incident -> query.getId() == incident.getId());
+        }
+        if(query.getDescription() != null){
+            p = p.and(incident -> query.getDescription().equals(incident.getDescription()));
+        }
+        if(query.getLocation()!=null){
+            p = p.and(incident -> query.getLocation().equals(incident.getLocation()));
+        }
+        if(query.getPriority()!=null){
+            p=p.and(incident -> query.getPriority().equals(incident.getPriority()));
+        }
+        if(query.getStatus()!=null){
+            p=p.and(incident -> query.getStatus().equals(incident.getStatus()));
+        }
+        if(query.getTitle()!=null){
+            p=p.and(incident->query.getTitle().equals(incident.getTitle()));
+        }
+
+        Stream<Incident> result = incidents.stream().filter(p);
+        if(query.getLimit() !=null){
+            result = result.limit(query.getLimit());
+        }
+        return result.collect(Collectors.toList());
+
+    }
 
     /**
      * returns an interable object of lists.
