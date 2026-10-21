@@ -3,7 +3,7 @@ package com.example.emergencylink.business.services;
 import com.example.emergencylink.Exceptions.IdAlreadyExists;
 import com.example.emergencylink.Exceptions.InvalidIdException;
 import com.example.emergencylink.Exceptions.UserTypeMismatchException;
-import com.example.emergencylink.data.interfaces.UserRepository;
+import com.example.emergencylink.persistence.interfaces.UserRepository;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.FirstResponder;
 import com.example.emergencylink.persistence.interfaces.UserRepository;

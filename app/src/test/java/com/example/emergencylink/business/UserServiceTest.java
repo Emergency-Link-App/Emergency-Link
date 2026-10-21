@@ -4,12 +4,8 @@ import com.example.emergencylink.Exceptions.IdAlreadyExists;
 import com.example.emergencylink.Exceptions.InvalidIdException;
 import com.example.emergencylink.Exceptions.UserTypeMismatchException;
 import com.example.emergencylink.business.services.UserService;
-<<<<<<< HEAD
-import com.example.emergencylink.data.fake.StubUserRepository;
-import com.example.emergencylink.objects.CallStatus;
-=======
 import com.example.emergencylink.persistence.fake.StubUserRepository;
->>>>>>> origin/main
+import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.Civilian;
 import com.example.emergencylink.objects.Dispatcher;
 import com.example.emergencylink.objects.FirstResponder;
@@ -321,8 +317,6 @@ public class UserServiceTest {
         userService.update(user);
     }
 
-<<<<<<< HEAD
-
     //=========================================================//
     //============Availability update tests====================//
     //=========================================================//
@@ -397,7 +391,7 @@ public class UserServiceTest {
         userService.updateFirstResponderAvailability(
                 civilian, CallStatus.Available
         );
-=======
+    }
     /**
      * Test for delete of user.
      */
@@ -433,6 +427,5 @@ public class UserServiceTest {
      */
     private UserService initService(){
         return new UserService(new StubUserRepository());
->>>>>>> origin/main
     }
 }
