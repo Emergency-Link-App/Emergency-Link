@@ -5,6 +5,20 @@ public class Civilian extends User{
         super(id, fName, lName, UserType.Civilian);
     }
 
+    public Civilian(Civilian user) {
+        super(user);
+    }
+
+    /**
+     * Clone the current instance of user
+     *
+     * @return a cloned instance of the current instance
+     */
+    @Override
+    public User cloneUser() {
+        return new Civilian(this);
+    }
+
     /**
      * Inheritance method that validates users
      */

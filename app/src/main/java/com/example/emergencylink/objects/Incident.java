@@ -1,7 +1,5 @@
 package com.example.emergencylink.objects;
 
-import java.util.ArrayList;
-
 public class Incident {
 
     private int id; //I'd for Incident auto increment from db
@@ -11,20 +9,18 @@ public class Incident {
     private IncidentStatus status;
     private IncidentType type;
     private IncidentPriority priority;
-    private ArrayList<Integer> assignedResponders;
 
     //Constructors
 
     //Required Fields Constructor,  generally this should be the mainly required fields
-    public Incident(int id, String title, String description,String location, IncidentStatus status, IncidentType type, IncidentPriority priority){
+    public Incident(int id, String title,String description, String location, IncidentStatus status, IncidentType type, IncidentPriority priority){
         this.id = id;
         this.title = title;
+        this.description = description; //can be empty
         this.location = location;
-        this.description = description;
         this.type = type;
         this.status = status;
         this.priority = priority;
-        this.assignedResponders = new ArrayList<>();
     }
 
 
@@ -40,9 +36,7 @@ public class Incident {
         this.status = other.getStatus();
         this.type = other.getType();
         this.priority = other.getPriority();
-        this.assignedResponders = new ArrayList<>(other.assignedResponders);
     }
-
 
     //=============================================================
     //GETTERS
@@ -69,9 +63,6 @@ public class Incident {
     public IncidentStatus getStatus() {
         return status;
     }
-    public ArrayList<Integer> getAssignedResponders() {
-        return new ArrayList<>(assignedResponders);
-    }
 
 
     //=============================================================
@@ -79,26 +70,4 @@ public class Incident {
     //=============================================================
 
     public void setId(int id){this.id = id;}
-    public void setStatus(IncidentStatus status) {
-        this.status = status;
-    }
-    public void setPriority(IncidentPriority priority) {
-        this.priority = priority;
-    }
-
-    public void setInfo(String title, String description, String location) {
-        this.title = title;
-        this.description = description;
-        this.location = location;
-    }
-
-    public void addAssignedResponder(int responder) {
-        if (responder < 1 ) {throw new IllegalArgumentException("First responder id is not valid");}
-
-        if (!assignedResponders.contains(responder)) {assignedResponders.add(responder);}
-    }
-
-    public void removeAssignedResponder(int responder) {
-        assignedResponders.remove(responder);
-    }
 }

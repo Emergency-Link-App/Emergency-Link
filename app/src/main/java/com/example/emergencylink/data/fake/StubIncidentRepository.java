@@ -27,10 +27,10 @@ public class StubIncidentRepository implements IncidentRepository {
      * @return
      */
     @Override
-   public Incident getById(int id) {
+    public Incident getById(int id) {
         for(Incident incident : incidents){
             if(incident.getId()==id) {
-                return incident;
+                return new Incident(incident);
             }
         }
         return null;
@@ -50,17 +50,20 @@ public class StubIncidentRepository implements IncidentRepository {
         incidents.removeIf(incident-> incident.getId() == id);
     }
 
+
+    /**
+     * Replaces the updated incident with the outdated incident
+     * @param incident the incident with the updated attributes
+     * @return incident the updated correct incident
+     */
     @Override
-    public Incident updateIncident(Incident newIncident) {
-        //find incident
-        for(int index = 0; index < this.incidents.size(); index++){
-            if(this.incidents.get(index).getId() == newIncident.getId()){
-                //TODO: Can compare and log changes here before updating, but for later :)
-                this.incidents.set(index, newIncident);
-                return this.incidents.get(index);
+    public Incident update(Incident incident) {
+        for (int i = 0; i < incidents.size(); i++) {
+            if (incidents.get(i).getId() == incident.getId()) {
+                incidents.set(i, incident);
+                return incident;
             }
         }
-
         return null;
     }
 
