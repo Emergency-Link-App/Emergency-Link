@@ -33,7 +33,7 @@ public class StubIncidentRepository implements IncidentRepository {
      * @return
      */
     @Override
-   public Incident getById(int id) {
+    public Incident getById(int id) {
         for(Incident incident : incidents){
             if(incident.getId()==id) {
                 return new Incident(incident);

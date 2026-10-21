@@ -2,6 +2,10 @@ package com.example.emergencylink.business.services;
 
 import com.example.emergencylink.Exceptions.IdAlreadyExists;
 import com.example.emergencylink.Exceptions.InvalidIdException;
+import com.example.emergencylink.Exceptions.UserTypeMismatchException;
+import com.example.emergencylink.persistence.interfaces.UserRepository;
+import com.example.emergencylink.objects.CallStatus;
+import com.example.emergencylink.objects.FirstResponder;
 import com.example.emergencylink.persistence.interfaces.UserRepository;
 import com.example.emergencylink.objects.User;
 
@@ -96,6 +100,29 @@ public class UserService {
 
         this.userRepo.deleteById(id);
     }
+
+    /**Update a users availability in persistance using update
+     * @param user user to update
+     * @return user that was updated
+     * @throws IllegalArgumentException with invalid id
+     * @throws InvalidIdException when userID does not exist in persistence
+     * @throws UserTypeMismatchException when user is not an instance of FirstResponder
+     */
+    public User updateFirstResponderAvailability(User user, CallStatus status){
+
+        //parameters validation
+        validateUser(user);
+        //TODO: Maybe make this return a shallow copy so that we don't accidentally update the user and also that makes logging easy
+        User reqUser = getById(user.getId());
+        if(reqUser == null) throw new InvalidIdException("UserID does not exists");
+        if (status == null) {throw new IllegalArgumentException("Status cannot be null");}
+
+        if (!(user instanceof FirstResponder) || !(reqUser instanceof FirstResponder)) {throw new UserTypeMismatchException();}
+        ((FirstResponder) reqUser).setStatus(status);
+
+        return update(reqUser);
+    }
+
 
     /**Helper method to validate users
      * @param user user to validate
