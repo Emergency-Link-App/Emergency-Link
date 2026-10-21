@@ -25,6 +25,22 @@ public class FirstResponder extends User{
         this.status = CallStatus.Unavailable;
     }
 
+    public FirstResponder(FirstResponder user) {
+        super(user);
+        this.type = user.getType();
+        this.status = user.getStatus();
+    }
+
+    /**
+     * Clone the current instance of user
+     *
+     * @return a cloned instance of the current instance
+     */
+    @Override
+    public User cloneUser() {
+        return new FirstResponder(this);
+    }
+
     /**
      * subclass validation.
      * Specifically validates attr of first responder that are unique to it

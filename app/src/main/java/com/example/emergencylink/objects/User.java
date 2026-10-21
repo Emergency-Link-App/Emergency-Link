@@ -25,6 +25,19 @@ public abstract class User {
         this.userType = userType;
     }
 
+    //constructor
+    public User(User user){
+        this.id = user.id;
+        this.fName = user.fName;
+        this.lName = user.lName;
+        this.userType = user.userType;
+    }
+
+    /**Clone the current instance of user
+     * @return a cloned instance of the current instance
+     */
+    public abstract User cloneUser();
+
     /**Inheritance method that validates users
      * @throws IllegalArgumentException with invalid objects
      */

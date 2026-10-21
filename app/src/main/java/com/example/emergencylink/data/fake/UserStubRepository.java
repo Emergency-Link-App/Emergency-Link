@@ -2,7 +2,6 @@ package com.example.emergencylink.data.fake;
 import com.example.emergencylink.data.interfaces.UserRepository;
 import com.example.emergencylink.objects.User;
 import java.util.ArrayList;
-import java.util.Optional;
 
 import kotlin.NotImplementedError;
 
@@ -34,9 +33,15 @@ public class UserStubRepository implements UserRepository {
 
     @Override
     public ArrayList<User> getAll(){
-        //Not implemented Yet
-        //TODO
-        return users;
+        //arraylist to copy current users in persistence to
+        ArrayList<User> copyRepo = new ArrayList<>();
+
+        //loop through all users, cloning each one
+        for(User User : this.users){
+            copyRepo.add(User.cloneUser());
+        }
+
+        return copyRepo;
     }
 
     /**Update user in persistence
