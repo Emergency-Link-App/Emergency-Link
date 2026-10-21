@@ -12,7 +12,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.EmergencyLink">
         <activity
-            android:name=".Presentation.View.IncidentView"
+            android:name=".Presentation.MainActivity"
             android:exported="true"
             android:label="@string/app_name">
 
