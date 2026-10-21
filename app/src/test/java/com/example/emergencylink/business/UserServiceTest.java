@@ -2,8 +2,8 @@ package com.example.emergencylink.business;
 
 import com.example.emergencylink.Exceptions.IdAlreadyExists;
 import com.example.emergencylink.Exceptions.InvalidIdException;
-import com.example.emergencylink.business.services.Service;
 import com.example.emergencylink.business.services.UserService;
+import com.example.emergencylink.data.fake.StubUserRepository;
 import com.example.emergencylink.objects.Civilian;
 import com.example.emergencylink.objects.Dispatcher;
 import com.example.emergencylink.objects.FirstResponder;
@@ -21,7 +21,7 @@ public class UserServiceTest {
      */
     @Test
     public void addGoodUserTest(){
-        Service<User> userService = initService();
+        UserService userService =  new UserService(new StubUserRepository());
 
         //add 1 user
         assertNotNull(userService.add(new Civilian(101, "Sam", "Picker")));
@@ -32,7 +32,7 @@ public class UserServiceTest {
      */
     @Test
     public void addMultiGoodUserTest(){
-        Service<User> userService = initService();
+        UserService userService =  new UserService(new StubUserRepository());
         int numAdded = 0;
 
         try {
@@ -50,7 +50,7 @@ public class UserServiceTest {
      */
     @Test(expected = IdAlreadyExists.class)
     public void addUserSameId(){
-        Service<User> userService = initService();
+        UserService userService =  new UserService(new StubUserRepository());
 
         userService.add(new Civilian(105, "Oblong", "Head"));
 
@@ -63,7 +63,7 @@ public class UserServiceTest {
      */
     @Test(expected = IllegalArgumentException.class)
     public void nullUserTest(){
-        Service<User> userService = initService();
+        UserService userService =  new UserService(new StubUserRepository());
 
         //adding null user
         userService.add(null);
@@ -74,7 +74,7 @@ public class UserServiceTest {
      */
     @Test(expected = InvalidIdException.class)
     public void invalidIdTest(){
-        Service<User> userService = initService();
+        UserService userService =  new UserService(new StubUserRepository());
 
         User civ = new Civilian(-1, "test", "test");
 
@@ -87,7 +87,7 @@ public class UserServiceTest {
      */
     @Test(expected = IllegalArgumentException.class)
     public void invalidFNameEmptyTest(){
-        Service<User> userService = initService();
+        UserService userService =  new UserService(new StubUserRepository());
 
         User civ = new Civilian(1, "", "test");
 
@@ -100,7 +100,7 @@ public class UserServiceTest {
      */
     @Test(expected = IllegalArgumentException.class)
     public void invalidFNameSpaceTest(){
-        Service<User> userService = initService();
+        UserService userService =  new UserService(new StubUserRepository());
 
         User civ = new Civilian(1, " ", "test");
 
@@ -113,7 +113,7 @@ public class UserServiceTest {
      */
     @Test(expected = IllegalArgumentException.class)
     public void invalidFNameNullTest(){
-        Service<User> userService = initService();
+        UserService userService =  new UserService(new StubUserRepository());
 
         User civ = new Civilian(1, null, "test");
 
@@ -126,7 +126,7 @@ public class UserServiceTest {
      */
     @Test(expected = IllegalArgumentException.class)
     public void invalidLNameEmptyTest(){
-        Service<User> userService = initService();
+        UserService userService =  new UserService(new StubUserRepository());
 
         User civ = new Civilian(1, "test", "");
 
@@ -139,7 +139,7 @@ public class UserServiceTest {
      */
     @Test(expected = IllegalArgumentException.class)
     public void invalidLNameSpaceTest(){
-        Service<User> userService = initService();
+        UserService userService =  new UserService(new StubUserRepository());
 
         User civ = new Civilian(1, "test", " ");
 
@@ -152,7 +152,7 @@ public class UserServiceTest {
      */
     @Test(expected = IllegalArgumentException.class)
     public void invalidLNameNullTest(){
-        Service<User> userService = initService();
+        UserService userService =  new UserService(new StubUserRepository());
 
         User civ = new Civilian(1, "test", null);
 
@@ -165,7 +165,7 @@ public class UserServiceTest {
      */
     @Test(expected = IllegalArgumentException.class)
     public void invalidUserTypeTest(){
-        Service<User> userService = initService();
+        UserService userService =  new UserService(new StubUserRepository());
 
         User civ = new Civilian(1, "test", "test");
 
@@ -181,7 +181,7 @@ public class UserServiceTest {
      */
     @Test(expected = IllegalArgumentException.class)
     public void invalidFRTypeTest(){
-        Service<User> userService = initService();
+        UserService userService =  new UserService(new StubUserRepository());
 
         //type is never initialized
         User firstResponder = new FirstResponder(1, "test", "test");
@@ -195,7 +195,7 @@ public class UserServiceTest {
      */
     @Test(expected = IllegalArgumentException.class)
     public void invalidFRStatusTest(){
-        Service<User> userService = initService();
+        UserService userService =  new UserService(new StubUserRepository());
 
         FirstResponder firstResponder = new FirstResponder(1, "test", "test");
 
@@ -211,7 +211,7 @@ public class UserServiceTest {
      */
     @Test
     public void getGoodUserTest(){
-        Service<User> userService = initService();
+        UserService userService =  new UserService(new StubUserRepository());
 
         User user = new Civilian(106, "Sam", "Picker");
 
@@ -226,7 +226,7 @@ public class UserServiceTest {
      */
     @Test(expected = IllegalArgumentException.class)
     public void invalidGetUserIdTest(){
-        Service<User> userService = initService();
+        UserService userService =  new UserService(new StubUserRepository());
 
         //search invalid ID
         userService.getById(-1);
@@ -237,7 +237,7 @@ public class UserServiceTest {
      */
     @Test
     public void invalidGetUserNullTest(){
-        Service<User> userService = initService();
+        UserService userService =  new UserService(new StubUserRepository());
 
         //search ID that does not exist
         //list has userID [101, 102, 103, 104, 105, 106]
@@ -249,7 +249,7 @@ public class UserServiceTest {
      */
     @Test(expected = IllegalArgumentException.class)
     public void invalidDispatcherStatusTest(){
-        Service<User> userService = initService();
+        UserService userService =  new UserService(new StubUserRepository());
 
         Dispatcher user1 = new Dispatcher(1000, "Sam", "Picker");
         user1.setStatus(null);
@@ -262,7 +262,7 @@ public class UserServiceTest {
      */
     @Test
     public void goodUpdateUserTest(){
-        Service<User> userService =  initService();
+        UserService userService =   new UserService(new StubUserRepository());
         String expected = "expected";
 
         User user = new Civilian(1001, "Sam", "Picker");
@@ -273,7 +273,7 @@ public class UserServiceTest {
         user.setFName(expected);
 
         //update persistence
-        ((UserService) userService).update(user);
+        userService.update(user);
 
         String result = userService.getById(user.getId()).getFName();
 
@@ -285,14 +285,14 @@ public class UserServiceTest {
      */
     @Test(expected = InvalidIdException.class)
     public void invalidUserUpdateTest(){
-        Service<User> userService =  initService();
+        UserService userService = new UserService(new StubUserRepository());
 
         //user doesnt exist in persistence
         User user = new Civilian(10086, "Sam", "Picker");
 
 
         //update persistence
-        ((UserService) userService).update(user);
+        (userService).update(user);
     }
 
     /**
@@ -301,7 +301,7 @@ public class UserServiceTest {
      */
     @Test(expected = IllegalArgumentException.class)
     public void badUserUpdateTest(){
-        Service<User> userService =  initService();
+        UserService userService = new UserService(new StubUserRepository());
 
         User user = new Civilian(1001, "Sam", "Picker");
 
@@ -311,13 +311,6 @@ public class UserServiceTest {
         user.setFName("");
 
         //update persistence
-        ((UserService) userService).update(user);
-    }
-
-    /**Helper method that instantiates a UserService class
-     * @return instance of UserServices
-     */
-    private Service<User> initService(){
-        return new UserService();
+        userService.update(user);
     }
 }

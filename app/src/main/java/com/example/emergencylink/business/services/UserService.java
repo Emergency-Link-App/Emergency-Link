@@ -2,7 +2,6 @@ package com.example.emergencylink.business.services;
 
 import com.example.emergencylink.Exceptions.IdAlreadyExists;
 import com.example.emergencylink.Exceptions.InvalidIdException;
-import com.example.emergencylink.data.fake.UserStubRepository;
 import com.example.emergencylink.data.interfaces.UserRepository;
 import com.example.emergencylink.objects.User;
 
@@ -11,13 +10,13 @@ import java.util.ArrayList;
 /**
  * Service class bridged the user object class and the persistence layer
  */
-public class UserService implements Service<User> {
+public class UserService {
 
-    private final UserRepository repo;      //user persistence
+    private final UserRepository userRepo;      //user persistence
 
     //constructor
-    public UserService(){
-        this.repo = UserStubRepository.InitRepo();
+    public UserService(UserRepository repo){
+        this.userRepo = repo;
     }
 
     /**
@@ -27,14 +26,13 @@ public class UserService implements Service<User> {
      * @return object with the given id, otherwise null
      * @throws IllegalArgumentException with invalid id
      */
-    @Override
     public User getById(int id) {
 
         //id validation
         if(id == User.InvalidId) throw argErrorHelper("User ID is invalid");
 
         //search repo by ID for user
-        return repo.getById(id);
+        return userRepo.getById(id);
     }
 
     /**
@@ -42,9 +40,8 @@ public class UserService implements Service<User> {
      *
      * @return list containing all objects
      */
-    @Override
     public ArrayList<User> getAll() {
-        return repo.getAll();
+        return userRepo.getAll();
     }
 
     /**
@@ -56,7 +53,6 @@ public class UserService implements Service<User> {
      * @throws IdAlreadyExists when userId already exists in the system
      * @throws InvalidIdException with invalid id
      */
-    @Override
     public User add(User user) {
 
         //user validation
@@ -68,7 +64,7 @@ public class UserService implements Service<User> {
         if(!emptyList && getById(user.getId()) != null) throw new IdAlreadyExists("UserId already exists");
 
         //add to repo and return the object that was added
-        return repo.add(user);
+        return userRepo.add(user);
     }
 
     /**Update a users details in persistence
@@ -86,7 +82,7 @@ public class UserService implements Service<User> {
         if(getById(user.getId()) == null) throw new InvalidIdException("UserID does not exists");
 
         //update the user then return the updated user
-        return repo.updateUser(user);
+        return userRepo.updateUser(user);
     }
 
     /**Helper method to validate users
