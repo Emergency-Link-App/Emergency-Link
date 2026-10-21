@@ -4,7 +4,6 @@ import com.example.emergencylink.Exceptions.IdAlreadyExists;
 import com.example.emergencylink.Exceptions.InvalidIdException;
 import com.example.emergencylink.business.services.UserService;
 import com.example.emergencylink.persistence.fake.StubUserRepository;
-import com.example.emergencylink.persistence.interfaces.UserRepository;
 import com.example.emergencylink.objects.Civilian;
 import com.example.emergencylink.objects.Dispatcher;
 import com.example.emergencylink.objects.FirstResponder;
@@ -288,7 +287,7 @@ public class UserServiceTest {
     public void invalidUserUpdateTest(){
         UserService userService = new UserService(new StubUserRepository());
 
-        //user doesnt exist in persistence
+        //user doesn't exist in persistence
         User user = new Civilian(10086, "Sam", "Picker");
 
 
@@ -312,7 +311,7 @@ public class UserServiceTest {
         user.setFName("");
 
         //update persistence
-        ((UserService) userService).update(user);
+        userService.update(user);
     }
 
     /**
@@ -320,7 +319,7 @@ public class UserServiceTest {
      */
     @Test
     public void goodUserDeleteTest(){
-        Service<User> userService =  initService();
+        UserService userService =  initService();
 
         User user = new Civilian(1003, "Sam", "Picker");
 
@@ -329,7 +328,7 @@ public class UserServiceTest {
         int expectedSize = userService.getAll().size() - 1;
 
         //delete persistence
-        ((UserService) userService).delete(user.getId());
+        userService.delete(user.getId());
 
         assertEquals(expectedSize, userService.getAll().size());
     }
@@ -339,16 +338,16 @@ public class UserServiceTest {
      */
     @Test(expected = IllegalArgumentException.class)
     public void badUserDeleteTest(){
-        Service<User> userService =  initService();
+        UserService userService =  initService();
 
         //delete persistence
-        ((UserService) userService).delete(-1);
+        userService.delete(-1);
     }
 
     /**Helper method that instantiates a UserService class
      * @return instance of UserServices
      */
-    private Service<User> initService(){
-        return new UserService();
+    private UserService initService(){
+        return new UserService(new StubUserRepository());
     }
 }
