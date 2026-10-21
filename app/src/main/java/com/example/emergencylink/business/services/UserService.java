@@ -6,6 +6,7 @@ import com.example.emergencylink.Exceptions.UserTypeMismatchException;
 import com.example.emergencylink.data.interfaces.UserRepository;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.FirstResponder;
+import com.example.emergencylink.persistence.interfaces.UserRepository;
 import com.example.emergencylink.objects.User;
 
 import java.util.ArrayList;
@@ -85,7 +86,19 @@ public class UserService {
         if(getById(user.getId()) == null) throw new InvalidIdException("UserID does not exists");
 
         //update the user then return the updated user
-        return userRepo.updateUser(user);
+        return userRepo.update(user);
+    }
+
+    //TODO: no way to know if delete went through
+    /**delete user with a given ID from persistence
+     * @param id id of user to delete
+     * @throws IllegalArgumentException on invalid ID
+     */
+    public void delete(int id){
+
+        if(id < 0) throw new IllegalArgumentException("userID must be greater than 0");
+
+        this.userRepo.deleteById(id);
     }
 
     /**Update a users availability in persistance using update

@@ -4,8 +4,12 @@ import com.example.emergencylink.Exceptions.IdAlreadyExists;
 import com.example.emergencylink.Exceptions.InvalidIdException;
 import com.example.emergencylink.Exceptions.UserTypeMismatchException;
 import com.example.emergencylink.business.services.UserService;
+<<<<<<< HEAD
 import com.example.emergencylink.data.fake.StubUserRepository;
 import com.example.emergencylink.objects.CallStatus;
+=======
+import com.example.emergencylink.persistence.fake.StubUserRepository;
+>>>>>>> origin/main
 import com.example.emergencylink.objects.Civilian;
 import com.example.emergencylink.objects.Dispatcher;
 import com.example.emergencylink.objects.FirstResponder;
@@ -290,7 +294,7 @@ public class UserServiceTest {
     public void invalidUserUpdateTest(){
         UserService userService = new UserService(new StubUserRepository());
 
-        //user doesnt exist in persistence
+        //user doesn't exist in persistence
         User user = new Civilian(10086, "Sam", "Picker");
 
 
@@ -306,7 +310,7 @@ public class UserServiceTest {
     public void badUserUpdateTest(){
         UserService userService = new UserService(new StubUserRepository());
 
-        User user = new Civilian(1001, "Sam", "Picker");
+        User user = new Civilian(1002, "Sam", "Picker");
 
         userService.add(user);
 
@@ -317,6 +321,7 @@ public class UserServiceTest {
         userService.update(user);
     }
 
+<<<<<<< HEAD
 
     //=========================================================//
     //============Availability update tests====================//
@@ -392,5 +397,42 @@ public class UserServiceTest {
         userService.updateFirstResponderAvailability(
                 civilian, CallStatus.Available
         );
+=======
+    /**
+     * Test for delete of user.
+     */
+    @Test
+    public void goodUserDeleteTest(){
+        UserService userService =  initService();
+
+        User user = new Civilian(1003, "Sam", "Picker");
+
+        userService.add(user);
+
+        int expectedSize = userService.getAll().size() - 1;
+
+        //delete persistence
+        userService.delete(user.getId());
+
+        assertEquals(expectedSize, userService.getAll().size());
+    }
+
+    /**
+     * Test for deleting user with bad ID.
+     */
+    @Test(expected = IllegalArgumentException.class)
+    public void badUserDeleteTest(){
+        UserService userService =  initService();
+
+        //delete persistence
+        userService.delete(-1);
+    }
+
+    /**Helper method that instantiates a UserService class
+     * @return instance of UserServices
+     */
+    private UserService initService(){
+        return new UserService(new StubUserRepository());
+>>>>>>> origin/main
     }
 }
