@@ -94,7 +94,7 @@ public class UserService {
 
         if(id < 0) throw new IllegalArgumentException("userID must be greater than 0");
 
-        this.repo.deleteById(id);
+        this.userRepo.deleteById(id);
     }
 
     /**Helper method to validate users
