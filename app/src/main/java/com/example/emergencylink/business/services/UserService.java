@@ -89,6 +89,18 @@ public class UserService implements Service<User> {
         return repo.updateUser(user);
     }
 
+    //TODO: no way to know if delete went through
+    /**delete user with a given ID from persistence
+     * @param id id of user to delete
+     * @throws IllegalArgumentException on invalid ID
+     */
+    public void delete(int id){
+
+        if(id < 0) throw new IllegalArgumentException("userID must be greater than 0");
+
+        this.repo.deleteById(id);
+    }
+
     /**Helper method to validate users
      * @param user user to validate
      * @throws IllegalArgumentException with invalid objects
