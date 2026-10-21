@@ -9,6 +9,21 @@ public class Dispatcher extends User{
         this.status = CallStatus.Unavailable;
     }
 
+    public Dispatcher(Dispatcher user) {
+        super(user);
+        this.status = user.getStatus();
+    }
+
+    /**
+     * Clone the current instance of user
+     *
+     * @return a cloned instance of the current instance
+     */
+    @Override
+    public User cloneUser() {
+        return new Dispatcher(this);
+    }
+
     /**
      * Inheritance method that validates users
      *
