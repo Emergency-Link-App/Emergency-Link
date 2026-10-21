@@ -24,7 +24,7 @@ public class UserServiceTest {
      */
     @Test
     public void addGoodUserTest(){
-        UserService userService =  new UserService(new StubUserRepository());
+        UserService userService =  initService();
 
         //add 1 user
         assertNotNull(userService.add(new Civilian(101, "Sam", "Picker")));
@@ -35,7 +35,7 @@ public class UserServiceTest {
      */
     @Test
     public void addMultiGoodUserTest(){
-        UserService userService =  new UserService(new StubUserRepository());
+        UserService userService =  initService();
         int numAdded = 0;
 
         try {
@@ -53,7 +53,7 @@ public class UserServiceTest {
      */
     @Test(expected = IdAlreadyExists.class)
     public void addUserSameId(){
-        UserService userService =  new UserService(new StubUserRepository());
+        UserService userService =  initService();
 
         userService.add(new Civilian(105, "Oblong", "Head"));
 
@@ -66,7 +66,7 @@ public class UserServiceTest {
      */
     @Test(expected = IllegalArgumentException.class)
     public void nullUserTest(){
-        UserService userService =  new UserService(new StubUserRepository());
+        UserService userService =  initService();
 
         //adding null user
         userService.add(null);
@@ -77,7 +77,7 @@ public class UserServiceTest {
      */
     @Test(expected = InvalidIdException.class)
     public void invalidIdTest(){
-        UserService userService =  new UserService(new StubUserRepository());
+        UserService userService =  initService();
 
         User civ = new Civilian(-1, "test", "test");
 
@@ -90,7 +90,7 @@ public class UserServiceTest {
      */
     @Test(expected = IllegalArgumentException.class)
     public void invalidFNameEmptyTest(){
-        UserService userService =  new UserService(new StubUserRepository());
+        UserService userService =  initService();
 
         User civ = new Civilian(1, "", "test");
 
@@ -103,7 +103,7 @@ public class UserServiceTest {
      */
     @Test(expected = IllegalArgumentException.class)
     public void invalidFNameSpaceTest(){
-        UserService userService =  new UserService(new StubUserRepository());
+        UserService userService =  initService();
 
         User civ = new Civilian(1, " ", "test");
 
@@ -116,7 +116,7 @@ public class UserServiceTest {
      */
     @Test(expected = IllegalArgumentException.class)
     public void invalidFNameNullTest(){
-        UserService userService =  new UserService(new StubUserRepository());
+        UserService userService =  initService();
 
         User civ = new Civilian(1, null, "test");
 
@@ -129,7 +129,7 @@ public class UserServiceTest {
      */
     @Test(expected = IllegalArgumentException.class)
     public void invalidLNameEmptyTest(){
-        UserService userService =  new UserService(new StubUserRepository());
+        UserService userService =  initService();
 
         User civ = new Civilian(1, "test", "");
 
@@ -142,7 +142,7 @@ public class UserServiceTest {
      */
     @Test(expected = IllegalArgumentException.class)
     public void invalidLNameSpaceTest(){
-        UserService userService =  new UserService(new StubUserRepository());
+        UserService userService =  initService();
 
         User civ = new Civilian(1, "test", " ");
 
@@ -155,7 +155,7 @@ public class UserServiceTest {
      */
     @Test(expected = IllegalArgumentException.class)
     public void invalidLNameNullTest(){
-        UserService userService =  new UserService(new StubUserRepository());
+        UserService userService =  initService();
 
         User civ = new Civilian(1, "test", null);
 
@@ -168,7 +168,7 @@ public class UserServiceTest {
      */
     @Test(expected = IllegalArgumentException.class)
     public void invalidUserTypeTest(){
-        UserService userService =  new UserService(new StubUserRepository());
+        UserService userService =  initService();
 
         User civ = new Civilian(1, "test", "test");
 
@@ -184,7 +184,7 @@ public class UserServiceTest {
      */
     @Test(expected = IllegalArgumentException.class)
     public void invalidFRTypeTest(){
-        UserService userService =  new UserService(new StubUserRepository());
+        UserService userService =  initService();
 
         //type is never initialized
         User firstResponder = new FirstResponder(1, "test", "test");
@@ -198,7 +198,7 @@ public class UserServiceTest {
      */
     @Test(expected = IllegalArgumentException.class)
     public void invalidFRStatusTest(){
-        UserService userService =  new UserService(new StubUserRepository());
+        UserService userService =  initService();
 
         FirstResponder firstResponder = new FirstResponder(1, "test", "test");
 
@@ -214,7 +214,7 @@ public class UserServiceTest {
      */
     @Test
     public void getGoodUserTest(){
-        UserService userService =  new UserService(new StubUserRepository());
+        UserService userService =  initService();
 
         User user = new Civilian(106, "Sam", "Picker");
 
@@ -229,7 +229,7 @@ public class UserServiceTest {
      */
     @Test(expected = IllegalArgumentException.class)
     public void invalidGetUserIdTest(){
-        UserService userService =  new UserService(new StubUserRepository());
+        UserService userService =  initService();
 
         //search invalid ID
         userService.getById(-1);
@@ -240,7 +240,7 @@ public class UserServiceTest {
      */
     @Test
     public void invalidGetUserNullTest(){
-        UserService userService =  new UserService(new StubUserRepository());
+        UserService userService =  initService();
 
         //search ID that does not exist
         //list has userID [101, 102, 103, 104, 105, 106]
@@ -252,7 +252,7 @@ public class UserServiceTest {
      */
     @Test(expected = IllegalArgumentException.class)
     public void invalidDispatcherStatusTest(){
-        UserService userService =  new UserService(new StubUserRepository());
+        UserService userService =  initService();
 
         Dispatcher user1 = new Dispatcher(1000, "Sam", "Picker");
         user1.setStatus(null);
@@ -265,7 +265,7 @@ public class UserServiceTest {
      */
     @Test
     public void goodUpdateUserTest(){
-        UserService userService =   new UserService(new StubUserRepository());
+        UserService userService =   initService();
         String expected = "expected";
 
         User user = new Civilian(1001, "Sam", "Picker");
@@ -288,7 +288,7 @@ public class UserServiceTest {
      */
     @Test(expected = InvalidIdException.class)
     public void invalidUserUpdateTest(){
-        UserService userService = new UserService(new StubUserRepository());
+        UserService userService = initService();
 
         //user doesn't exist in persistence
         User user = new Civilian(10086, "Sam", "Picker");
@@ -304,7 +304,7 @@ public class UserServiceTest {
      */
     @Test(expected = IllegalArgumentException.class)
     public void badUserUpdateTest(){
-        UserService userService = new UserService(new StubUserRepository());
+        UserService userService = initService();
 
         User user = new Civilian(1002, "Sam", "Picker");
 
@@ -326,7 +326,7 @@ public class UserServiceTest {
      */
     @Test
     public void goodUpdateAvailabilityTest() {
-        UserService userService = new UserService(new StubUserRepository());
+        UserService userService = initService();
 
         FirstResponder responder = new FirstResponder(
                 1, "test", "test", IncidentType.EMT
@@ -351,7 +351,7 @@ public class UserServiceTest {
      */
     @Test(expected = InvalidIdException.class)
     public void invalidUpdateAvailabilityTest() {
-        UserService userService = new UserService(new StubUserRepository());
+        UserService userService = initService();
 
         FirstResponder responder = new FirstResponder(
                 1, "test", "test", IncidentType.EMT
@@ -368,7 +368,7 @@ public class UserServiceTest {
      */
     @Test(expected = IllegalArgumentException.class)
     public void nullUpdateAvailabilityTest() {
-        UserService userService = new UserService(new StubUserRepository());
+        UserService userService = initService();
 
         // Update availability for null user
         userService.updateFirstResponderAvailability(
@@ -381,7 +381,7 @@ public class UserServiceTest {
      */
     @Test(expected = UserTypeMismatchException.class)
     public void civilianUpdateAvailabilityTest() {
-        UserService userService = new UserService(new StubUserRepository());
+        UserService userService = initService();
 
         User civilian = new Civilian(1, "test", "test");
 
