@@ -6,5 +6,6 @@ public interface Repository<T,Q> {
     T getById(int id);
     ArrayList<T> getAll();
     void deleteById(int id);
+    T update(T object);
     List<T> find(Q query);
 }

@@ -10,5 +10,5 @@ public interface UserRepository extends Repository<User, UserQuery> {
     User getById(int id);
     ArrayList<User> getAll();
     List<User> find(UserQuery query);
-
+    User update(User user);
 }

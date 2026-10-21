@@ -1,7 +1,11 @@
 package com.example.emergencylink.persistence.fake;
-import com.example.emergencylink.data.interfaces.UserRepository;
+import com.example.emergencylink.persistence.interfaces.UserRepository;
 import com.example.emergencylink.objects.User;
+import com.example.emergencylink.persistence.query.UserQuery;
+
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 
 public class StubUserRepository implements UserRepository {
@@ -52,12 +56,16 @@ public class StubUserRepository implements UserRepository {
         return copyRepo;
     }
 
+    @Override
+    public List<User> find(UserQuery query) {
+        return Collections.emptyList();
+    }
+
     /**Update user in persistence
      * @param user user to be updated
      * @return the user that was updated
      */
-    @Override
-    public User updateUser(User user) {
+    public User update(User user) {
 
         //loop through all users, swap instance when found
         for(int i = 0; i < this.users.size(); i++){
