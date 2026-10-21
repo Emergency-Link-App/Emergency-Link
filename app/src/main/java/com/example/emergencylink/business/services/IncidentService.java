@@ -1,12 +1,20 @@
 package com.example.emergencylink.business.services;
+
+import com.example.emergencylink.Exceptions.FirstResponderUnavailableException;
 import com.example.emergencylink.Exceptions.IdAlreadyExists;
 import com.example.emergencylink.Exceptions.IncidentDoesNotExistException;
 import com.example.emergencylink.Exceptions.InvalidIdException;
 import com.example.emergencylink.Exceptions.InvalidIncidentException;
+import com.example.emergencylink.Exceptions.UserTypeMismatchException;
 import com.example.emergencylink.business.validators.IncidentValidator;
+import com.example.emergencylink.objects.FirstResponder;
+import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.persistence.interfaces.IncidentRepository;
 import com.example.emergencylink.objects.IncidentMemento;
+import com.example.emergencylink.objects.IncidentStatus;
+import com.example.emergencylink.objects.User;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -60,6 +68,8 @@ public class IncidentService{
         return incidentRepo.add(incident);
     }
 
+
+
     /**
      * Deletes an existing incident with the id given.
      * @param id - Unique identifier for incidents
@@ -71,12 +81,6 @@ public class IncidentService{
 
         //Knock the view to prompt deleted. Or show the list of incidents.
     }
-
-    /**
-     * Validates the updated incident for updating the current incident
-     * @param incident the updated incident
-     * @return incident the correct updated one
-     */
 
     public Incident update(Incident incident) {
         if (incident == null) {
@@ -114,6 +118,36 @@ public class IncidentService{
         return incidentRepo.update(restoredIncident);
     }
 
+    /**
+     * Assigns a First Responder to an incident
+     * @param incidentId - for the current incident
+     * @param user - the first responder that is going to be assigned this
+     * @return Incident - the updated incident
+     */
+    public Incident assignFirstResponder(int incidentId, User user) {
+        checkNegID(incidentId);
+        checkIncidentDoesNotExist(incidentId);
+        if(user == null){throw new IllegalArgumentException("The user is required");}
+
+        user.validateUser();
+        validateUserTypeFirstResponder(user);
+
+        FirstResponder firstResponder = (FirstResponder) user;
+        Incident existingIncident = incidentRepo.getById(incidentId);
+
+        //Check to make sure first responder is available
+        validateFirstResponderAvailability(firstResponder);
+
+        //Assigning first responder to incident and changing status
+        existingIncident.addAssignedResponder(firstResponder.getId());
+        existingIncident.setStatus(IncidentStatus.IN_PROGRESS);
+
+        incidentRepo.update(existingIncident);
+
+        //send back to presentation
+        return existingIncident;
+    }
+
     //===============================================
     //HELPERS
     //===============================================
@@ -129,10 +163,21 @@ public class IncidentService{
      * Saves the current incident snapshot for restore
      * @param currentId the id for the incident that needs to be updated
      */
-    private void saveCurrentSnapshot(int currentId){
+    private void saveCurrentSnapshot(int currentId) {
         // Save the current state before updating
         Incident existingIncident = incidentRepo.getById(currentId);
         history.computeIfAbsent(currentId, id -> new Stack<>())
                 .push(new IncidentMemento(existingIncident));
     }
+    private void validateUserTypeFirstResponder(User user){
+        if (!(user instanceof FirstResponder)) {throw new UserTypeMismatchException();}
+    }
+
+    private void validateFirstResponderAvailability(FirstResponder firstResponder){
+        if(firstResponder.getStatus() != CallStatus.Available){
+            throw new FirstResponderUnavailableException("The requested first responder is unavailable or already responding");
+        }
+    }
+
+
 }
