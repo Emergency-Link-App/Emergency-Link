@@ -304,7 +304,7 @@ public class UserServiceTest {
     public void badUserUpdateTest(){
         UserService userService = new UserService(new StubUserRepository());
 
-        User user = new Civilian(1001, "Sam", "Picker");
+        User user = new Civilian(1002, "Sam", "Picker");
 
         userService.add(user);
 
@@ -312,6 +312,43 @@ public class UserServiceTest {
         user.setFName("");
 
         //update persistence
-        userService.update(user);
+        ((UserService) userService).update(user);
+    }
+
+    /**
+     * Test for delete of user.
+     */
+    @Test
+    public void goodUserDeleteTest(){
+        Service<User> userService =  initService();
+
+        User user = new Civilian(1003, "Sam", "Picker");
+
+        userService.add(user);
+
+        int expectedSize = userService.getAll().size() - 1;
+
+        //delete persistence
+        ((UserService) userService).delete(user.getId());
+
+        assertEquals(expectedSize, userService.getAll().size());
+    }
+
+    /**
+     * Test for deleting user with bad ID.
+     */
+    @Test(expected = IllegalArgumentException.class)
+    public void badUserDeleteTest(){
+        Service<User> userService =  initService();
+
+        //delete persistence
+        ((UserService) userService).delete(-1);
+    }
+
+    /**Helper method that instantiates a UserService class
+     * @return instance of UserServices
+     */
+    private Service<User> initService(){
+        return new UserService();
     }
 }
