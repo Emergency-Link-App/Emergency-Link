@@ -5,9 +5,8 @@ import com.example.emergencylink.Exceptions.InvalidIdException;
 import com.example.emergencylink.Exceptions.InvalidIncidentException;
 import com.example.emergencylink.business.validators.IncidentValidator;
 import com.example.emergencylink.objects.Incident;
-import com.example.emergencylink.data.interfaces.IncidentRepository;
+import com.example.emergencylink.persistence.interfaces.IncidentRepository;
 import com.example.emergencylink.objects.IncidentMemento;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;

@@ -2,7 +2,7 @@ package com.example.emergencylink.business.services;
 
 import com.example.emergencylink.Exceptions.IdAlreadyExists;
 import com.example.emergencylink.Exceptions.InvalidIdException;
-import com.example.emergencylink.data.interfaces.UserRepository;
+import com.example.emergencylink.persistence.interfaces.UserRepository;
 import com.example.emergencylink.objects.User;
 
 import java.util.ArrayList;
@@ -82,7 +82,7 @@ public class UserService {
         if(getById(user.getId()) == null) throw new InvalidIdException("UserID does not exists");
 
         //update the user then return the updated user
-        return userRepo.updateUser(user);
+        return userRepo.update(user);
     }
 
     /**Helper method to validate users
