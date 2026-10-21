@@ -1,4 +1,4 @@
-package com.example.emergencylink.Presentation;
+package com.example.emergencylink.presentation;
 
 import android.os.Bundle;
 import android.app.Activity;
@@ -12,7 +12,7 @@ public class MainActivity extends Activity{
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        //tells Android to display the UI defined in activity_incident_view.xml
+        //tells Android to display the UI defined in activity_main_view.xml
         setContentView(R.layout.activity_main_view);
     }
 }
