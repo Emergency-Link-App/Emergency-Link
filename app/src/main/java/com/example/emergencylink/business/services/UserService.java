@@ -71,6 +71,24 @@ public class UserService implements Service<User> {
         return repo.add(user);
     }
 
+    /**Update a users details in persistence
+     * @param user user to update
+     * @return user that was updated
+     * @throws IllegalArgumentException with invalid id
+     * @throws InvalidIdException when userID does not exist in persistence
+     */
+    public User update(User user){
+
+        //user validation
+        validateUser(user);
+
+        //check if user exists
+        if(getById(user.getId()) == null) throw new InvalidIdException("UserID does not exists");
+
+        //update the user then return the updated user
+        return repo.updateUser(user);
+    }
+
     /**Helper method to validate users
      * @param user user to validate
      * @throws IllegalArgumentException with invalid objects
@@ -86,7 +104,7 @@ public class UserService implements Service<User> {
         String lName = user.getLName();
 
         //validate attr
-        if(user.getId() == User.InvalidId) throw new InvalidIdException();
+        if(user.getId() == User.InvalidId) throw new InvalidIdException("UserID must be greater than 0");
         if(fName == null) throw argErrorHelper("User first name cannot be null");
         if(lName == null) throw argErrorHelper("User last name cannot be null");
         if(fName.trim().isEmpty()) throw argErrorHelper("User first name cannot be empty string or space");

@@ -17,43 +17,52 @@ public class IncidentServiceTest {
 
 
     @Test(expected = IllegalArgumentException.class)
-    public void add_with_existing_id(){
+    public void addWithExistingId(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
-        Incident i = new Incident(1000, "Test","Test", IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW);
+        Incident i = new Incident(1000, "Test","Test","Test", IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW);
         service.add(i);
     }
 
     @Test(expected = InvalidIncidentException.class)
-    public void add_with_null_type(){
+    public void addWithNullType(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
-        Incident i = new Incident(0,"Test", "Test",IncidentStatus.NEW, null, IncidentPriority.LOW);
+        Incident i = new Incident(0,"Test", "Test","Test",IncidentStatus.NEW, null, IncidentPriority.LOW);
         service.add(i);
     }
 
     @Test(expected = InvalidIncidentException.class)
-    public void add_with_null_title(){
+    public void addWithNullTitle(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
-        Incident i = new Incident(0, null, "Test",IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW);
+        Incident i = new Incident(0, null, "Test","Test",IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW);
         service.add(i);
     }
 
     @Test(expected = InvalidIncidentException.class)
-    public void add_with_null_location(){
+    public void addWithNullDescription(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
-        Incident i = new Incident(0, "Test",null,IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW);
+        Incident i = new Incident(0, "Test", null,"Test",IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW);
+        service.add(i);
+    }
+
+    @Test(expected = InvalidIncidentException.class)
+    public void addWithNullLocation(){
+        //Arrange
+        IncidentService service = new IncidentService(new StubIncidentRepository());
+        //Act
+        Incident i = new Incident(0, "Test","Test",null,IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW);
         service.add(i);
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void add_with_null_incident(){
+    public void addWithNullIncident(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
@@ -62,25 +71,25 @@ public class IncidentServiceTest {
     }
 
     @Test(expected = InvalidIncidentException.class)
-    public void add_with_empty_title(){
+    public void addWithEmptyTitle(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
-        Incident i = new Incident(0, "","Test", IncidentStatus.NEW,IncidentType.EMT, IncidentPriority.LOW);
+        Incident i = new Incident(0, "","Test","Test", IncidentStatus.NEW,IncidentType.EMT, IncidentPriority.LOW);
         service.add(i);
     }
 
     @Test(expected = InvalidIncidentException.class)
-    public void add_with_empty_location(){
+    public void addWithEmptyLocation(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
-        Incident i = new Incident(0, "Test","", IncidentStatus.NEW,IncidentType.EMT, IncidentPriority.LOW);
+        Incident i = new Incident(0, "Test","Test","", IncidentStatus.NEW,IncidentType.EMT, IncidentPriority.LOW);
         service.add(i);
     }
 
     @Test
-    public void add_with_priority_successfully() {
+    public void addWithPrioritySuccessfully() {
         // Arrange
         IncidentService service =
                 new IncidentService(new StubIncidentRepository());
@@ -88,7 +97,7 @@ public class IncidentServiceTest {
         Incident incident = new Incident(
                 0,
                 "Test",
-                "Test",
+                "Test","Test",
                 IncidentStatus.NEW,
                 IncidentType.EMT,
                 IncidentPriority.LOW
@@ -102,12 +111,12 @@ public class IncidentServiceTest {
     }
 
     @Test
-    public void copy_constructor_preserves_priority() {
+    public void copyConstructorPreservesPriority() {
         // Arrange
         Incident original = new Incident(
                 0,
                 "Test",
-                "Test",
+                "Test","Test",
                 IncidentStatus.NEW,
                 IncidentType.EMT,
                 IncidentPriority.LOW
@@ -121,7 +130,7 @@ public class IncidentServiceTest {
     }
 
     @Test(expected = InvalidIncidentException.class)
-    public void add_with_null_priority() {
+    public void addWithNullPriority() {
         // Arrange
         IncidentService service =
                 new IncidentService(new StubIncidentRepository());
@@ -129,7 +138,7 @@ public class IncidentServiceTest {
         Incident incident = new Incident(
                 0,
                 "Test",
-                "Test",
+                "Test","Test",
                 IncidentStatus.NEW,
                 IncidentType.EMT,
                 null
@@ -146,18 +155,18 @@ public class IncidentServiceTest {
 
     @Test(expected = InvalidIdException.class)
     //Fixed this since you are hoping for an exception by ID. Setting type null would throw that exception.
-    public void get_invalid_id_throws_exception(){
+    public void getInvalidIdThrowsException(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
-        Incident added = service.add(new Incident(0, "Test","Test",IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW));
+        Incident added = service.add(new Incident(0, "Test","Test","Test",IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW));
         Incident result = service.getById(-1);
 
         //check
         assertEquals(added,result);
     }
-    @Test(expected = IncidentDoesNotExistException.class)
-    public void get_item_not_found_returns_null(){
+    @Test
+    public void getIncidentNotFoundReturnsNull(){
         Incident expected = null;
 
         //Arrange
@@ -170,13 +179,13 @@ public class IncidentServiceTest {
     }
 
     @Test
-    public void get_all(){
+    public void getAll(){
         int expected = 2;
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
-        service.add(new Incident(0, "Test","Test", IncidentStatus.NEW,IncidentType.EMT, IncidentPriority.LOW));
-        service.add(new Incident(0, "Test","Test",IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW));
+        service.add(new Incident(0, "Test","Test","Test", IncidentStatus.NEW,IncidentType.EMT, IncidentPriority.LOW));
+        service.add(new Incident(0, "Test","Test","Test",IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW));
 
         //check
         int result = service.getAll().size();
@@ -192,14 +201,14 @@ public class IncidentServiceTest {
     public void delete(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
-        Incident i = service.add(new Incident(0,"123","123",IncidentStatus.NEW,IncidentType.EMT, IncidentPriority.LOW));
+        Incident i = service.add(new Incident(0,"123","123","Test",IncidentStatus.NEW,IncidentType.EMT, IncidentPriority.LOW));
         //Act
         service.delete(i.getId());
     }
 
 
     @Test(expected = IncidentDoesNotExistException.class)
-    public void delete_invalid_id_throws_exception(){
+    public void deleteInvalidIdThrowsException(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
@@ -207,11 +216,11 @@ public class IncidentServiceTest {
     }
 
     @Test
-    public void delete_no_exception_thrown(){
+    public void deleteNoExceptionThrown(){
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
         //Act
-        service.add(new Incident(0, "Test","Test",IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW));
+        service.add(new Incident(0, "Test","Test","Test",IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW));
 
         service.delete(1);
     }
@@ -221,149 +230,236 @@ public class IncidentServiceTest {
     //=================================
 
     @Test
-    public void update_status_successfully() {
-        // Arrange
+    public void updateSuccessfully() {
+
+        //Arrange
         IncidentService service =
                 new IncidentService(new StubIncidentRepository());
 
-        Incident added = service.add(
-                new Incident(
-                        0, "Test", "Test",
-                        IncidentStatus.NEW,
-                        IncidentType.EMT, IncidentPriority.LOW
-                )
+        Incident original = service.add(new Incident(
+                0, "Original", "Original description", "Original location",
+                IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW
+        ));
+
+        Incident updated = new Incident(
+                original.getId(),
+                "Updated", "Updated description", "New location",
+                IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.HIGH
         );
 
-        // Act
-        service.updateStatus(
-                added.getId(),
-                IncidentStatus.IN_PROGRESS
-        );
+        //act
+        Incident result = service.update(updated);
 
-        // Assert
-        Incident result = service.getById(added.getId());
 
-        assertEquals(IncidentStatus.IN_PROGRESS, result.getStatus());
+        //assert
+        assertEquals("Updated", result.getTitle());
+        assertEquals("Updated description", result.getDescription());
+        assertEquals("New location", result.getLocation());
+        assertEquals(IncidentPriority.HIGH, result.getPriority());
+        assertEquals("Updated",
+                service.getById(original.getId()).getTitle());
     }
 
-    @Test(expected = InvalidIncidentStatus.class)
-    public void update_null_status_throws_exception() {
-        // Arrange
+    @Test(expected = IllegalArgumentException.class)
+    public void updateNullIncidentThrowsException() {
+        //arrange
         IncidentService service =
                 new IncidentService(new StubIncidentRepository());
 
-        Incident added = service.add(
-                new Incident(
-                        0, "Test", "Test",
-                        IncidentStatus.NEW,
-                        IncidentType.EMT , IncidentPriority.LOW
-                )
-        );
-
-        // Act
-        service.updateStatus(added.getId(), null);
+        //act
+        service.update(null);
     }
 
     @Test(expected = InvalidIdException.class)
-    public void update_invalid_id_throws_exception() {
-        // Arrange
+    public void updateInvalidIdThrowsException() {
+        //arrange
         IncidentService service =
                 new IncidentService(new StubIncidentRepository());
 
-        // Act
-        service.updateStatus(0, IncidentStatus.NEW);
+        Incident invalid = new Incident(
+                0, "Test", "Description", "Location",
+                IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW
+        );
+
+        //act
+        service.update(invalid);
     }
 
     @Test(expected = IncidentDoesNotExistException.class)
-    public void update_nonexistent_incident_throws_exception() {
-        // Arrange
+    public void updateNonexistentIncidentThrowsException() {
+
+        //Arrange
         IncidentService service =
                 new IncidentService(new StubIncidentRepository());
 
-        // Act
-        service.updateStatus(1, IncidentStatus.NEW);
+        Incident missing = new Incident(
+                100, "Test", "Description", "Location",
+                IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW
+        );
+
+        //Act
+        service.update(missing);
+    }
+
+    @Test(expected = InvalidIncidentException.class)
+    public void updateNullTitleThrowsException() {
+        //Arrange
+        IncidentService service =
+                new IncidentService(new StubIncidentRepository());
+
+        Incident original = service.add(new Incident(
+                0, "Original", "Description", "Location",
+                IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW
+        ));
+
+        Incident invalid = new Incident(
+                original.getId(),
+                null, "Description", "Location",
+                IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW
+        );
+
+        //Act
+
+        service.update(invalid);
     }
 
     //=================================
-    //Test for priority updates
+    // Tests for memento / undo
     //=================================
 
     @Test
-    public void update_priority_successfully() {
-        // Arrange
-        IncidentService service = new IncidentService(new StubIncidentRepository());
+    public void undoUpdateRestoresPreviousState() {
 
-        Incident added = service.add(
-                new Incident(
-                        0, "Test", "Test",
-                        IncidentStatus.NEW,
-                        IncidentType.EMT, IncidentPriority.LOW
-                )
+        //Arrange
+        IncidentService service =
+                new IncidentService(new StubIncidentRepository());
+
+        Incident original = service.add(new Incident(
+                0, "Original", "Original description", "Original location",
+                IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW
+        ));
+
+        Incident updated = new Incident(
+                original.getId(),
+                "Updated", "Updated description", "New location",
+                IncidentStatus.RESOLVED, IncidentType.EMT, IncidentPriority.HIGH
         );
 
-        // Act
-        service.updatePriority(added.getId(), IncidentPriority.HIGH);
+        //Act
+        service.update(updated);
+        Incident restored = service.undoUpdate(original.getId());
 
-        // Assert
-        Incident result = service.getById(added.getId());
-
-        assertEquals(IncidentPriority.HIGH, result.getPriority());
+        //Assert
+        assertEquals("Original", restored.getTitle());
+        assertEquals("Original description", restored.getDescription());
+        assertEquals("Original location", restored.getLocation());
+        assertEquals(IncidentStatus.NEW, restored.getStatus());
+        assertEquals(IncidentPriority.LOW, restored.getPriority());
     }
 
     @Test
-    public void update_priority_which_is_already_high() {
-        // Arrange
-        IncidentService service = new IncidentService(new StubIncidentRepository());
+    public void undoMultipleUpdatesRestoresInReverseOrder() {
+        //Arrange
+        IncidentService service =
+                new IncidentService(new StubIncidentRepository());
 
-        Incident added = service.add(
-                new Incident(
-                        0, "Test", "Test",
-                        IncidentStatus.NEW,
-                        IncidentType.EMT, IncidentPriority.HIGH
-                )
-        );
+        Incident original = service.add(new Incident(
+                0, "Version 1", "Description 1", "Location 1",
+                IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW
+        ));
 
-        // Act
-        service.updatePriority(added.getId(), IncidentPriority.HIGH);
+        //Act
+        service.update(new Incident(
+                original.getId(),
+                "Version 2", "Description 2", "Location 2",
+                IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.MEDIUM
+        ));
 
-        // Assert
-        Incident result = service.getById(added.getId());
+        service.update(new Incident(
+                original.getId(),
+                "Version 3", "Description 3", "Location 3",
+                IncidentStatus.RESOLVED, IncidentType.EMT, IncidentPriority.HIGH
+        ));
 
-        assertEquals(IncidentPriority.HIGH, result.getPriority());
+        //Assert
+        assertEquals("Version 2",
+                service.undoUpdate(original.getId()).getTitle());
+
+        assertEquals("Version 1",
+                service.undoUpdate(original.getId()).getTitle());
     }
 
-    @Test(expected = InvalidIncidentPriority.class)
-    public void update_null_priority_throws_exception() {
-        // Arrange
-        IncidentService service = new IncidentService(new StubIncidentRepository());
+    @Test
+    public void undoHistoryIsSeparateForEachIncident() {
 
-        Incident added = service.add(
-                new Incident(
-                        0, "Test", "Test",
-                        IncidentStatus.NEW,
-                        IncidentType.EMT , IncidentPriority.LOW
-                )
-        );
+        //Arrange
+        IncidentService service =
+                new IncidentService(new StubIncidentRepository());
 
-        // Act
-        service.updatePriority(added.getId(), null);
+        Incident first = service.add(new Incident(
+                0, "First", "Description", "Location",
+                IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW
+        ));
+
+        Incident second = service.add(new Incident(
+                0, "Second", "Description", "Location",
+                IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW
+        ));
+
+        //Act
+        service.update(new Incident(
+                first.getId(),
+                "First updated", "Description", "Location",
+                IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW
+        ));
+
+        service.update(new Incident(
+                second.getId(),
+                "Second updated", "Description", "Location",
+                IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW
+        ));
+
+        //Assert
+        assertEquals("First",
+                service.undoUpdate(first.getId()).getTitle());
+
+        assertEquals("Second updated",
+                service.getById(second.getId()).getTitle());
+    }
+
+    @Test(expected = IllegalStateException.class)
+    public void undoWithoutPreviousUpdateThrowsException() {
+
+        //Arrange
+        IncidentService service =
+                new IncidentService(new StubIncidentRepository());
+
+        Incident incident = service.add(new Incident(
+                0, "Test", "Description", "Location",
+                IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW
+        ));
+
+        //Act
+        service.undoUpdate(incident.getId());
     }
 
     @Test(expected = InvalidIdException.class)
-    public void update_priority_invalid_id_throws_exception() {
-        // Arrange
-        IncidentService service = new IncidentService(new StubIncidentRepository());
+    public void undoInvalidIdThrowsException() {
+        //Arrange
+        IncidentService service =
+                new IncidentService(new StubIncidentRepository());
 
-        // Act
-        service.updatePriority(0, IncidentPriority.LOW);
+        //Act
+        service.undoUpdate(0);
     }
 
     @Test(expected = IncidentDoesNotExistException.class)
-    public void update_priority_nonexistent_incident_throws_exception() {
-        // Arrange
-        IncidentService service = new IncidentService(new StubIncidentRepository());
+    public void undoNonexistentIncidentThrowsException() {
+        //Arrange
+        IncidentService service =
+                new IncidentService(new StubIncidentRepository());
 
-        // Act
-        service.updatePriority(1, IncidentPriority.HIGH);
+        //Act
+        service.undoUpdate(100);
     }
 }

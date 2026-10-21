@@ -11,7 +11,7 @@ import com.example.emergencylink.Exceptions.IdAlreadyExists;
 public interface Service<T> {
     /**fetch an object with a given id from persistence
      * @param id id of object
-     * @return object with the given id, otherwise null
+     * @return object with the given id, otherwise return null
      * @throws IllegalArgumentException with invalid id
      */
     public T getById(int id);
@@ -25,7 +25,7 @@ public interface Service<T> {
      * @param obj object to add
      * @return added object if successful
      * @throws IllegalArgumentException with invalid objects
-     * @throws IdAlreadyExists when userId already exists in the system
+     * @throws IdAlreadyExists when id already exist in the system
      */
     public T add(T obj);
 }

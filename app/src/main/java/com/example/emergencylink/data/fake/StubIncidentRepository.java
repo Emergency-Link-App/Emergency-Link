@@ -30,7 +30,7 @@ public class StubIncidentRepository implements IncidentRepository {
    public Incident getById(int id) {
         for(Incident incident : incidents){
             if(incident.getId()==id) {
-                return incident;
+                return new Incident(incident);
             }
         }
         return null;
@@ -39,7 +39,6 @@ public class StubIncidentRepository implements IncidentRepository {
 
     /**
      * returns an interable object of lists.
-     * @return
      */
     @Override
     public ArrayList<Incident> getAll() {
@@ -51,24 +50,21 @@ public class StubIncidentRepository implements IncidentRepository {
         incidents.removeIf(incident-> incident.getId() == id);
     }
 
-    @Override
-    /**
-     * Updates the status of the existing Incident
-     * @return void
-     */
-    public void updateStatus(int id, IncidentStatus status) {
-        Incident existingIncident = getById(id);
-        existingIncident.setStatus(status);
-    }
 
-    @Override
     /**
-     * Updates the priority of the existing Incident
-     * @return void
+     * Replaces the updated incident with the outdated incident
+     * @param incident the incident with the updated attributes
+     * @return incident the updated correct incident
      */
-    public void updatePriority(int id, IncidentPriority priority) {
-        Incident existingIncident = getById(id);
-        existingIncident.setPriority(priority);
+    @Override
+    public Incident update(Incident incident) {
+        for (int i = 0; i < incidents.size(); i++) {
+            if (incidents.get(i).getId() == incident.getId()) {
+                incidents.set(i, incident);
+                return incident;
+            }
+        }
+        return null;
     }
 
     /**

@@ -5,6 +5,7 @@ import com.example.emergencylink.Exceptions.InvalidIdException;
 import com.example.emergencylink.business.services.Service;
 import com.example.emergencylink.business.services.UserService;
 import com.example.emergencylink.objects.Civilian;
+import com.example.emergencylink.objects.Dispatcher;
 import com.example.emergencylink.objects.FirstResponder;
 import com.example.emergencylink.objects.User;
 
@@ -241,6 +242,76 @@ public class UserServiceTest {
         //search ID that does not exist
         //list has userID [101, 102, 103, 104, 105, 106]
         assertNull(userService.getById(100000));
+    }
+
+    /**
+     * Test for invalid dispatcher status
+     */
+    @Test(expected = IllegalArgumentException.class)
+    public void invalidDispatcherStatusTest(){
+        Service<User> userService = initService();
+
+        Dispatcher user1 = new Dispatcher(1000, "Sam", "Picker");
+        user1.setStatus(null);
+
+        userService.add(user1);
+    }
+
+    /**
+     * Test for good user attribute update
+     */
+    @Test
+    public void goodUpdateUserTest(){
+        Service<User> userService =  initService();
+        String expected = "expected";
+
+        User user = new Civilian(1001, "Sam", "Picker");
+
+        userService.add(user);
+
+        //change first name
+        user.setFName(expected);
+
+        //update persistence
+        ((UserService) userService).update(user);
+
+        String result = userService.getById(user.getId()).getFName();
+
+        assertEquals(expected, result);
+    }
+
+    /**
+     * Test for update of user that does not exist in persistence
+     */
+    @Test(expected = InvalidIdException.class)
+    public void invalidUserUpdateTest(){
+        Service<User> userService =  initService();
+
+        //user doesnt exist in persistence
+        User user = new Civilian(10086, "Sam", "Picker");
+
+
+        //update persistence
+        ((UserService) userService).update(user);
+    }
+
+    /**
+     * Test for update of user with bad attribute.
+     * <p>same validation as adding users
+     */
+    @Test(expected = IllegalArgumentException.class)
+    public void badUserUpdateTest(){
+        Service<User> userService =  initService();
+
+        User user = new Civilian(1001, "Sam", "Picker");
+
+        userService.add(user);
+
+        //illegal user first name
+        user.setFName("");
+
+        //update persistence
+        ((UserService) userService).update(user);
     }
 
     /**Helper method that instantiates a UserService class

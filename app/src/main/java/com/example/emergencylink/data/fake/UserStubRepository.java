@@ -40,7 +40,7 @@ public class UserStubRepository implements UserRepository {
     public User getById(int id) {
         for(User user : this.users){
             if(user.getId()==id){
-                return user;
+                return user.cloneUser();
             }
         }
         return null;
@@ -51,9 +51,34 @@ public class UserStubRepository implements UserRepository {
      */
     @Override
     public ArrayList<User> getAll(){
-        //Not implemented Yet
-        //TODO
-        return this.users;
+        //arraylist to copy current users in persistence to
+        ArrayList<User> copyRepo = new ArrayList<>();
+
+        //loop through all users, cloning each one
+        for(User User : this.users){
+            copyRepo.add(User.cloneUser());
+        }
+
+        return copyRepo;
+    }
+
+    /**Update user in persistence
+     * @param user user to be updated
+     * @return the user that was updated
+     */
+    @Override
+    public User updateUser(User user) {
+
+        //loop through all users, swap instance when found
+        for(int i = 0; i < this.users.size(); i++){
+            if(this.users.get(i).getId() == user.getId()){
+                this.users.remove(i);
+                this.users.add(i, user);
+                break;
+            }
+        }
+
+        return user;
     }
 
     /**fetch and delete a user from the system with a given ID
