@@ -142,7 +142,7 @@ public class IncidentService{
         existingIncident.addAssignedResponder(firstResponder.getId());
         existingIncident.setStatus(IncidentStatus.IN_PROGRESS);
 
-        incidentRepo.updateIncident(existingIncident);
+        incidentRepo.update(existingIncident);
 
         //send back to presentation
         return existingIncident;
