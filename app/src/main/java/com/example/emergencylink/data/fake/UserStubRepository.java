@@ -44,6 +44,25 @@ public class UserStubRepository implements UserRepository {
         return copyRepo;
     }
 
+    /**Update user in persistence
+     * @param user user to be updated
+     * @return the user that was updated
+     */
+    @Override
+    public User updateUser(User user) {
+
+        //loop through all users, swap instance when found
+        for(int i = 0; i < this.users.size(); i++){
+            if(this.users.get(i).getId() == user.getId()){
+                this.users.remove(i);
+                this.users.add(i, user);
+                break;
+            }
+        }
+
+        return user;
+    }
+
     @Override
     public void deleteById(int id) {
         throw new NotImplementedError("Not Implemented");

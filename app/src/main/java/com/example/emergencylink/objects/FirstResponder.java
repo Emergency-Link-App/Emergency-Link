@@ -10,19 +10,35 @@ package com.example.emergencylink.objects;
 public class FirstResponder extends User{
 
     private IncidentType type;      //[fire, police, emt]
-    private FirstResponderStatus status;    //current status
+    private CallStatus status;    //current status
 
     //Constructor
     public FirstResponder(int id, String fName, String lName) {
         super(id, fName, lName, UserType.FirstResponder);
-        this.status = FirstResponderStatus.Unavailable;
+        this.status = CallStatus.Unavailable;
     }
 
     //Constructor
     public FirstResponder(int id, String fName, String lName, IncidentType type) {
         super(id, fName, lName, UserType.FirstResponder);
         this.type = type;
-        this.status = FirstResponderStatus.Unavailable;
+        this.status = CallStatus.Unavailable;
+    }
+
+    public FirstResponder(FirstResponder user) {
+        super(user);
+        this.type = user.getType();
+        this.status = user.getStatus();
+    }
+
+    /**
+     * Clone the current instance of user
+     *
+     * @return a cloned instance of the current instance
+     */
+    @Override
+    public User cloneUser() {
+        return new FirstResponder(this);
     }
 
     public FirstResponder(FirstResponder user) {
@@ -61,11 +77,11 @@ public class FirstResponder extends User{
         this.type = type;
     }
 
-    public FirstResponderStatus getStatus() {
+    public CallStatus getStatus() {
         return status;
     }
 
-    public void setStatus(FirstResponderStatus status) {
+    public void setStatus(CallStatus status) {
         this.status = status;
     }
 }
