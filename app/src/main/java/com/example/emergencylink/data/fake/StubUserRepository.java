@@ -4,23 +4,13 @@ import com.example.emergencylink.objects.User;
 import java.util.ArrayList;
 
 
-public class UserStubRepository implements UserRepository {
+public class StubUserRepository implements UserRepository {
     private final ArrayList<User> users;
 
-    private static UserStubRepository repo = null;
-
-    private UserStubRepository(){
+    public StubUserRepository(){
         this.users = new ArrayList<>();
     }
 
-    /**Singleton factory method to return user repository instance
-     * @return instance of user repository
-     */
-    //@Override
-    public static UserStubRepository InitRepo(){
-        if(repo == null) return (repo = new UserStubRepository());
-        return repo;
-    }
 
     /**Adds user to persistence (arraylist)
      * @param user user to add to persistence

@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Stack;
 
-public class IncidentService implements Service<Incident>{
+public class IncidentService{
     private final IncidentRepository incidentRepo;
     private final IncidentValidator incidentValidator;
     private final Map<Integer, Stack<IncidentMemento>> history = new HashMap<>();
@@ -118,13 +118,10 @@ public class IncidentService implements Service<Incident>{
     //===============================================
     //HELPERS
     //===============================================
-
-    //To avoid dry
     private void checkIncidentDoesNotExist(int id){
         if(incidentRepo.getById(id)==null){throw new IncidentDoesNotExistException(id);}
     }
 
-    //To avoid dry
     private void checkNegID(int id){
         if(id<1){throw new InvalidIdException();}
     }
