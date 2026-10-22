@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.viewmodel.ViewModelInitializer;
 
 import com.example.emergencylink.EmergencyLink;
+import com.example.emergencylink.Exceptions.InvalidIncidentException;
 import com.example.emergencylink.business.services.UserService;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
@@ -16,6 +17,7 @@ import com.example.emergencylink.objects.User;
 
 import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.objects.Incident;
+import com.example.emergencylink.presentation.view.IncidentCreationResult;
 
 import java.util.List;
 
@@ -43,13 +45,14 @@ public class IncidentCreationViewModel extends ViewModel {
             }
     );
 
-    public Incident createIncident(
+    public IncidentCreationResult createIncident(
             String title,
             String location,
             String description,
             IncidentStatus status,
             IncidentType type,
-            IncidentPriority priority) {
+            IncidentPriority priority,
+            User selectedResponder) {
 
         // Construct the incident.
         Incident incident = new Incident(
@@ -62,7 +65,24 @@ public class IncidentCreationViewModel extends ViewModel {
                 priority
         );
 
-        // Save the incident through the business layer.
-        return incidentService.add(incident);
+        // 2. Save the incident.
+        try {
+            Incident createdIncident = incidentService.add(incident);
+            // 3. Assign the responder if one was selected.
+            if (selectedResponder != null) {
+                incidentService.assignFirstResponder(
+                        createdIncident.getId(),
+                        selectedResponder
+                );
+            }
+            return IncidentCreationResult.success(createdIncident);
+
+        } catch (InvalidIncidentException e) {
+            return IncidentCreationResult.failure(e.getMessage());
+
+        } catch (IllegalArgumentException e) {
+            // For example, a null incident or another invalid argument.
+            return IncidentCreationResult.failure(e.getMessage());
+        }
     }
 }

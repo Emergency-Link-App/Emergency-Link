@@ -107,33 +107,35 @@ public class IncidentCreationActivity extends ComponentActivity {
         IncidentStatus status = IncidentStatus.values()[statusPosition - 1];
         IncidentPriority priority = IncidentPriority.values()[priorityPosition - 1];
 
+        //getting assigned responder
+        ResponderOption selectedOption =
+                (ResponderOption) views.getRespondersSpinner()
+                        .getSelectedItem();
+
+        User selectedResponder =
+                selectedOption == null
+                        ? null
+                        : selectedOption.getResponder();
 
         // 3. Asking the ViewModel to create the incident.
-        try {
-            Incident createdIncident = viewModel.createIncident(
-                    title,
-                    location,
-                    description,
-                    status,
-                    type,
-                    priority
-            );
+        IncidentCreationResult result = viewModel.createIncident(
+                title, location, description, status, type, priority,selectedResponder
+        );
+
+        if (result.isSuccessful()) {
+            Incident createdIncident = result.getIncident();
 
             Toast.makeText(
                     this,
-                    "Incident created successfully. ID: "
-                            + createdIncident.getId(),
+                    "Incident created successfully. ID: " + createdIncident.getId(),
                     Toast.LENGTH_LONG
             ).show();
 
             finish();
-
-        } catch (RuntimeException e) {
+        } else {
             Toast.makeText(
                     this,
-                    e.getMessage() != null
-                            ? e.getMessage()
-                            : "Unable to create incident.",
+                    result.getErrorMessage(),
                     Toast.LENGTH_LONG
             ).show();
         }
