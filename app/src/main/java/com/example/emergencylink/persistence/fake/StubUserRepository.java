@@ -1,5 +1,7 @@
 package com.example.emergencylink.persistence.fake;
 import com.example.emergencylink.objects.FirstResponder;
+import com.example.emergencylink.objects.Incident;
+import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.persistence.interfaces.UserRepository;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.persistence.query.UserQuery;
@@ -15,7 +17,10 @@ public class StubUserRepository implements UserRepository {
     private final ArrayList<User> users;
 
     public StubUserRepository(){
+
         this.users = new ArrayList<>();
+        users.add(new FirstResponder(0,"Bobby","Hill", IncidentType.FIRE));
+
     }
 
 
