@@ -4,7 +4,7 @@ import android.os.Bundle;
 import android.app.Activity;
 
 import com.example.emergencylink.R;
-import com.example.emergencylink.presentation.view.IncidentViewInitializer;
+import com.example.emergencylink.presentation.view.MainViewInitializer;
 
 //Android calls onCreate() automatically when it launches MainActivity
 public class MainActivity extends Activity{
@@ -16,6 +16,6 @@ public class MainActivity extends Activity{
         //tells Android to display the UI defined in activity_main_view.xml
         setContentView(R.layout.activity_main_view);
 
-        new IncidentViewInitializer(this);
+        new MainViewInitializer(this);
     }
 }

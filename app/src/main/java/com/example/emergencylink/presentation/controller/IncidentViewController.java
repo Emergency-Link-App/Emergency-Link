@@ -20,7 +20,6 @@ public class IncidentViewController {
                 IncidentCreationActivity.class
         );
 
-        view.getContext().startActivity(intent);
-
+        view.getContext().startActivity(intent); //change pages
     }
 }

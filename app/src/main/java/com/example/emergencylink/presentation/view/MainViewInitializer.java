@@ -6,9 +6,9 @@ import android.widget.Button;
 import com.example.emergencylink.R;
 import com.example.emergencylink.presentation.controller.IncidentViewController;
 
-public class IncidentViewInitializer {
+public class MainViewInitializer {
     //Connecting controller and view
-    public IncidentViewInitializer(Activity activity) {
+    public MainViewInitializer(Activity activity) {
         Button createButton =
                 activity.findViewById(R.id.btnCreateIncident);
 

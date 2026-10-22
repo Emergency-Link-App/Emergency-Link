@@ -1,14 +1,126 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
+    android:layout_height="wrap_content"
     android:orientation="vertical"
     android:padding="16dp">
 
+    <!-- Form heading -->
     <TextView
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Incident Creation Form"
-        android:textSize="24sp" />
+        android:text="Create Incident"
+        android:textSize="26sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="20dp" />
+
+    <!-- Type -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Type"
+        android:textStyle="bold" />
+
+    <Spinner
+        android:id="@+id/spinnerIncidentType"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginBottom="12dp" />
+
+    <!-- Title -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Title"
+        android:textStyle="bold" />
+
+    <EditText
+        android:id="@+id/editTextIncidentTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Enter incident title"
+        android:inputType="textCapSentences"
+        android:singleLine="true"
+        android:layout_marginBottom="12dp" />
+
+    <!-- Location -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Location"
+        android:textStyle="bold" />
+
+    <EditText
+        android:id="@+id/editTextIncidentLocation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Enter incident location"
+        android:inputType="textCapSentences"
+        android:singleLine="true"
+        android:layout_marginBottom="12dp" />
+
+    <!-- Description -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Description"
+        android:textStyle="bold" />
+
+    <EditText
+        android:id="@+id/editTextIncidentDescription"
+        android:layout_width="match_parent"
+        android:layout_height="120dp"
+        android:gravity="top|start"
+        android:hint="Describe the incident"
+        android:inputType="textCapSentences|textMultiLine"
+        android:padding="12dp"
+        android:layout_marginBottom="12dp" />
+
+    <!-- First Responder -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="First Responder"
+        android:textStyle="bold" />
+
+    <Spinner
+        android:id="@+id/spinnerFirstResponder"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginBottom="12dp" />
+
+    <!-- Status -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Status"
+        android:textStyle="bold" />
+
+    <Spinner
+        android:id="@+id/spinnerIncidentStatus"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginBottom="12dp" />
+
+    <!-- Priority -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Priority"
+        android:textStyle="bold" />
+
+    <Spinner
+        android:id="@+id/spinnerIncidentPriority"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginBottom="20dp" />
+
+    <!-- Submit -->
+    <Button
+        android:id="@+id/btnSubmitIncident"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Create Incident" />
 
 </LinearLayout>
