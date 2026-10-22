@@ -1,11 +1,14 @@
 package com.example.emergencylink.persistence.fake;
+import com.example.emergencylink.objects.FirstResponder;
 import com.example.emergencylink.persistence.interfaces.UserRepository;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.persistence.query.UserQuery;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 
 public class StubUserRepository implements UserRepository {
@@ -58,7 +61,32 @@ public class StubUserRepository implements UserRepository {
 
     @Override
     public List<User> find(UserQuery query) {
-        return Collections.emptyList();
+        Predicate<User> p = user -> true;
+        if(query.getId() != null){
+            p= p.and(user-> query.getId() == user.getId());
+        }
+        if(query.getfName()!=null){
+            p = p.and(user-> query.getfName().equals(user.getFName()));
+        }
+        if(query.getlName()!=null){
+            p= p.and(user->query.getUserType().equals(user.getUserType()));
+        }
+        if(query.getIncidentType()!=null){
+            p= p.and(user->query.getIncidentType().equals(((FirstResponder)user).getType()));
+        }
+        if(query.getUserType()!= null){
+            p = p.and(user->query.getUserType().equals(user.getUserType()));
+        }
+        if(query.getStatus()!=null){
+            p = p.and(user->query.getStatus().equals(((FirstResponder)user).getStatus()));
+        }
+
+        Stream<User> result = users.stream().filter(p);
+        if(query.getLimit()!=null)
+        {
+            result = result.limit(query.getLimit());
+        }
+        return result.collect(Collectors.toList());
     }
 
     /**Update user in persistence

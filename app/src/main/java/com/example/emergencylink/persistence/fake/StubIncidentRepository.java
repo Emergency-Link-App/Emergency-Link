@@ -17,6 +17,7 @@ public class StubIncidentRepository implements IncidentRepository {
     public StubIncidentRepository(){
         this.incidents = new ArrayList<>();
         this.lastId = 0;
+
     }
 
     @Override
@@ -72,7 +73,6 @@ public class StubIncidentRepository implements IncidentRepository {
             result = result.limit(query.getLimit());
         }
         return result.collect(Collectors.toList());
-
     }
 
     /**

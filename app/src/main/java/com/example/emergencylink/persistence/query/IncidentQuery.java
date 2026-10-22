@@ -27,7 +27,7 @@ public class IncidentQuery implements Query{
     public IncidentPriority getPriority(){return this.priority;}
     public Integer getLimit(){return this.limit;}
 
-    public IncidentQuery(Builder b){
+    private IncidentQuery(Builder b){
         this.id = b.id;
         this.type = b.type;
         this.priority = b.priority;
@@ -36,6 +36,10 @@ public class IncidentQuery implements Query{
         this.title = b.title;
         this.location = b.location;
         this.status = b.status;
+    }
+
+    public static Builder builder(){
+        return new Builder();
     }
 
     private static final class Builder{
@@ -48,6 +52,7 @@ public class IncidentQuery implements Query{
         public IncidentPriority priority;
         public Integer limit;
 
+        private Builder(){};
         public Builder id(Integer id){
             this.id = id;
             return this;
