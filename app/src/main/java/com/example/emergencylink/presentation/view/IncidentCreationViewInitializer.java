@@ -73,7 +73,7 @@ public class IncidentCreationViewInitializer {
         // For example: LOW becomes "LOW", and IN_PROGRESS
         // becomes "IN_PROGRESS".
         for (int i = 0; i < values.length; i++) {
-            options[i + 1] = values[i].name();
+            options[i + 1] = toDisplayString(values[i].name());
         }
 
         // Connect the resulting String array to the Spinner.
@@ -113,5 +113,25 @@ public class IncidentCreationViewInitializer {
 
         // Attach the adapter so the Spinner can display its options.
         spinner.setAdapter(adapter);
+    }
+
+    // Converts enum names into readable strings.
+    private String toDisplayString(String value) {
+        String[] words = value.toLowerCase().split("_");
+        StringBuilder result = new StringBuilder();
+
+        for (String word : words) {
+            if (result.length() > 0) {
+                result.append(" ");
+            }
+
+            result.append(
+                    Character.toUpperCase(word.charAt(0))
+            );
+
+            result.append(word.substring(1));
+        }
+
+        return result.toString();
     }
 }
