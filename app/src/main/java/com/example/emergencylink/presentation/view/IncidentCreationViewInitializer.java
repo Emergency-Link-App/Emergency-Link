@@ -1,33 +1,35 @@
 package com.example.emergencylink.presentation.view;
 
-// Activity represents the current Android screen.
+// Activity represents the current Android screen and allows us
+// to access UI elements defined in its layout.
 import android.app.Activity;
 
-// ArrayAdapter connects a list of values to a Spinner dropdown.
+// ArrayAdapter connects an array of Strings to a Spinner dropdown.
 import android.widget.ArrayAdapter;
 
 // Spinner is Android's dropdown UI component.
 import android.widget.Spinner;
 
 import com.example.emergencylink.R;
+import com.example.emergencylink.objects.DisplayableEnum;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
 
 public class IncidentCreationViewInitializer {
 
-    // Stores the Activity so we can find UI elements and configure them.
+    // Stores the Activity so we can find and configure its UI elements.
     private final Activity activity;
 
-    // Receives the Activity whose dropdowns we want to initialize.
+    // Receives the Activity whose dropdowns need to be initialized.
     public IncidentCreationViewInitializer(Activity activity) {
         this.activity = activity;
 
-        // Configure all dropdowns as soon as the initializer is created.
+        // Configure the dropdowns when this initializer is created.
         setupDropdowns();
     }
 
-    // Sets up the options displayed in each dropdown.
+    // Sets up all dropdowns on the incident creation screen.
     private void setupDropdowns() {
 
         // Populate the Type dropdown using all IncidentType enum values.
@@ -48,54 +50,55 @@ public class IncidentCreationViewInitializer {
                 IncidentPriority.values()
         );
 
-        // For now, First Responder is just a placeholder.
+        // For now, display a placeholder until actual first responders are loaded.
         setupSpinner(
                 R.id.spinnerFirstResponder,
-                new String[]{"Select First Responders"}
+                new String[]{"Select First Responder"}
         );
     }
 
-    // This version accepts an array of enum values.
-    // Enum<?> means the array can contain values from any enum type.
-    private void setupSpinner(int spinnerId, Enum<?>[] values) {
-
-        // Find the Spinner in the XML layout using its resource ID.
+    // Sets up a Spinner using values that implement DisplayableEnum.
+    // This allows different enum types to provide their own display strings.
+    private void setupSpinner(
+            int spinnerId,
+            DisplayableEnum[] values
+    ) {
+        // Find the Spinner in the Activity's layout using its resource ID.
         Spinner spinner = activity.findViewById(spinnerId);
 
-        // Create an array with one extra position for the prompt
-        // displayed before the actual enum options.
+        // Create an array with one extra position for the selection prompt.
         String[] options = new String[values.length + 1];
 
-        // The first option prompts the user to make a selection.
+        // Add a prompt as the first option in the dropdown.
         options[0] = "Select...";
 
-        // Convert each enum value to its name as a String.
-        // For example: LOW becomes "LOW", and IN_PROGRESS
-        // becomes "IN_PROGRESS".
+        // Use each enum's custom display value instead of its constant name.
+        // For example, IN_PROGRESS can be displayed as "In Progress".
         for (int i = 0; i < values.length; i++) {
-            options[i + 1] = toDisplayString(values[i].name());
+            options[i + 1] = values[i].getDisplayValue();
         }
 
-        // Connect the resulting String array to the Spinner.
+        // Attach the prepared options to the Spinner.
         setSpinnerAdapter(spinner, options);
     }
 
-    // Overloaded method: this version accepts an array of Strings
-    // instead of an array of enum values. Because of the placeholder for now.
+    // Overloaded method for setting up a Spinner using String options.
+    // This is useful for placeholders.
     private void setupSpinner(int spinnerId, String[] options) {
 
-        // Find the Spinner in the XML layout.
+        // Find the Spinner in the Activity's layout.
         Spinner spinner = activity.findViewById(spinnerId);
 
         // Attach the supplied String options to the Spinner.
         setSpinnerAdapter(spinner, options);
     }
 
-    // Creates and attaches an ArrayAdapter to a Spinner.
-    // This shared method avoids repeating the adapter setup code.
-    private void setSpinnerAdapter(Spinner spinner, String[] options) {
-
-        // The adapter converts the String array into dropdown items.
+    // Creates and attaches an ArrayAdapter to display options in a Spinner.
+    private void setSpinnerAdapter(
+            Spinner spinner,
+            String[] options
+    ) {
+        // Creates an adapter that converts the String array into dropdown items.
         ArrayAdapter<String> adapter = new ArrayAdapter<>(
                 activity,
 
@@ -106,32 +109,12 @@ public class IncidentCreationViewInitializer {
                 options
         );
 
-        // Choose the layout used for the expanded dropdown list.
+        // Setting the layout used to display items when the dropdown is expanded.
         adapter.setDropDownViewResource(
                 android.R.layout.simple_spinner_dropdown_item
         );
 
-        // Attach the adapter so the Spinner can display its options.
+        // Attaching the adapter so the Spinner can display the options.
         spinner.setAdapter(adapter);
-    }
-
-    // Converts enum names into readable strings.
-    private String toDisplayString(String value) {
-        String[] words = value.toLowerCase().split("_");
-        StringBuilder result = new StringBuilder();
-
-        for (String word : words) {
-            if (result.length() > 0) {
-                result.append(" ");
-            }
-
-            result.append(
-                    Character.toUpperCase(word.charAt(0))
-            );
-
-            result.append(word.substring(1));
-        }
-
-        return result.toString();
     }
 }
