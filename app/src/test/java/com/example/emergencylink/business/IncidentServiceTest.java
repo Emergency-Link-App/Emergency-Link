@@ -471,7 +471,7 @@ public class IncidentServiceTest {
 
 
     @Test
-    public void assign_first_responder_successfully() {
+    public void assignFirstResponderSuccessfully() {
         // Arrange
         StubIncidentRepository repo = new StubIncidentRepository();
         IncidentService service = new IncidentService(repo);
@@ -498,7 +498,7 @@ public class IncidentServiceTest {
     }
 
     @Test(expected = InvalidIdException.class)
-    public void assign_first_responder_invalid_incident_id_throws_exception() {
+    public void assignFirstResponderInvalidIncidentIdThrowsException() {
         // Arrange
         IncidentService service =
                 new IncidentService(new StubIncidentRepository());
@@ -512,7 +512,7 @@ public class IncidentServiceTest {
     }
 
     @Test(expected = IncidentDoesNotExistException.class)
-    public void assign_first_responder_nonexistent_incident_throws_exception() {
+    public void assignFirstResponderNonexistentIncidentThrowsException() {
         // Arrange
         IncidentService service =
                 new IncidentService(new StubIncidentRepository());
@@ -526,7 +526,7 @@ public class IncidentServiceTest {
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void assign_first_responder_null_user_throws_exception() {
+    public void assignFirstResponderNullUserThrowsException() {
         // Arrange
         StubIncidentRepository repo = new StubIncidentRepository();
         IncidentService service = new IncidentService(repo);
@@ -542,7 +542,7 @@ public class IncidentServiceTest {
     }
 
     @Test(expected = FirstResponderUnavailableException.class)
-    public void assign_unavailable_first_responder_throws_exception() {
+    public void assignUnavailableFirstResponderThrowsException() {
         // Arrange
         StubIncidentRepository repo = new StubIncidentRepository();
         IncidentService service = new IncidentService(repo);
@@ -563,7 +563,7 @@ public class IncidentServiceTest {
     }
 
     @Test(expected = FirstResponderUnavailableException.class)
-    public void assign_first_responder_already_responding_throws_exception() {
+    public void assignFirstResponderAlreadyRespondingThrowsException() {
         // Arrange
         StubIncidentRepository repo = new StubIncidentRepository();
         IncidentService service = new IncidentService(repo);
@@ -584,7 +584,7 @@ public class IncidentServiceTest {
     }
 
     @Test
-    public void assign_multiple_first_responders_to_same_incident_successfully() {
+    public void assignMultipleFirstRespondersToSameIncidentSuccessfully() {
         // Arrange
         StubIncidentRepository repo = new StubIncidentRepository();
         IncidentService service = new IncidentService(repo);
@@ -617,7 +617,7 @@ public class IncidentServiceTest {
     }
 
     @Test
-    public void assign_first_responder_to_incident_already_in_progress_successfully() {
+    public void assignFirstResponderToIncidentAlreadyInProgressSuccessfully() {
         // Arrange
         StubIncidentRepository repo = new StubIncidentRepository();
         IncidentService service = new IncidentService(repo);
