@@ -19,8 +19,9 @@ public class StubUserRepository implements UserRepository {
     public StubUserRepository(){
 
         this.users = new ArrayList<>();
-        users.add(new FirstResponder(0,"Bobby","Hill", IncidentType.FIRE));
-
+        users.add(new FirstResponder(1,"Bobby","Hill", IncidentType.FIRE));
+        users.add(new FirstResponder(2,"Pan","Rogers", IncidentType.POLICE));
+        users.add(new FirstResponder(3,"Lilly","Smith", IncidentType.EMT));
     }
 
 

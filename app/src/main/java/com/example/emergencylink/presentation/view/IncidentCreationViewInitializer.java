@@ -20,12 +20,21 @@ import com.example.emergencylink.presentation.ResponderOption;
 import java.util.ArrayList;
 import java.util.List;
 
+//For submit button
+import android.widget.Button;
+import android.widget.EditText;
 public class IncidentCreationViewInitializer {
 
     // Stores the Activity so we can find and configure its UI elements.
     private final Activity activity;
     private final Spinner incidentTypeSpinner;
     private final Spinner respondersSpinner;
+    private final EditText titleInput;
+    private final EditText locationInput;
+    private final EditText descriptionInput;
+    private final Spinner incidentStatusSpinner;
+    private final Spinner incidentPrioritySpinner;
+    private final Button submitButton;
 
     // Receives the Activity whose dropdowns need to be initialized.
     public IncidentCreationViewInitializer(Activity activity) {
@@ -35,14 +44,28 @@ public class IncidentCreationViewInitializer {
         setupDropdowns();
         incidentTypeSpinner = activity.findViewById(R.id.spinnerIncidentType);
         respondersSpinner = activity.findViewById(R.id.spinnerFirstResponder);
+
+        titleInput = activity.findViewById(R.id.editTextIncidentTitle);
+        locationInput = activity.findViewById(R.id.editTextIncidentLocation);
+        descriptionInput = activity.findViewById(R.id.editTextIncidentDescription);
+
+        incidentStatusSpinner = activity.findViewById(R.id.spinnerIncidentStatus);
+        incidentPrioritySpinner = activity.findViewById(R.id.spinnerIncidentPriority);
+
+        submitButton = activity.findViewById(R.id.btnSubmitIncident);
     }
 
-    public Spinner getIncidentTypeSpinner(){
-        return incidentTypeSpinner;
-    }
-    public Spinner getRespondersSpinner(){
-        return respondersSpinner;
-    }
+    //========================================
+    //GETTERS
+    //========================================
+    public Spinner getIncidentTypeSpinner(){return incidentTypeSpinner;}
+    public Spinner getRespondersSpinner(){return respondersSpinner;}
+    public EditText getTitleInput() {return titleInput;}
+    public EditText getLocationInput() {return locationInput;}
+    public EditText getDescriptionInput() {return descriptionInput;}
+    public Spinner getIncidentStatusSpinner() {return incidentStatusSpinner;}
+    public Spinner getIncidentPrioritySpinner() {return incidentPrioritySpinner;}
+    public Button getSubmitButton() {return submitButton;}
 
     // Sets up all dropdowns on the incident creation screen.
     private void setupDropdowns() {
@@ -92,17 +115,6 @@ public class IncidentCreationViewInitializer {
         }
 
         // Attach the prepared options to the Spinner.
-        setSpinnerAdapter(spinner, options);
-    }
-
-    // Overloaded method for setting up a Spinner using String options.
-    // This is useful for placeholders.
-    private void setupSpinner(int spinnerId, String[] options) {
-
-        // Find the Spinner in the Activity's layout.
-        Spinner spinner = activity.findViewById(spinnerId);
-
-        // Attach the supplied String options to the Spinner.
         setSpinnerAdapter(spinner, options);
     }
 

@@ -3,12 +3,16 @@ package com.example.emergencylink.presentation.view;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.AdapterView;
+import android.widget.Toast;
 
 import androidx.activity.ComponentActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.emergencylink.R;
 import com.example.emergencylink.objects.FirstResponder;
+import com.example.emergencylink.objects.Incident;
+import com.example.emergencylink.objects.IncidentPriority;
+import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.presentation.ResponderOption;
@@ -42,6 +46,9 @@ public class IncidentCreationActivity extends ComponentActivity {
 
             }
         });
+        views.getSubmitButton().setOnClickListener(
+                view -> submitIncident());
+
 
     }
 
@@ -60,5 +67,73 @@ public class IncidentCreationActivity extends ComponentActivity {
                 ViewModelProvider.Factory.from(IncidentCreationViewModel.initializer)
         ).get(IncidentCreationViewModel.class);
 
+    }
+
+    private void submitIncident() {
+        // 1. Reading the text fields.
+        String title = views.getTitleInput()
+                .getText().toString().trim();
+
+        String location = views.getLocationInput()
+                .getText().toString().trim();
+
+        String description = views.getDescriptionInput()
+                .getText().toString();
+
+        // 2. Reading the dropdown selections.
+        int typePosition =
+                views.getIncidentTypeSpinner().getSelectedItemPosition();
+
+        int statusPosition =
+                views.getIncidentStatusSpinner().getSelectedItemPosition();
+
+        int priorityPosition =
+                views.getIncidentPrioritySpinner().getSelectedItemPosition();
+
+        //Mapping back to enums
+        IncidentType type = typePosition == 0
+                ? null
+                : IncidentType.values()[typePosition - 1];
+
+        IncidentStatus status = statusPosition == 0
+                ? null
+                : IncidentStatus.values()[statusPosition - 1];
+
+        IncidentPriority priority = priorityPosition == 0
+                ? null
+                : IncidentPriority.values()[priorityPosition - 1];
+
+        //getting assigned responder
+        ResponderOption selectedOption =
+                (ResponderOption) views.getRespondersSpinner()
+                        .getSelectedItem();
+
+        User selectedResponder =
+                selectedOption == null
+                        ? null
+                        : selectedOption.getResponder();
+
+        // 3. Asking the ViewModel to create the incident.
+        IncidentCreationResult result = viewModel.createIncident(
+                title, location, description, status, type, priority,selectedResponder
+        );
+
+        if (result.isSuccessful()) {
+            Incident createdIncident = result.getIncident();
+
+            Toast.makeText(
+                    this,
+                    "Incident created successfully. ID: " + createdIncident.getId(),
+                    Toast.LENGTH_LONG
+            ).show();
+
+            finish();
+        } else {
+            Toast.makeText(
+                    this,
+                    result.getErrorMessage(),
+                    Toast.LENGTH_LONG
+            ).show();
+        }
     }
 }
