@@ -90,22 +90,18 @@ public class IncidentCreationActivity extends ComponentActivity {
         int priorityPosition =
                 views.getIncidentPrioritySpinner().getSelectedItemPosition();
 
-        // Position 0 is the "Select..." placeholder. Checking if selected
-        if (typePosition == 0
-                || statusPosition == 0
-                || priorityPosition == 0) {
-            Toast.makeText(
-                    this,
-                    "Please select an incident type, status, and priority.",
-                    Toast.LENGTH_LONG
-            ).show();
-            return;
-        }
-
         //Mapping back to enums
-        IncidentType type = IncidentType.values()[typePosition - 1];
-        IncidentStatus status = IncidentStatus.values()[statusPosition - 1];
-        IncidentPriority priority = IncidentPriority.values()[priorityPosition - 1];
+        IncidentType type = typePosition == 0
+                ? null
+                : IncidentType.values()[typePosition - 1];
+
+        IncidentStatus status = statusPosition == 0
+                ? null
+                : IncidentStatus.values()[statusPosition - 1];
+
+        IncidentPriority priority = priorityPosition == 0
+                ? null
+                : IncidentPriority.values()[priorityPosition - 1];
 
         //getting assigned responder
         ResponderOption selectedOption =
