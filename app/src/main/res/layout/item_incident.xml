@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Container for displaying one incident in the incident list. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:layout_marginBottom="8dp"
+    android:background="#EEEEEE">
+
+    <!-- Incident title: full width, automatically sized height, 18sp bold text. -->
+    <TextView
+        android:id="@+id/textIncidentTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Incident title"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <!-- Location where the incident occurred. -->
+    <TextView
+        android:id="@+id/textIncidentLocation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Location" />
+
+    <!-- Category or type of the incident. -->
+    <TextView
+        android:id="@+id/textIncidentType"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Type" />
+
+    <!-- Current status of the incident. -->
+    <TextView
+        android:id="@+id/textIncidentStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Status" />
+
+
+    <TextView
+        android:id="@+id/textIncidentResponder"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="14sp"
+        android:paddingTop="4dp" />
+    <!-- Priority level of the incident. -->
+    <TextView
+        android:id="@+id/textIncidentPriority"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Priority: HIGH"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:paddingTop="8dp" />
+</LinearLayout>
