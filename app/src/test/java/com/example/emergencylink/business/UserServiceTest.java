@@ -432,13 +432,13 @@ public class UserServiceTest {
         boolean expected = true;
         boolean result = false;
         UserService userService = initService();
-        userService.add(new FirstResponder(0,"Tim","Allen", IncidentType.Fire));
-        List<User> list = userService.getAvailableResponders(IncidentType.Fire);
+        userService.add(new FirstResponder(0,"Tim","Allen", IncidentType.FIRE));
+        List<User> list = userService.getAvailableResponders(IncidentType.FIRE);
 
         for(User user : list) {
             assertTrue("Not a first responder: " + user.getId(), user instanceof FirstResponder);
             FirstResponder firstResponder = (FirstResponder) user;
-            assertEquals("Not a fireFighter:" + firstResponder.getId(), IncidentType.Fire, firstResponder.getType());
+            assertEquals("Not a fireFighter:" + firstResponder.getId(), IncidentType.FIRE, firstResponder.getType());
             assertEquals("Not available:" + firstResponder.getId(), CallStatus.Available, firstResponder.getStatus());
         }
     }
