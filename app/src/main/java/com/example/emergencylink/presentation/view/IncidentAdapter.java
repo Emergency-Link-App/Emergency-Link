@@ -9,6 +9,8 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.emergencylink.R;
+import com.example.emergencylink.business.services.UserService;
+import com.example.emergencylink.objects.FirstResponder;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.presentation.viewModels.IncidentListItem;
 
