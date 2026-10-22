@@ -12,6 +12,10 @@ public abstract class User {
     protected String lName;       // last name
     protected UserType userType;  //user type [firstResponder, admin, civilian, manager]
 
+    public User(String fName, String lName){
+        this.fName = fName;
+        this.lName = lName;
+    }
     //Constructor
     public User(int id, String fName, String lName){
         this.id = id;

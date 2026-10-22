@@ -1,4 +1,4 @@
-package com.example.emergencylink.presentation.models;
+package com.example.emergencylink.presentation.viewModels;
 
 import static androidx.lifecycle.SavedStateHandleSupport.createSavedStateHandle;
 import static androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY;
@@ -8,7 +8,6 @@ import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.viewmodel.ViewModelInitializer;
 
 import com.example.emergencylink.EmergencyLink;
-import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.business.services.UserService;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.User;
@@ -26,7 +25,7 @@ public class IncidentCreationViewModel extends ViewModel {
         return userService.getAvailableResponders(type);
     }
 
-    static final ViewModelInitializer<IncidentCreationViewModel> initializer = new ViewModelInitializer<>(
+    public static final ViewModelInitializer<IncidentCreationViewModel> initializer = new ViewModelInitializer<>(
             IncidentCreationViewModel.class,
             creationExtras -> {
                 EmergencyLink app = (EmergencyLink) creationExtras.get(APPLICATION_KEY);

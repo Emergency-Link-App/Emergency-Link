@@ -8,18 +8,24 @@ import android.app.Activity;
 import android.widget.ArrayAdapter;
 
 // Spinner is Android's dropdown UI component.
-import android.widget.Spinner;
 
+import android.widget.Spinner;
 import com.example.emergencylink.R;
 import com.example.emergencylink.objects.DisplayableEnum;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
+import com.example.emergencylink.presentation.ResponderOption;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class IncidentCreationViewInitializer {
 
     // Stores the Activity so we can find and configure its UI elements.
     private final Activity activity;
+    private final Spinner incidentTypeSpinner;
+    private final Spinner respondersSpinner;
 
     // Receives the Activity whose dropdowns need to be initialized.
     public IncidentCreationViewInitializer(Activity activity) {
@@ -27,6 +33,15 @@ public class IncidentCreationViewInitializer {
 
         // Configure the dropdowns when this initializer is created.
         setupDropdowns();
+        incidentTypeSpinner = activity.findViewById(R.id.spinnerIncidentType);
+        respondersSpinner = activity.findViewById(R.id.spinnerFirstResponder);
+    }
+
+    public Spinner getIncidentTypeSpinner(){
+        return incidentTypeSpinner;
+    }
+    public Spinner getRespondersSpinner(){
+        return respondersSpinner;
     }
 
     // Sets up all dropdowns on the incident creation screen.
@@ -50,12 +65,10 @@ public class IncidentCreationViewInitializer {
                 IncidentPriority.values()
         );
 
-        // For now, display a placeholder until actual first responders are loaded.
-        setupSpinner(
-                R.id.spinnerFirstResponder,
-                new String[]{"Select First Responder"}
-        );
+
     }
+
+
 
     // Sets up a Spinner using values that implement DisplayableEnum.
     // This allows different enum types to provide their own display strings.
@@ -93,6 +106,12 @@ public class IncidentCreationViewInitializer {
         setSpinnerAdapter(spinner, options);
     }
 
+    public void setResponderOptions(List<ResponderOption> responders){
+        List<ResponderOption> options = new ArrayList<>();
+        options.add(new ResponderOption(activity.getString(R.string.select_responder)));
+        options.addAll(responders);
+        setSpinnerAdapter(respondersSpinner, options);
+    }
     // Creates and attaches an ArrayAdapter to display options in a Spinner.
     private void setSpinnerAdapter(
             Spinner spinner,
@@ -117,4 +136,13 @@ public class IncidentCreationViewInitializer {
         // Attaching the adapter so the Spinner can display the options.
         spinner.setAdapter(adapter);
     }
+    private <T> void setSpinnerAdapter(Spinner spinner, List<T> options){
+        ArrayAdapter<T> adapter = new ArrayAdapter<>(
+                activity,
+                android.R.layout.simple_spinner_item,
+                options);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinner.setAdapter(adapter);
+    }
+
 }

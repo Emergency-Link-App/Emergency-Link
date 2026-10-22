@@ -15,14 +15,14 @@ public class FirstResponder extends User{
     //Constructor
     public FirstResponder(int id, String fName, String lName) {
         super(id, fName, lName, UserType.FirstResponder);
-        this.status = CallStatus.Unavailable;
+        this.status = CallStatus.Available;
     }
 
     //Constructor
     public FirstResponder(int id, String fName, String lName, IncidentType type) {
         super(id, fName, lName, UserType.FirstResponder);
         this.type = type;
-        this.status = CallStatus.Unavailable;
+        this.status = CallStatus.Available;
     }
 
     public FirstResponder(FirstResponder user) {
