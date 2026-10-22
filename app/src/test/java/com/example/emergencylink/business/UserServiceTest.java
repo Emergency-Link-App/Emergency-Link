@@ -4,6 +4,7 @@ import com.example.emergencylink.Exceptions.IdAlreadyExists;
 import com.example.emergencylink.Exceptions.InvalidIdException;
 import com.example.emergencylink.Exceptions.UserTypeMismatchException;
 import com.example.emergencylink.business.services.UserService;
+import com.example.emergencylink.objects.UserType;
 import com.example.emergencylink.persistence.fake.StubUserRepository;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.Civilian;
@@ -12,10 +13,13 @@ import com.example.emergencylink.objects.FirstResponder;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.User;
 
+import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+
+import java.util.List;
 
 public class UserServiceTest {
 
@@ -420,6 +424,23 @@ public class UserServiceTest {
 
         //delete persistence
         userService.delete(-1);
+    }
+
+    @Test
+    public void get_available_responder_returns_user(){
+        //arrange
+        boolean expected = true;
+        boolean result = false;
+        UserService userService = initService();
+        userService.add(new FirstResponder(0,"Tim","Allen", IncidentType.FIRE));
+        List<User> list = userService.getAvailableResponders(IncidentType.FIRE);
+
+        for(User user : list) {
+            assertTrue("Not a first responder: " + user.getId(), user instanceof FirstResponder);
+            FirstResponder firstResponder = (FirstResponder) user;
+            assertEquals("Not a fireFighter:" + firstResponder.getId(), IncidentType.FIRE, firstResponder.getType());
+            assertEquals("Not available:" + firstResponder.getId(), CallStatus.Available, firstResponder.getStatus());
+        }
     }
 
     /**Helper method that instantiates a UserService class

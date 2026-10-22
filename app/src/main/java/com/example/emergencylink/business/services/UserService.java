@@ -3,13 +3,17 @@ package com.example.emergencylink.business.services;
 import com.example.emergencylink.Exceptions.IdAlreadyExists;
 import com.example.emergencylink.Exceptions.InvalidIdException;
 import com.example.emergencylink.Exceptions.UserTypeMismatchException;
+import com.example.emergencylink.objects.IncidentType;
+import com.example.emergencylink.objects.UserType;
 import com.example.emergencylink.persistence.interfaces.UserRepository;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.FirstResponder;
 import com.example.emergencylink.persistence.interfaces.UserRepository;
 import com.example.emergencylink.objects.User;
+import com.example.emergencylink.persistence.query.UserQuery;
 
 import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Service class bridged the user object class and the persistence layer
@@ -121,6 +125,15 @@ public class UserService {
         ((FirstResponder) reqUser).setStatus(status);
 
         return update(reqUser);
+    }
+
+    public List<User> getAvailableResponders(IncidentType type){
+        UserQuery query = UserQuery.builder()
+                .userType(UserType.FirstResponder)
+                .status(CallStatus.Available)
+                .incidentType(type)
+                .build();
+        return userRepo.find(query);
     }
 
 

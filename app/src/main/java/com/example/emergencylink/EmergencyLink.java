@@ -29,7 +29,7 @@ public class EmergencyLink extends Application {
         return this.userService;
     }
 
-    public IncidentService incidentService(){
+    public IncidentService getIncidentService(){
         return this.incidentService;
     }
 
