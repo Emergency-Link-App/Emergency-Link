@@ -19,11 +19,13 @@ import java.util.List;
  */
 public class UserService {
 
-    private final UserRepository userRepo;      //user persistence
+    private final UserRepository userRepo;   //user persistence
+    private int lastId;
 
     //constructor
     public UserService(UserRepository repo){
         this.userRepo = repo;
+        lastId =0;
     }
 
     /**
@@ -36,7 +38,7 @@ public class UserService {
     public User getById(int id) {
 
         //id validation
-        if(id == User.InvalidId) throw argErrorHelper("User ID is invalid");
+        if(id <= User.InvalidId) throw argErrorHelper("User ID is invalid");
 
         //search repo by ID for user
         return userRepo.getById(id);
@@ -64,7 +66,9 @@ public class UserService {
 
         //user validation
         validateUser(user);
-
+        if(user.getId()!=0){
+            throw new IllegalArgumentException("Incident already has been assigned an id, use update");
+        }
         boolean emptyList = getAll().isEmpty();
 
         //check if userId already exists in persistence

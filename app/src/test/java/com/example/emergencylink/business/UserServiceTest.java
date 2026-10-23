@@ -9,6 +9,7 @@ import com.example.emergencylink.objects.FirstResponder;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.User;
 
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
@@ -27,7 +28,7 @@ public class UserServiceTest {
         UserService userService =  initService();
 
         //add 1 user
-        assertNotNull(userService.add(new FirstResponder(101, "Sam", "Picker", IncidentType.EMT)));
+        assertNotNull(userService.add(new FirstResponder(0, "Sam", "Picker", IncidentType.EMT)));
     }
 
     /**
@@ -36,28 +37,32 @@ public class UserServiceTest {
     @Test
     public void addMultiGoodUserTest(){
         UserService userService =  initService();
-        int numAdded = 0;
-        try {
-            if(userService.add(new FirstResponder(102, "Sam", "Picker")) != null) numAdded++;
-            if(userService.add(new FirstResponder(103, "Jessica", "Harrington")) != null) numAdded++;
-            if(userService.add(new FirstResponder(104, "Oblong", "Head")) != null) numAdded++;
-        }finally {
-            //add multiple user
-            assertEquals(3, numAdded);
-        }
+        int numAdded = 3;
+        int expected = userService.getAll().size() + numAdded;
+
+        userService.add(new FirstResponder(0, "Sam", "Picker", IncidentType.FIRE));
+        userService.add(new FirstResponder(0, "Jessica", "Harrington", IncidentType.FIRE));
+        userService.add(new FirstResponder(0, "Oblong", "Head", IncidentType.FIRE));
+
+        //add multiple user
+        int actual = userService.getAll().size();
+        assertEquals(expected, actual);
+
     }
 
     /**
      * Test if duplicate userIds are not added to persistence
      */
-    @Test(expected = IdAlreadyExists.class)
-    public void addUserSameId(){
+    @Test
+    public void newUserGetsUniqueId(){
         UserService userService =  initService();
 
-        userService.add(new FirstResponder(105, "Oblong", "Head"));
+        User user = userService.add(new FirstResponder(0, "Oblong", "Head",IncidentType.FIRE));
 
         //add user ID that already exist
-        userService.add(new FirstResponder(105, "test", "test"));
+        User user2 = userService.add(new FirstResponder(0, "test", "test",IncidentType.FIRE));
+
+        assertNotEquals(user.getId(), user2.getId());
     }
 
     /**
@@ -78,7 +83,7 @@ public class UserServiceTest {
     public void invalidIdTest(){
         UserService userService =  initService();
 
-        User civ = new FirstResponder(-1, "test", "test");
+        User civ = new FirstResponder(-1, "test", "test", IncidentType.FIRE);
 
         //adding invalid ID
         userService.add(civ);
@@ -91,7 +96,7 @@ public class UserServiceTest {
     public void invalidFNameEmptyTest(){
         UserService userService =  initService();
 
-        User civ = new FirstResponder(1, "", "test");
+        User civ = new FirstResponder(0, "", "test", IncidentType.FIRE);
 
         //adding invalid first name
         userService.add(civ);
@@ -104,7 +109,7 @@ public class UserServiceTest {
     public void invalidFNameSpaceTest(){
         UserService userService =  initService();
 
-        User civ = new FirstResponder(1, " ", "test");
+        User civ = new FirstResponder(0, " ", "test", IncidentType.FIRE);
 
         //adding invalid first name
         userService.add(civ);
@@ -117,7 +122,7 @@ public class UserServiceTest {
     public void invalidFNameNullTest(){
         UserService userService =  initService();
 
-        User civ = new FirstResponder(1, null, "test");
+        User civ = new FirstResponder(0, null, "test", IncidentType.FIRE);
 
         //adding invalid first name
         userService.add(civ);
@@ -130,7 +135,7 @@ public class UserServiceTest {
     public void invalidLNameEmptyTest(){
         UserService userService =  initService();
 
-        User civ = new FirstResponder(1, "test", "");
+        User civ = new FirstResponder(0, "test", "", IncidentType.FIRE);
 
         //adding invalid last name
         userService.add(civ);
@@ -143,7 +148,7 @@ public class UserServiceTest {
     public void invalidLNameSpaceTest(){
         UserService userService =  initService();
 
-        User civ = new FirstResponder(1, "test", " ");
+        User civ = new FirstResponder(0, "test", " ", IncidentType.FIRE);
 
         //adding invalid last name
         userService.add(civ);
@@ -156,7 +161,7 @@ public class UserServiceTest {
     public void invalidLNameNullTest(){
         UserService userService =  initService();
 
-        User civ = new FirstResponder(1, "test", null);
+        User civ = new FirstResponder(0, "test", null, IncidentType.FIRE);
 
         //adding invalid last name
         userService.add(civ);
@@ -169,7 +174,7 @@ public class UserServiceTest {
     public void invalidUserTypeTest(){
         UserService userService =  initService();
 
-        User civ = new FirstResponder(1, "test", "test");
+        User civ = new FirstResponder(0, "test", "test", IncidentType.FIRE);
 
         //set user type to null
         civ.setUserType(null);
@@ -186,7 +191,7 @@ public class UserServiceTest {
         UserService userService =  initService();
 
         //type is never initialized
-        User firstResponder = new FirstResponder(1, "test", "test");
+        User firstResponder = new FirstResponder(0, "test", "test",null);
 
         //adding invalid first responder type
         userService.add(firstResponder);
@@ -199,7 +204,7 @@ public class UserServiceTest {
     public void invalidFRStatusTest(){
         UserService userService =  initService();
 
-        FirstResponder firstResponder = new FirstResponder(1, "test", "test");
+        FirstResponder firstResponder = new FirstResponder(0, "test", "test",IncidentType.FIRE);
 
         //set first responder status to null
         firstResponder.setStatus(null);
