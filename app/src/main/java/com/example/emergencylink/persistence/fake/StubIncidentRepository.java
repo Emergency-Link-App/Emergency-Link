@@ -3,13 +3,9 @@ import com.example.emergencylink.persistence.interfaces.IncidentRepository;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
-import com.example.emergencylink.persistence.query.IncidentQuery;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Predicate;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import kotlin.NotImplementedError;
 
@@ -43,11 +39,6 @@ public class StubIncidentRepository implements IncidentRepository {
             }
         }
         return null;
-    }
-
-    @Override
-    public List<Incident> find(IncidentQuery query){
-        throw new NotImplementedError("Method not implemented");
     }
 
     /**
