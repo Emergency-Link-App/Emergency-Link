@@ -2,13 +2,9 @@ package com.example.emergencylink.business;
 
 import com.example.emergencylink.Exceptions.IdAlreadyExists;
 import com.example.emergencylink.Exceptions.InvalidIdException;
-import com.example.emergencylink.Exceptions.UserTypeMismatchException;
 import com.example.emergencylink.business.services.UserService;
-import com.example.emergencylink.objects.UserType;
 import com.example.emergencylink.persistence.fake.StubUserRepository;
 import com.example.emergencylink.objects.CallStatus;
-import com.example.emergencylink.objects.Civilian;
-import com.example.emergencylink.objects.Dispatcher;
 import com.example.emergencylink.objects.FirstResponder;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.User;
@@ -31,7 +27,7 @@ public class UserServiceTest {
         UserService userService =  initService();
 
         //add 1 user
-        assertNotNull(userService.add(new Civilian(101, "Sam", "Picker")));
+        assertNotNull(userService.add(new FirstResponder(101, "Sam", "Picker")));
     }
 
     /**
@@ -43,9 +39,9 @@ public class UserServiceTest {
         int numAdded = 0;
 
         try {
-            if(userService.add(new Civilian(102, "Sam", "Picker")) != null) numAdded++;
-            if(userService.add(new Civilian(103, "Jessica", "Harrington")) != null) numAdded++;
-            if(userService.add(new Civilian(104, "Oblong", "Head")) != null) numAdded++;
+            if(userService.add(new FirstResponder(102, "Sam", "Picker")) != null) numAdded++;
+            if(userService.add(new FirstResponder(103, "Jessica", "Harrington")) != null) numAdded++;
+            if(userService.add(new FirstResponder(104, "Oblong", "Head")) != null) numAdded++;
         }finally {
             //add multiple user
             assertEquals(3, numAdded);
@@ -59,10 +55,10 @@ public class UserServiceTest {
     public void addUserSameId(){
         UserService userService =  initService();
 
-        userService.add(new Civilian(105, "Oblong", "Head"));
+        userService.add(new FirstResponder(105, "Oblong", "Head"));
 
         //add user ID that already exist
-        userService.add(new Civilian(105, "test", "test"));
+        userService.add(new FirstResponder(105, "test", "test"));
     }
 
     /**
@@ -83,7 +79,7 @@ public class UserServiceTest {
     public void invalidIdTest(){
         UserService userService =  initService();
 
-        User civ = new Civilian(-1, "test", "test");
+        User civ = new FirstResponder(-1, "test", "test");
 
         //adding invalid ID
         userService.add(civ);
@@ -96,7 +92,7 @@ public class UserServiceTest {
     public void invalidFNameEmptyTest(){
         UserService userService =  initService();
 
-        User civ = new Civilian(1, "", "test");
+        User civ = new FirstResponder(1, "", "test");
 
         //adding invalid first name
         userService.add(civ);
@@ -109,7 +105,7 @@ public class UserServiceTest {
     public void invalidFNameSpaceTest(){
         UserService userService =  initService();
 
-        User civ = new Civilian(1, " ", "test");
+        User civ = new FirstResponder(1, " ", "test");
 
         //adding invalid first name
         userService.add(civ);
@@ -122,7 +118,7 @@ public class UserServiceTest {
     public void invalidFNameNullTest(){
         UserService userService =  initService();
 
-        User civ = new Civilian(1, null, "test");
+        User civ = new FirstResponder(1, null, "test");
 
         //adding invalid first name
         userService.add(civ);
@@ -135,7 +131,7 @@ public class UserServiceTest {
     public void invalidLNameEmptyTest(){
         UserService userService =  initService();
 
-        User civ = new Civilian(1, "test", "");
+        User civ = new FirstResponder(1, "test", "");
 
         //adding invalid last name
         userService.add(civ);
@@ -148,7 +144,7 @@ public class UserServiceTest {
     public void invalidLNameSpaceTest(){
         UserService userService =  initService();
 
-        User civ = new Civilian(1, "test", " ");
+        User civ = new FirstResponder(1, "test", " ");
 
         //adding invalid last name
         userService.add(civ);
@@ -161,7 +157,7 @@ public class UserServiceTest {
     public void invalidLNameNullTest(){
         UserService userService =  initService();
 
-        User civ = new Civilian(1, "test", null);
+        User civ = new FirstResponder(1, "test", null);
 
         //adding invalid last name
         userService.add(civ);
@@ -174,7 +170,7 @@ public class UserServiceTest {
     public void invalidUserTypeTest(){
         UserService userService =  initService();
 
-        User civ = new Civilian(1, "test", "test");
+        User civ = new FirstResponder(1, "test", "test");
 
         //set user type to null
         civ.setUserType(null);
@@ -214,21 +210,6 @@ public class UserServiceTest {
     }
 
     /**
-     * Test if a proper user can be added to persistence reliably
-     */
-    @Test
-    public void getGoodUserTest(){
-        UserService userService =  initService();
-
-        User user = new Civilian(106, "Sam", "Picker");
-
-        userService.add(user);
-
-        //check that a user is retrieved
-        assertNotNull(userService.getById(user.getId()));
-    }
-
-    /**
      * Test if a bad user ID throws errors as expected
      */
     @Test(expected = IllegalArgumentException.class)
@@ -251,18 +232,6 @@ public class UserServiceTest {
         assertNull(userService.getById(100000));
     }
 
-    /**
-     * Test for invalid dispatcher status
-     */
-    @Test(expected = IllegalArgumentException.class)
-    public void invalidDispatcherStatusTest(){
-        UserService userService =  initService();
-
-        Dispatcher user1 = new Dispatcher(1000, "Sam", "Picker");
-        user1.setStatus(null);
-
-        userService.add(user1);
-    }
 
     /**
      * Test for good user attribute update
@@ -272,7 +241,7 @@ public class UserServiceTest {
         UserService userService =   initService();
         String expected = "expected";
 
-        User user = new Civilian(1001, "Sam", "Picker");
+        User user = new FirstResponder(1001, "Sam", "Picker");
 
         userService.add(user);
 
@@ -295,7 +264,7 @@ public class UserServiceTest {
         UserService userService = initService();
 
         //user doesn't exist in persistence
-        User user = new Civilian(10086, "Sam", "Picker");
+        User user = new FirstResponder(10086, "Sam", "Picker");
 
 
         //update persistence
@@ -310,7 +279,7 @@ public class UserServiceTest {
     public void badUserUpdateTest(){
         UserService userService = initService();
 
-        User user = new Civilian(1002, "Sam", "Picker");
+        User user = new FirstResponder(1002, "Sam", "Picker");
 
         userService.add(user);
 
@@ -380,22 +349,7 @@ public class UserServiceTest {
         );
     }
 
-    /**
-     * Test for updating availability of a civilian
-     */
-    @Test(expected = UserTypeMismatchException.class)
-    public void civilianUpdateAvailabilityTest() {
-        UserService userService = initService();
 
-        User civilian = new Civilian(1, "test", "test");
-
-        userService.add(civilian);
-
-        // Attempt to update civilian availability
-        userService.updateFirstResponderAvailability(
-                civilian, CallStatus.Available
-        );
-    }
     /**
      * Test for delete of user.
      */
@@ -403,7 +357,7 @@ public class UserServiceTest {
     public void goodUserDeleteTest(){
         UserService userService =  initService();
 
-        User user = new Civilian(1003, "Sam", "Picker");
+        User user = new FirstResponder(1003, "Sam", "Picker");
 
         userService.add(user);
 

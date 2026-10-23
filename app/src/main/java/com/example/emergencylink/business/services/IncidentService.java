@@ -21,6 +21,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Stack;
 
+import kotlin.NotImplementedError;
+
 public class IncidentService{
     private final IncidentRepository incidentRepo;
     private final IncidentValidator incidentValidator;
@@ -36,8 +38,7 @@ public class IncidentService{
      * @return Incident - the found incident or null
      */
     public Incident getById(int id){
-        checkNegID(id);
-        return incidentRepo.getById(id);
+        throw new NotImplementedError("Function not implemented");
     }
 
     /**
@@ -56,7 +57,6 @@ public class IncidentService{
      * @throws InvalidIncidentException when Information about Incident is invalidated
      * @throws IdAlreadyExists when IncidentId already exist in the system
      */
-
     public Incident add(Incident incident){
         if(incident == null) {throw new IllegalArgumentException("Incident is required");}
         if(incident.getId()!=0){throw new IllegalArgumentException("Incident already has been assigned an id, use update");}
@@ -75,12 +75,9 @@ public class IncidentService{
      * @param id - Unique identifier for incidents
      */
     public void delete(int id){
-        checkNegID(id);
-        checkIncidentDoesNotExist(id);
-        incidentRepo.deleteById(id);
-
-        //Knock the view to prompt deleted. Or show the list of incidents.
+        throw new NotImplementedError("Method not implemented function");
     }
+
 
     public Incident update(Incident incident) {
         if (incident == null) {
@@ -98,24 +95,6 @@ public class IncidentService{
         saveCurrentSnapshot(incident.getId());
 
         return incidentRepo.update(incident);
-    }
-
-    public Incident undoUpdate(int id) {
-        checkNegID(id);
-        checkIncidentDoesNotExist(id);
-
-        Stack<IncidentMemento> incidentHistory = history.get(id);
-
-        if (incidentHistory == null || incidentHistory.isEmpty()) {
-            throw new IllegalStateException(
-                    "No previous update to undo for incident " + id
-            );
-        }
-
-        IncidentMemento memento = incidentHistory.pop();
-        Incident restoredIncident = memento.restore();
-
-        return incidentRepo.update(restoredIncident);
     }
 
     /**

@@ -14,6 +14,8 @@ import com.example.emergencylink.persistence.query.UserQuery;
 import java.util.ArrayList;
 import java.util.List;
 
+import kotlin.NotImplementedError;
+
 /**
  * Service class bridged the user object class and the persistence layer
  */
@@ -81,15 +83,7 @@ public class UserService {
      * @throws InvalidIdException when userID does not exist in persistence
      */
     public User update(User user){
-
-        //user validation
-        validateUser(user);
-
-        //check if user exists
-        if(getById(user.getId()) == null) throw new InvalidIdException("UserID does not exists");
-
-        //update the user then return the updated user
-        return userRepo.update(user);
+        throw new NotImplementedError("Method not implemented");
     }
 
     //TODO: no way to know if delete went through
@@ -111,6 +105,7 @@ public class UserService {
      * @throws InvalidIdException when userID does not exist in persistence
      * @throws UserTypeMismatchException when user is not an instance of FirstResponder
      */
+    //Remove this all together
     public User updateFirstResponderAvailability(User user, CallStatus status){
 
         //parameters validation
@@ -136,6 +131,7 @@ public class UserService {
     }
 
 
+    //Do we want to move this to a userValidator class like IncidentValidator?
     /**Helper method to validate users
      * @param user user to validate
      * @throws IllegalArgumentException with invalid objects
