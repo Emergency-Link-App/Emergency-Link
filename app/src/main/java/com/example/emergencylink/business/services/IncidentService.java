@@ -21,8 +21,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Stack;
 
-import kotlin.NotImplementedError;
-
 public class IncidentService{
     private final IncidentRepository incidentRepo;
     private final IncidentValidator incidentValidator;
@@ -38,7 +36,8 @@ public class IncidentService{
      * @return Incident - the found incident or null
      */
     public Incident getById(int id){
-        throw new NotImplementedError("Function not implemented");
+        checkNegID(id);
+        return incidentRepo.getById(id);
     }
 
     /**
@@ -57,6 +56,7 @@ public class IncidentService{
      * @throws InvalidIncidentException when Information about Incident is invalidated
      * @throws IdAlreadyExists when IncidentId already exist in the system
      */
+
     public Incident add(Incident incident){
         if(incident == null) {throw new IllegalArgumentException("Incident is required");}
         if(incident.getId()!=0){throw new IllegalArgumentException("Incident already has been assigned an id, use update");}
@@ -70,13 +70,7 @@ public class IncidentService{
 
 
 
-    /**
-     * Deletes an existing incident with the id given.
-     * @param id - Unique identifier for incidents
-     */
-    public void delete(int id){
-        throw new NotImplementedError("Method not implemented function");
-    }
+
 
 
     public Incident update(Incident incident) {

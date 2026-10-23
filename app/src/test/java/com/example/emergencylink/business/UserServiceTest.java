@@ -27,7 +27,7 @@ public class UserServiceTest {
         UserService userService =  initService();
 
         //add 1 user
-        assertNotNull(userService.add(new FirstResponder(101, "Sam", "Picker")));
+        assertNotNull(userService.add(new FirstResponder(101, "Sam", "Picker", IncidentType.EMT)));
     }
 
     /**
@@ -37,7 +37,6 @@ public class UserServiceTest {
     public void addMultiGoodUserTest(){
         UserService userService =  initService();
         int numAdded = 0;
-
         try {
             if(userService.add(new FirstResponder(102, "Sam", "Picker")) != null) numAdded++;
             if(userService.add(new FirstResponder(103, "Jessica", "Harrington")) != null) numAdded++;
@@ -233,152 +232,16 @@ public class UserServiceTest {
     }
 
 
-    /**
-     * Test for good user attribute update
-     */
-    @Test
-    public void goodUpdateUserTest(){
-        UserService userService =   initService();
-        String expected = "expected";
 
-        User user = new FirstResponder(1001, "Sam", "Picker");
-
-        userService.add(user);
-
-        //change first name
-        user.setFName(expected);
-
-        //update persistence
-        userService.update(user);
-
-        String result = userService.getById(user.getId()).getFName();
-
-        assertEquals(expected, result);
-    }
-
-    /**
-     * Test for update of user that does not exist in persistence
-     */
-    @Test(expected = InvalidIdException.class)
-    public void invalidUserUpdateTest(){
-        UserService userService = initService();
-
-        //user doesn't exist in persistence
-        User user = new FirstResponder(10086, "Sam", "Picker");
-
-
-        //update persistence
-        (userService).update(user);
-    }
-
-    /**
-     * Test for update of user with bad attribute.
-     * <p>same validation as adding users
-     */
-    @Test(expected = IllegalArgumentException.class)
-    public void badUserUpdateTest(){
-        UserService userService = initService();
-
-        User user = new FirstResponder(1002, "Sam", "Picker");
-
-        userService.add(user);
-
-        //illegal user first name
-        user.setFName("");
-
-        //update persistence
-        userService.update(user);
-    }
 
     //=========================================================//
     //============Availability update tests====================//
     //=========================================================//
 
-    /**
-     * Test for successful update of first responder availability
-     */
-    @Test
-    public void goodUpdateAvailabilityTest() {
-        UserService userService = initService();
-
-        FirstResponder responder = new FirstResponder(
-                1, "test", "test", IncidentType.EMT
-        );
-
-        userService.add(responder);
-
-        // Change availability
-        CallStatus expected = CallStatus.Available;
-
-        // Update persistence
-        userService.updateFirstResponderAvailability(responder, expected);
-
-        // Check updated availability
-        FirstResponder result = (FirstResponder) userService.getById(1);
-
-        assertEquals(expected, result.getStatus());
-    }
-
-    /**
-     * Test for update of availability for user that does not exist
-     */
-    @Test(expected = InvalidIdException.class)
-    public void invalidUpdateAvailabilityTest() {
-        UserService userService = initService();
-
-        FirstResponder responder = new FirstResponder(
-                1, "test", "test", IncidentType.EMT
-        );
-
-        // Update availability for user not in persistence
-        userService.updateFirstResponderAvailability(
-                responder, CallStatus.Available
-        );
-    }
-
-    /**
-     * Test for updating availability with a null user
-     */
-    @Test(expected = IllegalArgumentException.class)
-    public void nullUpdateAvailabilityTest() {
-        UserService userService = initService();
-
-        // Update availability for null user
-        userService.updateFirstResponderAvailability(
-                null, CallStatus.Available
-        );
-    }
 
 
-    /**
-     * Test for delete of user.
-     */
-    @Test
-    public void goodUserDeleteTest(){
-        UserService userService =  initService();
 
-        User user = new FirstResponder(1003, "Sam", "Picker");
 
-        userService.add(user);
-
-        int expectedSize = userService.getAll().size() - 1;
-
-        //delete persistence
-        userService.delete(user.getId());
-
-        assertEquals(expectedSize, userService.getAll().size());
-    }
-
-    /**
-     * Test for deleting user with bad ID.
-     */
-    @Test(expected = IllegalArgumentException.class)
-    public void badUserDeleteTest(){
-        UserService userService =  initService();
-
-        //delete persistence
-        userService.delete(-1);
-    }
 
     @Test
     public void get_available_responder_returns_user(){

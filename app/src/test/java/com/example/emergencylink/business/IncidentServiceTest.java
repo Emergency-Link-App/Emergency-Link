@@ -194,38 +194,7 @@ public class IncidentServiceTest {
         assertEquals(expected,result);
     }
 
-    //=============================
-    //Tests for delete
-    //=============================
 
-
-    @Test()
-    public void delete(){
-        //Arrange
-        IncidentService service = new IncidentService(new StubIncidentRepository());
-        Incident i = service.add(new Incident(0,"123","123","Test",IncidentStatus.NEW,IncidentType.EMT, IncidentPriority.LOW));
-        //Act
-        service.delete(i.getId());
-    }
-
-
-    @Test(expected = IncidentDoesNotExistException.class)
-    public void deleteInvalidIdThrowsException(){
-        //Arrange
-        IncidentService service = new IncidentService(new StubIncidentRepository());
-        //Act
-        service.delete(10);
-    }
-
-    @Test
-    public void deleteNoExceptionThrown(){
-        //Arrange
-        IncidentService service = new IncidentService(new StubIncidentRepository());
-        //Act
-        service.add(new Incident(0, "Test","Test","Test",IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW));
-
-        service.delete(1);
-    }
 
     //=================================
     //Test for updates
