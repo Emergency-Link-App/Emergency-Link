@@ -2,15 +2,24 @@ package com.example.emergencylink.presentation;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.app.Activity;
-import android.view.View;
 
 import com.example.emergencylink.R;
 import com.example.emergencylink.presentation.view.IncidentCreationActivity;
 import com.example.emergencylink.presentation.view.MainViewInitializer;
 
+import androidx.activity.ComponentActivity;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.emergencylink.presentation.view.IncidentAdapter;
+import com.example.emergencylink.presentation.viewModels.IncidentListViewModel;
+
 //Android calls onCreate() automatically when it launches MainActivity
-public class MainActivity extends Activity{
+public class MainActivity extends ComponentActivity {
+    private IncidentListViewModel viewModel;
+    private IncidentAdapter incidentAdapter;
+
     //calls the parent Activity implementation so Android can initialize the Activity properly.
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -18,10 +27,41 @@ public class MainActivity extends Activity{
 
         //tells Android to display the UI defined in activity_main_view.xml
         setContentView(R.layout.activity_main_view);
+
+        // Creates or retrieves the ViewModel for managing incident data.
+        viewModel = new ViewModelProvider(
+                this,
+                ViewModelProvider.Factory.from(
+                        IncidentListViewModel.initializer
+                )
+        ).get(IncidentListViewModel.class);
+
+        // Finds the RecyclerView from the XML layout.
+        RecyclerView recyclerView =
+                findViewById(R.id.recyclerViewIncidents);
+
+        // Displays incidents in a vertical list.
+        recyclerView.setLayoutManager(
+                new LinearLayoutManager(this));
+
+        // Creates the adapter to connect incident data to the views.
+        incidentAdapter = new IncidentAdapter();
+
+        // Attaches the adapter to the RecyclerView.
+        recyclerView.setAdapter(incidentAdapter);
+
+        // Observe changes to the incident list.
+        viewModel.getIncidents().observe(this, incidents -> {
+            incidentAdapter.setIncidents(incidents);
+        });
+
+        // Load the initial incident list.
+        viewModel.loadIncidents();
+
         //Initialize MainView
         MainViewInitializer views = new MainViewInitializer(this);
 
-        //Settings Listeners
+        //Setting Listeners
         views.getCreateButton().setOnClickListener(view -> showIncidentCreation());
     }
 
@@ -34,5 +74,15 @@ public class MainActivity extends Activity{
 
         // Opens the incident creation screen.
         this.startActivity(intent);
+    }
+
+    // Called whenever the Activity returns to the mainScreen.
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+        if (viewModel != null) {
+            viewModel.loadIncidents();
+        }
     }
 }

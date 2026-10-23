@@ -1,4 +1,4 @@
-package com.example.emergencylink.presentation.view;
+package com.example.emergencylink.presentation.viewModels;
 
 import com.example.emergencylink.objects.Incident;
 
