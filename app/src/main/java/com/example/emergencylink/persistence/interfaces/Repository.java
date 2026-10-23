@@ -1,5 +1,4 @@
 package com.example.emergencylink.persistence.interfaces;
-import java.util.List;
 import java.util.ArrayList;
 public interface Repository<T> {
     T add(T object);
