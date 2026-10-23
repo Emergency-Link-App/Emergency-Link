@@ -192,7 +192,8 @@ public class IncidentCreationActivity extends ComponentActivity {
                     description,
                     status,
                     type,
-                    priority
+                    priority,
+                    selectedResponder
             );
         }
 

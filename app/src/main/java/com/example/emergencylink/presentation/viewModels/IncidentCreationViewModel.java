@@ -96,7 +96,8 @@ public class IncidentCreationViewModel extends ViewModel {
             String description,
             IncidentStatus status,
             IncidentType type,
-            IncidentPriority priority) {
+            IncidentPriority priority,
+            User selectedResponder) {
 
         try {
             // Retrieve the existing incident.
@@ -110,11 +111,15 @@ public class IncidentCreationViewModel extends ViewModel {
 
             // Update the editable fields while preserving the ID.
             Incident newIncident = new Incident(incidentId, title,description,location,status,type,priority);
-            // Preserve the existing responder assignments.
-            for (Integer responderId : incident.getAssignedResponders()) {
-                newIncident.addAssignedResponder(responderId);
+            if (selectedResponder != null) {
+                // The user chose a responder: use only that one.
+                newIncident.addAssignedResponder(selectedResponder.getId());
+            } else {
+                // "Select..." chosen: keep the existing assignments.
+                for (Integer responderId : incident.getAssignedResponders()) {
+                    newIncident.addAssignedResponder(responderId);
+                }
             }
-
             // Validate and persist through the business layer.
             Incident updatedIncident = incidentService.update(newIncident);
 
