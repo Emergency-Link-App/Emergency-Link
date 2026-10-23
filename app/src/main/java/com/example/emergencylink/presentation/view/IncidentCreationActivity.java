@@ -16,6 +16,7 @@ import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.presentation.ResponderOption;
+import com.example.emergencylink.presentation.viewModels.IncidentCreationResult;
 import com.example.emergencylink.presentation.viewModels.IncidentCreationViewModel;
 
 import java.util.ArrayList;

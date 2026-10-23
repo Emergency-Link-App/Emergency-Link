@@ -17,7 +17,6 @@ import com.example.emergencylink.objects.User;
 
 import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.objects.Incident;
-import com.example.emergencylink.presentation.view.IncidentCreationResult;
 
 import java.util.List;
 
