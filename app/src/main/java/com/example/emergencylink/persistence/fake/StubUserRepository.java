@@ -15,13 +15,14 @@ import java.util.stream.Stream;
 
 public class StubUserRepository implements UserRepository {
     private final ArrayList<User> users;
+    private int lastId;
 
     public StubUserRepository(){
-
+        this.lastId=0;
         this.users = new ArrayList<>();
-        users.add(new FirstResponder(1,"Bobby","Hill", IncidentType.FIRE));
-        users.add(new FirstResponder(2,"Pan","Rogers", IncidentType.POLICE));
-        users.add(new FirstResponder(3,"Lilly","Smith", IncidentType.EMT));
+        this.add(new FirstResponder(1,"Bobby","Hill", IncidentType.FIRE));
+        this.add(new FirstResponder(2,"Pan","Rogers", IncidentType.POLICE));
+        this.add(new FirstResponder(3,"Lilly","Smith", IncidentType.EMT));
     }
 
 
@@ -30,6 +31,7 @@ public class StubUserRepository implements UserRepository {
      * @return user that was added
      */
     public User add(User user){
+        user.setId(++lastId);
         this.users.add(user);
         return user;
     }

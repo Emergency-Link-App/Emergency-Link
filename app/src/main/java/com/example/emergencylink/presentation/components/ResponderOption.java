@@ -1,4 +1,4 @@
-package com.example.emergencylink.presentation;
+package com.example.emergencylink.presentation.components;
 
 import com.example.emergencylink.objects.FirstResponder;
 

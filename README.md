@@ -1,10 +1,44 @@
-# A03-G06-EmergencyLink
+# Emergency Link
 
-## Emergency Link
-EmergencyLink is a 911 emergency dispatch application that streamlines the workflow of emergency dispatchers and first responders by centralizing incident management, first responder coordination, notifications, and emergency response tracking. It empowers emergency dispatchers to quickly and efficiently send first responders to support callers.  
+# Architecture
+<img src="./Docs/Project_Architecture.svg" alt="Architecture Drawing">
 
-EmergencyLink is designed primarily for 911 emergency dispatchers, first responders, and emergency service managers. EmergencyLink provides a role-based workflow that allows users to simply log in and immediately access the information they need. Dispatchers can create and manage incidents based on incoming calls. They can also assign first responders and prioritize incidents as needed. First responders are alerted to incidents assigned to them and can view the information collected by dispatchers, while also being able to update their own notes, location, and availability, ensuring everyone is up-to-date. Finally, amid the chaos of an incident, EmergencyLink maintains a detailed log of events, allowing managers to review and analyze what occurred.
+## Domain Models Rationale
 
-With EmergencyLink’s focus on role-based workflows, we aim to provide dispatchers with an intuitive interface that allows them to quickly and easily create incidents and identify which first responder can arrive at the scene the fastest when every second matters most. It also provides an easy to read overview allowing dispatchers see related cases in an area, allowing them help coordinate and keep everyone up-to-date in chaotic scenarios. For first responders, whether it’s a fire, medical emergency or a bank robbery, every second counts. Whenever an incident is assigned to a first responder, they receive a notification containing the critical details collected by the dispatcher. This allows them to arrive prepared rather than waiting for information to be communicated over the radio. For emergency service managers, EmergencyLink provides transparency through a complete incident log and a KPI dashboard, supporting continuous improvement and helping reduce response times over time.
+For this project we have decided to use anemic domain models. The reason we have made this 
+decision is that for the overall size of this project anemic models are the best choice as it allows
+our models are restricted to access via their respective Services. This strategy allows us to centralize
+our model validation and control to the business layer and avoid code duplication.
 
-The success of EmergencyLink will be measured through emergency dispatch scenarios and dispatcher feedback. At least 90% of participating dispatchers rate their overall satisfaction with EmergencyLink as 4 out of 5 or higher in a post-scenario survey. At least 90% of participating dispatchers are able to successfully create an incident, assign a First Responder unit, and update the incident status without assistance during a usability test. The final success criteria is that 90% new dispatchers are able to successfully create and assign emergency incidents in under 60 seconds when given a test scenario they have not seen before. These criteria will provide measurable evidence that EmergencyLink improves the efficiency, usability, and organization of the emergency dispatch workflow. 
+# How To Use Emergency Link
+
+## Main Activity
+
+After launching the application the user will be presented with our Main Activity. The Main Activity page 
+will display all current Incidents. Currently, upon launching the application there will be no 
+available Incidents to view from the list.
+
+**Available Actions**:
+1. Edit an Incident in the list by clicking on it.
+2. Create an Incident by clicking the "Create Incident" at the top of the window.
+
+## Create Incident
+
+After clicking the "Create Incident" button on the main activity the user will be brought to our 
+Create Incident view. From here the user can select a type and enter the details required to describe
+an incident.
+
+**Available Actions**
+1. Using the "Type" dropdown will update the "First Responder" dropdown menu.
+2. Click "Create Incident" to create the incident.
+
+**Features**
+It is important to note that once a first responder has been assigned to an Incident they will be no longer
+be available to be selected for other Incidents.
+
+## Edit Incident
+
+Selecting an Incident from the IncidentList will bring the user to the Incident Edit Page.
+
+**Available Actions**
+1. Save Changes.

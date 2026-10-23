@@ -11,6 +11,8 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import kotlin.NotImplementedError;
+
 public class StubIncidentRepository implements IncidentRepository {
     private final ArrayList<Incident> incidents;
     private int lastId;
@@ -43,36 +45,9 @@ public class StubIncidentRepository implements IncidentRepository {
         return null;
     }
 
-    /**
-     * Find
-     */
     @Override
     public List<Incident> find(IncidentQuery query){
-        Predicate<Incident> p = incident -> true;
-        if(query.getId() != null){
-            p = p.and(incident -> query.getId() == incident.getId());
-        }
-        if(query.getDescription() != null){
-            p = p.and(incident -> query.getDescription().equals(incident.getDescription()));
-        }
-        if(query.getLocation()!=null){
-            p = p.and(incident -> query.getLocation().equals(incident.getLocation()));
-        }
-        if(query.getPriority()!=null){
-            p=p.and(incident -> query.getPriority().equals(incident.getPriority()));
-        }
-        if(query.getStatus()!=null){
-            p=p.and(incident -> query.getStatus().equals(incident.getStatus()));
-        }
-        if(query.getTitle()!=null){
-            p=p.and(incident->query.getTitle().equals(incident.getTitle()));
-        }
-
-        Stream<Incident> result = incidents.stream().filter(p);
-        if(query.getLimit() !=null){
-            result = result.limit(query.getLimit());
-        }
-        return result.collect(Collectors.toList());
+        throw new NotImplementedError("Method not implemented");
     }
 
     /**
@@ -83,6 +58,7 @@ public class StubIncidentRepository implements IncidentRepository {
         return cloneList();
     }
 
+    //Needed by interface
     @Override
     public void deleteById(int id) {
         incidents.removeIf(incident -> incident.getId() == id);

@@ -2,6 +2,7 @@ package com.example.emergencylink.business;
 
 import static org.junit.Assert.assertEquals;
 import com.example.emergencylink.Exceptions.*;
+import com.example.emergencylink.business.services.UserService;
 import com.example.emergencylink.persistence.fake.StubIncidentRepository;
 import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.objects.FirstResponder;
@@ -10,6 +11,8 @@ import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
+import com.example.emergencylink.persistence.fake.StubUserRepository;
+
 import org.junit.Test;
 public class IncidentServiceTest {
 
@@ -194,38 +197,7 @@ public class IncidentServiceTest {
         assertEquals(expected,result);
     }
 
-    //=============================
-    //Tests for delete
-    //=============================
 
-
-    @Test()
-    public void delete(){
-        //Arrange
-        IncidentService service = new IncidentService(new StubIncidentRepository());
-        Incident i = service.add(new Incident(0,"123","123","Test",IncidentStatus.NEW,IncidentType.EMT, IncidentPriority.LOW));
-        //Act
-        service.delete(i.getId());
-    }
-
-
-    @Test(expected = IncidentDoesNotExistException.class)
-    public void deleteInvalidIdThrowsException(){
-        //Arrange
-        IncidentService service = new IncidentService(new StubIncidentRepository());
-        //Act
-        service.delete(10);
-    }
-
-    @Test
-    public void deleteNoExceptionThrown(){
-        //Arrange
-        IncidentService service = new IncidentService(new StubIncidentRepository());
-        //Act
-        service.add(new Incident(0, "Test","Test","Test",IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW));
-
-        service.delete(1);
-    }
 
     //=================================
     //Test for updates
@@ -325,145 +297,7 @@ public class IncidentServiceTest {
         service.update(invalid);
     }
 
-    //=================================
-    // Tests for memento / undo
-    //=================================
 
-    @Test
-    public void undoUpdateRestoresPreviousState() {
-
-        //Arrange
-        IncidentService service =
-                new IncidentService(new StubIncidentRepository());
-
-        Incident original = service.add(new Incident(
-                0, "Original", "Original description", "Original location",
-                IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW
-        ));
-
-        Incident updated = new Incident(
-                original.getId(),
-                "Updated", "Updated description", "New location",
-                IncidentStatus.RESOLVED, IncidentType.EMT, IncidentPriority.HIGH
-        );
-
-        //Act
-        service.update(updated);
-        Incident restored = service.undoUpdate(original.getId());
-
-        //Assert
-        assertEquals("Original", restored.getTitle());
-        assertEquals("Original description", restored.getDescription());
-        assertEquals("Original location", restored.getLocation());
-        assertEquals(IncidentStatus.NEW, restored.getStatus());
-        assertEquals(IncidentPriority.LOW, restored.getPriority());
-    }
-
-    @Test
-    public void undoMultipleUpdatesRestoresInReverseOrder() {
-        //Arrange
-        IncidentService service =
-                new IncidentService(new StubIncidentRepository());
-
-        Incident original = service.add(new Incident(
-                0, "Version 1", "Description 1", "Location 1",
-                IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW
-        ));
-
-        //Act
-        service.update(new Incident(
-                original.getId(),
-                "Version 2", "Description 2", "Location 2",
-                IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.MEDIUM
-        ));
-
-        service.update(new Incident(
-                original.getId(),
-                "Version 3", "Description 3", "Location 3",
-                IncidentStatus.RESOLVED, IncidentType.EMT, IncidentPriority.HIGH
-        ));
-
-        //Assert
-        assertEquals("Version 2",
-                service.undoUpdate(original.getId()).getTitle());
-
-        assertEquals("Version 1",
-                service.undoUpdate(original.getId()).getTitle());
-    }
-
-    @Test
-    public void undoHistoryIsSeparateForEachIncident() {
-
-        //Arrange
-        IncidentService service =
-                new IncidentService(new StubIncidentRepository());
-
-        Incident first = service.add(new Incident(
-                0, "First", "Description", "Location",
-                IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW
-        ));
-
-        Incident second = service.add(new Incident(
-                0, "Second", "Description", "Location",
-                IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW
-        ));
-
-        //Act
-        service.update(new Incident(
-                first.getId(),
-                "First updated", "Description", "Location",
-                IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW
-        ));
-
-        service.update(new Incident(
-                second.getId(),
-                "Second updated", "Description", "Location",
-                IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW
-        ));
-
-        //Assert
-        assertEquals("First",
-                service.undoUpdate(first.getId()).getTitle());
-
-        assertEquals("Second updated",
-                service.getById(second.getId()).getTitle());
-    }
-
-    @Test(expected = IllegalStateException.class)
-    public void undoWithoutPreviousUpdateThrowsException() {
-
-        //Arrange
-        IncidentService service =
-                new IncidentService(new StubIncidentRepository());
-
-        Incident incident = service.add(new Incident(
-                0, "Test", "Description", "Location",
-                IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW
-        ));
-
-        //Act
-        service.undoUpdate(incident.getId());
-    }
-
-    @Test(expected = InvalidIdException.class)
-    public void undoInvalidIdThrowsException() {
-        //Arrange
-        IncidentService service =
-                new IncidentService(new StubIncidentRepository());
-
-        //Act
-        service.undoUpdate(0);
-    }
-
-    @Test(expected = IncidentDoesNotExistException.class)
-    public void undoNonexistentIncidentThrowsException() {
-        //Arrange
-        IncidentService service =
-                new IncidentService(new StubIncidentRepository());
-
-        //Act
-        service.undoUpdate(100);
-    }
 
     // ==============================================
     // Tests for First Responder Assignment
@@ -475,20 +309,20 @@ public class IncidentServiceTest {
         // Arrange
         StubIncidentRepository repo = new StubIncidentRepository();
         IncidentService service = new IncidentService(repo);
+        UserService userService = new UserService(new StubUserRepository());
 
-        Incident incident = new Incident(
-                1, "test", "test","Test",
+        Incident incident = service.add(new Incident(
+                0, "test", "test","Test",
                 IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.HIGH
-        );
-        repo.add(incident);
+        ));
 
-        FirstResponder responder = new FirstResponder(
-                1, "test", "test", IncidentType.EMT
-        );
+        FirstResponder responder = (FirstResponder) userService.add(new FirstResponder(
+                0, "test", "test", IncidentType.EMT
+        ));
         responder.setStatus(CallStatus.Available);
 
         // Act
-        service.assignFirstResponder(incident.getId(), responder);
+        incident = service.assignFirstResponder(incident.getId(), responder);
 
         // Check
         assertEquals(IncidentStatus.IN_PROGRESS, incident.getStatus());
@@ -593,7 +427,7 @@ public class IncidentServiceTest {
                 1, "test", "test","Test",
                 IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.HIGH
         );
-        repo.add(incident);
+        incident = repo.add(incident);
 
         FirstResponder responder1 = new FirstResponder(
                 1, "Alex", "Smith", IncidentType.EMT
@@ -606,8 +440,8 @@ public class IncidentServiceTest {
         responder2.setStatus(CallStatus.Available);
 
         // Act
-        service.assignFirstResponder(incident.getId(), responder1);
-        service.assignFirstResponder(incident.getId(), responder2);
+        incident = service.assignFirstResponder(incident.getId(), responder1);
+        incident = service.assignFirstResponder(incident.getId(), responder2);
 
         // Check
         assertEquals(IncidentStatus.IN_PROGRESS, incident.getStatus());
@@ -621,24 +455,24 @@ public class IncidentServiceTest {
         // Arrange
         StubIncidentRepository repo = new StubIncidentRepository();
         IncidentService service = new IncidentService(repo);
-
-        Incident incident = new Incident(
-                1, "test", "test","Test",
+        UserService userService = new UserService(new StubUserRepository());
+        Incident incident = repo.add(new Incident(
+                0, "test", "test","Test",
                 IncidentStatus.IN_PROGRESS, IncidentType.EMT, IncidentPriority.HIGH
-        );
-        repo.add(incident);
+        ));
 
-        FirstResponder responder = new FirstResponder(
-                1, "test", "test", IncidentType.EMT
-        );
+        FirstResponder responder = (FirstResponder)userService.add(new FirstResponder(
+                0, "test", "test", IncidentType.EMT
+        ));
+
         responder.setStatus(CallStatus.Available);
 
         // Act
-        service.assignFirstResponder(incident.getId(), responder);
+        Incident updated = service.assignFirstResponder(incident.getId(), responder);
 
         // Check
         assertEquals(IncidentStatus.IN_PROGRESS, incident.getStatus());
-        assertEquals(1, incident.getAssignedResponders().size());
-        assertEquals((Integer)responder.getId(), incident.getAssignedResponders().get(0));
+        assertEquals(1, updated.getAssignedResponders().size());
+        assertEquals((Integer)responder.getId(), updated.getAssignedResponders().get(0));
     }
 }

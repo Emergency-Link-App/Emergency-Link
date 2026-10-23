@@ -19,11 +19,13 @@ import java.util.List;
  */
 public class UserService {
 
-    private final UserRepository userRepo;      //user persistence
+    private final UserRepository userRepo;   //user persistence
+    private int lastId;
 
     //constructor
     public UserService(UserRepository repo){
         this.userRepo = repo;
+        lastId =0;
     }
 
     /**
@@ -36,7 +38,7 @@ public class UserService {
     public User getById(int id) {
 
         //id validation
-        if(id == User.InvalidId) throw argErrorHelper("User ID is invalid");
+        if(id <= User.InvalidId) throw argErrorHelper("User ID is invalid");
 
         //search repo by ID for user
         return userRepo.getById(id);
@@ -64,7 +66,9 @@ public class UserService {
 
         //user validation
         validateUser(user);
-
+        if(user.getId()!=0){
+            throw new IllegalArgumentException("Incident already has been assigned an id, use update");
+        }
         boolean emptyList = getAll().isEmpty();
 
         //check if userId already exists in persistence
@@ -74,57 +78,7 @@ public class UserService {
         return userRepo.add(user);
     }
 
-    /**Update a users details in persistence
-     * @param user user to update
-     * @return user that was updated
-     * @throws IllegalArgumentException with invalid id
-     * @throws InvalidIdException when userID does not exist in persistence
-     */
-    public User update(User user){
 
-        //user validation
-        validateUser(user);
-
-        //check if user exists
-        if(getById(user.getId()) == null) throw new InvalidIdException("UserID does not exists");
-
-        //update the user then return the updated user
-        return userRepo.update(user);
-    }
-
-    //TODO: no way to know if delete went through
-    /**delete user with a given ID from persistence
-     * @param id id of user to delete
-     * @throws IllegalArgumentException on invalid ID
-     */
-    public void delete(int id){
-
-        if(id < 0) throw new IllegalArgumentException("userID must be greater than 0");
-
-        this.userRepo.deleteById(id);
-    }
-
-    /**Update a users availability in persistance using update
-     * @param user user to update
-     * @return user that was updated
-     * @throws IllegalArgumentException with invalid id
-     * @throws InvalidIdException when userID does not exist in persistence
-     * @throws UserTypeMismatchException when user is not an instance of FirstResponder
-     */
-    public User updateFirstResponderAvailability(User user, CallStatus status){
-
-        //parameters validation
-        validateUser(user);
-        //TODO: Maybe make this return a shallow copy so that we don't accidentally update the user and also that makes logging easy
-        User reqUser = getById(user.getId());
-        if(reqUser == null) throw new InvalidIdException("UserID does not exists");
-        if (status == null) {throw new IllegalArgumentException("Status cannot be null");}
-
-        if (!(user instanceof FirstResponder) || !(reqUser instanceof FirstResponder)) {throw new UserTypeMismatchException();}
-        ((FirstResponder) reqUser).setStatus(status);
-
-        return update(reqUser);
-    }
 
     public List<User> getAvailableResponders(IncidentType type){
         UserQuery query = UserQuery.builder()
