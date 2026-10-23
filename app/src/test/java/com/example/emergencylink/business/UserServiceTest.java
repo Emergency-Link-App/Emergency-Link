@@ -1,6 +1,6 @@
 package com.example.emergencylink.business;
 
-import com.example.emergencylink.Exceptions.IdAlreadyExists;
+
 import com.example.emergencylink.Exceptions.InvalidIdException;
 import com.example.emergencylink.business.services.UserService;
 import com.example.emergencylink.persistence.fake.StubUserRepository;

@@ -1,7 +1,6 @@
 package com.example.emergencylink.presentation.view;
 
 import android.app.Activity;
-import android.content.Intent;
 import android.widget.Button;
 
 import com.example.emergencylink.R;

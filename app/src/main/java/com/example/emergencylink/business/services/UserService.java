@@ -2,12 +2,10 @@ package com.example.emergencylink.business.services;
 
 import com.example.emergencylink.Exceptions.IdAlreadyExists;
 import com.example.emergencylink.Exceptions.InvalidIdException;
-import com.example.emergencylink.Exceptions.UserTypeMismatchException;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.UserType;
 import com.example.emergencylink.persistence.interfaces.UserRepository;
 import com.example.emergencylink.objects.CallStatus;
-import com.example.emergencylink.objects.FirstResponder;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.persistence.query.UserQuery;
 

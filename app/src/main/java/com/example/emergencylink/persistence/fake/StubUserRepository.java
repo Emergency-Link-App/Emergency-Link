@@ -1,6 +1,5 @@
 package com.example.emergencylink.persistence.fake;
 import com.example.emergencylink.objects.FirstResponder;
-import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.persistence.interfaces.UserRepository;
 import com.example.emergencylink.objects.User;

@@ -2,6 +2,7 @@ package com.example.emergencylink.persistence.fake;
 import com.example.emergencylink.persistence.interfaces.IncidentRepository;
 import com.example.emergencylink.objects.Incident;
 
+
 import java.util.ArrayList;
 
 
