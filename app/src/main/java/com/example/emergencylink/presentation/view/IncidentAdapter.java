@@ -20,6 +20,12 @@ public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.Incide
     // Stores the incidents to display.
     private final List<IncidentListItem> incidents = new ArrayList<>();
 
+    private final OnIncidentClickListener listener;
+
+    public IncidentAdapter(OnIncidentClickListener listener) {
+        this.listener = listener;
+    }
+
     // Holds references to the inputs in one row.
     public static class IncidentViewHolder extends RecyclerView.ViewHolder {
         TextView title;
@@ -60,6 +66,10 @@ public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.Incide
         // Get the incident at this list position.
         IncidentListItem item = incidents.get(position);
         Incident incident = item.getIncident();
+
+        holder.itemView.setOnClickListener(
+                view -> listener.onIncidentClick(incident)
+        );
 
         // Set the text for each incident field.
         holder.responder.setText(item.getResponderNames());

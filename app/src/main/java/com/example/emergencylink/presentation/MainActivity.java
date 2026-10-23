@@ -45,7 +45,7 @@ public class MainActivity extends ComponentActivity {
                 new LinearLayoutManager(this));
 
         // Creates the adapter to connect incident data to the views.
-        incidentAdapter = new IncidentAdapter();
+        incidentAdapter = new IncidentAdapter(incident -> showIncidentEdit(incident.getId()));
 
         // Attaches the adapter to the RecyclerView.
         recyclerView.setAdapter(incidentAdapter);
@@ -84,5 +84,17 @@ public class MainActivity extends ComponentActivity {
         if (viewModel != null) {
             viewModel.loadIncidents();
         }
+    }
+
+    private void showIncidentEdit(int incidentId) {
+        Intent intent = new Intent(
+                this,
+                IncidentCreationActivity.class
+        );
+
+        // Pass the selected incident's ID to the form.
+        intent.putExtra("INCIDENT_ID", incidentId);
+
+        startActivity(intent);
     }
 }
