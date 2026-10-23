@@ -112,7 +112,6 @@ public class UserService {
         if(lName.trim().isEmpty()) throw argErrorHelper("User last name cannot be empty string or space");
         if(user.getUserType() == null) throw argErrorHelper("User type cannot be null");
 
-        //TODO: discuss max string lengths
         //validate subclass components
         //throw IllegalArgumentException
         user.validateUser();
