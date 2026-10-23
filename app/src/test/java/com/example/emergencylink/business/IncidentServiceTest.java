@@ -2,6 +2,7 @@ package com.example.emergencylink.business;
 
 import static org.junit.Assert.assertEquals;
 import com.example.emergencylink.Exceptions.*;
+import com.example.emergencylink.business.services.UserService;
 import com.example.emergencylink.persistence.fake.StubIncidentRepository;
 import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.objects.FirstResponder;
@@ -10,6 +11,8 @@ import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
+import com.example.emergencylink.persistence.fake.StubUserRepository;
+
 import org.junit.Test;
 public class IncidentServiceTest {
 
@@ -306,20 +309,20 @@ public class IncidentServiceTest {
         // Arrange
         StubIncidentRepository repo = new StubIncidentRepository();
         IncidentService service = new IncidentService(repo);
+        UserService userService = new UserService(new StubUserRepository());
 
-        Incident incident = new Incident(
-                1, "test", "test","Test",
+        Incident incident = service.add(new Incident(
+                0, "test", "test","Test",
                 IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.HIGH
-        );
-        repo.add(incident);
+        ));
 
-        FirstResponder responder = new FirstResponder(
-                1, "test", "test", IncidentType.EMT
-        );
+        FirstResponder responder = (FirstResponder) userService.add(new FirstResponder(
+                0, "test", "test", IncidentType.EMT
+        ));
         responder.setStatus(CallStatus.Available);
 
         // Act
-        service.assignFirstResponder(incident.getId(), responder);
+        incident = service.assignFirstResponder(incident.getId(), responder);
 
         // Check
         assertEquals(IncidentStatus.IN_PROGRESS, incident.getStatus());
@@ -424,7 +427,7 @@ public class IncidentServiceTest {
                 1, "test", "test","Test",
                 IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.HIGH
         );
-        repo.add(incident);
+        incident = repo.add(incident);
 
         FirstResponder responder1 = new FirstResponder(
                 1, "Alex", "Smith", IncidentType.EMT
@@ -437,8 +440,8 @@ public class IncidentServiceTest {
         responder2.setStatus(CallStatus.Available);
 
         // Act
-        service.assignFirstResponder(incident.getId(), responder1);
-        service.assignFirstResponder(incident.getId(), responder2);
+        incident = service.assignFirstResponder(incident.getId(), responder1);
+        incident = service.assignFirstResponder(incident.getId(), responder2);
 
         // Check
         assertEquals(IncidentStatus.IN_PROGRESS, incident.getStatus());
@@ -452,24 +455,24 @@ public class IncidentServiceTest {
         // Arrange
         StubIncidentRepository repo = new StubIncidentRepository();
         IncidentService service = new IncidentService(repo);
-
-        Incident incident = new Incident(
-                1, "test", "test","Test",
+        UserService userService = new UserService(new StubUserRepository());
+        Incident incident = repo.add(new Incident(
+                0, "test", "test","Test",
                 IncidentStatus.IN_PROGRESS, IncidentType.EMT, IncidentPriority.HIGH
-        );
-        repo.add(incident);
+        ));
 
-        FirstResponder responder = new FirstResponder(
-                1, "test", "test", IncidentType.EMT
-        );
+        FirstResponder responder = (FirstResponder)userService.add(new FirstResponder(
+                0, "test", "test", IncidentType.EMT
+        ));
+
         responder.setStatus(CallStatus.Available);
 
         // Act
-        service.assignFirstResponder(incident.getId(), responder);
+        Incident updated = service.assignFirstResponder(incident.getId(), responder);
 
         // Check
         assertEquals(IncidentStatus.IN_PROGRESS, incident.getStatus());
-        assertEquals(1, incident.getAssignedResponders().size());
-        assertEquals((Integer)responder.getId(), incident.getAssignedResponders().get(0));
+        assertEquals(1, updated.getAssignedResponders().size());
+        assertEquals((Integer)responder.getId(), updated.getAssignedResponders().get(0));
     }
 }

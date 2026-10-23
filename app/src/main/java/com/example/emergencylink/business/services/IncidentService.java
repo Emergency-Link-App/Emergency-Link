@@ -116,7 +116,7 @@ public class IncidentService{
         //Assigning first responder to incident and changing status
         existingIncident.addAssignedResponder(firstResponder.getId());
         existingIncident.setStatus(IncidentStatus.IN_PROGRESS);
-
+        firstResponder.setStatus(CallStatus.Responding);
         incidentRepo.update(existingIncident);
 
         //send back to presentation
