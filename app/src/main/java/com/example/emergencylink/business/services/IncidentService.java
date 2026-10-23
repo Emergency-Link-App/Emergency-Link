@@ -21,6 +21,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Stack;
 
+import kotlin.NotImplementedError;
+
 public class IncidentService{
     private final IncidentRepository incidentRepo;
     private final IncidentValidator incidentValidator;
@@ -38,6 +40,7 @@ public class IncidentService{
     public Incident getById(int id){
         checkNegID(id);
         return incidentRepo.getById(id);
+
     }
 
     /**
@@ -56,7 +59,6 @@ public class IncidentService{
      * @throws InvalidIncidentException when Information about Incident is invalidated
      * @throws IdAlreadyExists when IncidentId already exist in the system
      */
-
     public Incident add(Incident incident){
         if(incident == null) {throw new IllegalArgumentException("Incident is required");}
         if(incident.getId()!=0){throw new IllegalArgumentException("Incident already has been assigned an id, use update");}
@@ -120,49 +122,6 @@ public class IncidentService{
         //send back to presentation
         return existingIncident;
     }
-    public Incident updateAssignedResponder(int incidentId, User user) {
-        checkNegID(incidentId);
-        checkIncidentDoesNotExist(incidentId);
-
-        Incident incident = incidentRepo.getById(incidentId);
-        List<Integer> currentResponderIds =
-                incident.getAssignedResponders();
-
-        // Validate the new responder before removing the existing assignment.
-        if (user != null) {
-            if (!(user instanceof FirstResponder)) {
-                throw new UserTypeMismatchException();
-            }
-
-            user.validateUser();
-
-            FirstResponder newResponder = (FirstResponder) user;
-
-            // If the selected responder is already the only assignment,
-            // there is nothing to change.
-            if (currentResponderIds.size() == 1
-                    && currentResponderIds.contains(newResponder.getId())) {
-                return incident;
-            }
-
-            validateFirstResponderAvailability(newResponder);
-        }
-
-        // Remove all previous responder assignments.
-        for (Integer responderId : currentResponderIds) {
-            incident.removeAssignedResponder(responderId);
-        }
-
-        // Assign the new responder, unless "Select..." was chosen.
-        if (user != null) {
-            FirstResponder newResponder = (FirstResponder) user;
-            incident.addAssignedResponder(newResponder.getId());
-            incident.setStatus(IncidentStatus.IN_PROGRESS);
-        }
-
-        return incidentRepo.update(incident);
-    }
-
     //===============================================
     //HELPERS
     //===============================================
