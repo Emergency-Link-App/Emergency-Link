@@ -12,6 +12,7 @@ import android.widget.ArrayAdapter;
 import android.widget.Spinner;
 import com.example.emergencylink.R;
 import com.example.emergencylink.objects.DisplayableEnum;
+import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
@@ -67,6 +68,34 @@ public class IncidentCreationViewInitializer {
     public Spinner getIncidentPrioritySpinner() {return incidentPrioritySpinner;}
     public Button getSubmitButton() {return submitButton;}
 
+    public void populateTextFields(Incident incident) {
+        titleInput.setText(incident.getTitle());
+        locationInput.setText(incident.getLocation());
+        descriptionInput.setText(incident.getDescription());
+    }
+
+    public void populateDropdowns(Incident incident) {
+        incidentTypeSpinner.setSelection(
+                getEnumPosition(
+                        IncidentType.values(),
+                        incident.getType()
+                )
+        );
+
+        incidentStatusSpinner.setSelection(
+                getEnumPosition(
+                        IncidentStatus.values(),
+                        incident.getStatus()
+                )
+        );
+
+        incidentPrioritySpinner.setSelection(
+                getEnumPosition(
+                        IncidentPriority.values(),
+                        incident.getPriority()
+                )
+        );
+    }
     // Sets up all dropdowns on the incident creation screen.
     private void setupDropdowns() {
 
@@ -155,6 +184,23 @@ public class IncidentCreationViewInitializer {
                 options);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinner.setAdapter(adapter);
+    }
+
+    private int getEnumPosition(
+            DisplayableEnum[] values,
+            DisplayableEnum selectedValue) {
+
+        if (selectedValue == null) {
+            return 0; // "Select..."
+        }
+
+        for (int i = 0; i < values.length; i++) {
+            if (values[i] == selectedValue) {
+                return i + 1;
+            }
+        }
+
+        return 0;
     }
 
 }

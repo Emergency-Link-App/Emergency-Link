@@ -25,13 +25,45 @@ import java.util.List;
 public class IncidentCreationActivity extends ComponentActivity {
     private IncidentCreationViewModel viewModel;
     private IncidentCreationViewInitializer views;
+
+    // -1 means create mode; any valid incident ID means edit mode.
+    private int incidentId = -1;
+    private Incident editingIncident;
     @Override
     //Creates the add incident page
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Check whether an incident ID was passed from MainActivity.
+        incidentId = getIntent().getIntExtra("INCIDENT_ID", -1);
         viewModel = getViewModel();
         setContentView(R.layout.activity_incident_creation);
         views = new IncidentCreationViewInitializer(this);
+
+        if (incidentId == -1) {
+            setTitle("Create Incident");
+            views.getSubmitButton().setText("Create Incident");
+        } else {
+            setTitle("Edit Incident");
+            views.getSubmitButton().setText("Save Changes");
+        }
+
+        if (incidentId != -1) {
+            editingIncident = viewModel.getIncidentById(incidentId);
+
+            if (editingIncident != null) {
+                views.populateTextFields(editingIncident);
+                views.populateDropdowns(editingIncident);
+            } else {
+                Toast.makeText(
+                        this,
+                        "Incident not found.",
+                        Toast.LENGTH_LONG
+                ).show();
+
+                finish();
+                return;
+            }
+        }
 
         views.getIncidentTypeSpinner().setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
 
@@ -53,13 +85,36 @@ public class IncidentCreationActivity extends ComponentActivity {
 
     }
 
-    private void updateFirstRespondersSpinner(IncidentType type){
+    private void updateFirstRespondersSpinner(IncidentType type) {
         List<User> users = viewModel.getFirstResponders(type);
         List<ResponderOption> options = new ArrayList<>();
-        for (User user: users) {
-            options.add(new ResponderOption((FirstResponder)user));
+
+        for (User user : users) {
+            options.add(new ResponderOption((FirstResponder) user));
         }
+
         views.setResponderOptions(options);
+
+        // Restore the assigned responder when editing an incident.
+        if (editingIncident != null) {
+            List<Integer> assignedIds =
+                    editingIncident.getAssignedResponders();
+
+            if (!assignedIds.isEmpty()) {
+                int assignedResponderId = assignedIds.get(0);
+
+                for (int i = 0; i < options.size(); i++) {
+                    FirstResponder responder = options.get(i).getResponder();
+
+                    if (responder != null
+                            && responder.getId() == assignedResponderId) {
+                        // Index 0 is reserved for "Select...".
+                        views.getRespondersSpinner().setSelection(i + 1);
+                        break;
+                    }
+                }
+            }
+        }
     }
 
     private IncidentCreationViewModel getViewModel(){
@@ -115,9 +170,31 @@ public class IncidentCreationActivity extends ComponentActivity {
                         : selectedOption.getResponder();
 
         // 3. Asking the ViewModel to create the incident.
-        IncidentCreationResult result = viewModel.createIncident(
-                title, location, description, status, type, priority,selectedResponder
-        );
+        IncidentCreationResult result;
+
+        if (incidentId == -1) {
+            // Create a new incident.
+            result = viewModel.createIncident(
+                    title,
+                    location,
+                    description,
+                    status,
+                    type,
+                    priority,
+                    selectedResponder
+            );
+        } else {
+            // Update the existing incident.
+            result = viewModel.updateIncident(
+                    incidentId,
+                    title,
+                    location,
+                    description,
+                    status,
+                    type,
+                    priority
+            );
+        }
 
         if (result.isSuccessful()) {
             Incident createdIncident = result.getIncident();

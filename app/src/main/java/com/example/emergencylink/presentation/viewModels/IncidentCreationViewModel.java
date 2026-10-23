@@ -29,6 +29,10 @@ public class IncidentCreationViewModel extends ViewModel {
         this.incidentService = incidentService;
     }
 
+    public Incident getIncidentById(int incidentId) {
+        return incidentService.getById(incidentId);
+    }
+
     public List<User> getFirstResponders(IncidentType type){
         return userService.getAvailableResponders(type);
     }
@@ -81,6 +85,45 @@ public class IncidentCreationViewModel extends ViewModel {
 
         } catch (IllegalArgumentException e) {
             // For example, a null incident or another invalid argument.
+            return IncidentCreationResult.failure(e.getMessage());
+        }
+    }
+
+    public IncidentCreationResult updateIncident(
+            int incidentId,
+            String title,
+            String location,
+            String description,
+            IncidentStatus status,
+            IncidentType type,
+            IncidentPriority priority) {
+
+        try {
+            // Retrieve the existing incident.
+            Incident incident = incidentService.getById(incidentId);
+
+            if (incident == null) {
+                return IncidentCreationResult.failure(
+                        "Incident not found."
+                );
+            }
+
+            // Update the editable fields while preserving the ID.
+            Incident newIncident = new Incident(incidentId, title,description,location,status,type,priority);
+            // Preserve the existing responder assignments.
+            for (Integer responderId : incident.getAssignedResponders()) {
+                newIncident.addAssignedResponder(responderId);
+            }
+
+            // Validate and persist through the business layer.
+            Incident updatedIncident = incidentService.update(newIncident);
+
+            return IncidentCreationResult.success(updatedIncident);
+
+        } catch (InvalidIncidentException e) {
+            return IncidentCreationResult.failure(e.getMessage());
+
+        } catch (IllegalArgumentException e) {
             return IncidentCreationResult.failure(e.getMessage());
         }
     }
