@@ -3,7 +3,6 @@ package com.example.emergencylink;
 import android.app.Application;
 
 import com.example.emergencylink.business.services.IncidentService;
-import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.persistence.interfaces.IncidentRepository;
 import com.example.emergencylink.business.services.UserService;
 import com.example.emergencylink.persistence.fake.StubIncidentRepository;

@@ -5,7 +5,7 @@ import java.util.List;
 
 import com.example.emergencylink.persistence.query.UserQuery;
 
-public interface UserRepository extends Repository<User, UserQuery> {
+public interface UserRepository extends Repository<User> {
     User add(User user);
     User getById(int id);
     ArrayList<User> getAll();

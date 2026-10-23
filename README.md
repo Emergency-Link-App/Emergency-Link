@@ -1,14 +1,5 @@
 # Emergency Link
 
-# Architecture
-<img src="./Docs/Project_Architecture.svg" alt="Architecture Drawing">
-
-## Domain Models Rationale
-
-For this project we have decided to use anemic domain models. The reason we have made this 
-decision is that for the overall size of this project anemic models are the best choice as it allows
-our models are restricted to access via their respective Services. This strategy allows us to centralize
-our model validation and control to the business layer and avoid code duplication.
 
 # How To Use Emergency Link
 

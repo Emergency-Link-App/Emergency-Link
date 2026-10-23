@@ -1,7 +1,6 @@
 package com.example.emergencylink.persistence.query;
 
 import com.example.emergencylink.objects.CallStatus;
-import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.UserType;
 import com.example.emergencylink.Exceptions.InvalidQueryException;

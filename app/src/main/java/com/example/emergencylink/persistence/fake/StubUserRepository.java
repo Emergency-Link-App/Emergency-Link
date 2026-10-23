@@ -1,6 +1,5 @@
 package com.example.emergencylink.persistence.fake;
 import com.example.emergencylink.objects.FirstResponder;
-import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.persistence.interfaces.UserRepository;
 import com.example.emergencylink.objects.User;
@@ -115,12 +114,5 @@ public class StubUserRepository implements UserRepository {
         return user;
     }
 
-    /**fetch and delete a user from the system with a given ID
-     * @param id id of user to delete
-     */
-    @Override
-    public void deleteById(int id) {
-        this.users.removeIf(user -> user.getId() == id);
-    }
 
 }
