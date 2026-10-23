@@ -1,13 +1,9 @@
 package com.example.emergencylink.persistence.fake;
 import com.example.emergencylink.persistence.interfaces.IncidentRepository;
 import com.example.emergencylink.objects.Incident;
-import com.example.emergencylink.objects.IncidentPriority;
-import com.example.emergencylink.objects.IncidentStatus;
 
 import java.util.ArrayList;
-import java.util.List;
 
-import kotlin.NotImplementedError;
 
 public class StubIncidentRepository implements IncidentRepository {
     private final ArrayList<Incident> incidents;
