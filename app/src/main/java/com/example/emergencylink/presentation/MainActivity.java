@@ -45,13 +45,18 @@ public class MainActivity extends ComponentActivity {
                 new LinearLayoutManager(this));
 
         // Creates the adapter to connect incident data to the views.
-        incidentAdapter = new IncidentAdapter(viewModel);
+        incidentAdapter = new IncidentAdapter();
 
         // Attaches the adapter to the RecyclerView.
         recyclerView.setAdapter(incidentAdapter);
 
-        // Loads incidents and display them in the list.
-        loadIncidents();
+        // Observe changes to the incident list.
+        viewModel.getIncidents().observe(this, incidents -> {
+            incidentAdapter.setIncidents(incidents);
+        });
+
+        // Load the initial incident list.
+        viewModel.loadIncidents();
 
         //Initialize MainView
         MainViewInitializer views = new MainViewInitializer(this);
@@ -76,13 +81,8 @@ public class MainActivity extends ComponentActivity {
     protected void onResume() {
         super.onResume();
 
-        // Reload incidents.
-        if (viewModel != null && incidentAdapter != null) {
-            loadIncidents();
+        if (viewModel != null) {
+            viewModel.loadIncidents();
         }
-    }
-
-    private void loadIncidents() {
-        incidentAdapter.setIncidents(viewModel.getIncidents());
     }
 }

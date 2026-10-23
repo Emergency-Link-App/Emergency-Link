@@ -9,11 +9,8 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.emergencylink.R;
-import com.example.emergencylink.business.services.UserService;
-import com.example.emergencylink.objects.FirstResponder;
 import com.example.emergencylink.objects.Incident;
-import com.example.emergencylink.objects.User;
-import com.example.emergencylink.presentation.viewModels.IncidentListViewModel;
+import com.example.emergencylink.presentation.viewModels.IncidentListItem;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,11 +18,7 @@ import java.util.List;
 // Adapter connects incident data to the RecyclerView.
 public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.IncidentViewHolder> {
     // Stores the incidents to display.
-    private final List<Incident> incidents = new ArrayList<>();
-    private final UserService userService;
-    public IncidentAdapter(IncidentListViewModel viewModel) {
-        this.userService = viewModel.getUserService();
-    }
+    private final List<IncidentListItem> incidents = new ArrayList<>();
 
     // Holds references to the inputs in one row.
     public static class IncidentViewHolder extends RecyclerView.ViewHolder {
@@ -65,36 +58,11 @@ public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.Incide
     @Override
     public void onBindViewHolder(@NonNull IncidentViewHolder holder, int position) {
         // Get the incident at this list position.
-        Incident incident = incidents.get(position);
-        //Get the responder
-        List<Integer> responderIds = incident.getAssignedResponders();
-
-        if (responderIds.isEmpty()) {
-            holder.responder.setText("Assigned responders: Unassigned");
-        } else {
-            StringBuilder names = new StringBuilder("Assigned responders: ");
-
-            for (int i = 0; i < responderIds.size(); i++) {
-                User user = userService.getById(responderIds.get(i));
-
-                if (user instanceof FirstResponder) {
-                    if (names.length() > "Assigned responders: ".length()) {
-                        names.append(", ");
-                    }
-
-                    // Replace getName() if your User class uses a different getter.
-                    names.append(user.getFullName());
-                }
-            }
-
-            if (names.length() == "Assigned responders: ".length()) {
-                names.append("No responder details available");
-            }
-
-            holder.responder.setText(names.toString());
-        }
+        IncidentListItem item = incidents.get(position);
+        Incident incident = item.getIncident();
 
         // Set the text for each incident field.
+        holder.responder.setText(item.getResponderNames());
         holder.title.setText(incident.getTitle());
         holder.location.setText(incident.getLocation());
         holder.type.setText(incident.getType().getDisplayValue());
@@ -140,7 +108,7 @@ public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.Incide
     }
 
     // Replaces the displayed list with the latest data.
-    public void setIncidents(List<Incident> newIncidents) {
+    public void setIncidents(List<IncidentListItem> newIncidents) {
         incidents.clear();                 // Remove old incidents.
         incidents.addAll(newIncidents);    // Add the updated incidents.
         notifyDataSetChanged();             // Refresh the RecyclerView.
