@@ -222,10 +222,10 @@ public class IncidentServiceTest {
         );
 
         //act
-        Incident result = service.update(updated);
+        service.update(updated);
+        Incident result = service.getById(original.getId());
 
-
-        //assert
+                //assert
         assertEquals("Updated", result.getTitle());
         assertEquals("Updated description", result.getDescription());
         assertEquals("New location", result.getLocation());

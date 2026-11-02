@@ -121,9 +121,9 @@ public class IncidentCreationViewModel extends ViewModel {
                 }
             }
             // Validate and persist through the business layer.
-            Incident updatedIncident = incidentService.update(newIncident);
+            incidentService.update(newIncident);
 
-            return IncidentCreationResult.success(updatedIncident);
+            return IncidentCreationResult.success(newIncident);
 
         } catch (InvalidIncidentException e) {
             return IncidentCreationResult.failure(e.getMessage());

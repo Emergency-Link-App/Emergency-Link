@@ -23,6 +23,9 @@ import java.util.Stack;
 
 import kotlin.NotImplementedError;
 
+/**
+ * This class handles the logic of how an incident can be manipulated and validates the state.
+ */
 public class IncidentService{
     private final IncidentRepository incidentRepo;
     private final IncidentValidator incidentValidator;
@@ -70,12 +73,7 @@ public class IncidentService{
         return incidentRepo.add(incident);
     }
 
-
-
-
-
-
-    public Incident update(Incident incident) {
+    public void update(Incident incident) {
         if (incident == null) {
             throw new IllegalArgumentException("Incident is required.");
         }
@@ -88,11 +86,10 @@ public class IncidentService{
             throw new InvalidIncidentException(errors);
         }
 
-        saveCurrentSnapshot(incident.getId());
-
-        return incidentRepo.update(incident);
+        incidentRepo.update(incident);
     }
 
+    // assignFirstResponder should be deleted as dead code after Front-End switches to use Dispatch service
     /**
      * Assigns a First Responder to an incident
      * @param incidentId - for the current incident

@@ -4,7 +4,7 @@ import java.util.ArrayList;
 
 public class Incident {
 
-    private int id; //I'd for Incident auto increment from db
+    private int id; //Id for Incident auto increment from db
     private String title;
     private String description;
     private String location;
@@ -19,6 +19,18 @@ public class Incident {
 
     public Incident(int id, String title, String description,String location, IncidentStatus status, IncidentType type, IncidentPriority priority){
         this.id = id;
+        this.title = title;
+        this.description = description; //can be empty
+        this.location = location;
+        this.description = description;
+        this.type = type;
+        this.status = status;
+        this.priority = priority;
+        this.assignedResponders = new ArrayList<>();
+    }
+
+    public Incident(String title, String description,String location, IncidentStatus status, IncidentType type, IncidentPriority priority){
+        this.id = 0;
         this.title = title;
         this.description = description; //can be empty
         this.location = location;
