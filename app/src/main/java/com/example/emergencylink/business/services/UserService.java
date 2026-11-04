@@ -16,7 +16,7 @@ import java.util.List;
 /**
  * Service class bridged the user object class and the persistence layer
  */
-public class UserService {
+public class UserService implements Service{
 
     private final UserRepository userRepo;   //user persistence
     private int lastId;

@@ -1,35 +1,23 @@
 package com.example.emergencylink.business.services;
 
-import com.example.emergencylink.Exceptions.FirstResponderUnavailableException;
+
 import com.example.emergencylink.Exceptions.IdAlreadyExists;
 import com.example.emergencylink.Exceptions.IncidentDoesNotExistException;
 import com.example.emergencylink.Exceptions.InvalidIdException;
 import com.example.emergencylink.Exceptions.InvalidIncidentException;
-import com.example.emergencylink.Exceptions.UserTypeMismatchException;
 import com.example.emergencylink.business.validators.IncidentValidator;
-import com.example.emergencylink.objects.FirstResponder;
-import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.persistence.interfaces.IncidentRepository;
-import com.example.emergencylink.objects.IncidentMemento;
-import com.example.emergencylink.objects.IncidentStatus;
-import com.example.emergencylink.objects.User;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Stack;
-
-import kotlin.NotImplementedError;
 
 /**
  * This class handles the logic of how an incident can be manipulated and validates the state.
  */
-public class IncidentService{
+public class IncidentService implements Service{
     private final IncidentRepository incidentRepo;
     private final IncidentValidator incidentValidator;
-    private final Map<Integer, Stack<IncidentMemento>> history = new HashMap<>();
     public IncidentService(IncidentRepository incidentRepo){
         this.incidentRepo = incidentRepo;
         this.incidentValidator = new IncidentValidator();
@@ -43,7 +31,6 @@ public class IncidentService{
     public Incident getById(int id){
         checkNegID(id);
         return incidentRepo.getById(id);
-
     }
 
     /**
@@ -62,7 +49,7 @@ public class IncidentService{
      * @throws InvalidIncidentException when Information about Incident is invalidated
      * @throws IdAlreadyExists when IncidentId already exist in the system
      */
-    public Incident add(Incident incident){
+    protected Incident add(Incident incident){
         if(incident == null) {throw new IllegalArgumentException("Incident is required");}
         if(incident.getId()!=0){throw new IllegalArgumentException("Incident already has been assigned an id, use update");}
 
@@ -73,7 +60,7 @@ public class IncidentService{
         return incidentRepo.add(incident);
     }
 
-    public void update(Incident incident) {
+    protected void update(Incident incident) {
         if (incident == null) {
             throw new IllegalArgumentException("Incident is required.");
         }
@@ -89,36 +76,6 @@ public class IncidentService{
         incidentRepo.update(incident);
     }
 
-    // assignFirstResponder should be deleted as dead code after Front-End switches to use Dispatch service
-    /**
-     * Assigns a First Responder to an incident
-     * @param incidentId - for the current incident
-     * @param user - the first responder that is going to be assigned this
-     * @return Incident - the updated incident
-     */
-    public Incident assignFirstResponder(int incidentId, User user) {
-        checkNegID(incidentId);
-        checkIncidentDoesNotExist(incidentId);
-        if(user == null){throw new IllegalArgumentException("The user is required");}
-
-        user.validateUser();
-        validateUserTypeFirstResponder(user);
-
-        FirstResponder firstResponder = (FirstResponder) user;
-        Incident existingIncident = incidentRepo.getById(incidentId);
-
-        //Check to make sure first responder is available
-        validateFirstResponderAvailability(firstResponder);
-
-        //Assigning first responder to incident and changing status
-        existingIncident.addAssignedResponder(firstResponder.getId());
-        existingIncident.setStatus(IncidentStatus.IN_PROGRESS);
-        firstResponder.setStatus(CallStatus.Responding);
-        incidentRepo.update(existingIncident);
-
-        //send back to presentation
-        return existingIncident;
-    }
     //===============================================
     //HELPERS
     //===============================================
@@ -129,26 +86,4 @@ public class IncidentService{
     private void checkNegID(int id){
         if(id<1){throw new InvalidIdException();}
     }
-
-    /**
-     * Saves the current incident snapshot for restore
-     * @param currentId the id for the incident that needs to be updated
-     */
-    private void saveCurrentSnapshot(int currentId) {
-        // Save the current state before updating
-        Incident existingIncident = incidentRepo.getById(currentId);
-        history.computeIfAbsent(currentId, id -> new Stack<>())
-                .push(new IncidentMemento(existingIncident));
-    }
-    private void validateUserTypeFirstResponder(User user){
-        if (!(user instanceof FirstResponder)) {throw new UserTypeMismatchException();}
-    }
-
-    private void validateFirstResponderAvailability(FirstResponder firstResponder){
-        if(firstResponder.getStatus() != CallStatus.Available){
-            throw new FirstResponderUnavailableException("The requested first responder is unavailable or already responding");
-        }
-    }
-
-
 }

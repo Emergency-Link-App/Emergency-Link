@@ -13,6 +13,11 @@ public class FirstResponder extends User{
     private CallStatus status;    //current status
 
     //Constructor
+    public FirstResponder(String fName, String lName, IncidentType type){
+        super(fName, lName, UserType.FirstResponder);
+        this.status = CallStatus.Available;
+        this.type = type;
+    }
     public FirstResponder(int id, String fName, String lName) {
         super(id, fName, lName, UserType.FirstResponder);
         this.status = CallStatus.Available;

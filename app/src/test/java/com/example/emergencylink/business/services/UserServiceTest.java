@@ -1,8 +1,7 @@
-package com.example.emergencylink.business;
+package com.example.emergencylink.business.services;
 
 
 import com.example.emergencylink.Exceptions.InvalidIdException;
-import com.example.emergencylink.business.services.UserService;
 import com.example.emergencylink.persistence.fake.StubUserRepository;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.FirstResponder;

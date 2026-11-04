@@ -1,15 +1,12 @@
 package com.example.emergencylink.business.services;
-import com.example.emergencylink.Exceptions.AccessDeniedException;
 import com.example.emergencylink.Exceptions.FirstResponderUnavailableException;
 import com.example.emergencylink.Exceptions.IncidentDoesNotExistException;
 import com.example.emergencylink.Exceptions.InvalidIncidentException;
-import com.example.emergencylink.Exceptions.UserDoesNotExistException;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.FirstResponder;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentStatus;
-import com.example.emergencylink.objects.User;
-import com.example.emergencylink.objects.UserType;
+
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,78 +18,91 @@ import java.util.List;
  * Ex: Create Incident checks if the user is allowed to create a request and if a new request can be resolved or not.
  *
  */
-public class DispatchService {
+public class DispatchService implements Service{
     private final IncidentService incidentService;
     private final UserService userService;
 
-
+    //constructor.
     public DispatchService(IncidentService incidentService, UserService userService){
         this.userService = userService;
         this.incidentService = incidentService;
     }
 
-
-    public Incident createIncident(Incident incident, User submitter){
-        if(submitter == null) { throw new IllegalArgumentException("Submitter must not be null");}
-        if(incident == null) { throw new IllegalArgumentException("Incident must not be null");}
-        User user = userService.getById(submitter.getId());
-        if(user==null){
-            throw new UserDoesNotExistException("User:" + submitter.getId() + " does not exist");
-        }
-        if(user.getUserType() != UserType.Dispatcher
-                && user.getUserType()  != UserType.Admin){
-            throw new AccessDeniedException("User must be a Dispatcher or Admin to create a new incident");
+    /**
+     *
+     * @param incident
+     * @return
+     */
+    public Incident createIncident(Incident incident){
+        if(incident==null){
+            throw new IllegalArgumentException("Incident must not be null");
         }
         if(incident.getStatus()==null){
             throw new InvalidIncidentException("Status must not be null");}
         if(incident.getStatus().equals(IncidentStatus.RESOLVED)){
             throw new InvalidIncidentException("New Incidents cannot be created as resolved");
         }
+        if(incident.getAssignedResponders()!=null){
+            assignResponders(incident);
+        }
+
         return incidentService.add(incident);
     }
 
-    public void updateIncident(Incident updatedIncident, User submitter){
+    /*
+    * This controls logic flow for Updating incidents and updates users and the incident as necessary.
+     */
+    public void updateIncident(Incident updatedIncident){
 
-        Incident oldIncident = incidentService.getById(updatedIncident.getId());
+
         if(updatedIncident == null){
-            throw new IllegalArgumentException("Must supply copy of incident before changes.");
+            throw new IllegalArgumentException("Incident Must not be null");
         }
-        if(oldIncident == null){
-            throw new IncidentDoesNotExistException( updatedIncident.getId());
-        }
-        if(submitter == null){
-            throw new IllegalArgumentException("User submitting request must not be null.");
-        }
-        User user = userService.getById(submitter.getId());
-        if(user ==null){
-            throw new AccessDeniedException("User does not exist.");
-        }
+        Incident oldIncident = incidentService.getById(updatedIncident.getId());
 
-        if(!oldIncident.getAssignedResponders().equals(updatedIncident.getAssignedResponders())){
-            updateFirstResponder(oldIncident, updatedIncident);
-        }
-        incidentService.update(updatedIncident);
-
-    }
-
-    private void updateFirstResponder(Incident before, Incident after){
         List<Integer> removedIDs = new ArrayList<>();
         List<Integer> addedIDs = new ArrayList<>();
+        if(!usersChanged(addedIDs, removedIDs,updatedIncident,oldIncident)){
+            updateFirstResponders(removedIDs, addedIDs);
+        }
+        incidentService.update(updatedIncident);
+    }
+
+    private boolean usersChanged(List<Integer> addedIds, List<Integer>removedIds, Incident after, Incident before){
 
         //check for removed
         for (int currentResponder : before.getAssignedResponders()) {
             if(!after.getAssignedResponders().contains(currentResponder)){
-                removedIDs.add(currentResponder);
+                removedIds.add(currentResponder);
             }
         }
 
         //Check for added
         for(int currentResponder : after.getAssignedResponders()){
             if(!before.getAssignedResponders().contains(currentResponder)){
-                addedIDs.add(currentResponder);
+                addedIds.add(currentResponder);
             }
         }
+        return !addedIds.isEmpty() || !removedIds.isEmpty();
+    }
 
+    /**
+     * Updates the users that are assigned to an incident so that their status is set to responding.
+     * @param incident
+     */
+    private void assignResponders(Incident incident){
+        for (Integer userId: incident.getAssignedResponders()) {
+            FirstResponder user = (FirstResponder)userService.getById(userId);
+            user.setStatus(CallStatus.Responding);
+            userService.updateUser(user);
+        }
+    }
+
+    /**
+     * Function takes an updated incident and the original incident and check which First Responders
+     * were removed and which were added and updates their status to either Available or Responder.
+     */
+    private void updateFirstResponders(List<Integer> removedIDs, List<Integer> addedIDs){
         //update status for added users. They must have been available
         for(int currentID : addedIDs){
             FirstResponder user = (FirstResponder)userService.getById(currentID);

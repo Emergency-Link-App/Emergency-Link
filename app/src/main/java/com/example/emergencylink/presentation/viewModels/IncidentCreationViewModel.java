@@ -9,6 +9,7 @@ import androidx.lifecycle.viewmodel.ViewModelInitializer;
 
 import com.example.emergencylink.EmergencyLink;
 import com.example.emergencylink.Exceptions.InvalidIncidentException;
+import com.example.emergencylink.business.services.DispatchService;
 import com.example.emergencylink.business.services.UserService;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
@@ -24,9 +25,12 @@ public class IncidentCreationViewModel extends ViewModel {
 
     private final UserService userService;
     private final IncidentService incidentService;
-    public IncidentCreationViewModel(UserService userService, IncidentService incidentService){
+    private final DispatchService dispatchService;
+    public IncidentCreationViewModel(UserService userService, IncidentService incidentService,
+                                     DispatchService dispatchService){
         this.userService = userService;
         this.incidentService = incidentService;
+        this.dispatchService = dispatchService;
     }
 
     public Incident getIncidentById(int incidentId) {
@@ -44,7 +48,7 @@ public class IncidentCreationViewModel extends ViewModel {
                 assert app != null;
                 SavedStateHandle savedStateHandle = createSavedStateHandle(creationExtras);
 
-                return new IncidentCreationViewModel(app.getUserService(), app.getIncidentService());
+                return new IncidentCreationViewModel(app.getUserService(), app.getIncidentService(),app.getDispatchService());
             }
     );
 
@@ -67,17 +71,16 @@ public class IncidentCreationViewModel extends ViewModel {
                 type,
                 priority
         );
-
-        // 2. Save the incident.
+        // 2. Assign the responder if one was selected;
+        if(selectedResponder !=null){
+            incident.addAssignedResponder(selectedResponder.getId());
+        }
+        // 3. Save the incident.
         try {
-            Incident createdIncident = incidentService.add(incident);
-            // 3. Assign the responder if one was selected.
-            if (selectedResponder != null) {
-                incidentService.assignFirstResponder(
-                        createdIncident.getId(),
-                        selectedResponder
-                );
-            }
+
+            Incident createdIncident = dispatchService.createIncident(incident);
+
+
             return IncidentCreationResult.success(createdIncident);
 
         } catch (InvalidIncidentException e) {
@@ -121,7 +124,8 @@ public class IncidentCreationViewModel extends ViewModel {
                 }
             }
             // Validate and persist through the business layer.
-            incidentService.update(newIncident);
+            DispatchService dispatch = new DispatchService(incidentService,userService);
+            dispatch.updateIncident(newIncident);
 
             return IncidentCreationResult.success(newIncident);
 
