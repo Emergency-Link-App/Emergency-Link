@@ -2,7 +2,6 @@ package com.example.emergencylink.business.services;
 
 import com.example.emergencylink.Exceptions.IdAlreadyExists;
 import com.example.emergencylink.Exceptions.InvalidIdException;
-import com.example.emergencylink.objects.FirstResponder;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.UserType;
 import com.example.emergencylink.persistence.interfaces.UserRepository;
@@ -16,7 +15,7 @@ import java.util.List;
 /**
  * Service class bridged the user object class and the persistence layer
  */
-public class UserService implements Service{
+public class UserService {
 
     private final UserRepository userRepo;   //user persistence
     private int lastId;

@@ -15,7 +15,7 @@ import java.util.List;
 /**
  * This class handles the logic of how an incident can be manipulated and validates the state.
  */
-public class IncidentService implements Service{
+public class IncidentService {
     private final IncidentRepository incidentRepo;
     private final IncidentValidator incidentValidator;
     public IncidentService(IncidentRepository incidentRepo){

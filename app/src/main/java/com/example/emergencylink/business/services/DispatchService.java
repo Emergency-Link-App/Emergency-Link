@@ -1,6 +1,5 @@
 package com.example.emergencylink.business.services;
 import com.example.emergencylink.Exceptions.FirstResponderUnavailableException;
-import com.example.emergencylink.Exceptions.IncidentDoesNotExistException;
 import com.example.emergencylink.Exceptions.InvalidIncidentException;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.FirstResponder;
@@ -18,7 +17,7 @@ import java.util.List;
  * Ex: Create Incident checks if the user is allowed to create a request and if a new request can be resolved or not.
  *
  */
-public class DispatchService implements Service{
+public class DispatchService {
     private final IncidentService incidentService;
     private final UserService userService;
 
