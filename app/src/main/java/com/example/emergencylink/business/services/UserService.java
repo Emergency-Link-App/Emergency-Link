@@ -86,7 +86,10 @@ public class UserService {
                 .build();
         return userRepo.find(query);
     }
-
+    public void updateUser(User user){
+        validateUser(user);
+        userRepo.update(user);
+    }
 
     /**Helper method to validate users
      * @param user user to validate

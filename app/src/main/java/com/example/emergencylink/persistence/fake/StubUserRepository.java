@@ -1,4 +1,5 @@
 package com.example.emergencylink.persistence.fake;
+import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.FirstResponder;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.persistence.interfaces.UserRepository;
@@ -12,16 +13,16 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 
-public class StubUserRepository implements UserRepository {
+public class   StubUserRepository implements UserRepository {
     private final ArrayList<User> users;
     private int lastId;
 
     public StubUserRepository(){
         this.lastId=0;
         this.users = new ArrayList<>();
-        this.add(new FirstResponder(1,"Bobby","Hill", IncidentType.FIRE));
-        this.add(new FirstResponder(2,"Pan","Rogers", IncidentType.POLICE));
-        this.add(new FirstResponder(3,"Lilly","Smith", IncidentType.EMT));
+
+        setupFakeData();
+
     }
 
 
@@ -114,5 +115,15 @@ public class StubUserRepository implements UserRepository {
         return user;
     }
 
+    private void setupFakeData(){
+        this.add(new FirstResponder("Bobby","Hill", IncidentType.FIRE));
+        this.add(new FirstResponder("Pan","Rogers", IncidentType.POLICE));
+        this.add(new FirstResponder("Lilly","Smith", IncidentType.EMT));
+
+        //setting up a user that is being used in an incident.
+        FirstResponder fry = new FirstResponder("Philip", "Fry", IncidentType.FIRE);
+        fry.setStatus(CallStatus.Responding);
+        this.add(fry);
+    }
 
 }

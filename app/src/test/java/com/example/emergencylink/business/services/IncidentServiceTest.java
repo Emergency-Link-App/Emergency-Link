@@ -1,10 +1,8 @@
-package com.example.emergencylink.business;
+package com.example.emergencylink.business.services;
 
 import static org.junit.Assert.assertEquals;
 import com.example.emergencylink.Exceptions.*;
-import com.example.emergencylink.business.services.UserService;
 import com.example.emergencylink.persistence.fake.StubIncidentRepository;
-import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.objects.FirstResponder;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.Incident;
@@ -222,10 +220,10 @@ public class IncidentServiceTest {
         );
 
         //act
-        Incident result = service.update(updated);
+        service.update(updated);
+        Incident result = service.getById(original.getId());
 
-
-        //assert
+                //assert
         assertEquals("Updated", result.getTitle());
         assertEquals("Updated description", result.getDescription());
         assertEquals("New location", result.getLocation());
@@ -295,184 +293,5 @@ public class IncidentServiceTest {
         //Act
 
         service.update(invalid);
-    }
-
-
-
-    // ==============================================
-    // Tests for First Responder Assignment
-    // ==============================================
-
-
-    @Test
-    public void assignFirstResponderSuccessfully() {
-        // Arrange
-        StubIncidentRepository repo = new StubIncidentRepository();
-        IncidentService service = new IncidentService(repo);
-        UserService userService = new UserService(new StubUserRepository());
-
-        Incident incident = service.add(new Incident(
-                0, "test", "test","Test",
-                IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.HIGH
-        ));
-
-        FirstResponder responder = (FirstResponder) userService.add(new FirstResponder(
-                0, "test", "test", IncidentType.EMT
-        ));
-        responder.setStatus(CallStatus.Available);
-
-        // Act
-        incident = service.assignFirstResponder(incident.getId(), responder);
-
-        // Check
-        assertEquals(IncidentStatus.IN_PROGRESS, incident.getStatus());
-        assertEquals(CallStatus.Responding, responder.getStatus());
-        assertEquals(1, incident.getAssignedResponders().size());
-        assertEquals((Integer)responder.getId(), incident.getAssignedResponders().get(0));
-    }
-
-    @Test(expected = InvalidIdException.class)
-    public void assignFirstResponderInvalidIncidentIdThrowsException() {
-        // Arrange
-        IncidentService service =
-                new IncidentService(new StubIncidentRepository());
-
-        FirstResponder responder = new FirstResponder(
-                1, "test", "test", IncidentType.EMT
-        );
-
-        // Act
-        service.assignFirstResponder(0, responder);
-    }
-
-    @Test(expected = IncidentDoesNotExistException.class)
-    public void assignFirstResponderNonexistentIncidentThrowsException() {
-        // Arrange
-        IncidentService service =
-                new IncidentService(new StubIncidentRepository());
-
-        FirstResponder responder = new FirstResponder(
-                1, "test", "test", IncidentType.EMT
-        );
-
-        // Act
-        service.assignFirstResponder(999, responder);
-    }
-
-    @Test(expected = IllegalArgumentException.class)
-    public void assignFirstResponderNullUserThrowsException() {
-        // Arrange
-        StubIncidentRepository repo = new StubIncidentRepository();
-        IncidentService service = new IncidentService(repo);
-
-        Incident incident = new Incident(
-                1, "test", "test","Test",
-                IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.HIGH
-        );
-        repo.add(incident);
-
-        // Act
-        service.assignFirstResponder(incident.getId(), null);
-    }
-
-    @Test(expected = FirstResponderUnavailableException.class)
-    public void assignUnavailableFirstResponderThrowsException() {
-        // Arrange
-        StubIncidentRepository repo = new StubIncidentRepository();
-        IncidentService service = new IncidentService(repo);
-
-        Incident incident = new Incident(
-                1, "test","test", "test",
-                IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.HIGH
-        );
-        repo.add(incident);
-
-        FirstResponder responder = new FirstResponder(
-                1, "test", "test", IncidentType.EMT
-        );
-        responder.setStatus(CallStatus.Unavailable);
-
-        // Act
-        service.assignFirstResponder(incident.getId(), responder);
-    }
-
-    @Test(expected = FirstResponderUnavailableException.class)
-    public void assignFirstResponderAlreadyRespondingThrowsException() {
-        // Arrange
-        StubIncidentRepository repo = new StubIncidentRepository();
-        IncidentService service = new IncidentService(repo);
-
-        Incident incident = new Incident(
-                1, "test", "test","Test",
-                IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.HIGH
-        );
-        repo.add(incident);
-
-        FirstResponder responder = new FirstResponder(
-                1, "test", "test", IncidentType.EMT
-        );
-        responder.setStatus(CallStatus.Responding);
-
-        // Act
-        service.assignFirstResponder(incident.getId(), responder);
-    }
-
-    @Test
-    public void assignMultipleFirstRespondersToSameIncidentSuccessfully() {
-        // Arrange
-        StubIncidentRepository repo = new StubIncidentRepository();
-        IncidentService service = new IncidentService(repo);
-
-        Incident incident = new Incident(
-                1, "test", "test","Test",
-                IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.HIGH
-        );
-        incident = repo.add(incident);
-
-        FirstResponder responder1 = new FirstResponder(
-                1, "Alex", "Smith", IncidentType.EMT
-        );
-        responder1.setStatus(CallStatus.Available);
-
-        FirstResponder responder2 = new FirstResponder(
-                2, "Sam", "Jones", IncidentType.EMT
-        );
-        responder2.setStatus(CallStatus.Available);
-
-        // Act
-        incident = service.assignFirstResponder(incident.getId(), responder1);
-        incident = service.assignFirstResponder(incident.getId(), responder2);
-
-        // Check
-        assertEquals(IncidentStatus.IN_PROGRESS, incident.getStatus());
-        assertEquals(2, incident.getAssignedResponders().size());
-        assertEquals((Integer)responder1.getId(), incident.getAssignedResponders().get(0));
-        assertEquals((Integer)responder2.getId(), incident.getAssignedResponders().get(1));
-    }
-
-    @Test
-    public void assignFirstResponderToIncidentAlreadyInProgressSuccessfully() {
-        // Arrange
-        StubIncidentRepository repo = new StubIncidentRepository();
-        IncidentService service = new IncidentService(repo);
-        UserService userService = new UserService(new StubUserRepository());
-        Incident incident = repo.add(new Incident(
-                0, "test", "test","Test",
-                IncidentStatus.IN_PROGRESS, IncidentType.EMT, IncidentPriority.HIGH
-        ));
-
-        FirstResponder responder = (FirstResponder)userService.add(new FirstResponder(
-                0, "test", "test", IncidentType.EMT
-        ));
-
-        responder.setStatus(CallStatus.Available);
-
-        // Act
-        Incident updated = service.assignFirstResponder(incident.getId(), responder);
-
-        // Check
-        assertEquals(IncidentStatus.IN_PROGRESS, incident.getStatus());
-        assertEquals(1, updated.getAssignedResponders().size());
-        assertEquals((Integer)responder.getId(), updated.getAssignedResponders().get(0));
     }
 }

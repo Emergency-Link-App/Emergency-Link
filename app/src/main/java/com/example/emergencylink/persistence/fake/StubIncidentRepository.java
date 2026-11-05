@@ -1,4 +1,7 @@
 package com.example.emergencylink.persistence.fake;
+import com.example.emergencylink.objects.IncidentPriority;
+import com.example.emergencylink.objects.IncidentStatus;
+import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.persistence.interfaces.IncidentRepository;
 import com.example.emergencylink.objects.Incident;
 import java.util.ArrayList;
@@ -10,6 +13,7 @@ public class StubIncidentRepository implements IncidentRepository {
         this.incidents = new ArrayList<>();
         this.lastId = 0;
 
+        setupFakeData();
     }
 
     @Override
@@ -72,5 +76,16 @@ public class StubIncidentRepository implements IncidentRepository {
         return newList;
     }
 
+    private void setupFakeData(){
+        //Incident with no first responders.
+        this.add(new Incident( "Test Title", "Test description", "Location",
+                IncidentStatus.IN_PROGRESS, IncidentType.EMT,IncidentPriority.HIGH));
+
+        //Incident with first responders.
+        Incident test = new Incident("Test 2", "Test Incident with first responders","Location", IncidentStatus.IN_PROGRESS
+                ,IncidentType.FIRE, IncidentPriority.HIGH);
+        test.addAssignedResponder(4);
+        this.add(test);
+    }
 
 }

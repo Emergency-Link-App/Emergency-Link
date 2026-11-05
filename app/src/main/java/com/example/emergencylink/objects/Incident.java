@@ -4,7 +4,7 @@ import java.util.ArrayList;
 
 public class Incident {
 
-    private int id; //I'd for Incident auto increment from db
+    private int id; //Id for Incident auto increment from db
     private String title;
     private String description;
     private String location;
@@ -16,9 +16,29 @@ public class Incident {
     //Constructors
 
     //Required Fields Constructor,  generally this should be the mainly required fields
-
-    public Incident(int id, String title, String description,String location, IncidentStatus status, IncidentType type, IncidentPriority priority){
+    public Incident(){
+        this.id=0;
+        this.title = "";
+        this.description = "";
+        this.location = "";
+        this.assignedResponders = new ArrayList<>();
+    }
+    public Incident(int id, String title, String description,String location, IncidentStatus status,
+                    IncidentType type, IncidentPriority priority){
         this.id = id;
+        this.title = title;
+        this.description = description; //can be empty
+        this.location = location;
+        this.description = description;
+        this.type = type;
+        this.status = status;
+        this.priority = priority;
+        this.assignedResponders = new ArrayList<>();
+    }
+
+    public Incident(String title, String description,String location, IncidentStatus status,
+                    IncidentType type, IncidentPriority priority){
+        this.id = 0;
         this.title = title;
         this.description = description; //can be empty
         this.location = location;
@@ -91,8 +111,10 @@ public class Incident {
 
         if (!assignedResponders.contains(responder)) {assignedResponders.add(responder);}
     }
-
+    public void setType(IncidentType type){
+        this.type= type;
+    }
     public void removeAssignedResponder(int responder) {
-        assignedResponders.remove(responder);
+        assignedResponders.removeIf( i -> i == responder);
     }
 }
