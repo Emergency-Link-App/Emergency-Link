@@ -61,7 +61,7 @@ public class DispatchService {
 
         List<Integer> removedIDs = new ArrayList<>();
         List<Integer> addedIDs = new ArrayList<>();
-        if(!usersChanged(addedIDs, removedIDs,updatedIncident,oldIncident)){
+        if(usersChanged(addedIDs, removedIDs,updatedIncident,oldIncident)){
             updateFirstResponders(removedIDs, addedIDs);
         }
         incidentService.update(updatedIncident);
