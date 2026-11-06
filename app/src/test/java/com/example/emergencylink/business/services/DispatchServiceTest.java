@@ -31,7 +31,7 @@ public class DispatchServiceTest {
         IncidentService incidentService = new IncidentService(new StubIncidentRepository());
         DispatchService dispatch = new DispatchService(incidentService, userService);
         Incident existing = incidentService.getById(1);
-        existing.addAssignedResponder(userService.getById(3).getId());
+        existing.addAssignedResponder(userService.getById(1).getId());
         dispatch.updateIncident(existing);
 
         FirstResponder user = (FirstResponder)userService.getById(1);
@@ -103,5 +103,4 @@ public class DispatchServiceTest {
         DispatchService dispatch = new DispatchService(incidentService, userService);
         dispatch.createIncident(null);
     }
-
 }
