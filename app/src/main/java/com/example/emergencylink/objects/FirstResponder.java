@@ -1,7 +1,5 @@
 package com.example.emergencylink.objects;
 
-import android.telecom.Call;
-
 /**
  * Class representing the First responder user type.
  * A subclass of the user class.
