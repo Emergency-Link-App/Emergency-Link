@@ -89,6 +89,9 @@ public class StubUserRepository implements UserRepository {
         if(query.getStatus()!=null){
             p = p.and(user->query.getStatus().equals(((FirstResponder)user).getStatus()));
         }
+        if(query.getUserName()!=null){
+            p=p.and(user->query.getUserName().equals(user.getUserName()));
+        }
 
         Stream<User> result = users.stream().filter(p);
         if(query.getLimit()!=null)
