@@ -1,5 +1,7 @@
 package com.example.emergencylink.objects;
 
+import android.telecom.Call;
+
 /**
  * Class representing the First responder user type.
  * A subclass of the user class.
@@ -17,6 +19,11 @@ public class FirstResponder extends User{
         super(fName, lName, UserType.FirstResponder);
         this.status = CallStatus.Available;
         this.type = type;
+    }
+
+    public FirstResponder(String username, String password){
+        super(UserType.FirstResponder, username, password);
+        this.status = CallStatus.Available;
     }
     public FirstResponder(int id, String fName, String lName) {
         super(id, fName, lName, UserType.FirstResponder);

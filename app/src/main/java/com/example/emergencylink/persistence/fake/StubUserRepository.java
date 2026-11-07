@@ -2,6 +2,7 @@ package com.example.emergencylink.persistence.fake;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.FirstResponder;
 import com.example.emergencylink.objects.IncidentType;
+import com.example.emergencylink.objects.UserType;
 import com.example.emergencylink.persistence.interfaces.UserRepository;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.persistence.query.UserQuery;
@@ -13,7 +14,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 
-public class   StubUserRepository implements UserRepository {
+public class StubUserRepository implements UserRepository {
     private final ArrayList<User> users;
     private int lastId;
 

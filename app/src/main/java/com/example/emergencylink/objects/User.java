@@ -26,7 +26,11 @@ public abstract class User {
         this.fName = fName;
         this.lName = lName;
     }
-
+    public User(UserType userType, String username, String password){
+        this.userType = userType;
+        this.userName = username;
+        this.password = password;
+    }
     public User(String fName, String lName){
         this.fName = fName;
         this.lName = lName;

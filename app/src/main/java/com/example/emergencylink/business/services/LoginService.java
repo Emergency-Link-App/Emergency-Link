@@ -22,6 +22,9 @@ public class LoginService {
      * @return
      */
     public SessionToken authenticate(String username, String password){
+        if(username ==null && password ==null){
+            return null;
+        }
         UserQuery query = UserQuery.builder().userName(username.trim()).build();
         User user = userRepo.find(query).get(0);
 
