@@ -2,24 +2,19 @@ package com.example.emergencylink.business.services;
 
 import static org.junit.Assert.assertEquals;
 
-import android.telecom.Call;
-
-import com.example.emergencylink.Exceptions.IncidentDoesNotExistException;
 import com.example.emergencylink.Exceptions.InvalidIdException;
-import com.example.emergencylink.Exceptions.InvalidIncidentException;
 import com.example.emergencylink.objects.CallStatus;
-import com.example.emergencylink.objects.FirstResponder;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
+import com.example.emergencylink.objects.User;
 import com.example.emergencylink.persistence.fake.StubIncidentRepository;
 import com.example.emergencylink.persistence.fake.StubUserRepository;
+import com.example.emergencylink.testutil.TestUser;
 
 
 import org.junit.Test;
-
-import java.util.List;
 
 public class DispatchServiceTest {
 
@@ -34,9 +29,9 @@ public class DispatchServiceTest {
         existing.addAssignedResponder(userService.getById(1).getId());
         dispatch.updateIncident(existing);
 
-        FirstResponder user = (FirstResponder)userService.getById(1);
+        User user = userService.getById(1);
 
-        assertEquals(CallStatus.Responding,user.getStatus());
+        assertEquals(CallStatus.Responding,user.getCallStatus());
     }
 
     //Test updating first responders
@@ -49,10 +44,10 @@ public class DispatchServiceTest {
         Incident existing = incidentService.getById(2);
         existing.removeAssignedResponder(userService.getById(3).getId());
         dispatch.updateIncident(existing);
-        FirstResponder user = (FirstResponder)userService.getById(1);
+        User user = userService.getById(1);
 
 
-        assertEquals(CallStatus.Available,user.getStatus());
+        assertEquals(CallStatus.Available,user.getCallStatus());
     }
     @Test(expected = IllegalArgumentException.class)
     public void testUpdateWithNullIncidentThrowsException(){
@@ -77,7 +72,9 @@ public class DispatchServiceTest {
 
         Incident incident = new Incident("Title", "Description", "Location",
                 IncidentStatus.NEW, IncidentType.FIRE, IncidentPriority.LOW);
-        incident.addAssignedResponder(4);
+        User user = userService.add(TestUser.aFirstResponder().build());
+
+        incident.addAssignedResponder(user.getId());
         dispatch.createIncident(incident);
     }
 
@@ -89,11 +86,13 @@ public class DispatchServiceTest {
 
         Incident incident = new Incident("Title", "Description", "Location",
                 IncidentStatus.NEW, IncidentType.FIRE, IncidentPriority.LOW);
-        incident.addAssignedResponder(4);
+        User user = userService.add(TestUser.aFirstResponder().build());
+        int newId = user.getId();
+        incident.addAssignedResponder(newId);
         dispatch.createIncident(incident);
 
-        FirstResponder user = (FirstResponder)userService.getById(4);
-        assertEquals(CallStatus.Responding, user.getStatus());
+        User userCheck = userService.getById(newId);
+        assertEquals(CallStatus.Responding, userCheck.getCallStatus());
     }
 
     @Test(expected = IllegalArgumentException.class)

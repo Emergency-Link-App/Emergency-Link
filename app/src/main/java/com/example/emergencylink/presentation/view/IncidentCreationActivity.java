@@ -9,7 +9,6 @@ import androidx.activity.ComponentActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.emergencylink.R;
-import com.example.emergencylink.objects.FirstResponder;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
@@ -90,7 +89,7 @@ public class IncidentCreationActivity extends ComponentActivity {
         List<ResponderOption> options = new ArrayList<>();
 
         for (User user : users) {
-            options.add(new ResponderOption((FirstResponder) user));
+            options.add(new ResponderOption(user));
         }
 
         views.setResponderOptions(options);
@@ -104,7 +103,7 @@ public class IncidentCreationActivity extends ComponentActivity {
                 int assignedResponderId = assignedIds.get(0);
 
                 for (int i = 0; i < options.size(); i++) {
-                    FirstResponder responder = options.get(i).getResponder();
+                    User responder = options.get(i).getResponder();
 
                     if (responder != null
                             && responder.getId() == assignedResponderId) {

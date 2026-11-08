@@ -1,6 +1,5 @@
 package com.example.emergencylink.persistence.fake;
 import com.example.emergencylink.objects.CallStatus;
-import com.example.emergencylink.objects.FirstResponder;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.UserType;
 import com.example.emergencylink.persistence.interfaces.UserRepository;
@@ -46,7 +45,7 @@ public class StubUserRepository implements UserRepository {
     public User getById(int id) {
         for(User user : this.users){
             if(user.getId()==id){
-                return user.cloneUser();
+                return user.clone();
             }
         }
         return null;
@@ -62,7 +61,7 @@ public class StubUserRepository implements UserRepository {
 
         //loop through all users, cloning each one
         for(User User : this.users){
-            copyRepo.add(User.cloneUser());
+            copyRepo.add(User.clone());
         }
 
         return copyRepo;
@@ -75,19 +74,19 @@ public class StubUserRepository implements UserRepository {
             p= p.and(user-> query.getId() == user.getId());
         }
         if(query.getfName()!=null){
-            p = p.and(user-> query.getfName().equals(user.getFName()));
+            p = p.and(user-> query.getfName().equals(user.getFirstName()));
         }
         if(query.getlName()!=null){
             p= p.and(user->query.getUserType().equals(user.getUserType()));
         }
         if(query.getIncidentType()!=null){
-            p= p.and(user->query.getIncidentType().equals(((FirstResponder)user).getType()));
+            p= p.and(user->query.getIncidentType().equals((user).getUserType()));
         }
         if(query.getUserType()!= null){
             p = p.and(user->query.getUserType().equals(user.getUserType()));
         }
         if(query.getStatus()!=null){
-            p = p.and(user->query.getStatus().equals(((FirstResponder)user).getStatus()));
+            p = p.and(user->query.getStatus().equals((user).getCallStatus()));
         }
         if(query.getUserName()!=null){
             p=p.and(user->query.getUserName().equals(user.getUserName()));
@@ -120,14 +119,12 @@ public class StubUserRepository implements UserRepository {
     }
 
     private void setupFakeData(){
-        this.add(new FirstResponder("Bobby","Hill", IncidentType.FIRE));
-        this.add(new FirstResponder("Pan","Rogers", IncidentType.POLICE));
-        this.add(new FirstResponder("Lilly","Smith", IncidentType.EMT));
+        this.add(User.FirstResponder("Bobby","Hill",CallStatus.Available,IncidentType.FIRE));
+        this.add(User.FirstResponder("Pan","Rogers",CallStatus.Available,IncidentType.POLICE));
+        this.add(User.FirstResponder("Lilly","Smith",CallStatus.Available,IncidentType.EMT));
 
         //setting up a user that is being used in an incident.
-        FirstResponder fry = new FirstResponder("Philip", "Fry", IncidentType.FIRE);
-        fry.setStatus(CallStatus.Responding);
-        this.add(fry);
+        this.add(User.FirstResponder("Philip","Fry",CallStatus.Responding,IncidentType.EMT));
 
         this.add(new FirstResponder("HankHill","Ladybird123!"));
     }

@@ -8,9 +8,9 @@ import androidx.lifecycle.viewmodel.ViewModelInitializer;
 import com.example.emergencylink.EmergencyLink;
 import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.business.services.UserService;
-import com.example.emergencylink.objects.FirstResponder;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.User;
+import com.example.emergencylink.objects.UserType;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -64,7 +64,7 @@ public class IncidentListViewModel extends ViewModel {
         for (Integer responderId : responderIds) {
             User user = userService.getById(responderId);
 
-            if (user instanceof FirstResponder) {
+            if (user.getUserType() != UserType.FirstResponder) {
                 if (names.length() > "Assigned responders: ".length()) {
                     names.append(", ");
                 }

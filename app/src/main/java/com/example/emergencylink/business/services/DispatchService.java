@@ -1,10 +1,12 @@
 package com.example.emergencylink.business.services;
 import com.example.emergencylink.Exceptions.FirstResponderUnavailableException;
 import com.example.emergencylink.Exceptions.InvalidIncidentException;
+import com.example.emergencylink.Exceptions.UserTypeMismatchException;
 import com.example.emergencylink.objects.CallStatus;
-import com.example.emergencylink.objects.FirstResponder;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentStatus;
+import com.example.emergencylink.objects.User;
+import com.example.emergencylink.objects.UserType;
 
 
 import java.util.ArrayList;
@@ -37,10 +39,12 @@ public class DispatchService {
             throw new IllegalArgumentException("Incident must not be null");
         }
         if(incident.getStatus()==null){
-            throw new InvalidIncidentException("Status must not be null");}
+            throw new InvalidIncidentException(List.of("Status must not be null"));}
         if(incident.getStatus().equals(IncidentStatus.RESOLVED)){
-            throw new InvalidIncidentException("New Incidents cannot be created as resolved");
+            throw new InvalidIncidentException(List.of("New Incidents cannot be created as resolved"));
         }
+        checkRespondersAvailable(incident.getAssignedResponders());
+
         if(incident.getAssignedResponders()!=null){
             assignResponders(incident);
         }
@@ -91,7 +95,7 @@ public class DispatchService {
      */
     private void assignResponders(Incident incident){
         for (Integer userId: incident.getAssignedResponders()) {
-            FirstResponder user = (FirstResponder)userService.getById(userId);
+            User user = userService.getById(userId);
             user.setStatus(CallStatus.Responding);
             userService.updateUser(user);
         }
@@ -104,8 +108,8 @@ public class DispatchService {
     private void updateFirstResponders(List<Integer> removedIDs, List<Integer> addedIDs){
         //update status for added users. They must have been available
         for(int currentID : addedIDs){
-            FirstResponder user = (FirstResponder)userService.getById(currentID);
-            if(user.getStatus() != CallStatus.Available){
+            User user = userService.getById(currentID);
+            if(user.getCallStatus() != CallStatus.Available){
                 throw new FirstResponderUnavailableException("First Responders must be available to be assigned to an Incident");
             }else{
                 user.setStatus(CallStatus.Responding);
@@ -115,9 +119,22 @@ public class DispatchService {
 
         //update status for removed users
         for(int currentID : removedIDs){
-            FirstResponder user = (FirstResponder) userService.getById(currentID);
+            User user =  userService.getById(currentID);
             user.setStatus(CallStatus.Available);
             userService.updateUser(user);
+        }
+    }
+
+    private void checkRespondersAvailable(List<Integer> users){
+        for (int userId : users){
+            User user = userService.getById(userId);
+            if(user==null){throw new IllegalArgumentException("User "+ userId + " does not exist");}
+            if(user.getUserType() != UserType.FirstResponder){
+                throw new UserTypeMismatchException("User must be type First responder not " + user.getUserType());
+            }
+            if(user.getUserType() == UserType.FirstResponder && user.getCallStatus() != CallStatus.Available){
+                throw new FirstResponderUnavailableException("First Responders must be available to be assigned to an incident");
+            }
         }
     }
 }

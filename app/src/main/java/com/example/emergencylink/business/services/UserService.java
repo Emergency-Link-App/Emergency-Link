@@ -2,6 +2,7 @@ package com.example.emergencylink.business.services;
 
 import com.example.emergencylink.Exceptions.IdAlreadyExists;
 import com.example.emergencylink.Exceptions.InvalidIdException;
+import com.example.emergencylink.business.validators.UserValidator;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.UserType;
 import com.example.emergencylink.persistence.interfaces.UserRepository;
@@ -17,13 +18,15 @@ import java.util.List;
  */
 public class UserService {
 
-    private final UserRepository userRepo;   //user persistence
+    private final UserRepository userRepo;
+    private final UserValidator userValidator;
     private int lastId;
 
     //constructor
     public UserService(UserRepository repo){
         this.userRepo = repo;
         lastId =0;
+        this.userValidator = new UserValidator();
     }
 
     /**
@@ -61,9 +64,12 @@ public class UserService {
      * @throws InvalidIdException with invalid id
      */
     public User add(User user) {
+        if(user ==null){
+            throw new IllegalArgumentException("User must not be null");
+        }
 
         //user validation
-        validateUser(user);
+        userValidator.validateOrThrow(user);
         if(user.getId()!=0){
             throw new IllegalArgumentException("Incident already has been assigned an id, use update");
         }
@@ -87,36 +93,10 @@ public class UserService {
         return userRepo.find(query);
     }
     public void updateUser(User user){
-        validateUser(user);
+        userValidator.validateOrThrow(user);
         userRepo.update(user);
     }
 
-    /**Helper method to validate users
-     * @param user user to validate
-     * @throws IllegalArgumentException with invalid objects
-     * @throws InvalidIdException with invalid id
-     */
-    private void validateUser(User user){
-
-        //make sure object is not null
-        if(user == null) throw argErrorHelper("User cannot be null");
-
-        //extract names
-        String fName = user.getFName();
-        String lName = user.getLName();
-
-        //validate attr
-        if(user.getId() == User.InvalidId) throw new InvalidIdException("UserID must be greater than 0");
-        if(fName == null) throw argErrorHelper("User first name cannot be null");
-        if(lName == null) throw argErrorHelper("User last name cannot be null");
-        if(fName.trim().isEmpty()) throw argErrorHelper("User first name cannot be empty string or space");
-        if(lName.trim().isEmpty()) throw argErrorHelper("User last name cannot be empty string or space");
-        if(user.getUserType() == null) throw argErrorHelper("User type cannot be null");
-
-        //validate subclass components
-        //throw IllegalArgumentException
-        user.validateUser();
-    }
 
     /**Helper method to throw the Illegal argument exception.
      * Cuts back on reps

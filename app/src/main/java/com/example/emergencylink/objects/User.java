@@ -3,69 +3,39 @@ package com.example.emergencylink.objects;
 /**
  * Abstract class represents the parent class for all user types
  */
-public abstract class User {
+public class User {
 
     public static final int InvalidId = -1;     //invalid user ID
 
-    protected int id = InvalidId;   //userID initialized to -1
-    protected String fName;       //first name
-    protected String lName;       // last name
-    protected UserType userType;  //user type [firstResponder, admin, civilian, manager]
-    private String userName;
-    private String password;
+    private int id = InvalidId;   //userID initialized to -1
+    private String firstName;       //first name
+    private String lastName;       // last name
+    private UserType userType;  //user type [firstResponder, admin, civilian, manager]
+    private ResponderDetails responderDetails;
 
-    public User(String fName, String lName, UserType userType){
-        this.fName = fName;
-        this.lName = lName;
-        this.userType = userType;
-    }
-    //ToDo cleanup all these constructors. Done with User Refactor
-    //Constructor
-    public User(int id, String fName, String lName){
+    private User(int id,String firstName, String lastName, UserType userType, CallStatus status, IncidentType incidentType){
         this.id = id;
-        this.fName = fName;
-        this.lName = lName;
-    }
-    public User(UserType userType, String username, String password){
+        this.firstName = firstName;
+        this.lastName = lastName;
         this.userType = userType;
-        this.userName = username;
-        this.password = password;
-    }
-    public User(String fName, String lName){
-        this.fName = fName;
-        this.lName = lName;
-    }
-    public User(String fName, String lName, String userName, String password){
-        this.id = 0;
-        this.fName = fName;
-        this.lName = lName;
-        this.userName = userName;
-        this.password = password;
+        if(userType == UserType.FirstResponder){
+            this.responderDetails = new ResponderDetails(incidentType,status);
+        }
     }
 
-    //Constructor
-    public User(int id, String fName, String lName, UserType userType){
-        this(id, fName, lName);
-        this.userType = userType;
-    }
-
-    //constructor
-    public User(User user){
-        this.id = user.id;
-        this.fName = user.fName;
-        this.lName = user.lName;
-        this.userType = user.userType;
-    }
 
     /**Clone the current instance of user
      * @return a cloned instance of the current instance
      */
-    public abstract User cloneUser();
-
-    /**Inheritance method that validates users
-     * @throws IllegalArgumentException with invalid objects
-     */
-    public abstract void validateUser();
+    public User clone(){
+        CallStatus status = null;
+        IncidentType type = null;
+        if(responderDetails!=null){
+            status = responderDetails.getStatus();
+            type = responderDetails.getType();
+        }
+        return new User(this.id, this.firstName, this.lastName,this.userType, status, type);
+    }
 
     //Getters & Setters
     public int getId() {
@@ -82,24 +52,54 @@ public abstract class User {
 
     public void setUserType(UserType userType) {
         this.userType = userType;
+        if(userType == UserType.FirstResponder && responderDetails == null){
+            responderDetails = new ResponderDetails(null,null);
+        }else if(userType != UserType.FirstResponder){
+            responderDetails = null;
+        }
     }
     public String getUserName(){return this.userName;}
     public String getPassword(){return this.password;}
 
-    public String getLName() {
-        return lName;
+    public String getLastName() {
+        return lastName;
     }
 
-    public void setLName(String lName) {
-        this.lName = lName;
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
     }
 
-    public String getFName() {
-        return fName;
+    public String getFirstName() {
+        return firstName;
     }
 
     public void setFName(String fName) {
-        this.fName = fName;
+        this.firstName = firstName;
+    }
+
+    public CallStatus getCallStatus(){
+        if(this.userType == UserType.FirstResponder){
+            return responderDetails.getStatus();
+        }else{
+            throw new IllegalStateException("Call Status not a valid attribute for this user type.");
+        }
+    }
+    public IncidentType getIncidentType(){
+        if(this.userType.equals(UserType.FirstResponder)){
+            return responderDetails.getType();
+        }else{
+            throw new IllegalStateException("Incident Type not a valid attribute for user type " +
+                    this.getUserType() +".");
+        }
+    }
+    public void setStatus(CallStatus status){
+        if(this.userType != UserType.FirstResponder){
+            throw new IllegalStateException("User type " + this.getUserType() + "does not have a status");
+        }
+        if(this.responderDetails ==null){
+            throw new IllegalStateException("ResponderDetails cannot be null for first responder");
+        }
+        this.responderDetails.setSetatus(status);
     }
 
     /**
@@ -107,6 +107,17 @@ public abstract class User {
      * @return "firstName lastName" in this format
      */
     public String getFullName(){
-        return fName + " " + lName;
+        return firstName + " " + lastName;
     }
+
+    public static User FromRecord(int id, String firstName, String lastName, UserType userType,
+                                  CallStatus status, IncidentType type){
+        return new User(id, firstName, lastName, userType, status, type);
+
+    }
+    public static User FirstResponder(String firstName, String lastName, CallStatus status, IncidentType type){
+        return new User(0, firstName, lastName, UserType.FirstResponder, status, type);
+    }
+
+
 }
