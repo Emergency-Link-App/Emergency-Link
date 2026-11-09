@@ -51,6 +51,7 @@ public class Incident {
         this.priority = priority;
         this.assignedResponders = new ArrayList<>();
     }
+
     public Incident(int id,String title, String description, String location, IncidentStatus status,
                     IncidentType type, IncidentPriority priority, ArrayList<Integer> responders){
         this.id = id;
@@ -130,5 +131,9 @@ public class Incident {
     }
     public void removeAssignedResponder(int responder) {
         assignedResponders.removeIf( i -> i == responder);
+    }
+
+    public void replaceAssignedResponders(ArrayList<Integer> responders){
+        this.assignedResponders = responders;
     }
 }

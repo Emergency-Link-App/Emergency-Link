@@ -18,12 +18,12 @@ public final class DbContract {
         public static final String CREATE_TABLE = "CREATE TABLE " + TABLE+
                 "(" +
                 ID + " INTEGER PRIMARY KEY," +
-                TITLE + " TEXT, " +
-                DESCRIPTION + " TEXT, "+
-                LOCATION + " TEXT," +
-                TYPE + " TEXT,"+
-                PRIORITY + " TEXT,"+
-                STATUS + " TEXT"+
+                TITLE + " TEXT NOT NULL, " +
+                DESCRIPTION + " TEXT NOT NULL, "+
+                LOCATION + " TEXT NOT NULL," +
+                TYPE + " TEXT NOT NULL,"+
+                PRIORITY + " TEXT NOT NULL,"+
+                STATUS + " TEXT NOT NULL"+
                 ")";
         public static final String DROP_TABLE = "DROP TABLE IF EXISTS "+TABLE;
     }
@@ -35,8 +35,8 @@ public final class DbContract {
 
         public static final String CREATE_TABLE = "CREATE TABLE " + TABLE+
                 "("+
-                RESPONDERID + " INTEGER,"+
-                INCIDENTID + " INTEGER, "+
+                RESPONDERID + " INTEGER NOT NULL,"+
+                INCIDENTID + " INTEGER NOT NULL, "+
                 "PRIMARY KEY("+
                 RESPONDERID+
                 ", "+
