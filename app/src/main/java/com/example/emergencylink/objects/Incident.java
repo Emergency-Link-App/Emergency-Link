@@ -57,7 +57,6 @@ public class Incident {
         this.title = title;
         this.description = description; //can be empty
         this.location = location;
-        this.description = description;
         this.type = type;
         this.status = status;
         this.priority = priority;
