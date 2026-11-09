@@ -1,6 +1,9 @@
 package com.example.emergencylink.objects;
 
+import android.widget.ArrayAdapter;
+
 import java.util.ArrayList;
+import java.util.List;
 
 public class Incident {
 
@@ -47,6 +50,18 @@ public class Incident {
         this.status = status;
         this.priority = priority;
         this.assignedResponders = new ArrayList<>();
+    }
+    public Incident(int id,String title, String description, String location, IncidentStatus status,
+                    IncidentType type, IncidentPriority priority, ArrayList<Integer> responders){
+        this.id = id;
+        this.title = title;
+        this.description = description; //can be empty
+        this.location = location;
+        this.description = description;
+        this.type = type;
+        this.status = status;
+        this.priority = priority;
+        this.assignedResponders = responders;
     }
 
 
