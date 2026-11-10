@@ -29,7 +29,7 @@ public final class DbContract {
     }
 
     public static class IncidentResponders{
-        public static final String TABLE = "IncidentUsers";
+        public static final String TABLE = "incidentResponders";
         public static final String RESPONDERID = "responderId";
         public static final String INCIDENTID = "incidentId";
 
@@ -41,7 +41,12 @@ public final class DbContract {
                 RESPONDERID+
                 ", "+
                 INCIDENTID+
-                "))";
+                ")," +
+                "FOREIGN KEY (" + IncidentResponders.INCIDENTID +
+                ") REFERENCES " + Incidents.TABLE +
+                "(" + Incidents.ID +") "+
+                "ON DELETE CASCADE " +
+                ")";
 
         public static final String DROP_TABLE = "DROP TABLE IF EXISTS "+TABLE;
     }
