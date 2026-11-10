@@ -26,15 +26,13 @@ public class LoginService {
         if( isBlank(username) || isBlank(password)){
             return null;
         }
-        UserQuery query = UserQuery.builder().userName(username.trim()).build();
+        UserQuery query = UserQuery.builder().userName(username.trim()).limit(1).build();
         List<User> users = userRepo.find(query);
-        int listSize = users.size();
-        if(listSize>1){
-            throw new IllegalStateException("Duplicate usernames found in user repository.");
-        }else if(listSize==0){
+        if(users.isEmpty()){
             return null;
         }
         User user = users.get(0);
+
         /*
          * we only return null, we don't identify what caused the authentication to fail to avoid
          * leaking user details
