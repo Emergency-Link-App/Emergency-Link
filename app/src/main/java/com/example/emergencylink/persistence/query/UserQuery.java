@@ -11,6 +11,7 @@ public class UserQuery implements Query {
     private final Integer id;
     private final String fName;
     private final String lName;
+    private final String userName;
     private final UserType userType;
     private final IncidentType incidentType;
     private final CallStatus status;
@@ -24,15 +25,18 @@ public class UserQuery implements Query {
         this.incidentType =b.incidentType;
         this.status = b.status;
         this.limit = b.limit;
+        this.userName = b.userName;
     }
 
     public Integer getId(){return this.id;}
     public String getfName(){return this.fName;}
     public String getlName(){return this.lName;}
+    public String getUserName(){return this.userName;}
     public UserType getUserType(){return this.userType;}
     public IncidentType getIncidentType(){return this.incidentType;}
     public CallStatus getStatus(){return this.status;}
     public Integer getLimit(){return this.limit;}
+
 
     public static Builder builder(){
         return new Builder();
@@ -45,6 +49,7 @@ public class UserQuery implements Query {
         private IncidentType incidentType;
         private CallStatus status;
         private Integer limit;
+        private String userName;
         private Builder(){}
         public Builder id(Integer id){
             this.id = id;
@@ -57,6 +62,10 @@ public class UserQuery implements Query {
 
         public Builder lName(String lName){
             this.lName = lName;
+            return this;
+        }
+        public Builder userName(String userName){
+            this.userName = userName;
             return this;
         }
 
