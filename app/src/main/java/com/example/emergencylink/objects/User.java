@@ -78,27 +78,12 @@ public class User {
     }
 
     public CallStatus getCallStatus(){
-        if(this.userType == UserType.FirstResponder){
-            return responderDetails.getStatus();
-        }else{
-            throw new IllegalStateException("Call Status not a valid attribute for this user type.");
-        }
+        return responderDetails.getStatus();
     }
     public IncidentType getIncidentType(){
-        if(this.userType.equals(UserType.FirstResponder)){
-            return responderDetails.getType();
-        }else{
-            throw new IllegalStateException("Incident Type not a valid attribute for user type " +
-                    this.getUserType() +".");
-        }
+        return responderDetails.getType();
     }
     public void setStatus(CallStatus status){
-        if(this.userType != UserType.FirstResponder){
-            throw new IllegalStateException("User type " + this.getUserType() + "does not have a status");
-        }
-        if(this.responderDetails ==null){
-            throw new IllegalStateException("ResponderDetails cannot be null for first responder");
-        }
         this.responderDetails.setSetatus(status);
     }
 
