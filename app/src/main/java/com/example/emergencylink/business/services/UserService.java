@@ -20,12 +20,10 @@ public class UserService {
 
     private final UserRepository userRepo;
     private final UserValidator userValidator;
-    private int lastId;
 
     //constructor
     public UserService(UserRepository repo){
         this.userRepo = repo;
-        lastId =0;
         this.userValidator = new UserValidator();
     }
 
