@@ -8,6 +8,9 @@ import com.example.emergencylink.objects.UserType;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * UserValidator, this is used to validate the state of a user.
+ */
 public class UserValidator extends Validator<User>{
 
     public UserValidator(){
@@ -15,6 +18,9 @@ public class UserValidator extends Validator<User>{
     }
     @Override
     public List<String> validate(User user){
+        if(user == null){
+            throw new IllegalArgumentException("User must no be null");
+        }
         List<String> errors = new ArrayList<>();
 
         if(Strings.isBlank(user.getFirstName())) errors.add("First Name is required");
