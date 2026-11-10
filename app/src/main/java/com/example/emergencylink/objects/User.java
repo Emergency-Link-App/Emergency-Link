@@ -19,7 +19,7 @@ public abstract class User {
         this.lName = lName;
         this.userType = userType;
     }
-
+    //ToDo cleanup all these constructors. Done with User Refactor
     //Constructor
     public User(int id, String fName, String lName){
         this.id = id;
