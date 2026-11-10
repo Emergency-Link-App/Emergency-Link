@@ -1,18 +1,22 @@
 package com.example.emergencylink.business.validators;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Function;
-
 import com.example.emergencylink.Exceptions.InvalidIncidentException;
-import com.example.emergencylink.Exceptions.ValidationException;
 import com.example.emergencylink.business.util.Strings;
 import com.example.emergencylink.objects.Incident;
+
+/**
+ * IncidentValidator will validate the state of an incident. Ensure all required fields are there.
+ */
 public class IncidentValidator extends Validator<Incident>{
     public IncidentValidator(){
         super(InvalidIncidentException::new);
     }
     @Override
     public List<String> validate(Incident incident) {
+        if(incident==null){
+            throw new IllegalArgumentException("Incident must not be null");
+        }
         List<String> errors = new ArrayList<>();
 
         if(Strings.isBlank(incident.getTitle())) errors.add("Title is Required");
