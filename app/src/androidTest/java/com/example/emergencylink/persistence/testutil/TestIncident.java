@@ -21,7 +21,7 @@ public class TestIncident {
         private IncidentStatus status = IncidentStatus.NEW;
         private IncidentType type = IncidentType.FIRE;
         private IncidentPriority priority = IncidentPriority.HIGH;
-        private ArrayList<Integer> assignedResponders = null;
+        private ArrayList<Integer> assignedResponders = new ArrayList<>();
 
         private Builder(){}
 
