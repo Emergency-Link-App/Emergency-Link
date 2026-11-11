@@ -11,7 +11,7 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
 
     public static synchronized AppDatabaseHelper getInstance(Context context){
         if(instance==null){
-            instance = new AppDatabaseHelper(context);
+            instance = new AppDatabaseHelper(context, DbContract.DATABASE_NAME);
         }
         return instance;
     }
@@ -32,13 +32,13 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
     public void onUpgrade(SQLiteDatabase sqLiteDatabase, int oldVersion, int newVersion) {
         if (oldVersion != newVersion) {
             // Simplest implementation is to drop all old tables and recreate them
-            sqLiteDatabase.execSQL(DbContract.Incidents.DROP_TABLE);
             sqLiteDatabase.execSQL(DbContract.IncidentResponders.DROP_TABLE);
+            sqLiteDatabase.execSQL(DbContract.Incidents.DROP_TABLE);
             onCreate(sqLiteDatabase);
         }
     }
 
-    private AppDatabaseHelper(Context context){
-        super(context, DbContract.DATABASE_NAME, null, DbContract.DATABASE_VERSION);
+    AppDatabaseHelper(Context context, String databaseName){
+        super(context, databaseName, null, DbContract.DATABASE_VERSION);
     }
 }

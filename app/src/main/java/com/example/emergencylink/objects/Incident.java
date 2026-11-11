@@ -1,9 +1,6 @@
 package com.example.emergencylink.objects;
 
-import android.widget.ArrayAdapter;
-
 import java.util.ArrayList;
-import java.util.List;
 
 public class Incident {
 
@@ -120,7 +117,8 @@ public class Incident {
     public void setStatus(IncidentStatus status) {
         this.status = status;
     }
-
+    public void setDescription(String description){this.description = description;}
+    public void setLocation(String location){this.location = location;}
     public void addAssignedResponder(int responder) {
         if (responder < 1 ) {throw new IllegalArgumentException("First responder id is not valid");}
 
@@ -135,5 +133,10 @@ public class Incident {
 
     public void replaceAssignedResponders(ArrayList<Integer> responders){
         this.assignedResponders = responders;
+    }
+
+    @Override
+    public boolean equals(Object other){
+        return ((Incident)other).getId() == this.id;
     }
 }

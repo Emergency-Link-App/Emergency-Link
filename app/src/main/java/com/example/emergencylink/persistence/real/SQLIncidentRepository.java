@@ -17,12 +17,15 @@ public class SQLIncidentRepository implements IncidentRepository {
 
     private AppDatabaseHelper dbHelper;
 
-    public SQLIncidentRepository(Context context){
-        this.dbHelper = AppDatabaseHelper.getInstance(context);
+    public SQLIncidentRepository(AppDatabaseHelper helper){
+        this.dbHelper = helper;
     }
 
     @Override
     public Incident add(Incident incident) {
+        if(incident == null){
+            throw new IllegalArgumentException("Incident must not be null");
+        }
         SQLiteDatabase db = dbHelper.getWritableDatabase();
         int incidentId = -1;
         db.beginTransaction();
@@ -134,6 +137,9 @@ public class SQLIncidentRepository implements IncidentRepository {
 
     @Override
     public Incident update(Incident incident) {
+        if(incident ==null){
+            throw new IllegalArgumentException("Incident must not be null");
+        }
         SQLiteDatabase db = dbHelper.getWritableDatabase();
 
         db.beginTransaction();
@@ -176,7 +182,7 @@ public class SQLIncidentRepository implements IncidentRepository {
         );
     }
 
-    private ContentValues getIncidentContentValues(Incident incident){
+    ContentValues getIncidentContentValues(Incident incident){
         ContentValues values = new ContentValues();
         values.put(DbContract.Incidents.TITLE, incident.getTitle());
         values.put(DbContract.Incidents.DESCRIPTION, incident.getDescription());

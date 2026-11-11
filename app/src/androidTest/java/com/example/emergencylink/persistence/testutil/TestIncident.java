@@ -1,0 +1,40 @@
+package com.example.emergencylink.persistence.testutil;
+
+import com.example.emergencylink.objects.Incident;
+import com.example.emergencylink.objects.IncidentPriority;
+import com.example.emergencylink.objects.IncidentStatus;
+import com.example.emergencylink.objects.IncidentType;
+
+import java.util.ArrayList;
+
+/**
+ *
+ */
+public class TestIncident {
+    public static Builder anIncident(){ return new Builder();}
+
+    public static final class Builder{
+        private int id = 0;
+        private String title = "Title";
+        private String description = "Description";
+        private String location = "Location";
+        private IncidentStatus status = IncidentStatus.NEW;
+        private IncidentType type = IncidentType.FIRE;
+        private IncidentPriority priority = IncidentPriority.HIGH;
+        private ArrayList<Integer> assignedResponders = null;
+
+        private Builder(){}
+
+        public Builder withId(int id){this.id = id; return this;}
+        public Builder withTitle(String title){this.title = title; return this;}
+        public Builder withLocation(String location){ this.location=location ; return this;}
+        public Builder withStatus(IncidentStatus status){this.status = status; return this;}
+        public Builder withIncidentType(IncidentType type){this.type = type; return this;}
+        public Builder withPriority(IncidentPriority priority){this.priority = priority; return this;}
+        public Builder withResponders(ArrayList<Integer> responders){this.assignedResponders = responders; return this;}
+
+        public Incident build(){
+            return new Incident(id,title,description,location,status,type,priority,assignedResponders);
+        }
+    }
+}
