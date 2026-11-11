@@ -1,5 +1,6 @@
 package com.example.emergencylink.presentation.view;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -10,6 +11,7 @@ import androidx.activity.ComponentActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.emergencylink.R;
+import com.example.emergencylink.presentation.MainActivity;
 import com.example.emergencylink.presentation.viewModels.LoginViewModel;
 
 
@@ -26,6 +28,7 @@ public class LoginActivity extends ComponentActivity {
 
         //page elements (views)
         Button loginButton = findViewById(R.id.login_confirm_button);
+        Button createButton = findViewById(R.id.login_create_button);
         EditText username = findViewById(R.id.login_username_field);
         EditText password = findViewById(R.id.login_password_field);
         TextView errorMsg = findViewById(R.id.login_error_msg);
@@ -34,6 +37,7 @@ public class LoginActivity extends ComponentActivity {
         viewModel = new ViewModelProvider(this, ViewModelProvider.Factory.from(LoginViewModel.initializer))
                 .get(LoginViewModel.class);
 
+        //TODO do some styling
         // observe for changes in the validity of the username
         viewModel.getIsValidUserName().observe(this, newIsValid -> {
 
@@ -52,9 +56,17 @@ public class LoginActivity extends ComponentActivity {
         // observe for changes in the error message
         viewModel.getErrorMsg().observe(this, errorMsg::setText);
 
-        //set up click listener for the login button
-        //pass username and password in the onclick handler
-        loginButton.setOnClickListener(view -> viewModel.onLoginClick(username.getText().toString(), password.getText().toString()));
+        //intent to navigate to incidents page
+        Intent intent = new Intent(this, MainActivity.class);
+
+        //sets up click listener for the login button
+        //pass username, password and a callback function to the onclick handler
+        loginButton.setOnClickListener(view -> viewModel.onLoginClick(username.getText().toString(), password.getText().toString(), () -> {startActivity(intent);}));
+
+
+        //TODO add intent for navigating to user creation page
+        //set up click listener for sign up button
+        createButton.setOnClickListener(view -> viewModel.onSignUpClick(() -> {}));
     }
 
     //idea for now

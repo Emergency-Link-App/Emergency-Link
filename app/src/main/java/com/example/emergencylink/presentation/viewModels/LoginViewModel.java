@@ -39,15 +39,21 @@ public class LoginViewModel extends ViewModel {
      * handles errors if error found
      * @param username input in the username field as at the click
      * @param password input in the password field as at the click
+     * @param onLoginCallBack callBack function for successful logins
      */
-    public void onLoginClick(String username, String password){
+    public void onLoginClick(String username, String password, Runnable onLoginCallBack){
 
         // validate user input and return a session token on success
         try{
             SessionToken token = this.loginService.authenticate(username,password);
 
             // handle a successful login attempt
-            if (token != null) onLoginSuccess();
+            if (token != null) {
+                Log.d("login-success", String.join(" ", username, "logged in"));
+
+                //run call back
+                onLoginCallBack.run();
+            }
 
         //TODO add toast for user awareness
         }catch(IllegalArgumentException e){
@@ -68,14 +74,13 @@ public class LoginViewModel extends ViewModel {
             //log errors to console
             Log.d("login-error", e.toString());
         }
-
-        Log.d("test", String.join(" ", username, password));
-
     }
 
     //TODO
     //oncClick handler for clicking the create account button
-    public void onSignUpClick(){}
+    public void onSignUpClick(Runnable onSignUpCallBack){
+        onSignUpCallBack.run();
+    }
 
 
     /**
@@ -126,10 +131,6 @@ public class LoginViewModel extends ViewModel {
     public LiveData<Boolean> getIsValidPassword() {
         return this.isValidPassword;
     }
-
-    //TODO implement tis
-    //handle sign in success
-    private void onLoginSuccess(){}
 
     /**
      * set the error message that is displayed
