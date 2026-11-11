@@ -38,7 +38,7 @@ public class LoginService {
          * leaking user details
          */
         if(user.getPassword().equals(password)){
-            return new SessionToken(user.getId(),user.getUserName(),user.getFName(), user.getLName(),
+            return new SessionToken(user.getId(),user.getUserName(),user.getFirstName(), user.getLastName(),
                     user.getUserType());
         }else{
             return null;

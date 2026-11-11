@@ -13,7 +13,7 @@ public class LoginServiceTest {
         UserRepository userRepo = new StubUserRepository();
         LoginService loginService = new LoginService(userRepo);
 
-        assertNotNull(loginService.authenticate("HankHill","Ladybird123!"));
+        assertNotNull(loginService.authenticate("ThePropaneMan","LadyBird123!"));
     }
 
     @Test

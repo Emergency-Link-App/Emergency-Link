@@ -12,6 +12,8 @@ public class User {
     private String lastName;       // last name
     private UserType userType;  //user type [firstResponder, admin, civilian, manager]
     private ResponderDetails responderDetails;
+    private String userName;
+    private String password;
 
     private User(int id,String firstName, String lastName, UserType userType, CallStatus status, IncidentType incidentType){
         this.id = id;
@@ -73,8 +75,16 @@ public class User {
         return firstName;
     }
 
-    public void setFName(String fName) {
+    public void setFirstName(String fName) {
         this.firstName = firstName;
+    }
+
+    public void setPassword(String password){
+        this.password = password;
+    }
+
+    public void setUserName(String username){
+        this.userName = username;
     }
 
     public CallStatus getCallStatus(){
@@ -102,6 +112,9 @@ public class User {
     }
     public static User FirstResponder(String firstName, String lastName, CallStatus status, IncidentType type){
         return new User(0, firstName, lastName, UserType.FirstResponder, status, type);
+    }
+    public static User Dispathcer(String firstName, String lastName){
+        return new User(0, firstName, lastName, UserType.Dispatcher, null, null);
     }
 
 
