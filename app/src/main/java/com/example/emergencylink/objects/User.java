@@ -11,17 +11,36 @@ public abstract class User {
     protected String fName;       //first name
     protected String lName;       // last name
     protected UserType userType;  //user type [firstResponder, admin, civilian, manager]
+    private String userName;
+    private String password;
 
     public User(String fName, String lName, UserType userType){
         this.fName = fName;
         this.lName = lName;
         this.userType = userType;
     }
+    //ToDo cleanup all these constructors. Done with User Refactor
     //Constructor
     public User(int id, String fName, String lName){
         this.id = id;
         this.fName = fName;
         this.lName = lName;
+    }
+    public User(UserType userType, String username, String password){
+        this.userType = userType;
+        this.userName = username;
+        this.password = password;
+    }
+    public User(String fName, String lName){
+        this.fName = fName;
+        this.lName = lName;
+    }
+    public User(String fName, String lName, String userName, String password){
+        this.id = 0;
+        this.fName = fName;
+        this.lName = lName;
+        this.userName = userName;
+        this.password = password;
     }
 
     //Constructor
@@ -64,6 +83,8 @@ public abstract class User {
     public void setUserType(UserType userType) {
         this.userType = userType;
     }
+    public String getUserName(){return this.userName;}
+    public String getPassword(){return this.password;}
 
     public String getLName() {
         return lName;

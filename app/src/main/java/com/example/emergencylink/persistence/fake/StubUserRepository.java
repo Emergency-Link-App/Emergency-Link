@@ -2,6 +2,7 @@ package com.example.emergencylink.persistence.fake;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.FirstResponder;
 import com.example.emergencylink.objects.IncidentType;
+import com.example.emergencylink.objects.UserType;
 import com.example.emergencylink.persistence.interfaces.UserRepository;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.persistence.query.UserQuery;
@@ -13,7 +14,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 
-public class   StubUserRepository implements UserRepository {
+public class StubUserRepository implements UserRepository {
     private final ArrayList<User> users;
     private int lastId;
 
@@ -88,6 +89,9 @@ public class   StubUserRepository implements UserRepository {
         if(query.getStatus()!=null){
             p = p.and(user->query.getStatus().equals(((FirstResponder)user).getStatus()));
         }
+        if(query.getUserName()!=null){
+            p=p.and(user->query.getUserName().equals(user.getUserName()));
+        }
 
         Stream<User> result = users.stream().filter(p);
         if(query.getLimit()!=null)
@@ -124,6 +128,8 @@ public class   StubUserRepository implements UserRepository {
         FirstResponder fry = new FirstResponder("Philip", "Fry", IncidentType.FIRE);
         fry.setStatus(CallStatus.Responding);
         this.add(fry);
+
+        this.add(new FirstResponder("HankHill","Ladybird123!"));
     }
 
 }
