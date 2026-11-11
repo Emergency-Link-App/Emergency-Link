@@ -1,5 +1,7 @@
 package com.example.emergencylink.presentation.viewModels;
 
+import android.util.Log;
+
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
@@ -19,6 +21,8 @@ public class LoginViewModel extends ViewModel {
     private final MutableLiveData<String> username = new MutableLiveData<>();    // username field
     private final MutableLiveData<String> password = new MutableLiveData<>();    // password field
     private final MutableLiveData<String> errorMsg = new MutableLiveData<>();    // error message field
+    private final MutableLiveData<Boolean> isValidUsername = new MutableLiveData<>(true);    // error state for the username field
+    private final MutableLiveData<Boolean> isValidPassword = new MutableLiveData<>(true);    // error state for the password field
     private final LoginService loginService;    // logic layer service to handle user login
 
     // constructor to init service
@@ -45,13 +49,25 @@ public class LoginViewModel extends ViewModel {
             // handle a successful login attempt
             if (token != null) onLoginSuccess();
 
+        //TODO add toast for user awareness
         }catch(IllegalArgumentException e){
-            //TODO finish this implementation
+            //set error message
             this.errorMsg.setValue(e.getMessage());
+
+            //set error state for invalid field
+            if(e.toString().toLowerCase().contains("username")) this.isValidUsername.setValue(false);
+            else this.isValidPassword.setValue(false);
+
+            //log errors to console
+            Log.d("login-error", e.toString());
+
         } catch (UserNotFoundException e) {
-            //TODO finish this implementation
+            //TODO clean up code repetition (inheritance for exceptions)
+            //set error message
             this.errorMsg.setValue(e.getMessage());
-            return;
+
+            //log errors to console
+            Log.d("login-error", e.toString());
         }
 
     }
@@ -59,11 +75,6 @@ public class LoginViewModel extends ViewModel {
     //TODO
     //oncClick handler for clicking the create account button
     public void onSignUpClick(){}
-
-    //TODO
-    //handle sign in errors
-    private void onLoginError(){
-    }
 
     /**
      * immutable LiveData for the Activity/Fragment to observe
