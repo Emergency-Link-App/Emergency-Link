@@ -22,8 +22,6 @@ import com.example.emergencylink.objects.SessionToken;
  */
 public class LoginViewModel extends ViewModel {
 
-    private final MutableLiveData<String> username = new MutableLiveData<>();    // username field
-    private final MutableLiveData<String> password = new MutableLiveData<>();    // password field
     private final MutableLiveData<String> errorMsg = new MutableLiveData<>();    // error message field
     private final MutableLiveData<Boolean> isValidUsername = new MutableLiveData<>(true);    // error state for the username field
     private final MutableLiveData<Boolean> isValidPassword = new MutableLiveData<>(true);    // error state for the password field
@@ -39,12 +37,10 @@ public class LoginViewModel extends ViewModel {
      * on click handler for the login button
      * signs a user in with the correct information
      * handles errors if error found
+     * @param username input in the username field as at the click
+     * @param password input in the password field as at the click
      */
-    public void onLoginClick(){
-
-        // retrieve username and password
-        String username = this.username.getValue();
-        String password = this.password.getValue();
+    public void onLoginClick(String username, String password){
 
         // validate user input and return a session token on success
         try{
@@ -74,6 +70,8 @@ public class LoginViewModel extends ViewModel {
             Log.d("login-error", e.toString());
         }
 
+        Log.d("test", String.join(" ", username, password));
+
     }
 
     //TODO
@@ -102,24 +100,6 @@ public class LoginViewModel extends ViewModel {
                         app.getLoginService());
             }
     );
-
-    /**
-     * immutable LiveData for the Activity/Fragment to observe
-     * this holds data for the username field
-     * @return username
-     */
-    public LiveData<String> getUserName() {
-        return this.username;
-    }
-
-    /**
-     * immutable LiveData for the Activity/Fragment to observe
-     * this holds data for the password field
-     * @return password
-     */
-    public LiveData<String> getPassword() {
-        return this.password;
-    }
 
     /**
      * immutable LiveData for the Activity/Fragment to observe
