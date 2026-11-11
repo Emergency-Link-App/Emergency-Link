@@ -1,4 +1,5 @@
 <resources>
     <string name="app_name">emergencyLink</string>
     <string name="select_responder">Select First Responder</string>
+    <string name="title_activity_login">LoginActivity</string>
 </resources>
