@@ -1,19 +1,25 @@
 package com.example.emergencylink.business.services;
 
+import com.example.emergencylink.business.util.PasswordHasher;
+import com.example.emergencylink.objects.Credential;
 import com.example.emergencylink.Exceptions.AuthenticationFailedException;
 import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.objects.User;
+import com.example.emergencylink.persistence.interfaces.CredentialRepository;
 import com.example.emergencylink.persistence.interfaces.UserRepository;
 import com.example.emergencylink.persistence.query.UserQuery;
-import java.util.List;
 
 /**
  * Login service exists to authenticate user credentials and return a session token for application state
  */
 public class LoginService {
     private final UserRepository userRepo;
-    public LoginService(UserRepository userRepo){
+    private CredentialRepository credsRepo;
+    private PasswordHasher passwordHasher;
+    public LoginService(UserRepository userRepo, CredentialRepository credsRepo, PasswordHasher passwordHasher){
+        this.credsRepo = credsRepo;
         this.userRepo = userRepo;
+        this.passwordHasher = passwordHasher;
     }
 
     /**
@@ -37,6 +43,8 @@ public class LoginService {
             throw new IllegalArgumentException(String.format(msg, cause));
 
         }
+        Credential credential = credsRepo.getCredentialByUserName(username);
+
 
         // no user found
         UserQuery query = UserQuery.builder().userName(username.trim()).limit(1).build();
@@ -48,7 +56,9 @@ public class LoginService {
 
         //if username and password are correct return a token
         //otherwise throw exception
-        if(user.getPassword().equals(password)){
+        if(credential!=null && passwordHasher.verify(password,credential.getSalt(),credential.getPassword()) ){
+            UserQuery query = UserQuery.builder().userName(username).limit(1).build();
+            User user = userRepo.find(query).get(0);
             return new SessionToken(user.getId(),user.getUserName(),user.getFirstName(), user.getLastName(),
                     user.getUserType());
         }else{

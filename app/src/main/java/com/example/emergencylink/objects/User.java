@@ -29,6 +29,7 @@ public class User {
     /**Clone the current instance of user
      * @return a cloned instance of the current instance
      */
+    @Override
     public User clone(){
         CallStatus status = null;
         IncidentType type = null;
@@ -77,10 +78,6 @@ public class User {
 
     public void setFirstName(String fName) {
         this.firstName = firstName;
-    }
-
-    public void setPassword(String password){
-        this.password = password;
     }
 
     public void setUserName(String username){
