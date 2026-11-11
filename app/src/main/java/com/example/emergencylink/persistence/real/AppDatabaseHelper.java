@@ -4,6 +4,9 @@ import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
+/**
+ * This class helps describe what happens when we instantiate a database, configure it, upgrade and create.
+ */
 public class AppDatabaseHelper extends SQLiteOpenHelper {
 
     private static AppDatabaseHelper instance;

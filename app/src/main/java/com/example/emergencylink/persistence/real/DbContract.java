@@ -1,5 +1,10 @@
 package com.example.emergencylink.persistence.real;
 
+/**
+ * This class creates contract for our databases. It determines what columns are called, what the tables
+ * will be called, how tables are created and what happens when we drop the table. Use this to keep
+ * consistent table and row names and avoid typos.
+ */
 public final class DbContract {
     public static final String DATABASE_NAME = "EmergencyLink.db";
     public static final int DATABASE_VERSION = 1;

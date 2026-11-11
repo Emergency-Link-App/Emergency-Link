@@ -8,7 +8,7 @@ import com.example.emergencylink.objects.IncidentType;
 import java.util.ArrayList;
 
 /**
- *
+ * This class helps us quickly build test incidents for testing the SQL repositories
  */
 public class TestIncident {
     public static Builder anIncident(){ return new Builder();}
