@@ -71,21 +71,30 @@
             android:id="@+id/login_confirm_button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="140dp"
-            android:layout_marginTop="32dp"
+            android:layout_marginStart="144dp"
+            android:layout_marginTop="21dp"
             android:text="@string/login_button"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/login_password_field" />
+            app:layout_constraintTop_toBottomOf="@+id/login_error_msg" />
 
         <Button
             android:id="@+id/login_create_button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="100dp"
-            android:layout_marginTop="16dp"
+            android:layout_marginStart="104dp"
+            android:layout_marginTop="20dp"
             android:text="@string/signup_button"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/login_confirm_button" />
+
+        <TextView
+            android:id="@+id/login_error_msg"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="148dp"
+            android:layout_marginTop="20dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/login_password_field" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

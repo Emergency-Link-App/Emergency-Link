@@ -1,7 +1,7 @@
 package com.example.emergencylink.presentation.view;
 
 import android.os.Bundle;
-import android.util.Log;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -36,16 +36,16 @@ public class LoginActivity extends ComponentActivity {
 
         // observe for changes in the validity of the username
         viewModel.getIsValidUserName().observe(this, newIsValid -> {
-            //TODO
-            //do something when validity of username changes
-            Log.d("test","invalid username");
+
+            // style the username field depending on state
+            stylingHelper(username, newIsValid);
         });
 
         // observe for changes in the validity of the password
         viewModel.getIsValidPassword().observe(this, newIsValid -> {
-            //TODO
+
             //do something when validity of password changes
-            Log.d("test","invalid password");
+            stylingHelper(password, newIsValid);
         });
 
         //TODO add some styling to this
@@ -55,6 +55,20 @@ public class LoginActivity extends ComponentActivity {
         //set up click listener for the login button
         //pass username and password in the onclick handler
         loginButton.setOnClickListener(view -> viewModel.onLoginClick(username.getText().toString(), password.getText().toString()));
+    }
+
+    //idea for now
+    private void stylingHelper(View view, Boolean isValid){
+        if(isValid) errorFieldUnStyling(view);
+        else errorFieldStyling(view);
+    }
+
+    private void errorFieldStyling(View view){
+
+    }
+
+    private void errorFieldUnStyling(View view){
+
     }
 }
 
