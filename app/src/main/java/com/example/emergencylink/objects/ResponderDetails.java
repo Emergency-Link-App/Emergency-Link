@@ -1,6 +1,8 @@
 package com.example.emergencylink.objects;
 
-import android.telecom.Call;
+/**
+ * This class represents the responder details for a first responder.
+ */
 
 public class ResponderDetails {
     private IncidentType type;
