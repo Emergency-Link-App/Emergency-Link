@@ -4,6 +4,7 @@ import android.app.Application;
 
 import com.example.emergencylink.business.services.DispatchService;
 import com.example.emergencylink.business.services.IncidentService;
+import com.example.emergencylink.business.services.LoginService;
 import com.example.emergencylink.persistence.interfaces.IncidentRepository;
 import com.example.emergencylink.business.services.UserService;
 import com.example.emergencylink.persistence.fake.StubIncidentRepository;
@@ -17,6 +18,8 @@ public class EmergencyLink extends Application {
     private IncidentService incidentService;
     private IncidentRepository incidentRepo;
     private DispatchService dispatchService;
+    private LoginService loginService;
+
     @Override
     public void onCreate() {
         super.onCreate();
@@ -25,7 +28,7 @@ public class EmergencyLink extends Application {
         this.incidentRepo = new StubIncidentRepository();
         this.incidentService = new IncidentService(incidentRepo);
         this.dispatchService = new DispatchService(incidentService, userService);
-
+        this.loginService = new LoginService(userRepo);
     }
 
     public UserService getUserService(){
@@ -36,4 +39,5 @@ public class EmergencyLink extends Application {
         return this.incidentService;
     }
     public DispatchService getDispatchService(){return this.dispatchService;}
+    public LoginService getLoginService(){return this.loginService;}
 }

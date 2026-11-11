@@ -121,6 +121,33 @@ public class LoginViewModel extends ViewModel {
         return this.password;
     }
 
+    /**
+     * immutable LiveData for the Activity/Fragment to observe
+     * this holds data for the errorMsg state
+     * @return password
+     */
+    public LiveData<String> getErrorMsg() {
+        return this.errorMsg;
+    }
+
+    /**
+     * immutable LiveData for the Activity/Fragment to observe
+     * this holds data for the isValidUsername state
+     * @return password
+     */
+    public LiveData<Boolean> getIsValidUserName() {
+        return this.isValidUsername;
+    }
+
+    /**
+     * immutable LiveData for the Activity/Fragment to observe
+     * this holds data for the isValidPassword state
+     * @return password
+     */
+    public LiveData<Boolean> getIsValidPassword() {
+        return this.isValidPassword;
+    }
+
     //TODO
     //handle sign in success
     private void onLoginSuccess(){}
