@@ -7,8 +7,13 @@ package com.example.emergencylink.persistence.real;
  */
 public final class DbContract {
     public static final String DATABASE_NAME = "EmergencyLink.db";
+
+    //this needs to be incremented when we make changes to a table or add a table.
     public static final int DATABASE_VERSION = 1;
 
+    /**
+     * Incidents table stores all incident created.
+     */
     public static final class Incidents{
 
         public static final String TABLE = "incidents";
@@ -33,6 +38,9 @@ public final class DbContract {
         public static final String DROP_TABLE = "DROP TABLE IF EXISTS "+TABLE;
     }
 
+    /**
+     * Incident Responders is the table to store the responders associated with an incident.
+     */
     public static class IncidentResponders{
         public static final String TABLE = "incidentResponders";
         public static final String RESPONDERID = "responderId";

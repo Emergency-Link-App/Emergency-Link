@@ -14,6 +14,8 @@ import com.example.emergencylink.business.services.UserService;
 import com.example.emergencylink.persistence.fake.StubIncidentRepository;
 import com.example.emergencylink.persistence.fake.StubUserRepository;
 import com.example.emergencylink.persistence.interfaces.UserRepository;
+import com.example.emergencylink.persistence.real.AppDatabaseHelper;
+import com.example.emergencylink.persistence.real.SQLIncidentRepository;
 
 import java.security.SecureRandom;
 
@@ -30,13 +32,25 @@ public class EmergencyLink extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
-        this.userRepo = new StubUserRepository();
-        this.userService = new UserService(userRepo);
-        this.incidentRepo = new StubIncidentRepository();
-        this.incidentService = new IncidentService(incidentRepo);
-        this.dispatchService = new DispatchService(incidentService, userService);
-        this.credentialRepository = new StubCredentialRepository();
-        this.loginService = new LoginService(userRepo, credentialRepository, new RealPasswordHasher(new SecureRandom()));
+
+        //Update this to true when deploying to production
+        boolean production = false;
+
+
+        //Instantiate Repositories
+        if(production){
+            AppDatabaseHelper dbHelper = AppDatabaseHelper.getInstance(this);
+            this.incidentRepo = new SQLIncidentRepository(dbHelper);
+        }else{
+            this.incidentRepo = new StubIncidentRepository();
+            this.userRepo = new StubUserRepository();
+            this.userService = new UserService(userRepo);
+            this.incidentService = new IncidentService(incidentRepo);
+            this.dispatchService = new DispatchService(incidentService, userService);
+            this.credentialRepository = new StubCredentialRepository();
+            this.loginService = new LoginService(userRepo, credentialRepository, new RealPasswordHasher(new SecureRandom()));
+        }
+
     }
 
     public UserService getUserService(){

@@ -21,7 +21,6 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.util.ArrayList;
-import java.util.Optional;
 
 public class SQLIncidentRepositoryTest{
     private static final String TEST_DB = "test_emergencylink.db";
