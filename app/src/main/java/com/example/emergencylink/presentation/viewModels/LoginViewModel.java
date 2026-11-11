@@ -1,32 +1,60 @@
 package com.example.emergencylink.presentation.viewModels;
 
-import com.example.emergencylink.business.services.UserService;
+import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.ViewModel;
+
+import com.example.emergencylink.business.services.LoginService;
+import com.example.emergencylink.objects.SessionToken;
+
 
 /**
  * View model for the login page.
- * Interfaces with the login page and user services to sign users into their accounts
+ * Interfaces with the login page and login services to sign users into their accounts
  * or create new accounts
  */
-public class LoginViewModel {
+public class LoginViewModel extends ViewModel {
 
-    private String username;    // username field
-    private String password;    // password field
-    private final UserService userService;    // logic layer service to handle user info
+    private final MutableLiveData<String> username = new MutableLiveData<>();    // username field
+    private final MutableLiveData<String> password = new MutableLiveData<>();    // password field
+    private final LoginService loginService;    // logic layer service to handle user login
 
     // constructor to init service
-    public LoginViewModel(UserService userService){
-        this.userService = userService;
+    public LoginViewModel(LoginService loginService){
+        this.loginService = loginService;
     }
 
-    // onClick handler for clicking the submit button
-    public void onLoginClick(){}
 
-    // oncClick handler for clicking the create account button
+    /**
+     * on click handler for the login button
+     * signs a user in with the correct information
+     * handles errors if error found
+     */
+    public void onLoginClick(){
+
+        // retrieve username and password
+        String username = this.username.getValue();
+        String password = this.password.getValue();
+
+        // authenticate the user details
+        SessionToken token = this.loginService.authenticate(username,password);
+        boolean validToken = token != null;
+
+        if(validToken){
+            onLoginSuccess();
+        }else{
+            onLoginError();
+        }
+    }
+
+    //TODO
+    //oncClick handler for clicking the create account button
     public void onSignUpClick(){}
 
-    // validate user input
-    private void validateInput(){}
+    //TODO
+    //handle sign in errors
+    private void onLoginError(){}
 
-    //handle errors
-    private void handleError(){}
+    //TODO
+    //handle sign in success
+    private void onLoginSuccess(){}
 }
