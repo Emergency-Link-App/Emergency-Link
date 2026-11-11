@@ -52,7 +52,7 @@ public class LoginViewModel extends ViewModel {
         //TODO add toast for user awareness
         }catch(IllegalArgumentException e){
             //set error message
-            this.errorMsg.setValue(e.getMessage());
+            setErrorMsg(e.getMessage());
 
             //set error state for invalid field
             if(e.toString().toLowerCase().contains("username")) this.isValidUsername.setValue(false);
@@ -62,9 +62,8 @@ public class LoginViewModel extends ViewModel {
             Log.d("login-error", e.toString());
 
         } catch (UserNotFoundException e) {
-            //TODO clean up code repetition (inheritance for exceptions)
             //set error message
-            this.errorMsg.setValue(e.getMessage());
+            setErrorMsg(e.getMessage());
 
             //log errors to console
             Log.d("login-error", e.toString());
@@ -128,7 +127,13 @@ public class LoginViewModel extends ViewModel {
         return this.isValidPassword;
     }
 
-    //TODO
+    //TODO implement tis
     //handle sign in success
     private void onLoginSuccess(){}
+
+    /**
+     * set the error message that is displayed
+     * @param error message
+     */
+    private void setErrorMsg(String error){ this.errorMsg.setValue(error); }
 }
