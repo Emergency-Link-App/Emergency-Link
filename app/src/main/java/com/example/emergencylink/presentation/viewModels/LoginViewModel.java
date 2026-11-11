@@ -1,8 +1,10 @@
 package com.example.emergencylink.presentation.viewModels;
 
+import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
+import com.example.emergencylink.Exceptions.UserNotFoundException;
 import com.example.emergencylink.business.services.LoginService;
 import com.example.emergencylink.objects.SessionToken;
 
@@ -16,6 +18,7 @@ public class LoginViewModel extends ViewModel {
 
     private final MutableLiveData<String> username = new MutableLiveData<>();    // username field
     private final MutableLiveData<String> password = new MutableLiveData<>();    // password field
+    private final MutableLiveData<String> errorMsg = new MutableLiveData<>();    // error message field
     private final LoginService loginService;    // logic layer service to handle user login
 
     // constructor to init service
@@ -35,15 +38,22 @@ public class LoginViewModel extends ViewModel {
         String username = this.username.getValue();
         String password = this.password.getValue();
 
-        // authenticate the user details
-        SessionToken token = this.loginService.authenticate(username,password);
-        boolean validToken = token != null;
+        // validate user input and return a session token on success
+        try{
+            SessionToken token = this.loginService.authenticate(username,password);
 
-        if(validToken){
-            onLoginSuccess();
-        }else{
-            onLoginError();
+            // handle a successful login attempt
+            if (token != null) onLoginSuccess();
+
+        }catch(IllegalArgumentException e){
+            //TODO finish this implementation
+            this.errorMsg.setValue(e.getMessage());
+        } catch (UserNotFoundException e) {
+            //TODO finish this implementation
+            this.errorMsg.setValue(e.getMessage());
+            return;
         }
+
     }
 
     //TODO
@@ -52,7 +62,26 @@ public class LoginViewModel extends ViewModel {
 
     //TODO
     //handle sign in errors
-    private void onLoginError(){}
+    private void onLoginError(){
+    }
+
+    /**
+     * immutable LiveData for the Activity/Fragment to observe
+     * this holds data for the username field
+     * @return username
+     */
+    public LiveData<String> getUserName() {
+        return this.username;
+    }
+
+    /**
+     * immutable LiveData for the Activity/Fragment to observe
+     * this holds data for the password field
+     * @return password
+     */
+    public LiveData<String> getPassword() {
+        return this.password;
+    }
 
     //TODO
     //handle sign in success
