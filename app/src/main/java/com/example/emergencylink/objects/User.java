@@ -113,7 +113,7 @@ public class User {
     public static User FirstResponder(String firstName, String lastName, CallStatus status, IncidentType type){
         return new User(0, firstName, lastName, UserType.FirstResponder, status, type);
     }
-    public static User Dispathcer(String firstName, String lastName){
+    public static User Dispatcher(String firstName, String lastName){
         return new User(0, firstName, lastName, UserType.Dispatcher, null, null);
     }
 
