@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.TextView;
 
 import androidx.activity.ComponentActivity;
 import androidx.lifecycle.ViewModelProvider;
@@ -29,6 +30,7 @@ public class UserCreationActivity extends ComponentActivity {
         EditText userType = findViewById(R.id.usc_user_type_field);
         Button confirmBttn = findViewById(R.id.usc_confirm_button);
         Button backBttn = findViewById(R.id.usc_back_button);
+        TextView errorMsg = findViewById(R.id.usc_errorMsg);
 
         // 1. Initialize or retrieve the existing ViewModel
         viewModel = new ViewModelProvider(this, ViewModelProvider.Factory.from(UserCreationViewModel.initializer))
@@ -55,6 +57,9 @@ public class UserCreationActivity extends ComponentActivity {
         viewModel.getIsValidUserType().observe(this, newCount -> {
             //implement error styling
         });
+
+        //set the error message
+        viewModel.getErrorMsg().observe(this, errorMsg::setText);
 
         //intents to navigate back to the login page and to main activity
         Intent loginActivity = new Intent(this, LoginActivity.class);

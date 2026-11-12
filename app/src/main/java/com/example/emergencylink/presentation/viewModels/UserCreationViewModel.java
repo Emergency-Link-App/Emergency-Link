@@ -74,5 +74,6 @@ public class UserCreationViewModel extends ViewModel {
     public LiveData<Boolean> getIsValidFName(){return this.isValidFName;}
     public LiveData<Boolean> getIsValidLname(){return this.isValidLname;}
     public LiveData<Boolean> getIsValidUserType(){return this.isValidUserType;}
+    public LiveData<String> getErrorMsg(){return this.errorMsg;}
 
 }
