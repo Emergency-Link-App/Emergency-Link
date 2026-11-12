@@ -49,7 +49,6 @@ public class EmergencyLink extends Application {
             this.incidentService = new IncidentService(incidentRepo);
             this.dispatchService = new DispatchService(incidentService, userService);
             this.credentialRepository = new StubCredentialRepository();
-            //changing to fake hasher for testing
             this.loginService = new LoginService(userRepo, credentialRepository, new FakeHasher());
         }
 
