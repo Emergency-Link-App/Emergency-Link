@@ -26,6 +26,9 @@
         <activity
             android:name=".presentation.view.IncidentCreationActivity"
             android:exported="false" />
+        <activity
+            android:name=".presentation.view.FirstResponderListActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
