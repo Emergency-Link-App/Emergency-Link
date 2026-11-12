@@ -36,7 +36,4 @@ public class UserCreationActivity extends ComponentActivity {
         //set up click listener for back button
         backBttn.setOnClickListener(view -> startActivity(loginIntent));
     }
-
-    //TODO remove this
-    public void onSignUpClick(String username, String password, String fname, String lname, String usreType, Runnable callBack){}
 }
