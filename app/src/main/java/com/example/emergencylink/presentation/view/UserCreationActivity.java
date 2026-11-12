@@ -34,7 +34,7 @@ public class UserCreationActivity extends ComponentActivity {
         confirmBttn.setOnClickListener(view -> {});
 
         //set up click listener for back button
-        confirmBttn.setOnClickListener(view -> startActivity(loginIntent));
+        backBttn.setOnClickListener(view -> startActivity(loginIntent));
     }
 
     //TODO remove this
