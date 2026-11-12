@@ -92,16 +92,13 @@ public class LoginViewModel extends ViewModel {
 
             // Getting the Application instance from creation extras.
             creationExtras -> {
-                EmergencyLink app =
-                        (EmergencyLink) creationExtras.get(APPLICATION_KEY);
+                EmergencyLink app = (EmergencyLink) creationExtras.get(APPLICATION_KEY);
 
                 if (app == null) {
-                    throw new IllegalStateException(
-                            "Application is not available");
+                    throw new IllegalStateException("Application is not available");
                 }
 
-                return new LoginViewModel(
-                        app.getLoginService());
+                return new LoginViewModel(app.getLoginService());
             }
     );
 
