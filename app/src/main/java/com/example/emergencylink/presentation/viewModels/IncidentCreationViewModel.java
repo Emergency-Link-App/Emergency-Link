@@ -142,11 +142,11 @@ public class IncidentCreationViewModel extends ViewModel {
             if (selectedResponder != null) {
                 // The user chose a responder: use only that one.
                 newIncident.addAssignedResponder(selectedResponder.getId());
-            } else {
-                // "Select..." chosen: keep the existing assignments.
-                for (Integer responderId : incident.getAssignedResponders()) {
-                    newIncident.addAssignedResponder(responderId);
-                }
+            }
+            // A responder is assigned only if one was selected.
+            // "Select..." (null) leaves the incident unassigned.
+            if (selectedResponder != null) {
+                newIncident.addAssignedResponder(selectedResponder.getId());
             }
             // Validate and persist through the business layer.
             DispatchService dispatch = new DispatchService(incidentService,userService);
