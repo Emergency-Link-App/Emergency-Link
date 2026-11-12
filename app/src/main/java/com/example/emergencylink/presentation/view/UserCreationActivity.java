@@ -10,6 +10,7 @@ import androidx.activity.ComponentActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.emergencylink.R;
+import com.example.emergencylink.presentation.MainActivity;
 import com.example.emergencylink.presentation.viewModels.UserCreationViewModel;
 
 
@@ -63,7 +64,7 @@ public class UserCreationActivity extends ComponentActivity {
 
         //intents to navigate back to the login page and to main activity
         Intent loginActivity = new Intent(this, LoginActivity.class);
-        Intent mainActivity = new Intent(this, LoginActivity.class);
+        Intent mainActivity = new Intent(this, MainActivity.class);
 
         //set up click listener for the confirm button
         confirmBttn.setOnClickListener(view -> viewModel.onSignUpClick(username.getText().toString()
@@ -71,9 +72,20 @@ public class UserCreationActivity extends ComponentActivity {
                 ,fname.getText().toString()
                 ,lname.getText().toString()
                 ,userType.getText().toString()
-                ,() -> startActivity(mainActivity)));
+                ,() -> pageNavCallBack(mainActivity)));
 
         //set up click listener for back button
-        backBttn.setOnClickListener(view -> startActivity(loginActivity));
+        backBttn.setOnClickListener(view -> pageNavCallBack(loginActivity));
+    }
+
+
+    /**
+     * call back function for successful user login
+     * navigates to main activity without adding this one to the stack
+     * @param activity page to navigate to
+     */
+    private void pageNavCallBack(Intent activity){
+        startActivity(activity);
+        finish();
     }
 }
