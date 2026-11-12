@@ -130,6 +130,7 @@ public class StubUserRepository implements UserRepository {
         this.add(fry);
 
         this.add(new FirstResponder("HankHill","Ladybird123!"));
+        this.add(new FirstResponder("test","test"));
     }
 
 }

@@ -2,12 +2,12 @@ package com.example.emergencylink.presentation.view;
 
 import android.os.Bundle;
 
-import androidx.appcompat.app.AppCompatActivity;
+import androidx.activity.ComponentActivity;
 
 import com.example.emergencylink.R;
 
 
-public class UserCreationActivity extends AppCompatActivity {
+public class UserCreationActivity extends ComponentActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
