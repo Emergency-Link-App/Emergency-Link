@@ -11,6 +11,7 @@ import com.example.emergencylink.EmergencyLink;
 import com.example.emergencylink.Exceptions.InvalidIncidentException;
 import com.example.emergencylink.business.services.DispatchService;
 import com.example.emergencylink.business.services.UserService;
+import com.example.emergencylink.objects.FirstResponder;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
@@ -19,6 +20,7 @@ import com.example.emergencylink.objects.User;
 import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.objects.Incident;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class IncidentCreationViewModel extends ViewModel {
@@ -37,8 +39,31 @@ public class IncidentCreationViewModel extends ViewModel {
         return incidentService.getById(incidentId);
     }
 
-    public List<User> getFirstResponders(IncidentType type){
-        return userService.getAvailableResponders(type);
+    public List<User> getFirstResponders(IncidentType type, Incident incident) {
+        // Getting available first responders
+        List<User> users = new ArrayList<>(userService.getAvailableResponders(type));
+
+        // When editing with the incident's original type, keeping its current responder(s) selectable.
+        if (incident != null && incident.getType() == type) {
+            for (Integer assignedId : incident.getAssignedResponders()) {
+                // Fetching the assigned responder of the incident
+                User assigned = userService.getById(assignedId);
+
+                // If the incident is in editing mode instead of showing, "Select first responder.." show the assigned
+                // first responder in the field
+                if (assigned instanceof FirstResponder && !containsUser(users, assigned.getId())) {
+                    users.add(0, assigned);
+                }
+            }
+        }
+        return users;
+    }
+
+    private boolean containsUser(List<User> users, int id) {
+        for (User u : users) {
+            if (u.getId() == id) return true;
+        }
+        return false;
     }
 
     public static final ViewModelInitializer<IncidentCreationViewModel> initializer = new ViewModelInitializer<>(
@@ -117,11 +142,11 @@ public class IncidentCreationViewModel extends ViewModel {
             if (selectedResponder != null) {
                 // The user chose a responder: use only that one.
                 newIncident.addAssignedResponder(selectedResponder.getId());
-            } else {
-                // "Select..." chosen: keep the existing assignments.
-                for (Integer responderId : incident.getAssignedResponders()) {
-                    newIncident.addAssignedResponder(responderId);
-                }
+            }
+            // A responder is assigned only if one was selected.
+            // "Select..." (null) leaves the incident unassigned.
+            if (selectedResponder != null) {
+                newIncident.addAssignedResponder(selectedResponder.getId());
             }
             // Validate and persist through the business layer.
             DispatchService dispatch = new DispatchService(incidentService,userService);
