@@ -30,7 +30,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="72dp"
             android:layout_marginTop="84dp"
-            android:text="TextView"
+            android:text="@string/username_input_header"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -52,7 +52,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="72dp"
             android:layout_marginTop="24dp"
-            android:text="TextView"
+            android:text="@string/password_input_header"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/editTextText2" />
 
@@ -64,6 +64,7 @@
             android:layout_marginTop="14dp"
             android:ems="10"
             android:inputType="text"
+            android:password="true"
             android:text="Name"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/textView" />
@@ -74,7 +75,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="72dp"
             android:layout_marginTop="23dp"
-            android:text="TextView"
+            android:text="@string/fname_input_header"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/editTextText" />
 
@@ -96,7 +97,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="76dp"
             android:layout_marginTop="7dp"
-            android:text="TextView"
+            android:text="@string/lname_input_header"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/editTextText3" />
 
@@ -118,7 +119,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="76dp"
             android:layout_marginTop="22dp"
-            android:text="TextView"
+            android:text="@string/user_type_input_header"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/editTextText5" />
 
@@ -140,7 +141,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="44dp"
             android:layout_marginTop="24dp"
-            android:text="Button"
+            android:text="@string/sign_up_button"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/editTextText6" />
 
@@ -150,7 +151,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:layout_marginEnd="60dp"
-            android:text="Button"
+            android:text="@string/cancel_button"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/editTextText6" />
 
