@@ -196,13 +196,13 @@ public class IncidentCreationActivity extends ComponentActivity {
         }
 
         if (result.isSuccessful()) {
-            Incident createdIncident = result.getIncident();
+            Incident savedIncident = result.getIncident();
 
-            Toast.makeText(
-                    this,
-                    "Incident created successfully. ID: " + createdIncident.getId(),
-                    Toast.LENGTH_LONG
-            ).show();
+            String message = (incidentId == -1)
+                    ? "Incident created successfully. ID: " + savedIncident.getId()
+                    : "Incident updated successfully. ID: " + savedIncident.getId();
+
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show();
 
             finish();
         } else {
