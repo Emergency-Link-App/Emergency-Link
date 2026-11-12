@@ -86,19 +86,19 @@ public class IncidentCreationActivity extends ComponentActivity {
     }
 
     private void updateFirstRespondersSpinner(IncidentType type) {
-        List<User> users = viewModel.getFirstResponders(type);
-        List<ResponderOption> options = new ArrayList<>();
+        // editingIncident is null in create mode, so this works for both.
+        List<User> users = viewModel.getFirstResponders(type, editingIncident);
 
+        List<ResponderOption> options = new ArrayList<>();
         for (User user : users) {
             options.add(new ResponderOption((FirstResponder) user));
         }
 
         views.setResponderOptions(options);
 
-        // Restore the assigned responder when editing an incident.
-        if (editingIncident != null) {
-            List<Integer> assignedIds =
-                    editingIncident.getAssignedResponders();
+        // Restore the assigned responder only when the type matches the original.
+        if (editingIncident != null && type == editingIncident.getType()) {
+            List<Integer> assignedIds = editingIncident.getAssignedResponders();
 
             if (!assignedIds.isEmpty()) {
                 int assignedResponderId = assignedIds.get(0);
@@ -106,10 +106,8 @@ public class IncidentCreationActivity extends ComponentActivity {
                 for (int i = 0; i < options.size(); i++) {
                     FirstResponder responder = options.get(i).getResponder();
 
-                    if (responder != null
-                            && responder.getId() == assignedResponderId) {
-                        // Index 0 is reserved for "Select...".
-                        views.getRespondersSpinner().setSelection(i + 1);
+                    if (responder != null && responder.getId() == assignedResponderId) {
+                        views.getRespondersSpinner().setSelection(i + 1); // 0 = "Select..."
                         break;
                     }
                 }
