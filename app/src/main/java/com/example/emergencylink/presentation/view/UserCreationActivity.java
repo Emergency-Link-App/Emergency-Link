@@ -1,5 +1,6 @@
 package com.example.emergencylink.presentation.view;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
@@ -25,13 +26,17 @@ public class UserCreationActivity extends ComponentActivity {
         Button confirmBttn = findViewById(R.id.usc_confirm_button);
         Button backBttn = findViewById(R.id.usc_back_button);
 
+        //intent to navigate back to the login page
+        Intent loginIntent = new Intent(this, LoginActivity.class);
+
 
         //set up click listener for the confirm button
         confirmBttn.setOnClickListener(view -> {});
 
         //set up click listener for back button
-        confirmBttn.setOnClickListener(view -> {});
+        confirmBttn.setOnClickListener(view -> startActivity(loginIntent));
     }
 
+    //TODO remove this
     public void onSignUpClick(String username, String password, String fname, String lname, String usreType, Runnable callBack){}
 }
