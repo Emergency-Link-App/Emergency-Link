@@ -49,6 +49,18 @@ public class Incident {
         this.assignedResponders = new ArrayList<>();
     }
 
+    public Incident(int id,String title, String description, String location, IncidentStatus status,
+                    IncidentType type, IncidentPriority priority, ArrayList<Integer> responders){
+        this.id = id;
+        this.title = title;
+        this.description = description; //can be empty
+        this.location = location;
+        this.type = type;
+        this.status = status;
+        this.priority = priority;
+        this.assignedResponders = responders;
+    }
+
 
     /**
      * Copy constructor for incident class.
@@ -105,7 +117,8 @@ public class Incident {
     public void setStatus(IncidentStatus status) {
         this.status = status;
     }
-
+    public void setDescription(String description){this.description = description;}
+    public void setLocation(String location){this.location = location;}
     public void addAssignedResponder(int responder) {
         if (responder < 1 ) {throw new IllegalArgumentException("First responder id is not valid");}
 
@@ -116,5 +129,14 @@ public class Incident {
     }
     public void removeAssignedResponder(int responder) {
         assignedResponders.removeIf( i -> i == responder);
+    }
+
+    public void replaceAssignedResponders(ArrayList<Integer> responders){
+        this.assignedResponders = responders;
+    }
+
+    @Override
+    public boolean equals(Object other){
+        return ((Incident)other).getId() == this.id;
     }
 }
