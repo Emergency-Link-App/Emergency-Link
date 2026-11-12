@@ -2,8 +2,6 @@ package com.example.emergencylink.presentation.viewModels;
 
 import static androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY;
 
-import android.util.Log;
-
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
@@ -49,7 +47,6 @@ public class LoginViewModel extends ViewModel {
 
             // handle a successful login attempt
             if (token != null) {
-                Log.d("login-success", String.join(" ", username, "logged in"));
 
                 //run call back
                 onLoginCallBack.run();
@@ -64,15 +61,9 @@ public class LoginViewModel extends ViewModel {
             if(e.toString().toLowerCase().contains("username")) this.isValidUsername.setValue(false);
             else this.isValidPassword.setValue(false);
 
-            //log errors to console
-            Log.d("login-error", e.toString());
-
         } catch (AuthenticationFailedException e) {
             //set error message
             setErrorMsg(e.getMessage());
-
-            //log errors to console
-            Log.d("login-error", e.toString());
         }
     }
 
