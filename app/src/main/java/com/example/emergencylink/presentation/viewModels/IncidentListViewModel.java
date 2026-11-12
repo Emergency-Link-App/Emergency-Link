@@ -33,7 +33,7 @@ public class IncidentListViewModel extends ViewModel {
         this.userService =userService;
     }
 
-    //TODO why is this here?
+    //TODO why is this here? (ill keep it here until this code is used)
     public UserService getUserService(){
         return this.userService;
     }

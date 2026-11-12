@@ -10,7 +10,7 @@ import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.viewmodel.ViewModelInitializer;
 
 import com.example.emergencylink.EmergencyLink;
-import com.example.emergencylink.Exceptions.UserNotFoundException;
+import com.example.emergencylink.Exceptions.AuthenticationFailedException;
 import com.example.emergencylink.business.services.LoginService;
 import com.example.emergencylink.objects.SessionToken;
 
@@ -67,7 +67,7 @@ public class LoginViewModel extends ViewModel {
             //log errors to console
             Log.d("login-error", e.toString());
 
-        } catch (UserNotFoundException e) {
+        } catch (AuthenticationFailedException e) {
             //set error message
             setErrorMsg(e.getMessage());
 

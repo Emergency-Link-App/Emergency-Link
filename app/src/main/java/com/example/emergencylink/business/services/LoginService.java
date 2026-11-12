@@ -1,6 +1,6 @@
 package com.example.emergencylink.business.services;
 
-import com.example.emergencylink.Exceptions.UserNotFoundException;
+import com.example.emergencylink.Exceptions.AuthenticationFailedException;
 import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.persistence.interfaces.UserRepository;
@@ -23,11 +23,11 @@ public class LoginService {
      * @param password to check
      * @return SessionToken for valid usernames and password
      * @throws IllegalArgumentException for empty username or password
-     * @throws UserNotFoundException for all other non-successful queries
+     * @throws AuthenticationFailedException for all other non-successful queries
      */
-    public SessionToken authenticate(String username, String password) throws IllegalArgumentException, UserNotFoundException {
+    public SessionToken authenticate(String username, String password) throws IllegalArgumentException, AuthenticationFailedException {
 
-        String userNotFoundMsg = "The Username or Password you entered is Incorrect";
+        String authFailMsg = "The Username or Password you entered is Incorrect";
 
         //validate empty and null inputs
         if( isBlank(username) || isBlank(password)){
@@ -42,7 +42,7 @@ public class LoginService {
         UserQuery query = UserQuery.builder().userName(username.trim()).limit(1).build();
         List<User> users = userRepo.find(query);
         if(users.isEmpty()){
-            throw new UserNotFoundException(userNotFoundMsg);
+            throw new AuthenticationFailedException(authFailMsg);
         }
         User user = users.get(0);
 
@@ -52,7 +52,7 @@ public class LoginService {
             return new SessionToken(user.getId(),user.getUserName(),user.getFName(), user.getLName(),
                     user.getUserType());
         }else{
-            throw new UserNotFoundException(userNotFoundMsg);
+            throw new AuthenticationFailedException(authFailMsg);
         }
     }
 
