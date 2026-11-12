@@ -11,7 +11,6 @@ import com.example.emergencylink.EmergencyLink;
 import com.example.emergencylink.Exceptions.InvalidIncidentException;
 import com.example.emergencylink.business.services.DispatchService;
 import com.example.emergencylink.business.services.UserService;
-import com.example.emergencylink.objects.FirstResponder;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
@@ -19,6 +18,7 @@ import com.example.emergencylink.objects.User;
 
 import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.objects.Incident;
+import com.example.emergencylink.objects.UserType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -43,15 +43,16 @@ public class IncidentCreationViewModel extends ViewModel {
         // Getting available first responders
         List<User> users = new ArrayList<>(userService.getAvailableResponders(type));
 
-        // When editing with the incident's original type, keeping its current responder(s) selectable.
+        // When editing with the incident's original type, keep its current responder(s) selectable.
         if (incident != null && incident.getType() == type) {
             for (Integer assignedId : incident.getAssignedResponders()) {
-                // Fetching the assigned responder of the incident
                 User assigned = userService.getById(assignedId);
 
-                // If the incident is in editing mode instead of showing, "Select first responder.." show the assigned
-                // first responder in the field
-                if (assigned instanceof FirstResponder && !containsUser(users, assigned.getId())) {
+                // Only first responders belong in this list, and avoid adding duplicates.
+                // Since firstResponder.java got removed had to  change it to use the current implementation
+                if (assigned != null
+                        && assigned.getUserType() == UserType.FirstResponder
+                        && !containsUser(users, assigned.getId())) {
                     users.add(0, assigned);
                 }
             }
