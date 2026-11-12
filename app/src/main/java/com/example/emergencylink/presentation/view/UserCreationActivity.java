@@ -29,7 +29,6 @@ public class UserCreationActivity extends ComponentActivity {
         //intent to navigate back to the login page
         Intent loginIntent = new Intent(this, LoginActivity.class);
 
-
         //set up click listener for the confirm button
         confirmBttn.setOnClickListener(view -> {});
 
