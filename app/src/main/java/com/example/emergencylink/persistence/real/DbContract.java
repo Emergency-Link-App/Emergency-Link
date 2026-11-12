@@ -9,7 +9,7 @@ public final class DbContract {
     public static final String DATABASE_NAME = "EmergencyLink.db";
 
     //this needs to be incremented when we make changes to a table or add a table.
-    public static final int DATABASE_VERSION = 1;
+    public static final int DATABASE_VERSION = 2;
 
     /**
      * Incidents table stores all incident created.
@@ -63,4 +63,50 @@ public final class DbContract {
 
         public static final String DROP_TABLE = "DROP TABLE IF EXISTS "+TABLE;
     }
+
+    /**
+     * Users table
+     */
+    public static class Users{
+        public static String TABLE = "users";
+        public static String ID = "id";
+        public static String FIRSTNAME = "firstName";
+        public static String LASTNAME = "lastName";
+        public static String USERTYPE = "userType";
+        public static String USERNAME = "userName";
+
+        public static String CREATE_TABLE = "CREATE TABLE " + TABLE+
+                "(" +
+                ID + " INTEGER PRIMARY KEY," +
+                FIRSTNAME + " TEXT NOT NULL, " +
+                LASTNAME + " TEXT NOT NULL, "+
+                USERTYPE + " TEXT NOT NULL," +
+                USERNAME + " TEXT NOT NULL"+
+                ")";
+        public static final String DROP_TABLE = "DROP TABLE IF EXISTS "+TABLE;
+
+        public static final String BASE_QUERY = "SELECT * FROM " + TABLE
+                + " LEFT JOIN " + DbContract.ResponderDetails.TABLE
+                + " ON " + TABLE+ "." +DbContract.Users.ID
+                + " = " + DbContract.ResponderDetails.TABLE+"."+DbContract.ResponderDetails.USERID;
+    }
+
+    public static class ResponderDetails{
+        public static String TABLE = "responderDetails";
+        public static String USERID = "userId";
+        public static String CALL_STATUS = "callStatus";
+        public static String INCIDENT_TYPE = "incidentType";
+
+        public static String CREATE_TABLE = "CREATE TABLE " + TABLE+
+                "(" +
+                USERID + " INTEGER PRIMARY KEY, " +
+                CALL_STATUS + " TEXT NOT NULL, " +
+                INCIDENT_TYPE + " TEXT NOT NULL, "+
+                "FOREIGN KEY (" + USERID +
+                ") REFERENCES " + Users.TABLE +
+                " ("+ Users.ID +") ON DELETE CASCADE)";
+
+        public static final String DROP_TABLE = "DROP TABLE IF EXISTS "+TABLE;
+    }
+
 }

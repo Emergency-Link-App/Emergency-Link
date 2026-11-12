@@ -73,14 +73,14 @@ public class StubUserRepository implements UserRepository {
         if(query.getId() != null){
             p= p.and(user-> query.getId() == user.getId());
         }
-        if(query.getfName()!=null){
-            p = p.and(user-> query.getfName().equals(user.getFirstName()));
+        if(query.getFirstName()!=null){
+            p = p.and(user-> query.getFirstName().equals(user.getFirstName()));
         }
-        if(query.getlName()!=null){
-            p= p.and(user->query.getUserType().equals(user.getUserType()));
+        if(query.getLastName()!=null){
+            p= p.and(user->query.getLastName().equals(user.getLastName()));
         }
         if(query.getIncidentType()!=null){
-            p= p.and(user->query.getIncidentType().equals((user).getUserType()));
+            p= p.and(user->query.getIncidentType().equals((user).getIncidentType()));
         }
         if(query.getUserType()!= null){
             p = p.and(user->query.getUserType().equals(user.getUserType()));
@@ -119,16 +119,13 @@ public class StubUserRepository implements UserRepository {
     }
 
     private void setupFakeData(){
-        this.add(User.FirstResponder("Bobby","Hill",CallStatus.Available,IncidentType.FIRE));
-        this.add(User.FirstResponder("Pan","Rogers",CallStatus.Available,IncidentType.POLICE));
-        this.add(User.FirstResponder("Lilly","Smith",CallStatus.Available,IncidentType.EMT));
+        this.add(User.FirstResponder("Bobby","Hill","ThatsMyPurse",CallStatus.Available,IncidentType.FIRE));
+        this.add(User.FirstResponder("Pan","Rogers","aUserName",CallStatus.Available,IncidentType.POLICE));
+        this.add(User.FirstResponder("Lilly","Smith","lSmith2020",CallStatus.Available,IncidentType.EMT));
 
         //setting up a user that is being used in an incident.
-        this.add(User.FirstResponder("Philip","Fry",CallStatus.Responding,IncidentType.EMT));
-        User hank = User.FirstResponder("Hank", "Hill", CallStatus.Responding, IncidentType.EMT);
-        hank.setUserName("ThePropaneMan");
-        this.add(hank);
-
+        this.add(User.FirstResponder("Philip","Fry","MartianMan",CallStatus.Responding,IncidentType.EMT));
+        this.add(User.FirstResponder("Hank", "Hill","test", CallStatus.Responding, IncidentType.EMT));
     }
 
 }
