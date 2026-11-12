@@ -43,20 +43,15 @@ public class LoginService {
             throw new IllegalArgumentException(String.format(msg, cause));
 
         }
+
         Credential credential = credsRepo.getCredentialByUserName(username);
-
-
-        // no user found
-        UserQuery query = UserQuery.builder().userName(username.trim()).limit(1).build();
-        List<User> users = userRepo.find(query);
-        if(users.isEmpty()){
+        if(credential ==null){
             throw new AuthenticationFailedException(authFailMsg);
         }
-        User user = users.get(0);
 
         //if username and password are correct return a token
         //otherwise throw exception
-        if(credential!=null && passwordHasher.verify(password,credential.getSalt(),credential.getPassword()) ){
+        if(passwordHasher.verify(password,credential.getSalt(),credential.getPassword()) ){
             UserQuery query = UserQuery.builder().userName(username).limit(1).build();
             User user = userRepo.find(query).get(0);
             return new SessionToken(user.getId(),user.getUserName(),user.getFirstName(), user.getLastName(),
