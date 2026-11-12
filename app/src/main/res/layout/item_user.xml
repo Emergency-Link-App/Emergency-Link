@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Container for displaying one first responder in the list. -->
+<!-- Container for displaying one user in the list. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -8,17 +8,23 @@
     android:layout_marginBottom="8dp"
     android:background="#EEEEEE">
 
-    <!-- Responder full name. -->
+    <!-- User full name. -->
     <TextView
-        android:id="@+id/textResponderName"
+        android:id="@+id/textUserName"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:textSize="18sp"
         android:textStyle="bold" />
 
-    <!-- Responder id. -->
+    <!-- User role (First Responder, Dispatcher, etc.). -->
     <TextView
-        android:id="@+id/textResponderId"
+        android:id="@+id/textUserRole"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <!-- User id. -->
+    <TextView
+        android:id="@+id/textUserId"
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
 

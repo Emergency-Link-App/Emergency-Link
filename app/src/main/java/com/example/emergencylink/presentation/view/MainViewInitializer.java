@@ -17,14 +17,14 @@ public class MainViewInitializer {
     public MainViewInitializer(Activity activity) {
         // Find the Create Incident button in the main screen layout.
         createButton = activity.findViewById(R.id.btnCreateIncident);
-        viewRespondersButton = activity.findViewById(R.id.btnViewResponders);
+        viewRespondersButton = activity.findViewById(R.id.btnViewUsers);
     }
 
     // Gives the Activity access to the button so it can attach behavior.
     public Button getCreateButton() {
         return createButton;
     }
-    public Button getViewRespondersButton() {
+    public Button getViewUsersButton() {
         return viewRespondersButton;
     }
 }

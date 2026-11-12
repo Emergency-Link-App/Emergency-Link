@@ -29,12 +29,8 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
         <activity
-            android:name=".presentation.view.IncidentCreationActivity"
-            android:exported="false" />
-        <activity
-            android:name=".presentation.view.FirstResponderListActivity"
+            android:name=".presentation.view.UserListActivity"
             android:exported="false" />
     </application>
 

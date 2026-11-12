@@ -15,7 +15,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.emergencylink.presentation.view.IncidentAdapter;
 import com.example.emergencylink.presentation.viewModels.IncidentListViewModel;
 
-import com.example.emergencylink.presentation.view.FirstResponderListActivity;
+import com.example.emergencylink.presentation.view.UserListActivity;
 
 //Android calls onCreate() automatically when it launches MainActivity
 public class MainActivity extends ComponentActivity {
@@ -65,7 +65,7 @@ public class MainActivity extends ComponentActivity {
 
         //Setting Listeners
         views.getCreateButton().setOnClickListener(view -> showIncidentCreation());
-        views.getViewRespondersButton().setOnClickListener(view -> showFirstResponders());
+        views.getViewUsersButton().setOnClickListener(view -> showUsers());
     }
 
     // Navigates from the main screen to the incident creation screen.
@@ -74,9 +74,9 @@ public class MainActivity extends ComponentActivity {
         this.startActivity(new Intent(this, IncidentCreationActivity.class));
     }
 
-    // Navigates from the main screen to the first responder list screen.
-    private void showFirstResponders() {
-        startActivity(new Intent(this, FirstResponderListActivity.class));
+    // Navigates from the main screen to the users list screen.
+    private void showUsers() {
+        startActivity(new Intent(this, UserListActivity.class));
     }
 
     // Called whenever the Activity returns to the mainScreen.

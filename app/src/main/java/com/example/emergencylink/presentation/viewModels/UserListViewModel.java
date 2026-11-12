@@ -10,43 +10,34 @@ import androidx.lifecycle.viewmodel.ViewModelInitializer;
 import com.example.emergencylink.EmergencyLink;
 import com.example.emergencylink.business.services.UserService;
 import com.example.emergencylink.objects.User;
-import com.example.emergencylink.objects.UserType;
 
 import java.util.ArrayList;
 import java.util.List;
 
-// ViewModel that provides the list of first responders to the UI.
-public class FirstResponderListViewModel extends ViewModel {
+// ViewModel that provides the list of users to the UI.
+public class UserListViewModel extends ViewModel {
 
     private final UserService userService;
-    private final MutableLiveData<List<User>> responders =
+    private final MutableLiveData<List<User>> users =
             new MutableLiveData<>(new ArrayList<>());
 
-    public FirstResponderListViewModel(UserService userService) {
+    public UserListViewModel(UserService userService) {
         this.userService = userService;
     }
 
-    public LiveData<List<User>> getResponders() {
-        return responders;
+    public LiveData<List<User>> getUsers() {
+        return users;
     }
 
-    // Keeping only first responders, since only they have type and status.
-    public void loadResponders() {
-        List<User> result = new ArrayList<>();
-
-        for (User user : userService.getAll()) {
-            if (user.getUserType() == UserType.FirstResponder) {
-                result.add(user);
-            }
-        }
-
-        responders.setValue(result);
+    // loading all users
+    public void loadUsers() {
+        users.setValue(userService.getAll());
     }
 
     // Defines how Android creates the ViewModel.
-    public static final ViewModelInitializer<FirstResponderListViewModel>
+    public static final ViewModelInitializer<UserListViewModel>
             initializer = new ViewModelInitializer<>(
-            FirstResponderListViewModel.class,
+            UserListViewModel.class,
             creationExtras -> {
                 EmergencyLink app =
                         (EmergencyLink) creationExtras.get(APPLICATION_KEY);
@@ -56,7 +47,7 @@ public class FirstResponderListViewModel extends ViewModel {
                             "Application is not available");
                 }
 
-                return new FirstResponderListViewModel(app.getUserService());
+                return new UserListViewModel(app.getUserService());
             }
     );
 }

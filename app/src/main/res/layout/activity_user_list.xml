@@ -13,24 +13,24 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="First Responders"
+        android:text="Users"
         android:textSize="24sp"
         android:textStyle="bold"
         android:paddingBottom="8dp" />
 
-    <!-- Shown only when there are no first responders -->
+    <!-- Shown only when there are no Users -->
     <TextView
-        android:id="@+id/textNoResponders"
+        android:id="@+id/textNoUsers"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="No first responders found."
+        android:text="No users found."
         android:textSize="14sp"
         android:textColor="@android:color/darker_gray"
         android:gravity="center"
         android:padding="8dp"
         android:visibility="gone" />
 
-    <!-- Displays the first responders -->
+    <!-- Displays the Users -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerViewResponders"
         android:layout_width="match_parent"

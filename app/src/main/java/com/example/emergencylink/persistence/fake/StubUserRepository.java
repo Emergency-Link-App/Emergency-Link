@@ -128,6 +128,7 @@ public class StubUserRepository implements UserRepository {
         User hank = User.FirstResponder("Hank", "Hill", CallStatus.Responding, IncidentType.EMT);
         hank.setUserName("ThePropaneMan");
         this.add(hank);
+        this.add(User.Dispatcher("Peggy", "Hill")); //testing user list
 
     }
 

@@ -5,6 +5,7 @@ import android.app.Application;
 import com.example.emergencylink.business.services.DispatchService;
 import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.business.services.LoginService;
+import com.example.emergencylink.business.util.FakeHasher;
 import com.example.emergencylink.business.util.PasswordHasher;
 import com.example.emergencylink.business.util.RealPasswordHasher;
 import com.example.emergencylink.persistence.fake.StubCredentialRepository;
@@ -48,7 +49,8 @@ public class EmergencyLink extends Application {
             this.incidentService = new IncidentService(incidentRepo);
             this.dispatchService = new DispatchService(incidentService, userService);
             this.credentialRepository = new StubCredentialRepository();
-            this.loginService = new LoginService(userRepo, credentialRepository, new RealPasswordHasher(new SecureRandom()));
+            //changing to fake hasher for testing
+            this.loginService = new LoginService(userRepo, credentialRepository, new FakeHasher());
         }
 
     }
