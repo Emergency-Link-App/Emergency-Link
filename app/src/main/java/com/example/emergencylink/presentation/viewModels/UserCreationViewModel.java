@@ -21,7 +21,7 @@ public class UserCreationViewModel extends ViewModel {
     private final MutableLiveData<Boolean> isValidFName = new MutableLiveData<>(true);
     private final MutableLiveData<Boolean> isValidLname = new MutableLiveData<>(true);
     private final MutableLiveData<Boolean> isValidUserType = new MutableLiveData<>(true);
-    private final MutableLiveData<String> errorMsg = new MutableLiveData<>();
+    private final MutableLiveData<String> errorMsg = new MutableLiveData<>(); //TODO add error msg to UI
 
     /**
      * listener for the confirmation button click event

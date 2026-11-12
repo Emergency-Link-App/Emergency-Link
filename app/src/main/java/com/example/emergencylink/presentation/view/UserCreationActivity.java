@@ -6,11 +6,15 @@ import android.widget.Button;
 import android.widget.EditText;
 
 import androidx.activity.ComponentActivity;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.example.emergencylink.R;
+import com.example.emergencylink.presentation.viewModels.UserCreationViewModel;
 
 
 public class UserCreationActivity extends ComponentActivity {
+
+    private UserCreationViewModel viewModel;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -26,13 +30,45 @@ public class UserCreationActivity extends ComponentActivity {
         Button confirmBttn = findViewById(R.id.usc_confirm_button);
         Button backBttn = findViewById(R.id.usc_back_button);
 
-        //intent to navigate back to the login page
-        Intent loginIntent = new Intent(this, LoginActivity.class);
+        // 1. Initialize or retrieve the existing ViewModel
+        viewModel = new ViewModelProvider(this, ViewModelProvider.Factory.from(UserCreationViewModel.initializer))
+                .get(UserCreationViewModel.class);
+
+        //TODO: implement error styling
+        // 2. Observe the LiveData for automatic UI updates
+        viewModel.getIsValidUsername().observe(this, newCount -> {
+            //implement error styling
+        });
+
+        viewModel.getIsValidPassword().observe(this, newCount -> {
+            //implement error styling
+        });
+
+        viewModel.getIsValidFName().observe(this, newCount -> {
+            //implement error styling
+        });
+
+        viewModel.getIsValidLname().observe(this, newCount -> {
+            //implement error styling
+        });
+
+        viewModel.getIsValidUserType().observe(this, newCount -> {
+            //implement error styling
+        });
+
+        //intents to navigate back to the login page and to main activity
+        Intent loginActivity = new Intent(this, LoginActivity.class);
+        Intent mainActivity = new Intent(this, LoginActivity.class);
 
         //set up click listener for the confirm button
-        confirmBttn.setOnClickListener(view -> {});
+        confirmBttn.setOnClickListener(view -> viewModel.onSignUpClick(username.getText().toString()
+                ,password.getText().toString()
+                ,fname.getText().toString()
+                ,lname.getText().toString()
+                ,userType.getText().toString()
+                ,() -> startActivity(mainActivity)));
 
         //set up click listener for back button
-        backBttn.setOnClickListener(view -> startActivity(loginIntent));
+        backBttn.setOnClickListener(view -> startActivity(loginActivity));
     }
 }
