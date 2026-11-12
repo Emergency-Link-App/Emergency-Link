@@ -3,7 +3,8 @@ package com.example.emergencylink.presentation.view;
 import android.os.Bundle;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.view.WindowCompat;
+
+import com.example.emergencylink.R;
 
 
 public class UserCreationActivity extends AppCompatActivity {
@@ -11,6 +12,6 @@ public class UserCreationActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        WindowCompat.enableEdgeToEdge(getWindow());
+        setContentView(R.layout.activity_user_creation);
     }
 }
