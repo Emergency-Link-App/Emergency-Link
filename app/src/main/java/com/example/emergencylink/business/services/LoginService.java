@@ -1,5 +1,6 @@
 package com.example.emergencylink.business.services;
 
+import com.example.emergencylink.Exceptions.AuthenticationFailedException;
 import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.persistence.interfaces.UserRepository;
@@ -10,7 +11,7 @@ import java.util.List;
  * Login service exists to authenticate user credentials and return a session token for application state
  */
 public class LoginService {
-    private UserRepository userRepo;
+    private final UserRepository userRepo;
     public LoginService(UserRepository userRepo){
         this.userRepo = userRepo;
     }
@@ -18,30 +19,40 @@ public class LoginService {
     /**
      * Authenticates a set of username and passwords. Returns a SessionToken if the credentials were
      * validated. Returns null if the credentials could not be validated.
-     * @param username
-     * @param password
-     * @return
+     * @param username to check
+     * @param password to check
+     * @return SessionToken for valid usernames and password
+     * @throws IllegalArgumentException for empty username or password
+     * @throws AuthenticationFailedException for all other non-successful queries
      */
-    public SessionToken authenticate(String username, String password){
+    public SessionToken authenticate(String username, String password) throws IllegalArgumentException, AuthenticationFailedException {
+
+        String authFailMsg = "The Username or Password you entered is Incorrect";
+
+        //validate empty and null inputs
         if( isBlank(username) || isBlank(password)){
-            return null;
+            String msg = "%s is Invalid. Please try again...";
+            String cause = isBlank(username) ? "Username" : "Password";
+
+            throw new IllegalArgumentException(String.format(msg, cause));
+
         }
+
+        // no user found
         UserQuery query = UserQuery.builder().userName(username.trim()).limit(1).build();
         List<User> users = userRepo.find(query);
         if(users.isEmpty()){
-            return null;
+            throw new AuthenticationFailedException(authFailMsg);
         }
         User user = users.get(0);
 
-        /*
-         * we only return null, we don't identify what caused the authentication to fail to avoid
-         * leaking user details
-         */
+        //if username and password are correct return a token
+        //otherwise throw exception
         if(user.getPassword().equals(password)){
             return new SessionToken(user.getId(),user.getUserName(),user.getFName(), user.getLName(),
                     user.getUserType());
         }else{
-            return null;
+            throw new AuthenticationFailedException(authFailMsg);
         }
     }
 

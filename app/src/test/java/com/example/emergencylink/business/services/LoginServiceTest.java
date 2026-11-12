@@ -1,7 +1,7 @@
 package com.example.emergencylink.business.services;
 import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
 
+import com.example.emergencylink.Exceptions.AuthenticationFailedException;
 import com.example.emergencylink.persistence.fake.StubUserRepository;
 import com.example.emergencylink.persistence.interfaces.UserRepository;
 
@@ -16,43 +16,47 @@ public class LoginServiceTest {
         assertNotNull(loginService.authenticate("HankHill","Ladybird123!"));
     }
 
-    @Test
+    @Test(expected = AuthenticationFailedException.class)
     public void testAuthenticationWithInvalidUserFails(){
         UserRepository userRepo = new StubUserRepository();
         LoginService loginService = new LoginService(userRepo);
 
-        assertNull(loginService.authenticate("timmyJo","123"));
+        loginService.authenticate("timmyJo","123");
     }
 
-    @Test
+    @Test(expected = AuthenticationFailedException.class)
     public void testAuthenticationWithInvalidPasswordFails(){
         UserRepository userRepo = new StubUserRepository();
         LoginService loginService = new LoginService(userRepo);
 
-        assertNull(loginService.authenticate("HankHill","123"));
+        loginService.authenticate("HankHill","123");
     }
-    @Test
+
+    @Test(expected = IllegalArgumentException.class)
     public void testAuthenticationWithNullPasswordFails(){
         UserRepository userRepo = new StubUserRepository();
         LoginService loginService = new LoginService(userRepo);
-        assertNull(loginService.authenticate("HankHill", null));
+        loginService.authenticate("HankHill", null);
     }
-    @Test
+
+    @Test(expected = IllegalArgumentException.class)
     public void testAuthenticationWithNullUsernameFails(){
         UserRepository userRepo = new StubUserRepository();
         LoginService loginService = new LoginService(userRepo);
-        assertNull(loginService.authenticate(null, "HankHill"));
+        loginService.authenticate(null, "HankHill");
     }
-    @Test
+
+    @Test(expected = IllegalArgumentException.class)
     public void testAuthenticationWithEmptyPasswordFails(){
         UserRepository userRepo = new StubUserRepository();
         LoginService loginService = new LoginService(userRepo);
-        assertNull(loginService.authenticate("HankHill", ""));
+        loginService.authenticate("HankHill", "");
     }
-    @Test
+
+    @Test(expected = IllegalArgumentException.class)
     public void testAuthenticationWithEmptyUsernameFails(){
         UserRepository userRepo = new StubUserRepository();
         LoginService loginService = new LoginService(userRepo);
-        assertNull(loginService.authenticate("", "HankHill"));
+        loginService.authenticate("", "HankHill");
     }
 }

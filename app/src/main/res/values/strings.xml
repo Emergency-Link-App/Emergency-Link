@@ -1,4 +1,9 @@
 <resources>
     <string name="app_name">emergencyLink</string>
     <string name="select_responder">Select First Responder</string>
+    <string name="title_activity_login">LoginActivity</string>
+    <string name="username_input_header">Username</string>
+    <string name="password_input_header">Password</string>
+    <string name="login_button">Login</string>
+    <string name="signup_button">Click here to Sign up</string>
 </resources>
