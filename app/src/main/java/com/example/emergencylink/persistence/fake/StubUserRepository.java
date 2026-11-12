@@ -77,13 +77,13 @@ public class StubUserRepository implements UserRepository {
             p = p.and(user-> query.getfName().equals(user.getFirstName()));
         }
         if(query.getlName()!=null){
-            p= p.and(user->query.getUserType().equals(user.getUserType()));
-        }
-        if(query.getIncidentType()!=null){
-            p= p.and(user->query.getIncidentType().equals((user).getUserType()));
+            p= p.and(user->query.getlName().equals(user.getLastName()));
         }
         if(query.getUserType()!= null){
             p = p.and(user->query.getUserType().equals(user.getUserType()));
+        }
+        if(query.getIncidentType()!=null){
+            p= p.and(user->query.getIncidentType().equals((user).getIncidentType()));
         }
         if(query.getStatus()!=null){
             p = p.and(user->query.getStatus().equals((user).getCallStatus()));

@@ -1,5 +1,6 @@
 package com.example.emergencylink.business.services;
 import com.example.emergencylink.Exceptions.FirstResponderUnavailableException;
+import com.example.emergencylink.Exceptions.IncidentDoesNotExistException;
 import com.example.emergencylink.Exceptions.InvalidIncidentException;
 import com.example.emergencylink.Exceptions.UserTypeMismatchException;
 import com.example.emergencylink.objects.CallStatus;
@@ -55,22 +56,64 @@ public class DispatchService {
     /*
     * This controls logic flow for Updating incidents and updates users and the incident as necessary.
      */
-    public void updateIncident(Incident updatedIncident){
-
-
-        if(updatedIncident == null){
+    public void updateIncident(Incident updatedIncident) {
+        if (updatedIncident == null) {
             throw new IllegalArgumentException("Incident Must not be null");
         }
+
         Incident oldIncident = incidentService.getById(updatedIncident.getId());
+        if (oldIncident == null) {
+            throw new IncidentDoesNotExistException(updatedIncident.getId());
+        }
+
+        boolean wasResolved = oldIncident.getStatus() == IncidentStatus.RESOLVED;
+        boolean isResolved = updatedIncident.getStatus() == IncidentStatus.RESOLVED;
 
         List<Integer> removedIDs = new ArrayList<>();
         List<Integer> addedIDs = new ArrayList<>();
-        if(usersChanged(addedIDs, removedIDs,updatedIncident,oldIncident)){
+        if (usersChanged(addedIDs, removedIDs, updatedIncident, oldIncident)) {
             updateFirstResponders(removedIDs, addedIDs);
         }
+
+        if (isResolved) {
+            // Resolved incidents never hold responders, even if one was just added.
+            releaseResponders(updatedIncident.getAssignedResponders());
+        } else if (wasResolved) {
+            // Reopened: responders that were freed must be taken again.
+            reassignResponders(updatedIncident.getAssignedResponders(), addedIDs);
+        }
+
         incidentService.update(updatedIncident);
     }
 
+    private void releaseResponders(List<Integer> responderIds) {
+        for (int id : responderIds) {
+            User user = userService.getById(id);
+
+            // Only first responders have a status to reset.
+            if (user != null && user.getUserType() == UserType.FirstResponder) {
+                user.setStatus(CallStatus.Available);
+                userService.updateUser(user);
+            }
+        }
+    }
+
+    private void reassignResponders(List<Integer> responderIds, List<Integer> alreadyHandled) {
+        for (int id : responderIds) {
+            // Newly added responders were already set to Responding above.
+            if (alreadyHandled.contains(id)) continue;
+
+            User user = userService.getById(id);
+            if (user == null || user.getUserType() != UserType.FirstResponder) continue;
+
+            if (user.getCallStatus() != CallStatus.Available) {
+                throw new FirstResponderUnavailableException(
+                        "First Responders must be available to be assigned to an Incident");
+            }
+            user.setStatus(CallStatus.Responding);
+            userService.updateUser(user);
+        }
+    }
     private boolean usersChanged(List<Integer> addedIds, List<Integer>removedIds, Incident after, Incident before){
 
         //check for removed
