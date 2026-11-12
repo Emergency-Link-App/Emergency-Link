@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Container for displaying one first responder in the list. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:layout_marginBottom="8dp"
+    android:background="#EEEEEE">
+
+    <!-- Responder full name. -->
+    <TextView
+        android:id="@+id/textResponderName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <!-- Responder id. -->
+    <TextView
+        android:id="@+id/textResponderId"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <!-- Incident type the responder handles. -->
+    <TextView
+        android:id="@+id/textResponderType"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <!-- Current call status. -->
+    <TextView
+        android:id="@+id/textResponderStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:paddingTop="4dp" />
+</LinearLayout>
