@@ -57,16 +57,17 @@ public class LoginActivity extends ComponentActivity {
         viewModel.getErrorMsg().observe(this, errorMsg::setText);
 
         //intent to navigate to incidents page
-        Intent intent = new Intent(this, MainActivity.class);
+        Intent mainIntent = new Intent(this, MainActivity.class);
+
+        //intent to navigate to user creation page
+        Intent creationIntent = new Intent(this, UserCreationActivity.class);
 
         //sets up click listener for the login button
         //pass username, password and a callback function to the onclick handler
-        loginButton.setOnClickListener(view -> viewModel.onLoginClick(username.getText().toString(), password.getText().toString(), () -> {startActivity(intent);}));
+        loginButton.setOnClickListener(view -> viewModel.onLoginClick(username.getText().toString(), password.getText().toString(), () -> startActivity(mainIntent)));
 
-
-        //TODO add intent for navigating to user creation page
         //set up click listener for sign up button
-        createButton.setOnClickListener(view -> viewModel.onSignUpClick(() -> {}));
+        createButton.setOnClickListener(view -> startActivity(creationIntent));
     }
 
     //idea for now

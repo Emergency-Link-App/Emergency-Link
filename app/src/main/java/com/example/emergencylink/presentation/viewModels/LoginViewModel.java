@@ -76,13 +76,6 @@ public class LoginViewModel extends ViewModel {
         }
     }
 
-    //TODO
-    //oncClick handler for clicking the create account button
-    public void onSignUpClick(Runnable onSignUpCallBack){
-        onSignUpCallBack.run();
-    }
-
-
     /**
      * Initializer - defines how android creates the view model
      */
