@@ -1,12 +1,12 @@
 package com.example.emergencylink.presentation.components;
 
-import com.example.emergencylink.objects.FirstResponder;
+import com.example.emergencylink.objects.User;
 
 public class ResponderOption {
-    private final FirstResponder responder;
+    private final User responder;
     private final String label;
 
-    public ResponderOption(FirstResponder responder){
+    public ResponderOption(User responder){
         this.responder = responder;
         this.label = responder.getFullName();
     }
@@ -15,7 +15,7 @@ public class ResponderOption {
         this.label = label;
     }
 
-    public FirstResponder getResponder() {return responder;}
+    public User getResponder() {return responder;}
 
     @Override
     public String toString(){return label;}

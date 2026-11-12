@@ -11,7 +11,6 @@ import com.example.emergencylink.EmergencyLink;
 import com.example.emergencylink.Exceptions.InvalidIncidentException;
 import com.example.emergencylink.business.services.DispatchService;
 import com.example.emergencylink.business.services.UserService;
-import com.example.emergencylink.objects.FirstResponder;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
@@ -19,6 +18,7 @@ import com.example.emergencylink.objects.User;
 
 import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.objects.Incident;
+import com.example.emergencylink.objects.UserType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -51,7 +51,7 @@ public class IncidentCreationViewModel extends ViewModel {
 
                 // If the incident is in editing mode instead of showing, "Select first responder.." show the assigned
                 // first responder in the field
-                if (assigned instanceof FirstResponder && !containsUser(users, assigned.getId())) {
+                if (assigned.getUserType().equals(UserType.FirstResponder) && !containsUser(users, assigned.getId())) {
                     users.add(0, assigned);
                 }
             }

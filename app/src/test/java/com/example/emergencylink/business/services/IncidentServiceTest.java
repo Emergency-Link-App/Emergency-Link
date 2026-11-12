@@ -3,13 +3,10 @@ package com.example.emergencylink.business.services;
 import static org.junit.Assert.assertEquals;
 import com.example.emergencylink.Exceptions.*;
 import com.example.emergencylink.persistence.fake.StubIncidentRepository;
-import com.example.emergencylink.objects.FirstResponder;
-import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
-import com.example.emergencylink.persistence.fake.StubUserRepository;
 
 import org.junit.Test;
 public class IncidentServiceTest {
@@ -183,9 +180,11 @@ public class IncidentServiceTest {
 
     @Test
     public void getAll(){
-        int expected = 2;
+
+
         //Arrange
         IncidentService service = new IncidentService(new StubIncidentRepository());
+        int expected = 2 + service.getAll().size();
         //Act
         service.add(new Incident(0, "Test","Test","Test", IncidentStatus.NEW,IncidentType.EMT, IncidentPriority.LOW));
         service.add(new Incident(0, "Test","Test","Test",IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW));

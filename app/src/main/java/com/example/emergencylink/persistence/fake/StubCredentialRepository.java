@@ -1,0 +1,34 @@
+package com.example.emergencylink.persistence.fake;
+
+import com.example.emergencylink.business.util.FakeHasher;
+import com.example.emergencylink.objects.Credential;
+import com.example.emergencylink.persistence.interfaces.CredentialRepository;
+import java.util.ArrayList;
+
+/*
+This a StubCredential Repository for storing users usernames and passwords. Used for testing and development
+ */
+public class StubCredentialRepository implements CredentialRepository {
+    private final ArrayList<Credential> credentials;
+
+    public StubCredentialRepository(){
+        this.credentials = new ArrayList<Credential>();
+        setupFakeData();
+    }
+    @Override
+    public Credential getCredentialByUserName(String userName) {
+        Credential result =  credentials.stream()
+                .filter(e-> e.getUserName().equals(userName))
+                .findFirst().orElse(null);
+        return result;
+    }
+
+    public void add(Credential credential){
+        this.credentials.add(credential);
+    }
+
+    private void setupFakeData(){
+        credentials.add(new Credential("ThePropaneMan",
+                FakeHasher.FAKE_SALT+"LadyBird123!",FakeHasher.FAKE_SALT));
+    }
+}
