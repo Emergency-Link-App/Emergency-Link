@@ -53,10 +53,7 @@ public class IncidentService {
         if(incident == null) {throw new IllegalArgumentException("Incident is required");}
         if(incident.getId()!=0){throw new IllegalArgumentException("Incident already has been assigned an id, use update");}
 
-        List<String> errors = incidentValidator.validate(incident);
-        if(!errors.isEmpty()) {
-            throw new InvalidIncidentException(errors);
-        }
+        incidentValidator.validateOrThrow(incident);
         return incidentRepo.add(incident);
     }
 
@@ -68,10 +65,7 @@ public class IncidentService {
         checkNegID(incident.getId());
         checkIncidentDoesNotExist(incident.getId());
 
-        List<String> errors = incidentValidator.validate(incident);
-        if (!errors.isEmpty()) {
-            throw new InvalidIncidentException(errors);
-        }
+        incidentValidator.validateOrThrow(incident);
 
         incidentRepo.update(incident);
     }

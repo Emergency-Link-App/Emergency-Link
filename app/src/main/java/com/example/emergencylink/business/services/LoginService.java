@@ -49,7 +49,7 @@ public class LoginService {
         //if username and password are correct return a token
         //otherwise throw exception
         if(user.getPassword().equals(password)){
-            return new SessionToken(user.getId(),user.getUserName(),user.getFName(), user.getLName(),
+            return new SessionToken(user.getId(),user.getUserName(),user.getFirstName(), user.getLastName(),
                     user.getUserType());
         }else{
             throw new AuthenticationFailedException(authFailMsg);
