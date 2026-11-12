@@ -25,7 +25,7 @@
         android:layout_height="match_parent">
 
         <TextView
-            android:id="@+id/textView4"
+            android:id="@+id/usc_username_input"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="72dp"
@@ -35,7 +35,7 @@
             app:layout_constraintTop_toTopOf="parent" />
 
         <EditText
-            android:id="@+id/editTextText2"
+            android:id="@+id/usc_username_field"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="72dp"
@@ -44,7 +44,7 @@
             android:inputType="text"
             android:text="Name"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/textView4" />
+            app:layout_constraintTop_toBottomOf="@+id/usc_username_input" />
 
         <TextView
             android:id="@+id/textView"
@@ -54,10 +54,10 @@
             android:layout_marginTop="24dp"
             android:text="@string/password_input_header"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/editTextText2" />
+            app:layout_constraintTop_toBottomOf="@+id/usc_username_field" />
 
         <EditText
-            android:id="@+id/editTextText"
+            android:id="@+id/usc_password_field"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="72dp"
@@ -77,10 +77,10 @@
             android:layout_marginTop="23dp"
             android:text="@string/fname_input_header"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/editTextText" />
+            app:layout_constraintTop_toBottomOf="@+id/usc_password_field" />
 
         <EditText
-            android:id="@+id/editTextText3"
+            android:id="@+id/usc_fname_field"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="72dp"
@@ -99,10 +99,10 @@
             android:layout_marginTop="7dp"
             android:text="@string/lname_input_header"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/editTextText3" />
+            app:layout_constraintTop_toBottomOf="@+id/usc_fname_field" />
 
         <EditText
-            android:id="@+id/editTextText5"
+            android:id="@+id/usc_lname_field"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="76dp"
@@ -121,10 +121,10 @@
             android:layout_marginTop="22dp"
             android:text="@string/user_type_input_header"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/editTextText5" />
+            app:layout_constraintTop_toBottomOf="@+id/usc_lname_field" />
 
         <EditText
-            android:id="@+id/editTextText6"
+            android:id="@+id/usc_user_type_field"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="76dp"
@@ -136,24 +136,24 @@
             app:layout_constraintTop_toBottomOf="@+id/textView8" />
 
         <Button
-            android:id="@+id/button"
+            android:id="@+id/usc_confirm_button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="44dp"
             android:layout_marginTop="24dp"
             android:text="@string/sign_up_button"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/editTextText6" />
+            app:layout_constraintTop_toBottomOf="@+id/usc_user_type_field" />
 
         <Button
-            android:id="@+id/button2"
+            android:id="@+id/usc_back_button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:layout_marginEnd="60dp"
             android:text="@string/cancel_button"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/editTextText6" />
+            app:layout_constraintTop_toBottomOf="@+id/usc_user_type_field" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
