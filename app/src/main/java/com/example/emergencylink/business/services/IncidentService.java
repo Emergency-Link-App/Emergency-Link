@@ -10,7 +10,6 @@ import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.persistence.interfaces.IncidentRepository;
 
 import java.util.ArrayList;
-import java.util.List;
 
 /**
  * This class handles the logic of how an incident can be manipulated and validates the state.

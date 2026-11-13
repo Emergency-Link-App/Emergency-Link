@@ -66,6 +66,7 @@ public class UserService {
             throw new IllegalArgumentException("User must not be null");
         }
 
+        //TODO do not throw illegal arg exception.
         //user validation
         userValidator.validateOrThrow(user);
         if(user.getId()!=0){
