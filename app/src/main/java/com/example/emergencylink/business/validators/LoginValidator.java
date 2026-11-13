@@ -1,6 +1,6 @@
 package com.example.emergencylink.business.validators;
 
-import com.example.emergencylink.Exceptions.LoginExceptionFactory;
+import com.example.emergencylink.Exceptions.InvalidLoginException;
 import com.example.emergencylink.business.util.Strings;
 import com.example.emergencylink.objects.User;
 
@@ -10,7 +10,7 @@ import java.util.List;
 public class LoginValidator extends Validator<User>{
 
     public LoginValidator(){
-        super(LoginExceptionFactory::new);
+        super(InvalidLoginException::new);
     }
 
     /**

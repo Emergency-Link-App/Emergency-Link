@@ -87,12 +87,16 @@ public class User {
     public CallStatus getCallStatus(){
         return responderDetails.getStatus();
     }
+
     public IncidentType getIncidentType(){
         return responderDetails.getType();
     }
+
     public void setStatus(CallStatus status){
         this.responderDetails.setSetatus(status);
     }
+
+    public void setPassword(String password) { this.password = password;}
 
     /**
      * format a users full name
@@ -107,12 +111,21 @@ public class User {
         return new User(id, firstName, lastName, userType, status, type);
 
     }
+
+    public static User FromLogin(String userName, String password){
+
+        User tempUser = new User(0, null, null, null, null ,null );
+
+        tempUser.setUserName(userName);
+        tempUser.setPassword(password);
+
+        return tempUser;
+    }
+
     public static User FirstResponder(String firstName, String lastName, CallStatus status, IncidentType type){
         return new User(0, firstName, lastName, UserType.FirstResponder, status, type);
     }
     public static User Dispatcher(String firstName, String lastName){
         return new User(0, firstName, lastName, UserType.Dispatcher, null, null);
     }
-
-
 }
