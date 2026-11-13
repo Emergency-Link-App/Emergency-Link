@@ -13,6 +13,7 @@ public class User {
     private UserType userType;  //user type [firstResponder, admin, civilian, manager]
     private ResponderDetails responderDetails;
     private String userName;
+    private String password;
 
     private User(int id,String firstName, String lastName, String userName, UserType userType, CallStatus status, IncidentType incidentType){
         this.id = id;
@@ -27,6 +28,7 @@ public class User {
     }
 
 
+    //TODO what are we overiding
     /**Clone the current instance of user
      * @return a cloned instance of the current instance
      */
@@ -97,6 +99,8 @@ public class User {
     }
     public void setIncidentType(IncidentType type){this.responderDetails.setType(type);}
 
+    public String getPassword(){return this.password;}
+
     public void setPassword(String password) { this.password = password;}
 
     /**
@@ -115,7 +119,7 @@ public class User {
 
     public static User FromLogin(String userName, String password){
 
-        User tempUser = new User(0, null, null, null, null ,null );
+        User tempUser = new User(0, null, null, null, null ,null, null );
 
         tempUser.setUserName(userName);
         tempUser.setPassword(password);
@@ -123,9 +127,12 @@ public class User {
         return tempUser;
     }
 
+    //TODO fix the username
     public static User FirstResponder(String firstName, String lastName, CallStatus status, IncidentType type){
-        return new User(0, firstName, lastName, UserType.FirstResponder, status, type);
+        return new User(0, firstName, lastName, "",UserType.FirstResponder, status, type);
     }
+
+    //TODO make sure the same problem above isnt here
     public static User Dispatcher(String firstName, String lastName, String userName){
         return new User(0, firstName, lastName, userName,UserType.Dispatcher, null, null);
     }
