@@ -129,6 +129,10 @@ public class StubUserRepository implements UserRepository {
         hank.setUserName("ThePropaneMan");
         this.add(hank);
 
+        User temp = User.FirstResponder("test","test", CallStatus.Unavailable,IncidentType.FIRE);
+        temp.setUserName("test");
+        temp.setPassword("test");
+        this.add(temp);
     }
 
 }
