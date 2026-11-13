@@ -1,8 +1,10 @@
 package com.example.emergencylink.business.services;
 
+import com.example.emergencylink.Exceptions.InvalidCredentialExection;
 import com.example.emergencylink.business.util.PasswordHasher;
+import com.example.emergencylink.business.validators.LoginValidator;
 import com.example.emergencylink.objects.Credential;
-import com.example.emergencylink.Exceptions.AuthenticationFailedException;
+import com.example.emergencylink.Exceptions.InvalidLoginException;
 import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.persistence.interfaces.CredentialRepository;
@@ -16,10 +18,13 @@ public class LoginService {
     private final UserRepository userRepo;
     private CredentialRepository credsRepo;
     private PasswordHasher passwordHasher;
+    private LoginValidator loginValidator;
+
     public LoginService(UserRepository userRepo, CredentialRepository credsRepo, PasswordHasher passwordHasher){
         this.credsRepo = credsRepo;
         this.userRepo = userRepo;
         this.passwordHasher = passwordHasher;
+        this.loginValidator = new LoginValidator();
     }
 
     /**
@@ -28,25 +33,20 @@ public class LoginService {
      * @param username to check
      * @param password to check
      * @return SessionToken for valid usernames and password
-     * @throws IllegalArgumentException for empty username or password
-     * @throws AuthenticationFailedException for all other non-successful queries
+     * @throws InvalidLoginException for empty username or password
+     * @throws InvalidCredentialExection for all other non-successful queries
      */
-    public SessionToken authenticate(String username, String password) throws IllegalArgumentException, AuthenticationFailedException {
+    public SessionToken authenticate(String username, String password) throws InvalidLoginException, InvalidCredentialExection {
 
         String authFailMsg = "The Username or Password you entered is Incorrect";
 
-        //validate empty and null inputs
-        if( isBlank(username) || isBlank(password)){
-            String msg = "%s is Invalid. Please try again...";
-            String cause = isBlank(username) ? "Username" : "Password";
-
-            throw new IllegalArgumentException(String.format(msg, cause));
-
-        }
+        //validate user input
+        loginValidator.validateOrThrow(User.FromLogin(username, password));
 
         Credential credential = credsRepo.getCredentialByUserName(username);
         if(credential ==null){
-            throw new AuthenticationFailedException(authFailMsg);
+            throw new InvalidCredentialExection(authFailMsg);
+
         }
 
         //if username and password are correct return a token
@@ -57,11 +57,7 @@ public class LoginService {
             return new SessionToken(user.getId(),user.getUserName(),user.getFirstName(), user.getLastName(),
                     user.getUserType());
         }else{
-            throw new AuthenticationFailedException(authFailMsg);
+            throw new InvalidCredentialExection(authFailMsg);
         }
-    }
-
-    private boolean isBlank(String s){
-        return s==null || s.isBlank();
     }
 }

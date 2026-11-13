@@ -1,7 +1,6 @@
 package com.example.emergencylink.persistence.fake;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.IncidentType;
-import com.example.emergencylink.objects.UserType;
 import com.example.emergencylink.persistence.interfaces.UserRepository;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.persistence.query.UserQuery;
@@ -124,8 +123,15 @@ public class StubUserRepository implements UserRepository {
         this.add(User.FirstResponder("Lilly","Smith","lSmith2020",CallStatus.Available,IncidentType.EMT));
 
         //setting up a user that is being used in an incident.
-        this.add(User.FirstResponder("Philip","Fry","MartianMan",CallStatus.Responding,IncidentType.EMT));
-        this.add(User.FirstResponder("Hank", "Hill","test", CallStatus.Responding, IncidentType.EMT));
+        this.add(User.FirstResponder("Philip","Fry",CallStatus.Responding,IncidentType.EMT));
+        User hank = User.FirstResponder("Hank", "Hill", CallStatus.Responding, IncidentType.EMT);
+        hank.setUserName("ThePropaneMan");
+        this.add(hank);
+
+        User temp = User.FirstResponder("test","test", CallStatus.Unavailable,IncidentType.FIRE);
+        temp.setUserName("test");
+        temp.setPassword("test");
+        this.add(temp);
     }
 
 }
