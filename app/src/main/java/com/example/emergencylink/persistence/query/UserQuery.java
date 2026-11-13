@@ -9,8 +9,8 @@ import java.util.List;
 
 public class UserQuery implements Query {
     private final Integer id;
-    private final String fName;
-    private final String lName;
+    private final String firstName;
+    private final String lastName;
     private final String userName;
     private final UserType userType;
     private final IncidentType incidentType;
@@ -19,8 +19,8 @@ public class UserQuery implements Query {
 
     private UserQuery(Builder b){
         this.id = b.id;
-        this.fName = b.fName;
-        this.lName = b.lName;
+        this.firstName = b.firstName;
+        this.lastName = b.lastName;
         this.userType = b.userType;
         this.incidentType =b.incidentType;
         this.status = b.status;
@@ -29,8 +29,8 @@ public class UserQuery implements Query {
     }
 
     public Integer getId(){return this.id;}
-    public String getfName(){return this.fName;}
-    public String getlName(){return this.lName;}
+    public String getFirstName(){return this.firstName;}
+    public String getLastName(){return this.lastName;}
     public String getUserName(){return this.userName;}
     public UserType getUserType(){return this.userType;}
     public IncidentType getIncidentType(){return this.incidentType;}
@@ -43,8 +43,8 @@ public class UserQuery implements Query {
     }
     public static final class Builder{
         private Integer id;
-        private String fName;
-        private String lName;
+        private String firstName;
+        private String lastName;
         private UserType userType;
         private IncidentType incidentType;
         private CallStatus status;
@@ -55,13 +55,13 @@ public class UserQuery implements Query {
             this.id = id;
             return this;
         }
-        public Builder fName(String fName){
-            this.fName = fName;
+        public Builder firstName(String firstName){
+            this.firstName = firstName;
             return this;
         }
 
-        public Builder lName(String lName){
-            this.lName = lName;
+        public Builder lastName(String lastName){
+            this.lastName = lastName;
             return this;
         }
         public Builder userName(String userName){

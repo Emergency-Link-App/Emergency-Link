@@ -21,6 +21,7 @@ public class TestUser {
         private int id = 0;
         private String firstName = "Test";
         private String lastName = "Test";
+        private String userName = "test";
         private UserType userType = UserType.FirstResponder;
         private CallStatus callStatus = CallStatus.Available;
         private IncidentType incidentType = IncidentType.FIRE;
@@ -39,7 +40,7 @@ public class TestUser {
         public Builder unavailable() { return withCallStatus(CallStatus.Unavailable); }
 
         public User build() {
-            return User.FromRecord(id, firstName, lastName, userType, callStatus, incidentType);
+            return User.FromRecord(id, firstName, lastName, userName,userType, callStatus, incidentType);
         }
     }
 }

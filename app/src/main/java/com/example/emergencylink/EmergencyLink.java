@@ -16,6 +16,7 @@ import com.example.emergencylink.persistence.fake.StubIncidentRepository;
 import com.example.emergencylink.persistence.fake.StubUserRepository;
 import com.example.emergencylink.persistence.interfaces.UserRepository;
 import com.example.emergencylink.persistence.real.AppDatabaseHelper;
+import com.example.emergencylink.persistence.real.DbContract;
 import com.example.emergencylink.persistence.real.SQLIncidentRepository;
 
 import java.security.SecureRandom;
@@ -40,7 +41,7 @@ public class EmergencyLink extends Application {
 
         //Instantiate Repositories
         if(production){
-            AppDatabaseHelper dbHelper = AppDatabaseHelper.getInstance(this);
+            AppDatabaseHelper dbHelper = AppDatabaseHelper.getInstance(this, DbContract.DATABASE_NAME);
             this.incidentRepo = new SQLIncidentRepository(dbHelper);
         }else{
             this.incidentRepo = new StubIncidentRepository();
