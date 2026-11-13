@@ -62,9 +62,6 @@ public class LoginViewModel extends ViewModel {
             if(e.toString().toLowerCase().contains("username")) this.isValidUsername.setValue(false);
             else this.isValidPassword.setValue(false);
 
-            //log errors to console
-            Log.d("login-error", e.toString());
-
         } catch (InvalidCredentialExection e) {
             //set error message
             setErrorMsg(e.getMessage());
