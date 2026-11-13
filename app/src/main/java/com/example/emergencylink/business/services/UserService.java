@@ -1,7 +1,8 @@
 package com.example.emergencylink.business.services;
 
 import com.example.emergencylink.Exceptions.IdAlreadyExists;
-import com.example.emergencylink.Exceptions.InvalidIdException;
+import com.example.emergencylink.Exceptions.InvalidUserException;
+import com.example.emergencylink.business.validators.UserCreationValidator;
 import com.example.emergencylink.business.validators.UserValidator;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.UserType;
@@ -20,11 +21,13 @@ public class UserService {
 
     private final UserRepository userRepo;
     private final UserValidator userValidator;
+    private final UserCreationValidator creationValidator;
 
     //constructor
     public UserService(UserRepository repo){
         this.userRepo = repo;
         this.userValidator = new UserValidator();
+        this.creationValidator = new UserCreationValidator();
     }
 
     /**
@@ -59,19 +62,18 @@ public class UserService {
      * @return added object if successful
      * @throws IllegalArgumentException with invalid id
      * @throws IdAlreadyExists when userId already exists in the system
-     * @throws InvalidIdException with invalid id
+     * @throws InvalidUserException with invalid user inputs
      */
-    public User add(User user) {
-        if(user ==null){
-            throw new IllegalArgumentException("User must not be null");
+    public User add(User user) throws IllegalArgumentException, IdAlreadyExists, InvalidUserException {
+
+        //user validation
+        creationValidator.validateOrThrow(user);
+
+        //check if user already has ID
+        if(user.getId()!=User.NewId){
+            throw new IllegalArgumentException("user already has been assigned an id, use update");
         }
 
-        //TODO do not throw illegal arg exception.
-        //user validation
-        userValidator.validateOrThrow(user);
-        if(user.getId()!=0){
-            throw new IllegalArgumentException("Incident already has been assigned an id, use update");
-        }
         boolean emptyList = getAll().isEmpty();
 
         //check if userId already exists in persistence
