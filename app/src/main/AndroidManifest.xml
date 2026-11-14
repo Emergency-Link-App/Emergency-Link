@@ -29,7 +29,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".presentation.view.UserCreationActivity"
+            android:name=".presentation.view.UserListActivity"
             android:exported="false" />
     </application>
 
