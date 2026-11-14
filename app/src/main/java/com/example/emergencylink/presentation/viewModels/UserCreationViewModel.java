@@ -39,10 +39,10 @@ public class UserCreationViewModel extends ViewModel {
      * @param userType user type //TODO change to proper class
      * @param callBack function to call on successful user creation
      */
-    public void onSignUpClick(String username, String password, String fname, String lname, String userType, Runnable callBack){
+    public void onSignUpClick(String username, String password, String fname, String lname, UserType userType, Runnable callBack){
 
         try{
-            User user = User.FromUserCreation(username, password, fname, lname, UserType.FirstResponder);
+            User user = User.FromUserCreation(username, password, fname, lname, userType);
 
             //add new user to repo
             userService.add(user);
