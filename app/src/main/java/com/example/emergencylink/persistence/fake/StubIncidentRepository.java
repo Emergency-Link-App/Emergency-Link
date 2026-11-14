@@ -79,11 +79,11 @@ public class StubIncidentRepository implements IncidentRepository {
     private void setupFakeData(){
         //Incident with no first responders.
         this.add(new Incident( "Test Title", "Test description", "Location",
-                IncidentStatus.IN_PROGRESS, IncidentType.EMT,IncidentPriority.HIGH));
+                IncidentStatus.IN_PROGRESS, IncidentType.FIRE,IncidentPriority.HIGH));
 
         //Incident with first responders.
         Incident test = new Incident("Test 2", "Test Incident with first responders","Location", IncidentStatus.IN_PROGRESS
-                ,IncidentType.FIRE, IncidentPriority.HIGH);
+                ,IncidentType.EMT, IncidentPriority.HIGH);
         test.addAssignedResponder(4);
         this.add(test);
     }

@@ -65,7 +65,7 @@ public class IncidentListViewModel extends ViewModel {
         for (Integer responderId : responderIds) {
             User user = userService.getById(responderId);
 
-            if (user.getUserType() == UserType.FirstResponder) {
+            if (user != null && user.getUserType() == UserType.FirstResponder) {
                 if (names.length() > "Assigned responders: ".length()) {
                     names.append(", ");
                 }
