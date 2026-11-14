@@ -30,6 +30,10 @@ public class DispatchServiceTest {
     private IncidentService incidentService;
     private UserService userService;
     private SessionToken sessionToken;
+    private DispatchService dispatchService;
+    private IncidentService incidentService;
+    private UserService userService;
+    private SessionToken sessionToken;
 
 
     @Before

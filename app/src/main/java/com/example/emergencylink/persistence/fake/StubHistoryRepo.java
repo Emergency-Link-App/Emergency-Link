@@ -1,5 +1,6 @@
 package com.example.emergencylink.persistence.fake;
 
+import com.example.emergencylink.business.validators.HistoryValidator;
 import com.example.emergencylink.objects.HistoryItem;
 import com.example.emergencylink.persistence.interfaces.HistoryRepo;
 
