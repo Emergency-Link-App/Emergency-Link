@@ -1,7 +1,6 @@
 package com.example.emergencylink.persistence.fake;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.IncidentType;
-import com.example.emergencylink.objects.UserType;
 import com.example.emergencylink.persistence.interfaces.UserRepository;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.persistence.query.UserQuery;
@@ -73,11 +72,14 @@ public class StubUserRepository implements UserRepository {
         if(query.getId() != null){
             p= p.and(user-> query.getId() == user.getId());
         }
-        if(query.getfName()!=null){
-            p = p.and(user-> query.getfName().equals(user.getFirstName()));
+        if(query.getFirstName()!=null){
+            p = p.and(user-> query.getFirstName().equals(user.getFirstName()));
         }
-        if(query.getlName()!=null){
-            p= p.and(user->query.getlName().equals(user.getLastName()));
+        if(query.getLastName()!=null){
+            p= p.and(user->query.getLastName().equals(user.getLastName()));
+        }
+        if(query.getIncidentType()!=null){
+            p= p.and(user->query.getIncidentType().equals((user).getIncidentType()));
         }
         if(query.getUserType()!= null){
             p = p.and(user->query.getUserType().equals(user.getUserType()));
@@ -119,9 +121,9 @@ public class StubUserRepository implements UserRepository {
     }
 
     private void setupFakeData(){
-        this.add(User.FirstResponder("Bobby","Hill",CallStatus.Available,IncidentType.FIRE));
-        this.add(User.FirstResponder("Pan","Rogers",CallStatus.Available,IncidentType.POLICE));
-        this.add(User.FirstResponder("Lilly","Smith",CallStatus.Available,IncidentType.EMT));
+        this.add(User.FirstResponder("Bobby","Hill","ThatsMyPurse",CallStatus.Available,IncidentType.FIRE));
+        this.add(User.FirstResponder("Pan","Rogers","aUserName",CallStatus.Available,IncidentType.POLICE));
+        this.add(User.FirstResponder("Lilly","Smith","lSmith2020",CallStatus.Available,IncidentType.EMT));
 
         //setting up a user that is being used in an incident.
         this.add(User.FirstResponder("Philip","Fry",CallStatus.Responding,IncidentType.EMT));
@@ -130,6 +132,10 @@ public class StubUserRepository implements UserRepository {
         this.add(hank);
         this.add(User.Dispatcher("Peggy", "Hill")); //testing user list
 
+        User temp = User.FirstResponder("test","test", CallStatus.Unavailable,IncidentType.FIRE);
+        temp.setUserName("test");
+        temp.setPassword("test");
+        this.add(temp);
     }
 
 }

@@ -2,7 +2,6 @@ package com.example.emergencylink.presentation.view;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -42,45 +41,31 @@ public class LoginActivity extends ComponentActivity {
         viewModel.getIsValidUserName().observe(this, newIsValid -> {
 
             // style the username field depending on state
-            stylingHelper(username, newIsValid);
         });
 
         // observe for changes in the validity of the password
         viewModel.getIsValidPassword().observe(this, newIsValid -> {
 
             //do something when validity of password changes
-            stylingHelper(password, newIsValid);
         });
 
-        //TODO add some styling to this
         // observe for changes in the error message
         viewModel.getErrorMsg().observe(this, errorMsg::setText);
 
         //intent to navigate to incidents page
-        Intent intent = new Intent(this, MainActivity.class);
+        Intent mainActivity = new Intent(this, MainActivity.class);
+
+        //intent to navigate to user creation page
+        Intent userCreationActivity = new Intent(this, UserCreationActivity.class);
 
         //sets up click listener for the login button
         //pass username, password and a callback function to the onclick handler
-        loginButton.setOnClickListener(view -> viewModel.onLoginClick(username.getText().toString(), password.getText().toString(), () -> {startActivity(intent);}));
+        loginButton.setOnClickListener(view -> viewModel.onLoginClick(username.getText().toString()
+                , password.getText().toString()
+                , () -> startActivity(mainActivity)));
 
-
-        //TODO add intent for navigating to user creation page
         //set up click listener for sign up button
-        createButton.setOnClickListener(view -> viewModel.onSignUpClick(() -> {}));
-    }
-
-    //idea for now
-    private void stylingHelper(View view, Boolean isValid){
-        if(isValid) errorFieldUnStyling(view);
-        else errorFieldStyling(view);
-    }
-
-    private void errorFieldStyling(View view){
-
-    }
-
-    private void errorFieldUnStyling(View view){
-
+        createButton.setOnClickListener(view -> startActivity(userCreationActivity));
     }
 }
 

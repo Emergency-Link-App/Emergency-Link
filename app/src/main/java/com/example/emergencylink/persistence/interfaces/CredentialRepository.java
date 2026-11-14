@@ -7,4 +7,5 @@ import com.example.emergencylink.objects.Credential;
  */
 public interface CredentialRepository {
     public Credential getCredentialByUserName(String userName);
+    public void add(Credential credential);
 }

@@ -2,15 +2,14 @@ package com.example.emergencylink.presentation.viewModels;
 
 import static androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY;
 
-import android.util.Log;
-
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.viewmodel.ViewModelInitializer;
 
 import com.example.emergencylink.EmergencyLink;
-import com.example.emergencylink.Exceptions.AuthenticationFailedException;
+import com.example.emergencylink.Exceptions.InvalidCredentialExection;
+import com.example.emergencylink.Exceptions.InvalidLoginException;
 import com.example.emergencylink.business.services.LoginService;
 import com.example.emergencylink.objects.SessionToken;
 
@@ -49,14 +48,13 @@ public class LoginViewModel extends ViewModel {
 
             // handle a successful login attempt
             if (token != null) {
-                Log.d("login-success", String.join(" ", username, "logged in"));
 
                 //run call back
                 onLoginCallBack.run();
             }
 
         //TODO add toast for user awareness
-        }catch(IllegalArgumentException e){
+        }catch(InvalidLoginException e){
             //set error message
             setErrorMsg(e.getMessage());
 
@@ -64,24 +62,11 @@ public class LoginViewModel extends ViewModel {
             if(e.toString().toLowerCase().contains("username")) this.isValidUsername.setValue(false);
             else this.isValidPassword.setValue(false);
 
-            //log errors to console
-            Log.d("login-error", e.toString());
-
-        } catch (AuthenticationFailedException e) {
+        } catch (InvalidCredentialExection e) {
             //set error message
             setErrorMsg(e.getMessage());
-
-            //log errors to console
-            Log.d("login-error", e.toString());
         }
     }
-
-    //TODO
-    //oncClick handler for clicking the create account button
-    public void onSignUpClick(Runnable onSignUpCallBack){
-        onSignUpCallBack.run();
-    }
-
 
     /**
      * Initializer - defines how android creates the view model
@@ -92,16 +77,13 @@ public class LoginViewModel extends ViewModel {
 
             // Getting the Application instance from creation extras.
             creationExtras -> {
-                EmergencyLink app =
-                        (EmergencyLink) creationExtras.get(APPLICATION_KEY);
+                EmergencyLink app = (EmergencyLink) creationExtras.get(APPLICATION_KEY);
 
                 if (app == null) {
-                    throw new IllegalStateException(
-                            "Application is not available");
+                    throw new IllegalStateException("Application is not available");
                 }
 
-                return new LoginViewModel(
-                        app.getLoginService());
+                return new LoginViewModel(app.getLoginService());
             }
     );
 

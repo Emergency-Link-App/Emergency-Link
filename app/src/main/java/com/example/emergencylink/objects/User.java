@@ -13,16 +13,17 @@ public class User {
     private UserType userType;  //user type [firstResponder, admin, civilian, manager]
     private ResponderDetails responderDetails;
     private String userName;
-    private String password;
 
-    private User(int id,String firstName, String lastName, UserType userType, CallStatus status, IncidentType incidentType){
+    private User(int id,String firstName, String lastName, String userName, UserType userType, CallStatus status, IncidentType incidentType){
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
+        this.userName = userName;
         this.userType = userType;
         if(userType == UserType.FirstResponder){
             this.responderDetails = new ResponderDetails(incidentType,status);
         }
+
     }
 
 
@@ -37,7 +38,7 @@ public class User {
             status = responderDetails.getStatus();
             type = responderDetails.getType();
         }
-        return new User(this.id, this.firstName, this.lastName,this.userType, status, type);
+        return new User(this.id, this.firstName, this.lastName, this.userName,this.userType, status, type);
     }
 
     //Getters & Setters
@@ -62,7 +63,6 @@ public class User {
         }
     }
     public String getUserName(){return this.userName;}
-    public String getPassword(){return this.password;}
 
     public String getLastName() {
         return lastName;
@@ -87,12 +87,17 @@ public class User {
     public CallStatus getCallStatus(){
         return responderDetails.getStatus();
     }
+
     public IncidentType getIncidentType(){
         return responderDetails.getType();
     }
+
     public void setStatus(CallStatus status){
         this.responderDetails.setSetatus(status);
     }
+    public void setIncidentType(IncidentType type){this.responderDetails.setType(type);}
+
+    public void setPassword(String password) { this.password = password;}
 
     /**
      * format a users full name
@@ -102,17 +107,26 @@ public class User {
         return firstName + " " + lastName;
     }
 
-    public static User FromRecord(int id, String firstName, String lastName, UserType userType,
+    public static User FromRecord(int id, String firstName, String lastName, String userName, UserType userType,
                                   CallStatus status, IncidentType type){
-        return new User(id, firstName, lastName, userType, status, type);
+        return new User(id, firstName, lastName,userName, userType, status, type);
 
     }
+
+    public static User FromLogin(String userName, String password){
+
+        User tempUser = new User(0, null, null, null, null ,null );
+
+        tempUser.setUserName(userName);
+        tempUser.setPassword(password);
+
+        return tempUser;
+    }
+
     public static User FirstResponder(String firstName, String lastName, CallStatus status, IncidentType type){
         return new User(0, firstName, lastName, UserType.FirstResponder, status, type);
     }
-    public static User Dispatcher(String firstName, String lastName){
-        return new User(0, firstName, lastName, UserType.Dispatcher, null, null);
+    public static User Dispatcher(String firstName, String lastName, String userName){
+        return new User(0, firstName, lastName, userName,UserType.Dispatcher, null, null);
     }
-
-
 }
