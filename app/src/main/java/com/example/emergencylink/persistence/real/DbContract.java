@@ -109,4 +109,22 @@ public final class DbContract {
         public static final String DROP_TABLE = "DROP TABLE IF EXISTS "+TABLE;
     }
 
+    public static class Credentials{
+        public static String TABLE = "credentials";
+        public static String USER_NAME= "username";
+        public static String PASSWORD = "password";
+        public static String SALT = "salt";
+
+        public static String CREATE_TABLE ="CREATE TABLE " + TABLE+
+                "("+
+                USER_NAME +"INTEGER PRIMARY KEY, "+
+                PASSWORD +" TEXT NOT NULL, "+
+                SALT+" TEXT NOT NULL "+
+                "FOREIGN KEY (" + USER_NAME +
+                ") REFERENCES " + Users.TABLE +
+                " ("+ Users.USERNAME +") ON DELETE CASCADE)";
+        public static final String DROP_TABLE = "DROP TABLE IF EXISTS "+ TABLE;
+
+    }
+
 }
