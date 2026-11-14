@@ -1,0 +1,166 @@
+package com.example.emergencylink.integration.business.services;
+
+import static org.junit.Assert.assertEquals;
+
+import android.content.Context;
+
+import androidx.test.core.app.ApplicationProvider;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+
+import com.example.emergencylink.Exceptions.InvalidCredentialExection;
+import com.example.emergencylink.Exceptions.InvalidLoginException;
+import com.example.emergencylink.business.services.LoginService;
+import com.example.emergencylink.business.services.UserService;
+import com.example.emergencylink.business.util.FakeHasher;
+import com.example.emergencylink.objects.CallStatus;
+import com.example.emergencylink.objects.Credential;
+import com.example.emergencylink.objects.IncidentType;
+import com.example.emergencylink.objects.SessionToken;
+import com.example.emergencylink.objects.User;
+import com.example.emergencylink.objects.UserType;
+import com.example.emergencylink.persistence.fake.StubCredentialRepository;
+import com.example.emergencylink.persistence.real.AppDatabaseHelper;
+import com.example.emergencylink.persistence.real.SQLUserRepository;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+
+@RunWith(AndroidJUnit4.class)
+public class LoginServiceIntegrationTest {
+
+    private AppDatabaseHelper dbHelper;
+    private UserService userService;
+    private StubCredentialRepository credentialRepo;
+    private FakeHasher hasher;
+    private LoginService loginService;
+
+    private User bobby;
+    private User peggy;
+
+    @Before
+    public void setUp() {
+        Context context = ApplicationProvider.getApplicationContext();
+
+        dbHelper = new AppDatabaseHelper(context, null);
+        SQLUserRepository userRepo = new SQLUserRepository(dbHelper);
+        userService = new UserService(userRepo);
+
+        // Swap this for the SQL credential repository.
+        credentialRepo = new StubCredentialRepository();
+        hasher = new FakeHasher();
+        loginService = new LoginService(userRepo, credentialRepo, hasher);
+
+        bobby = userService.add(User.FirstResponder("Bobby", "Hill", "bhill",
+                CallStatus.Available, IncidentType.FIRE));
+        peggy = userService.add(User.Dispatcher("Peggy", "Hill", "phill"));
+
+        addCredential("bhill", "Propane123!");
+        addCredential("phill", "Dispatch456!");
+    }
+
+    @After
+    public void tearDown() {
+        dbHelper.close();
+    }
+
+    // Stores a credential the way the app would: salted and hashed.
+    private void addCredential(String userName, String password) {
+        String salt = hasher.getNextSalt();
+        credentialRepo.add(new Credential(userName, hasher.hash(password, salt), salt));
+    }
+
+    // Runs a login that must fail and returns the error message.
+    private String failureMessage(String userName, String password) {
+        try {
+            loginService.authenticate(userName, password);
+        } catch (InvalidCredentialExection e) {
+            return e.getMessage();
+        }
+        throw new AssertionError("Expected the login to be rejected");
+    }
+
+    // ---------- successful logins ----------
+
+    @Test
+    public void testValidLoginReturnsTokenWithUserDetails() {
+        SessionToken token = loginService.authenticate("bhill", "Propane123!");
+
+        assertEquals(bobby.getId(), token.getUserId());
+        assertEquals("bhill", token.getUserName());
+        assertEquals("Bobby", token.getFirstName());
+        assertEquals("Hill", token.getLastName());
+        assertEquals(UserType.FirstResponder, token.getUserType());
+    }
+
+    @Test
+    public void testEachUserGetsTheirOwnToken() {
+        SessionToken token = loginService.authenticate("phill", "Dispatch456!");
+
+        assertEquals(peggy.getId(), token.getUserId());
+        assertEquals("Peggy", token.getFirstName());
+        assertEquals(UserType.Dispatcher, token.getUserType());
+    }
+
+    @Test
+    public void testLoginUsesTheSaltStoredWithTheCredential() {
+        userService.add(User.Dispatcher("Kahn", "Souphanousinphone", "ksouph"));
+        credentialRepo.add(new Credential("ksouph",
+                hasher.hash("Secret789!", "OtherSalt"), "OtherSalt"));
+
+        SessionToken token = loginService.authenticate("ksouph", "Secret789!");
+
+        assertEquals("ksouph", token.getUserName());
+    }
+
+    // ---------- rejected logins ----------
+
+    @Test(expected = InvalidCredentialExection.class)
+    public void testWrongPasswordIsRejected() {
+        loginService.authenticate("bhill", "wrong");
+    }
+
+    @Test(expected = InvalidCredentialExection.class)
+    public void testPasswordIsCaseSensitive() {
+        loginService.authenticate("bhill", "propane123!");
+    }
+
+    @Test(expected = InvalidCredentialExection.class)
+    public void testUnknownUserNameIsRejected() {
+        loginService.authenticate("nobody", "Propane123!");
+    }
+
+    @Test(expected = InvalidCredentialExection.class)
+    public void testOneUsersPasswordDoesNotWorkForAnotherUser() {
+        loginService.authenticate("bhill", "Dispatch456!");
+    }
+
+    @Test
+    public void testWrongPasswordAndUnknownUserGiveTheSameMessage() {
+        // The message must not reveal whether the username exists.
+        String wrongPassword = failureMessage("bhill", "wrong");
+        String unknownUser = failureMessage("nobody", "wrong");
+
+        assertEquals(wrongPassword, unknownUser);
+    }
+
+    // ---------- invalid input ----------
+
+    @Test(expected = InvalidLoginException.class)
+    public void testEmptyUserNameIsRejected() {
+        loginService.authenticate("", "Propane123!");
+    }
+
+    @Test(expected = InvalidLoginException.class)
+    public void testEmptyPasswordIsRejected() {
+        loginService.authenticate("bhill", "");
+    }
+
+    @Test(expected = InvalidCredentialExection.class)
+    public void testCredentialWithoutAUserIsRejected() {
+        addCredential("ghost", "Boo123!");   // a credential exists, but no user row does
+
+        loginService.authenticate("ghost", "Boo123!");
+    }
+}

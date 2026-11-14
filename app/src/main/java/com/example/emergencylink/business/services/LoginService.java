@@ -11,6 +11,8 @@ import com.example.emergencylink.persistence.interfaces.CredentialRepository;
 import com.example.emergencylink.persistence.interfaces.UserRepository;
 import com.example.emergencylink.persistence.query.UserQuery;
 
+import java.util.List;
+
 /**
  * Login service exists to authenticate user credentials and return a session token for application state
  */
@@ -53,7 +55,13 @@ public class LoginService {
         //otherwise throw exception
         if(passwordHasher.verify(password,credential.getSalt(),credential.getPassword()) ){
             UserQuery query = UserQuery.builder().userName(username).limit(1).build();
-            User user = userRepo.find(query).get(0);
+            List<User> matches = userRepo.find(query); //Since get(0) would be indexOutOfBounds
+
+            // A credential with no matching user is treated like any other failed login.
+            if (matches.isEmpty()) {
+                throw new InvalidCredentialExection(authFailMsg);
+            }
+            User user = matches.get(0);
             return new SessionToken(user.getId(),user.getUserName(),user.getFirstName(), user.getLastName(),
                     user.getUserType());
         }else{
