@@ -6,17 +6,31 @@ import com.example.emergencylink.Exceptions.UnitDoesNotExistException;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.Unit;
 import com.example.emergencylink.persistence.fake.StubUnitRepository;
+import com.example.emergencylink.persistence.interfaces.UnitRegistrationRepository;
 
 import static org.junit.Assert.assertNotEquals;
-import static org.junit.Assert.assertTrue;
+
+import org.junit.Before;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
-import java.util.ArrayList;
 
 public class UnitServiceTest {
+
+    private UnitRegistrationRepository mockUnitRepository;
+    private UnitService mockUnitService;
+
+    // Create a mocked repository and UserService before each test
+    @Before
+    public void setup() {
+        mockUnitRepository = mock(UnitRegistrationRepository.class);
+        mockUnitService = new UnitService(mockUnitRepository);
+    }
 
     /**
      * Test if a proper unit can be added to persistence reliably
@@ -65,10 +79,15 @@ public class UnitServiceTest {
      */
     @Test(expected = IllegalArgumentException.class)
     public void nullUnitTest(){
-        UnitService unitService = initService();
+        UnitService unitService = mockUnitService;
+
+        when(mockUnitRepository.add(null)).thenReturn(null);
 
         // adding null unit
         unitService.add(null);
+
+        verifyNoInteractions(mockUnitRepository);
+
     }
 
     /**
@@ -76,11 +95,15 @@ public class UnitServiceTest {
      */
     @Test(expected = IllegalArgumentException.class)
     public void unitAlreadyHasIdTest(){
-        UnitService unitService = initService();
+        UnitService unitService = mockUnitService;
         Unit unit = new Unit(1, "Alpha Unit", IncidentType.FIRE, "Sector 1");
+
+        when(mockUnitRepository.add(unit)).thenReturn(null);
 
         // adding unit with pre-assigned ID
         unitService.add(unit);
+
+        verifyNoInteractions(mockUnitRepository);
     }
 
     /**
@@ -88,11 +111,15 @@ public class UnitServiceTest {
      */
     @Test(expected = InvalidUnitException.class)
     public void invalidUnitAddTest(){
-        UnitService unitService = initService();
+        UnitService unitService = mockUnitService;
         Unit unit = new Unit(0, "", null, "");
+
+        when(mockUnitRepository.add(unit)).thenReturn(null);
 
         // adding invalid unit attributes
         unitService.add(unit);
+
+        verifyNoInteractions(mockUnitRepository);
     }
 
     /**
@@ -100,10 +127,14 @@ public class UnitServiceTest {
      */
     @Test(expected = InvalidIdException.class)
     public void invalidGetUnitIdTest(){
-        UnitService unitService = initService();
+        UnitService unitService = mockUnitService;
+
+        when(mockUnitRepository.getById(-1)).thenReturn(null);
 
         // search invalid ID
         unitService.getById(-1);
+
+        verifyNoInteractions(mockUnitRepository);
     }
 
     /**
@@ -153,8 +184,13 @@ public class UnitServiceTest {
      */
     @Test(expected = IllegalArgumentException.class)
     public void updateNullUnitTest(){
-        UnitService unitService = initService();
+        UnitService unitService = mockUnitService;
+
+        when(mockUnitRepository.update(null)).thenReturn(null);
+
         unitService.update(null);
+
+        verifyNoInteractions(mockUnitRepository);
     }
 
     /**
@@ -162,10 +198,14 @@ public class UnitServiceTest {
      */
     @Test(expected = UnitDoesNotExistException.class)
     public void updateUnitDoesNotExistTest(){
-        UnitService unitService = initService();
+        UnitService unitService = mockUnitService;
         Unit unit = new Unit(999, "Ghost Unit", IncidentType.FIRE, "Nowhere");
 
+        when(mockUnitRepository.update(unit)).thenReturn(null);
+
         unitService.update(unit);
+
+        verifyNoInteractions(mockUnitRepository);
     }
 
     /**
@@ -173,10 +213,14 @@ public class UnitServiceTest {
      */
     @Test(expected = InvalidIdException.class)
     public void updateNegativeIdTest(){
-        UnitService unitService = initService();
+        UnitService unitService = mockUnitService;
         Unit unit = new Unit(-1, "Bad Unit", IncidentType.FIRE, "Nowhere");
 
+        when(mockUnitRepository.update(unit)).thenReturn(null);
+
         unitService.update(unit);
+
+        verifyNoInteractions(mockUnitRepository);
     }
 
     /**
