@@ -11,6 +11,7 @@ import com.example.emergencylink.EmergencyLink;
 import com.example.emergencylink.Exceptions.InvalidIncidentException;
 import com.example.emergencylink.business.services.DispatchService;
 import com.example.emergencylink.business.services.UserService;
+import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
@@ -41,7 +42,7 @@ public class IncidentCreationViewModel extends ViewModel {
 
     public List<User> getFirstResponders(IncidentType type, Incident incident) {
         // Getting available first responders
-        List<User> users = new ArrayList<>(userService.getAvailableResponders(type));
+        List<User> users = new ArrayList<>(userService.findUsers(UserType.FirstResponder, CallStatus.Available, type));
 
         // When editing with the incident's original type, keep its current responder(s) selectable.
         if (incident != null && incident.getType() == type) {

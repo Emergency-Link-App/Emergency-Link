@@ -81,13 +81,18 @@ public class UserService {
         return userRepo.add(user);
     }
 
+    // Finds users matching the given filters. A null filter means "don't filter on this".
+    public List<User> findUsers(UserType userType, CallStatus status, IncidentType incidentType) {
+        // Only first responders have a status or incident type
+        boolean responderOnlyFilter = status != null || incidentType != null;
+        if (responderOnlyFilter && userType != null && userType != UserType.FirstResponder) {
+            return new ArrayList<>();
+        }
 
-
-    public List<User> getAvailableResponders(IncidentType type){
         UserQuery query = UserQuery.builder()
-                .userType(UserType.FirstResponder)
-                .status(CallStatus.Available)
-                .incidentType(type)
+                .userType(userType)
+                .status(status)
+                .incidentType(incidentType)
                 .build();
         return userRepo.find(query);
     }
