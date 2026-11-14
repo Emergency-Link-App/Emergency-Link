@@ -65,7 +65,7 @@ public class DispatchService {
     /*
      * This controls logic flow for Updating incidents and updates users and the incident as necessary.
      */
-    public void updateIncident(Incident updatedIncident) {
+    public void updateIncident(Incident updatedIncident, SessionToken sessionToken) {
         if (updatedIncident == null) {
             throw new IllegalArgumentException("Incident Must not be null");
         }
@@ -80,8 +80,8 @@ public class DispatchService {
         List<Integer> heldBefore = heldResponders(oldIncident);
         List<Integer> heldAfter = heldResponders(updatedIncident);
 
-        List<Integer> toFree = difference(heldBefore, heldAfter);
-        List<Integer> toTake = difference(heldAfter, heldBefore);
+        ArrayList<Integer> toFree = difference(heldBefore, heldAfter);
+        ArrayList<Integer> toTake = difference(heldAfter, heldBefore);
 
         // Checks only: nothing is written yet, so a failure here changes nothing.
         checkRespondersAvailable(toTake);
@@ -93,6 +93,7 @@ public class DispatchService {
         // The incident is saved, so now update the responders' statuses.
         setResponderStatus(toFree, CallStatus.Available);
         setResponderStatus(toTake, CallStatus.Responding);
+        historyService.recordEdit(updatedIncident, oldIncident, sessionToken, toTake, toFree);
     }
 
     // The responders in an incident keeps busy: none if it is resolved.

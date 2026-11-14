@@ -161,7 +161,8 @@ public class IncidentCreationViewModel extends ViewModel {
                 newIncident.addAssignedResponder(selectedResponder.getId());
             }
             // Validate and persist through the business layer.
-            dispatchService.updateIncident(newIncident);
+            //TODO Use real session tokens.
+            dispatchService.updateIncident(newIncident, new SessionToken(1,"TimAllen","Allen","Tim",UserType.Dispatcher));
 
             return IncidentCreationResult.success(newIncident);
 

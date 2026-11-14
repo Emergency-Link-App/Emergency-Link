@@ -52,7 +52,7 @@ public class DispatchServiceTest {
 
         Incident existing = incidentService.getById(1);
         existing.addAssignedResponder(userService.getById(1).getId());
-        dispatchService.updateIncident(existing);
+        dispatchService.updateIncident(existing, sessionToken);
         User user = userService.getById(1);
         assertEquals(CallStatus.Responding,user.getCallStatus());
     }
@@ -62,7 +62,7 @@ public class DispatchServiceTest {
     public void testRemovingFirstResponderUpdatesStatus(){
         Incident existing = incidentService.getById(2);
         existing.removeAssignedResponder(userService.getById(3).getId());
-        dispatchService.updateIncident(existing);
+        dispatchService.updateIncident(existing, sessionToken);
         User user = userService.getById(1);
 
 
@@ -70,13 +70,13 @@ public class DispatchServiceTest {
     }
     @Test(expected = IllegalArgumentException.class)
     public void testUpdateWithNullIncidentThrowsException(){
-        dispatchService.updateIncident(null);
+        dispatchService.updateIncident(null, sessionToken);
     }
 
     @Test(expected = InvalidIdException.class)
     public void testUpdateWithNewIncidentThrowsException(){
         Incident newIncident = new Incident();
-        dispatchService.updateIncident(newIncident);
+        dispatchService.updateIncident(newIncident, sessionToken);
     }
 
     @Test
