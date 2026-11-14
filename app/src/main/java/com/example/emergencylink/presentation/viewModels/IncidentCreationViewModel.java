@@ -18,6 +18,7 @@ import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
+import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.objects.User;
 
 import com.example.emergencylink.business.services.IncidentService;
@@ -107,8 +108,8 @@ public class IncidentCreationViewModel extends ViewModel {
         }
         // 3. Save the incident.
         try {
-
-            Incident createdIncident = dispatchService.createIncident(incident);
+            //TODO pass session token into createIncident.
+            Incident createdIncident = dispatchService.createIncident(incident , new SessionToken(1,"TimAllen","Allen","Tim",UserType.Dispatcher));
 
 
             return IncidentCreationResult.success(createdIncident);

@@ -1,5 +1,5 @@
 package com.example.emergencylink.objects;
-
+import java.time.Instant;
 import java.util.ArrayList;
 
 public class Incident {
@@ -12,6 +12,8 @@ public class Incident {
     private IncidentType type;
     private IncidentPriority priority;
     private ArrayList<Integer> assignedResponders;
+    private Instant created;
+    private Instant updated;
 
     //Constructors
 
@@ -106,6 +108,11 @@ public class Incident {
     public ArrayList<Integer> getAssignedResponders() {
         return new ArrayList<>(assignedResponders);
     }
+    public Instant getCreated(){
+        return this.created;
+    }
+
+
 
 
     //=============================================================
@@ -130,13 +137,22 @@ public class Incident {
     public void removeAssignedResponder(int responder) {
         assignedResponders.removeIf( i -> i == responder);
     }
+    public void setCreated(Instant dateTime){
+        this.created = dateTime;
+    }
+    public void setUpdate(Instant now) {
+        this.updated = now;
+    }
 
     public void replaceAssignedResponders(ArrayList<Integer> responders){
         this.assignedResponders = responders;
     }
 
+
     @Override
     public boolean equals(Object other){
         return ((Incident)other).getId() == this.id;
     }
+
+
 }
