@@ -22,6 +22,7 @@ public class TestUser {
         private String firstName = "Test";
         private String lastName = "Test";
         private String userName = "test";
+        private String password = "test";
         private UserType userType = UserType.FirstResponder;
         private CallStatus callStatus = CallStatus.Available;
         private IncidentType incidentType = IncidentType.FIRE;
@@ -31,6 +32,7 @@ public class TestUser {
         public Builder withId(int id)                  { this.id = id; return this; }
         public Builder withFirstName(String s)         { this.firstName = s; return this; }
         public Builder withLastName(String s)          { this.lastName = s; return this; }
+        public Builder withPassword(String s)           {this.password = s;return this;}
         public Builder withUserType(UserType t)        { this.userType = t; return this; }
         public Builder withCallStatus(CallStatus s)    { this.callStatus = s; return this; }
         public Builder withIncidentType(IncidentType t){ this.incidentType = t; return this; }
@@ -40,7 +42,7 @@ public class TestUser {
         public Builder unavailable() { return withCallStatus(CallStatus.Unavailable); }
 
         public User build() {
-            return User.FromRecord(id, firstName, lastName, userName,userType, callStatus, incidentType);
+            return User.FromRecord(id, firstName, lastName, userName,password,userType, callStatus, incidentType);
         }
     }
 }

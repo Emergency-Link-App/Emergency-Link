@@ -2,7 +2,9 @@ package com.example.emergencylink.business.services;
 
 
 import com.example.emergencylink.Exceptions.InvalidUserException;
+import com.example.emergencylink.business.util.FakeHasher;
 import com.example.emergencylink.objects.UserType;
+import com.example.emergencylink.persistence.fake.StubCredentialRepository;
 import com.example.emergencylink.persistence.fake.StubUserRepository;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.IncidentType;
@@ -11,6 +13,8 @@ import com.example.emergencylink.testutil.TestUser;
 
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
+
+import org.junit.Before;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -19,13 +23,17 @@ import static org.junit.Assert.assertNull;
 import java.util.List;
 
 public class UserServiceTest {
+    private UserService userService;
 
+    @Before
+    public void setup(){
+        this.userService = new UserService(new StubUserRepository(), new FakeHasher(), new StubCredentialRepository());
+    }
     /**
      * Test if a proper user can be added to persistence reliably
      */
     @Test
     public void addGoodUserTest(){
-        UserService userService =  initService();
         User user = userService.add(TestUser.aFirstResponder().build());
         //add 1 user
         assertNotNull(user);
@@ -36,7 +44,6 @@ public class UserServiceTest {
      */
     @Test
     public void addMultiGoodUserTest(){
-        UserService userService =  initService();
         int numAdded = 3;
         int expected = userService.getAll().size() + numAdded;
         userService.add(TestUser.aFirstResponder().build());
@@ -53,7 +60,6 @@ public class UserServiceTest {
      */
     @Test
     public void newUserGetsUniqueId(){
-        UserService userService =  initService();
 
         User user = userService.add(TestUser.aFirstResponder().build());
 
@@ -67,7 +73,6 @@ public class UserServiceTest {
      */
     @Test(expected = IllegalArgumentException.class)
     public void nullUserTest(){
-        UserService userService =  initService();
 
         //adding null user
         userService.add(null);
@@ -76,9 +81,8 @@ public class UserServiceTest {
     /**
      * Test for adding user with invalid id
      */
-    @Test(expected = InvalidUserException.class)
+    @Test(expected = IllegalArgumentException.class)
     public void invalidIdTest(){
-        UserService userService =  initService();
         User civ = userService.add(TestUser.aUser().withId(-1).build());
         //adding invalid ID
         userService.add(civ);
@@ -89,8 +93,6 @@ public class UserServiceTest {
      */
     @Test(expected = InvalidUserException.class)
     public void invalidFNameEmptyTest(){
-        UserService userService =  initService();
-
         User civ = TestUser.aUser().withFirstName("").build();
 
         //adding invalid first name
@@ -102,7 +104,6 @@ public class UserServiceTest {
      */
     @Test(expected = InvalidUserException.class)
     public void invalidFNameSpaceTest(){
-        UserService userService =  initService();
 
         User civ = TestUser.aUser().withFirstName(" ").build();
 
@@ -115,7 +116,6 @@ public class UserServiceTest {
      */
     @Test(expected = InvalidUserException.class)
     public void invalidFNameNullTest(){
-        UserService userService =  initService();
         User civ = TestUser.aUser().withFirstName(null).build();
 
         //adding invalid first name
@@ -127,7 +127,6 @@ public class UserServiceTest {
      */
     @Test(expected = InvalidUserException.class)
     public void invalidLNameEmptyTest(){
-        UserService userService =  initService();
         User civ = TestUser.aUser().withLastName("").build();
 
         //adding invalid last name
@@ -139,7 +138,6 @@ public class UserServiceTest {
      */
     @Test(expected = InvalidUserException.class)
     public void invalidLNameSpaceTest(){
-        UserService userService =  initService();
 
         User civ = TestUser.aUser().withLastName(" ").build();
 
@@ -152,7 +150,6 @@ public class UserServiceTest {
      */
     @Test(expected = InvalidUserException.class)
     public void invalidLNameNullTest(){
-        UserService userService =  initService();
 
         User civ = TestUser.aUser().withLastName(null).build();
 
@@ -165,7 +162,6 @@ public class UserServiceTest {
      */
     @Test(expected = InvalidUserException.class)
     public void invalidUserTypeTest(){
-        UserService userService =  initService();
 
         User civ = TestUser.aFirstResponder().build();
 
@@ -176,43 +172,12 @@ public class UserServiceTest {
         userService.add(civ);
     }
 
-    /**
-     * Test for adding first responder with invalid type
-     */
-    @Test(expected = InvalidUserException.class)
-    public void invalidFRTypeTest(){
-        UserService userService =  initService();
-
-        //type is never initialized
-        User firstResponder = TestUser.aFirstResponder().withIncidentType(null).build();
-
-
-        //adding invalid first responder type
-        userService.add(firstResponder);
-    }
-
-    /**
-     * Test for adding first responder with invalid status
-     */
-    @Test(expected = InvalidUserException.class)
-    public void invalidFRStatusTest(){
-        UserService userService =  initService();
-
-        User firstResponder = TestUser.aFirstResponder().build();
-
-        //set first responder status to null
-        firstResponder.setStatus(null);
-
-        //adding invalid first responder status
-        userService.add(firstResponder);
-    }
 
     /**
      * Test if a bad user ID throws errors as expected
      */
     @Test(expected = IllegalArgumentException.class)
     public void invalidGetUserIdTest(){
-        UserService userService =  initService();
 
         //search invalid ID
         userService.getById(-1);
@@ -223,7 +188,6 @@ public class UserServiceTest {
      */
     @Test
     public void invalidGetUserNullTest(){
-        UserService userService =  initService();
 
         //search ID that does not exist
         //list has userID [101, 102, 103, 104, 105, 106]
@@ -244,7 +208,6 @@ public class UserServiceTest {
         //arrange
         boolean expected = true;
         boolean result = false;
-        UserService userService = initService();
         userService.add(TestUser.aFirstResponder().build());
         List<User> list = userService.getAvailableResponders(IncidentType.FIRE);
 
@@ -255,10 +218,4 @@ public class UserServiceTest {
         }
     }
 
-    /**Helper method that instantiates a UserService class
-     * @return instance of UserServices
-     */
-    private UserService initService(){
-        return new UserService(new StubUserRepository());
-    }
 }

@@ -16,12 +16,13 @@ public class User {
     private String userName;
     private String password;
 
-    private User(int id,String firstName, String lastName, String userName, UserType userType, CallStatus status, IncidentType incidentType){
+    private User(int id,String firstName, String lastName, String userName, String password,UserType userType, CallStatus status, IncidentType incidentType){
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
         this.userName = userName;
         this.userType = userType;
+        this.password = password;
         if(userType == UserType.FirstResponder){
             this.responderDetails = new ResponderDetails(incidentType,status);
         }
@@ -41,7 +42,7 @@ public class User {
             status = responderDetails.getStatus();
             type = responderDetails.getType();
         }
-        return new User(this.id, this.firstName, this.lastName, this.userName,this.userType, status, type);
+        return new User(this.id, this.firstName, this.lastName, this.userName,this.password,this.userType, status, type);
     }
 
     //Getters & Setters
@@ -112,36 +113,30 @@ public class User {
         return firstName + " " + lastName;
     }
 
-    public static User FromRecord(int id, String firstName, String lastName, String userName, UserType userType,
+    public static User FromRecord(int id, String firstName, String lastName,String userName, String password, UserType userType,
                                   CallStatus status, IncidentType type){
-        return new User(id, firstName, lastName,userName, userType, status, type);
+        return new User(id, firstName, lastName,userName, password, userType, status, type);
 
     }
 
     public static User FromLogin(String userName, String password){
 
-        User tempUser = new User(User.NewId, null, null, null, null ,null, null );
-
-        tempUser.setUserName(userName);
-        tempUser.setPassword(password);
-
-        return tempUser;
+        return new User(User.NewId, null, null, userName,password, null ,null, null );
     }
 
     public static User FromUserCreation(String username, String password, String fname, String lname, UserType userType){
 
-        User user = new User(User.NewId, fname, lname, username, userType, CallStatus.Available, null);
-        user.setPassword(password);
+        User user = new User(User.NewId, fname, lname, username, password, userType, CallStatus.Available, null);
         return user;
     }
 
     //TODO fix the username
     public static User FirstResponder(String firstName, String lastName, CallStatus status, IncidentType type){
-        return new User(User.NewId, firstName, lastName, "",UserType.FirstResponder, status, type);
+        return new User(User.NewId, firstName, lastName, "","",UserType.FirstResponder, status, type);
     }
 
     //TODO make sure the same problem above isnt here
     public static User Dispatcher(String firstName, String lastName, String userName){
-        return new User(User.NewId, firstName, lastName, userName,UserType.Dispatcher, null, null);
+        return new User(User.NewId, firstName, lastName, userName,"",UserType.Dispatcher, null, null);
     }
 }
