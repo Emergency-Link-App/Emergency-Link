@@ -13,6 +13,7 @@ public class User {
     private UserType userType;  //user type [firstResponder, admin, civilian, manager]
     private ResponderDetails responderDetails;
     private String userName;
+    private String password;
 
     private User(int id,String firstName, String lastName, String userName, UserType userType, CallStatus status, IncidentType incidentType){
         this.id = id;
@@ -62,6 +63,8 @@ public class User {
             responderDetails = null;
         }
     }
+
+    public String getPassword(){return this.password;}
     public String getUserName(){return this.userName;}
 
     public String getLastName() {
@@ -77,15 +80,15 @@ public class User {
     }
 
     public void setFirstName(String fName) {
-        this.firstName = firstName;
+        this.firstName = fName;
     }
 
     public void setUserName(String username){
         this.userName = username;
     }
 
-    public CallStatus getCallStatus(){
-        return responderDetails.getStatus();
+    public CallStatus getCallStatus() {
+        return responderDetails == null ? null : responderDetails.getStatus();
     }
 
     public IncidentType getIncidentType(){
@@ -93,7 +96,7 @@ public class User {
     }
 
     public void setStatus(CallStatus status){
-        this.responderDetails.setSetatus(status);
+        this.responderDetails.setStatus(status);
     }
     public void setIncidentType(IncidentType type){this.responderDetails.setType(type);}
 
@@ -115,7 +118,7 @@ public class User {
 
     public static User FromLogin(String userName, String password){
 
-        User tempUser = new User(0, null, null, null, null ,null );
+        User tempUser = new User(0, null, null, userName,null, null ,null );
 
         tempUser.setUserName(userName);
         tempUser.setPassword(password);
@@ -123,8 +126,14 @@ public class User {
         return tempUser;
     }
 
-    public static User FirstResponder(String firstName, String lastName, CallStatus status, IncidentType type){
-        return new User(0, firstName, lastName, UserType.FirstResponder, status, type);
+    public static User FirstResponder(String first, String last, String userName,
+                                      CallStatus status, IncidentType type) {
+        return new User(0, first, last, userName, UserType.FirstResponder, status, type);
+    }
+
+    public static User FirstResponder(String first, String last,
+                                      CallStatus status, IncidentType type) {
+        return FirstResponder(first, last, null, status, type);
     }
     public static User Dispatcher(String firstName, String lastName, String userName){
         return new User(0, firstName, lastName, userName,UserType.Dispatcher, null, null);

@@ -15,6 +15,6 @@ public class ResponderDetails {
 
     public IncidentType getType(){return this.type;}
     public CallStatus getStatus(){return this.status;}
-    public void setSetatus(CallStatus status){this.status = status;}
+    public void setStatus(CallStatus status){this.status = status;}
     public void setType(IncidentType type){this.type = type;}
 }
