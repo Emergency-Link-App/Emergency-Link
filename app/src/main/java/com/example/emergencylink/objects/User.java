@@ -92,7 +92,7 @@ public class User {
     }
 
     public IncidentType getIncidentType(){
-        return responderDetails.getType();
+        return responderDetails == null ? null : responderDetails.getType();
     }
 
     public void setStatus(CallStatus status){

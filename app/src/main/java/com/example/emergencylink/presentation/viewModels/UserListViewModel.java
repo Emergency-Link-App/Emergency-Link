@@ -9,7 +9,10 @@ import androidx.lifecycle.viewmodel.ViewModelInitializer;
 
 import com.example.emergencylink.EmergencyLink;
 import com.example.emergencylink.business.services.UserService;
+import com.example.emergencylink.objects.CallStatus;
+import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.User;
+import com.example.emergencylink.objects.UserType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,6 +21,11 @@ import java.util.List;
 public class UserListViewModel extends ViewModel {
 
     private final UserService userService;
+
+    // Current filters. null means "All" (no filtering on that field).
+    private UserType userTypeFilter = null;
+    private CallStatus statusFilter = null;
+    private IncidentType incidentTypeFilter = null;
     private final MutableLiveData<List<User>> users =
             new MutableLiveData<>(new ArrayList<>());
 
@@ -28,10 +36,30 @@ public class UserListViewModel extends ViewModel {
     public LiveData<List<User>> getUsers() {
         return users;
     }
+    public UserType getUserTypeFilter() { return userTypeFilter; }
+    public CallStatus getStatusFilter() { return statusFilter; }
+    public IncidentType getIncidentTypeFilter() { return incidentTypeFilter; }
+    public void setUserTypeFilter(UserType userType) {
+        if (this.userTypeFilter == userType) return;   // nothing changed
+        this.userTypeFilter = userType;
+        loadUsers();
+    }
 
-    // loading all users
+    public void setStatusFilter(CallStatus status) {
+        if (this.statusFilter == status) return;
+        this.statusFilter = status;
+        loadUsers();
+    }
+
+    public void setIncidentTypeFilter(IncidentType incidentType) {
+        if (this.incidentTypeFilter == incidentType) return;
+        this.incidentTypeFilter = incidentType;
+        loadUsers();
+    }
+    // Loads the users that match the current filters.
     public void loadUsers() {
-        users.setValue(userService.getAll());
+        users.setValue(userService.findUsers(
+                userTypeFilter, statusFilter, incidentTypeFilter));
     }
 
     // Defines how Android creates the ViewModel.
