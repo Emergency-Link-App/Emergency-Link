@@ -15,7 +15,6 @@ import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.objects.UserType;
-import com.example.emergencylink.persistence.fake.StubHistoryRepo;
 import com.example.emergencylink.persistence.fake.StubCredentialRepository;
 import com.example.emergencylink.persistence.fake.StubIncidentRepository;
 import com.example.emergencylink.persistence.fake.StubUserRepository;

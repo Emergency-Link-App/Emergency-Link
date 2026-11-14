@@ -86,7 +86,8 @@ public class DispatchService {
         // Checks only: nothing is written yet, so a failure here changes nothing.
         checkRespondersAvailable(toTake);
 
-        // Validating and saving the incident. If this throws, no responder is touched.
+        //Validating and saving the incident. If this throws, no responder is touched.
+
         incidentService.update(updatedIncident);
 
         // The incident is saved, so now update the responders' statuses.
