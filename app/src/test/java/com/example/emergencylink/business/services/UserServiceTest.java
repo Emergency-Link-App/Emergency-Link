@@ -9,6 +9,7 @@ import com.example.emergencylink.persistence.fake.StubUserRepository;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.User;
+import com.example.emergencylink.persistence.interfaces.UserRepository;
 import com.example.emergencylink.testutil.TestUser;
 
 import static org.junit.Assert.assertNotEquals;
@@ -20,14 +21,26 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 
+import org.junit.Before;
+import static org.mockito.Mockito.*;
+
+import java.util.ArrayList;
 import java.util.List;
 
 public class UserServiceTest {
     private UserService userService;
+    private UserRepository mockUserRepository;
+    private UserService mockUserService;
+    private FakeHasher mockFakeHasher;
+    private StubCredentialRepository mockStubCredentialRepository;
 
     @Before
     public void setup(){
         this.userService = new UserService(new StubUserRepository(), new FakeHasher(), new StubCredentialRepository());
+        mockUserRepository = mock(UserRepository.class);
+        mockFakeHasher = mock(FakeHasher.class);
+        mockStubCredentialRepository = mock(StubCredentialRepository.class);
+        mockUserService = new UserService(mockUserRepository,mockFakeHasher,mockStubCredentialRepository);
     }
     /**
      * Test if a proper user can be added to persistence reliably
@@ -73,9 +86,14 @@ public class UserServiceTest {
      */
     @Test(expected = IllegalArgumentException.class)
     public void nullUserTest(){
+        UserService userService =  mockUserService;
+
+        when(mockUserRepository.add(null)).thenReturn(null);
 
         //adding null user
         userService.add(null);
+
+        verifyNoInteractions(mockUserRepository);
     }
 
     /**
@@ -83,9 +101,16 @@ public class UserServiceTest {
      */
     @Test(expected = InvalidUserException.class)
     public void invalidIdTest(){
+        UserService userService =  mockUserService;
+
         User civ = userService.add(TestUser.aUser().withId(-1).build());
+
+        when(mockUserRepository.add(civ)).thenReturn(null);
+
         //adding invalid ID
         userService.add(civ);
+
+        verifyNoInteractions(mockUserRepository);
     }
 
     /**
@@ -93,10 +118,16 @@ public class UserServiceTest {
      */
     @Test(expected = InvalidUserException.class)
     public void invalidFNameEmptyTest(){
+        UserService userService =  mockUserService;
+
         User civ = TestUser.aUser().withFirstName("").build();
+
+        when(mockUserRepository.add(civ)).thenReturn(null);
 
         //adding invalid first name
         userService.add(civ);
+
+        verifyNoInteractions(mockUserRepository);
     }
 
     /**
@@ -104,11 +135,16 @@ public class UserServiceTest {
      */
     @Test(expected = InvalidUserException.class)
     public void invalidFNameSpaceTest(){
+        UserService userService =  mockUserService;
 
         User civ = TestUser.aUser().withFirstName(" ").build();
 
+        when(mockUserRepository.add(civ)).thenReturn(null);
+
         //adding invalid first name
         userService.add(civ);
+
+        verifyNoInteractions(mockUserRepository);
     }
 
     /**
@@ -116,10 +152,16 @@ public class UserServiceTest {
      */
     @Test(expected = InvalidUserException.class)
     public void invalidFNameNullTest(){
+        UserService userService =  mockUserService;
+
         User civ = TestUser.aUser().withFirstName(null).build();
+
+        when(mockUserRepository.add(civ)).thenReturn(null);
 
         //adding invalid first name
         userService.add(civ);
+
+        verifyNoInteractions(mockUserRepository);
     }
 
     /**
@@ -127,10 +169,16 @@ public class UserServiceTest {
      */
     @Test(expected = InvalidUserException.class)
     public void invalidLNameEmptyTest(){
+        UserService userService =  mockUserService;
+
         User civ = TestUser.aUser().withLastName("").build();
+
+        when(mockUserRepository.add(civ)).thenReturn(null);
 
         //adding invalid last name
         userService.add(civ);
+
+        verifyNoInteractions(mockUserRepository);
     }
 
     /**
@@ -138,11 +186,16 @@ public class UserServiceTest {
      */
     @Test(expected = InvalidUserException.class)
     public void invalidLNameSpaceTest(){
+        UserService userService =  mockUserService;
 
         User civ = TestUser.aUser().withLastName(" ").build();
 
+        when(mockUserRepository.add(civ)).thenReturn(null);
+
         //adding invalid last name
         userService.add(civ);
+
+        verifyNoInteractions(mockUserRepository);
     }
 
     /**
@@ -150,11 +203,16 @@ public class UserServiceTest {
      */
     @Test(expected = InvalidUserException.class)
     public void invalidLNameNullTest(){
+        UserService userService =  mockUserService;
 
         User civ = TestUser.aUser().withLastName(null).build();
 
+        when(mockUserRepository.add(civ)).thenReturn(null);
+
         //adding invalid last name
         userService.add(civ);
+
+        verifyNoInteractions(mockUserRepository);
     }
 
     /**
@@ -162,25 +220,72 @@ public class UserServiceTest {
      */
     @Test(expected = InvalidUserException.class)
     public void invalidUserTypeTest(){
+        UserService userService =  mockUserService;
 
         User civ = TestUser.aFirstResponder().build();
+
+        when(mockUserRepository.add(civ)).thenReturn(null);
 
         //set user type to null
         civ.setUserType(null);
 
         //adding invalid user type
         userService.add(civ);
+
+        verifyNoInteractions(mockUserRepository);
     }
 
+    /**
+     * Test for adding first responder with invalid type
+     */
+    @Test(expected = InvalidUserException.class)
+    public void invalidFRTypeTest(){
+        UserService userService =  mockUserService;
+
+        //type is never initialized
+        User firstResponder = TestUser.aFirstResponder().withIncidentType(null).build();
+
+        when(mockUserRepository.add(firstResponder)).thenReturn(null);
+
+        //adding invalid first responder type
+        userService.add(firstResponder);
+
+        verifyNoInteractions(mockUserRepository);
+    }
+
+    /**
+     * Test for adding first responder with invalid status
+     */
+    @Test(expected = InvalidUserException.class)
+    public void invalidFRStatusTest(){
+        UserService userService =  mockUserService;
+
+        User firstResponder = TestUser.aFirstResponder().build();
+
+        //set first responder status to null
+        firstResponder.setStatus(null);
+
+        when(mockUserRepository.add(firstResponder)).thenReturn(null);
+
+        //adding invalid first responder status
+        userService.add(firstResponder);
+
+        verifyNoInteractions(mockUserRepository);
+    }
 
     /**
      * Test if a bad user ID throws errors as expected
      */
     @Test(expected = IllegalArgumentException.class)
     public void invalidGetUserIdTest(){
+        UserService userService =  mockUserService;
+
+        when(mockUserRepository.getById(-1)).thenReturn(null);
 
         //search invalid ID
         userService.getById(-1);
+
+        verifyNoInteractions(mockUserRepository);
     }
 
     /**
