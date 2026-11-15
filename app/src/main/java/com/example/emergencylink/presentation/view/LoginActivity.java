@@ -62,6 +62,7 @@ public class LoginActivity extends ComponentActivity {
         //pass username, password and a callback function to the onclick handler
         loginButton.setOnClickListener(view -> viewModel.onLoginClick(username.getText().toString()
                 , password.getText().toString()
+                , mainActivity
                 , () -> startActivity(mainActivity)));
 
         //set up click listener for sign up button

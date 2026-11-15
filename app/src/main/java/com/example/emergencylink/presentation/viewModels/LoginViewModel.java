@@ -2,6 +2,8 @@ package com.example.emergencylink.presentation.viewModels;
 
 import static androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY;
 
+import android.content.Intent;
+
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
@@ -40,7 +42,7 @@ public class LoginViewModel extends ViewModel {
      * @param password input in the password field as at the click
      * @param onLoginCallBack callBack function for successful logins
      */
-    public void onLoginClick(String username, String password, Runnable onLoginCallBack){
+    public void onLoginClick(String username, String password, Intent intent, Runnable onLoginCallBack){
 
         // validate user input and return a session token on success
         try{
@@ -48,6 +50,9 @@ public class LoginViewModel extends ViewModel {
 
             // handle a successful login attempt
             if (token != null) {
+
+                //store session token to pass to next page
+                intent.putExtra(SessionToken.KEY, token);
 
                 //run call back
                 onLoginCallBack.run();
