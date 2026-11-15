@@ -103,8 +103,6 @@ public class User {
     }
     public void setIncidentType(IncidentType type){this.responderDetails.setType(type);}
 
-    public String getPassword(){return this.password;}
-
     public void setPassword(String password) { this.password = password;}
 
     /**
