@@ -1,11 +1,9 @@
 package com.example.emergencylink.business.services;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.example.emergencylink.objects.ActionType;
 import com.example.emergencylink.objects.HistoryItem;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
@@ -51,7 +49,7 @@ public class HistoryServiceTest {
         HistoryItem item = items.getFirst();
         assertEquals(1,items.size());
         assertEquals(now,item.getDateTime());
-        assertEquals("Created Incident 1", item.getDescription());
+        assertEquals("Created incident 1", item.getDescription());
         assertEquals(1, item.getUserId());
         assertEquals(1, item.getUserId());
     }
