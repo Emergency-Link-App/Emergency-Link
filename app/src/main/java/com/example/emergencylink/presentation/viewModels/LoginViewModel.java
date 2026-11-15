@@ -60,10 +60,11 @@ public class LoginViewModel extends ViewModel {
 
             //set error state for invalid field
             if(e.toString().toLowerCase().contains("username")) this.isValidUsername.setValue(false);
-            else this.isValidPassword.setValue(false);
+            if(e.toString().toLowerCase().contains("password")) this.isValidPassword.setValue(false);
 
-        } catch (InvalidCredentialExection e) {
-            //set error message
+        }catch (InvalidCredentialExection e){
+
+            //only set error message
             setErrorMsg(e.getMessage());
         }
     }
