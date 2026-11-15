@@ -81,7 +81,7 @@ public class UserServiceTest {
     /**
      * Test for adding user with invalid id
      */
-    @Test(expected = IllegalArgumentException.class)
+    @Test(expected = InvalidUserException.class)
     public void invalidIdTest(){
         User civ = userService.add(TestUser.aUser().withId(-1).build());
         //adding invalid ID
