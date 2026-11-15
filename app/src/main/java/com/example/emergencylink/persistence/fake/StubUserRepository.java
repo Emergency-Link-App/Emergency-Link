@@ -84,9 +84,6 @@ public class StubUserRepository implements UserRepository {
         if(query.getUserType()!= null){
             p = p.and(user->query.getUserType().equals(user.getUserType()));
         }
-        if(query.getIncidentType()!=null){
-            p= p.and(user->query.getIncidentType().equals((user).getIncidentType()));
-        }
         if(query.getStatus()!=null){
             p = p.and(user->query.getStatus().equals((user).getCallStatus()));
         }
@@ -126,15 +123,14 @@ public class StubUserRepository implements UserRepository {
         this.add(User.FirstResponder("Lilly","Smith",CallStatus.Available,IncidentType.EMT));
 
         //setting up a user that is being used in an incident.
-        this.add(User.FirstResponder("Philip","Fry",CallStatus.Responding,IncidentType.EMT));
-        User hank = User.FirstResponder("Hank", "Hill", CallStatus.Responding, IncidentType.EMT);
+        this.add(User.FirstResponder("Philip","Fry","Pfry",CallStatus.Responding,IncidentType.EMT));
+        User hank = User.FirstResponder("Hank", "Hill", "Hhill",CallStatus.Responding, IncidentType.EMT);
         hank.setUserName("ThePropaneMan");
         this.add(hank);
         this.add(User.Dispatcher("Peggy", "Hill", "ImDispatch")); //testing user list
 
-        User temp = User.FirstResponder("test","test", CallStatus.Unavailable,IncidentType.FIRE);
-        temp.setUserName("test");
-        temp.setPassword("test!");
+        User temp = User.FirstResponder("test","test", "test", CallStatus.Unavailable,IncidentType.FIRE);
+        temp.setPassword("test");
         this.add(temp);
     }
 

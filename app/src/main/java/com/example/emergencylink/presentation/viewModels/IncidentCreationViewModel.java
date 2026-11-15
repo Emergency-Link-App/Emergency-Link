@@ -8,7 +8,10 @@ import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.viewmodel.ViewModelInitializer;
 
 import com.example.emergencylink.EmergencyLink;
+import com.example.emergencylink.Exceptions.FirstResponderUnavailableException;
+import com.example.emergencylink.Exceptions.IncidentDoesNotExistException;
 import com.example.emergencylink.Exceptions.InvalidIncidentException;
+import com.example.emergencylink.Exceptions.UserTypeMismatchException;
 import com.example.emergencylink.business.services.DispatchService;
 import com.example.emergencylink.business.services.UserService;
 import com.example.emergencylink.objects.CallStatus;
@@ -110,11 +113,11 @@ public class IncidentCreationViewModel extends ViewModel {
 
             return IncidentCreationResult.success(createdIncident);
 
-        } catch (InvalidIncidentException e) {
-            return IncidentCreationResult.failure(e.getMessage());
-
-        } catch (IllegalArgumentException e) {
-            // For example, a null incident or another invalid argument.
+        } catch (InvalidIncidentException
+                 | FirstResponderUnavailableException
+                 | UserTypeMismatchException
+                 | IncidentDoesNotExistException
+                 | IllegalArgumentException e) {
             return IncidentCreationResult.failure(e.getMessage());
         }
     }
@@ -151,15 +154,15 @@ public class IncidentCreationViewModel extends ViewModel {
                 newIncident.addAssignedResponder(selectedResponder.getId());
             }
             // Validate and persist through the business layer.
-            DispatchService dispatch = new DispatchService(incidentService,userService);
-            dispatch.updateIncident(newIncident);
+            dispatchService.updateIncident(newIncident);
 
             return IncidentCreationResult.success(newIncident);
 
-        } catch (InvalidIncidentException e) {
-            return IncidentCreationResult.failure(e.getMessage());
-
-        } catch (IllegalArgumentException e) {
+        } catch (InvalidIncidentException
+                 | FirstResponderUnavailableException
+                 | UserTypeMismatchException
+                 | IncidentDoesNotExistException
+                 | IllegalArgumentException e) {
             return IncidentCreationResult.failure(e.getMessage());
         }
     }

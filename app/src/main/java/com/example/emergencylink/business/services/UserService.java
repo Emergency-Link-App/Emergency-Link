@@ -1,9 +1,7 @@
 package com.example.emergencylink.business.services;
 
-import com.example.emergencylink.Exceptions.IdAlreadyExists;
-import com.example.emergencylink.Exceptions.InvalidUserException;
-import com.example.emergencylink.business.util.PasswordHasher;
-import com.example.emergencylink.business.validators.UserCreationValidator;
+import com.example.emergencylink.Exceptions.InvalidIdException;
+import com.example.emergencylink.Exceptions.UserDoesNotExistException;
 import com.example.emergencylink.business.validators.UserValidator;
 import com.example.emergencylink.objects.Credential;
 import com.example.emergencylink.objects.IncidentType;
@@ -68,22 +66,18 @@ public class UserService {
      * @param user object to add
      * @return added object if successful
      * @throws IllegalArgumentException with invalid id
-     * @throws IdAlreadyExists when userId already exists in the system
-     * @throws InvalidUserException with invalid user inputs
+     * @throws InvalidIdException with invalid id
      */
-    public User add(User user) throws IllegalArgumentException, IdAlreadyExists, InvalidUserException {
-
-        //user validation
-        creationValidator.validateOrThrow(user);
-
-        //check if user already has ID
-        if(user.getId()!=User.NewId){
-            throw new IllegalArgumentException("user already has been assigned an id, use update");
+    public User add(User user) {
+        if(user ==null){
+            throw new IllegalArgumentException("User must not be null");
         }
-        boolean emptyList = getAll().isEmpty();
-
-        //check if userId already exists in persistence
-        if(!emptyList && getById(user.getId()) != null) throw new IdAlreadyExists("UserId already exists");
+        //TODO do not throw illegal arg exception.
+        //user validation
+        userValidator.validateOrThrow(user);
+        if(user.getId()!=0){
+            throw new IllegalArgumentException("User already has been assigned an id, use update");
+        }
 
         String salt = passwordHasher.getNextSalt();
         String hashedPassword = passwordHasher.hash(user.getPassword(),salt);
@@ -96,21 +90,22 @@ public class UserService {
 
     // Finds users matching the given filters. A null filter means "don't filter on this".
     public List<User> findUsers(UserType userType, CallStatus status, IncidentType incidentType) {
-        // Only first responders have a status or incident type
-        boolean responderOnlyFilter = status != null || incidentType != null;
-        if (responderOnlyFilter && userType != null && userType != UserType.FirstResponder) {
+        UserQuery.Builder builder = UserQuery.builder()
+                .userType(userType)
+                .status(status)
+                .incidentType(incidentType);
+
+        if (!builder.validate().isEmpty()) {
             return new ArrayList<>();
         }
 
-        UserQuery query = UserQuery.builder()
-                .userType(userType)
-                .status(status)
-                .incidentType(incidentType)
-                .build();
-        return userRepo.find(query);
+        return userRepo.find(builder.build());
     }
     public void updateUser(User user){
         userValidator.validateOrThrow(user);
+        if(userRepo.getById(user.getId()) == null){
+            throw new UserDoesNotExistException(user.getId());
+        }
         userRepo.update(user);
     }
 

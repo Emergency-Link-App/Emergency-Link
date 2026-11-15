@@ -3,14 +3,15 @@ package com.example.emergencylink.integration.business.services;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 import android.content.Context;
-import android.database.sqlite.SQLiteConstraintException;
 
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import com.example.emergencylink.Exceptions.InvalidUserException;
+import com.example.emergencylink.Exceptions.UserDoesNotExistException;
 import com.example.emergencylink.business.services.UserService;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.IncidentType;
@@ -243,16 +244,38 @@ public class UserServiceIntegrationTest {
         assertNull(loaded.getCallStatus());
     }
 
-    @Test
-    public void testUpdatingUnknownUserChangesNothing() {
+    @Test(expected = UserDoesNotExistException.class)
+    public void testUpdatingUnknownUserThrows() {
         User ghost = User.FromRecord(9999, "Ghost", "User", "ghost",
                 UserType.FirstResponder, CallStatus.Available, IncidentType.FIRE);
 
-        //FIX: NEEDS TO THROW AN EXCEPTION
-        userService.updateUser(ghost);   // currently fails silently: no exception is thrown currently
+        userService.updateUser(ghost);
+    }
+
+    @Test
+    public void testUpdatingUnknownUserDoesNotCreateIt() {
+        User ghost = User.FromRecord(9999, "Ghost", "User", "ghost",
+                UserType.FirstResponder, CallStatus.Available, IncidentType.FIRE);
+
+        try {
+            userService.updateUser(ghost);
+            fail("Expected the unknown user to be rejected");
+        } catch (UserDoesNotExistException expected) {
+            // rejected
+        }
 
         assertNull(userService.getById(9999));
         assertEquals(6, userService.getAll().size());
+    }
+
+    @Test
+    public void testAddingUserThatAlreadyHasAnIdMentionsUserInMessage() {
+        try {
+            userService.add(getByFirstName("Bobby"));
+            fail("Expected a user that already has an id to be rejected");
+        } catch (IllegalArgumentException e) {
+            assertTrue(e.getMessage().contains("User"));
+        }
     }
 
 
@@ -314,13 +337,14 @@ public class UserServiceIntegrationTest {
         userService.add(getByFirstName("Bobby"));   // already has an id from the database
     }
 
-    @Test(expected = SQLiteConstraintException.class)
-    public void testAddUserWithoutUserNameCurrentlyFailsInTheDatabase() {
-        //So the DB and the UserValidator disagree with each other. Since
-        // in the db username has a not null constraint, but in the Validator doesn't check for null user
-        //SQL throws an exception, but validator doesn't
-        //fix this please.
+    @Test(expected = InvalidUserException.class)
+    public void testAddUserWithoutUserNameIsRejected() {
         userService.add(User.Dispatcher("No", "Username", null));
+    }
+
+    @Test(expected = InvalidUserException.class)
+    public void testAddUserWithBlankUserNameIsRejected() {
+        userService.add(User.Dispatcher("No", "Username", "   "));
     }
 
 }
