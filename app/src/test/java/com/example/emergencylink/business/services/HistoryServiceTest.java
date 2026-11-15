@@ -1,5 +1,6 @@
 package com.example.emergencylink.business.services;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -24,6 +25,7 @@ import org.mockito.ArgumentCaptor;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 
 public class HistoryServiceTest {
     private HistoryService service;
@@ -37,7 +39,7 @@ public class HistoryServiceTest {
      */
     @Before
     public void setup(){
-        this.repo = new StubHistoryRepo();
+        this.repo = mock(StubHistoryRepo.class);
         this.service =new HistoryService(repo);
         this.token = new SessionToken(1,"test","fn","ln", UserType.Dispatcher);
         clock = mock(Clock.class);
@@ -76,8 +78,38 @@ public class HistoryServiceTest {
         HistoryItem saved = captureSaved();
         assertEquals(ActionType.CREATE, saved.getType());
         assertEquals(1, saved.getUserId());
-        assertEquals(5, saved.getIncidentId());
+        assertEquals(1, saved.getIncidentId());
         assertEquals(NOW, saved.getDateTime());
-        assertEquals("Created incident 5", saved.getDescription());
+        assertEquals("Created incident 1", saved.getDescription());
+    }
+
+    @Test
+    public void updateHistoryWorksCorrectly(){
+        Incident original = new Incident(1,"t","d","l", IncidentStatus.NEW,
+                IncidentType.FIRE, IncidentPriority.LOW);
+        original.setCreated(clock.instant());
+        original.setUpdate(clock.instant());
+        Incident edited = new Incident(1,"Title","Description","Location",
+                IncidentStatus.RESOLVED,IncidentType.EMT, IncidentPriority.HIGH);
+        edited.setUpdate(clock.instant());
+        edited.setCreated(clock.instant());
+        ArrayList<Integer> added = new ArrayList<>();
+        added.add(1);
+        ArrayList<Integer> removed = new ArrayList<>();
+        removed.add(2);
+        service.recordEdit(edited, original, token,added,removed);
+
+        HistoryItem saved = captureSaved();
+        assertEquals(ActionType.EDIT, saved.getType());
+        assertTrue(saved.getDescription().contains("Description changed: From {d} To {Description}"));
+        assertTrue(saved.getDescription().contains("Title changed: From {t} To {Title}"));
+        assertTrue(saved.getDescription().contains("Type changed: From {"+original.getType().getDisplayValue()
+                +"} To {"+edited.getType().getDisplayValue()+"}"));
+        assertTrue(saved.getDescription().contains("Status changed: From {"+original.getStatus().getDisplayValue()
+                +"} To {"+edited.getStatus().getDisplayValue()+"}"));
+        assertTrue(saved.getDescription().contains("Priority changed: From {"+original.getPriority().getDisplayValue()
+                +"} To {"+edited.getPriority().getDisplayValue()+"}"));
+        assertTrue(saved.getDescription().contains("Responder removed: {2}"));
+        assertTrue(saved.getDescription().contains("Responder added: {1}"));
     }
 }
