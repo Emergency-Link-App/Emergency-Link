@@ -34,6 +34,8 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         sqLiteDatabase.execSQL(DbContract.Users.CREATE_TABLE);
         sqLiteDatabase.execSQL(DbContract.ResponderDetails.CREATE_TABLE);
         sqLiteDatabase.execSQL(DbContract.Credentials.CREATE_TABLE);
+        sqLiteDatabase.execSQL(DbContract.Unit.CREATE_TABLE);
+        sqLiteDatabase.execSQL(DbContract.UnitResponders.CREATE_TABLE);
     }
 
     @Override

@@ -127,4 +127,33 @@ public final class DbContract {
 
     }
 
+    public static class Unit{
+        public static String TABLE = "unit";
+        public static String ID = "id";
+        public static String UNIT_NAME = "unitName";
+        public static String UNIT_TYPE = "unitType";
+        public static String ASSIGNED_LOCATION = "assignedLocation";
+
+        public static String CREATE_TABLE = "CREATE TABLE " + TABLE+
+                "("+ID + "INTEGER PRIMARY KEY, "+
+                UNIT_NAME + " TEXT NOT NULL, "+
+                UNIT_TYPE + " TEXT NOT NULL, "+
+                ASSIGNED_LOCATION + " TEXT NOT NULL)";
+
+        public static final String DROP_TABLE = "DROP TABLE IF EXISTS"+TABLE;
+    }
+
+    public static class UnitResponders{
+        public static String TABLE = "unitResponders";
+        public static String RESPONDER_ID ="responderId";
+        public static String UNIT_ID = "unitId";
+
+        public static String CREATE_TABLE = "CREATE TABLE "+ TABLE+
+                "("+RESPONDER_ID+" INTEGER PRIMARY KEY, "+
+                UNIT_ID + "FOREIGN KEY (" +  UnitResponders.RESPONDER_ID+
+                ") REFERENCES " + Users.TABLE +
+                ".("+ Users.ID +") ON DELETE CASCADE)"+
+                "FOREIGN KEY ("+ UnitResponders.UNIT_ID +") REFERENCES "+
+                Unit.TABLE + ".("+ Unit.ID +") ON DELETE NULL";
+    }
 }
