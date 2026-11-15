@@ -27,19 +27,20 @@ import com.example.emergencylink.objects.UserType;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 public class IncidentCreationViewModel extends ViewModel {
 
     private final UserService userService;
-    private SessionToken sessionToken;
     private final IncidentService incidentService;
     private final DispatchService dispatchService;
+    private final Supplier<SessionToken> onTokenIssued;
     public IncidentCreationViewModel(UserService userService, IncidentService incidentService,
-                                     DispatchService dispatchService, SessionToken sessionToken){
+                                     DispatchService dispatchService, Supplier<SessionToken> onTokenIssued){
         this.userService = userService;
         this.incidentService = incidentService;
         this.dispatchService = dispatchService;
-        this.sessionToken = sessionToken;
+        this.onTokenIssued = onTokenIssued;
     }
 
     public Incident getIncidentById(int incidentId) {
@@ -82,7 +83,7 @@ public class IncidentCreationViewModel extends ViewModel {
                 SavedStateHandle savedStateHandle = createSavedStateHandle(creationExtras);
 
                 return new IncidentCreationViewModel(app.getUserService(), app.getIncidentService(),
-                        app.getDispatchService(),app.getSessionToken());
+                        app.getDispatchService(),app::getSessionToken);
             }
     );
 
@@ -111,7 +112,7 @@ public class IncidentCreationViewModel extends ViewModel {
         }
         // 3. Save the incident.
         try {
-            Incident createdIncident = dispatchService.createIncident(incident,this.sessionToken);
+            Incident createdIncident = dispatchService.createIncident(incident,onTokenIssued.get());
 
 
             return IncidentCreationResult.success(createdIncident);
