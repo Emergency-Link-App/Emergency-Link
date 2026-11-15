@@ -1,9 +1,13 @@
 package com.example.emergencylink.presentation.viewModels;
 
+import static androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY;
+
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
+import androidx.lifecycle.viewmodel.ViewModelInitializer;
 
+import com.example.emergencylink.EmergencyLink;
 import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.IncidentPriority;
@@ -26,6 +30,21 @@ public class FirstResponderViewModel extends ViewModel {
     public FirstResponderViewModel(IncidentService incidentService){
         this.incidentService = incidentService;
     }
+
+    //view model initializer
+    public static final ViewModelInitializer<FirstResponderViewModel> initializer = new ViewModelInitializer<>( FirstResponderViewModel.class
+
+            // Getting the Application instance from creation extras.
+            , creationExtras -> {
+                EmergencyLink app = (EmergencyLink) creationExtras.get(APPLICATION_KEY);
+
+                if (app == null) {
+                    throw new IllegalStateException("Application is not available");
+                }
+
+                return new FirstResponderViewModel(app.getIncidentService());
+            }
+    );
 
     //getters
     public LiveData<String> getTitle() {return this.titleDisplay;}
