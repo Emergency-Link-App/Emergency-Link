@@ -214,7 +214,7 @@ public class IncidentServiceIntegrationTest {
     public void testUpdatedFieldsAreSaved() {
         Incident created = dispatch.createIncident(newIncident("Warehouse fire"),token);
 
-        dispatch.updateIncident(edited(created, "Warehouse fire (updated)", IncidentStatus.IN_PROGRESS));
+        dispatch.updateIncident(edited(created, "Warehouse fire (updated)", IncidentStatus.IN_PROGRESS),token);
 
         Incident loaded = incidentService.getById(created.getId());
         assertEquals("Warehouse fire (updated)", loaded.getTitle());
@@ -225,7 +225,7 @@ public class IncidentServiceIntegrationTest {
     public void testAddingResponderOnUpdateIsSavedAndMarksResponding() {
         Incident created = dispatch.createIncident(newIncident("Warehouse fire"),token);
 
-        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.NEW, idOf("Bobby")));
+        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.NEW, idOf("Bobby")),token);
 
         Incident loaded = incidentService.getById(created.getId());
         assertEquals(Arrays.asList(idOf("Bobby")), loaded.getAssignedResponders());
@@ -236,7 +236,7 @@ public class IncidentServiceIntegrationTest {
     public void testSwappingResponderUpdatesBothStatuses() {
         Incident created = createWithResponder("Warehouse fire", "Bobby");
 
-        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.NEW, idOf("Lilly")));
+        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.NEW, idOf("Lilly")),token);
 
         Incident loaded = incidentService.getById(created.getId());
         assertEquals(Arrays.asList(idOf("Lilly")), loaded.getAssignedResponders());
@@ -248,7 +248,7 @@ public class IncidentServiceIntegrationTest {
     public void testRemovingResponderFreesThem() {
         Incident created = createWithResponder("Warehouse fire", "Bobby");
 
-        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.NEW));
+        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.NEW),token);
 
         assertTrue(incidentService.getById(created.getId()).getAssignedResponders().isEmpty());
         assertEquals(CallStatus.Available, userService.getById(idOf("Bobby")).getCallStatus());
@@ -258,7 +258,7 @@ public class IncidentServiceIntegrationTest {
     public void testResolvingIncidentFreesResponder() {
         Incident created = createWithResponder("Warehouse fire", "Bobby");
 
-        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.RESOLVED, idOf("Bobby")));
+        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.RESOLVED, idOf("Bobby")),token);
 
         assertEquals(IncidentStatus.RESOLVED, incidentService.getById(created.getId()).getStatus());
         assertEquals(CallStatus.Available, userService.getById(idOf("Bobby")).getCallStatus());
@@ -267,9 +267,9 @@ public class IncidentServiceIntegrationTest {
     @Test
     public void testReopeningIncidentRetakesResponder() {
         Incident created = createWithResponder("Warehouse fire", "Bobby");
-        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.RESOLVED, idOf("Bobby")));
+        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.RESOLVED, idOf("Bobby")),token);
 
-        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.IN_PROGRESS, idOf("Bobby")));
+        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.IN_PROGRESS, idOf("Bobby")),token);
 
         assertEquals(CallStatus.Responding, userService.getById(idOf("Bobby")).getCallStatus());
     }
@@ -277,11 +277,11 @@ public class IncidentServiceIntegrationTest {
     @Test(expected = FirstResponderUnavailableException.class)
     public void testReopeningFailsWhenResponderIsBusyElsewhere() {
         Incident first = createWithResponder("First fire", "Bobby");
-        dispatch.updateIncident(edited(first, "First fire", IncidentStatus.RESOLVED, idOf("Bobby")));
+        dispatch.updateIncident(edited(first, "First fire", IncidentStatus.RESOLVED, idOf("Bobby")),token);
 
         createWithResponder("Second fire", "Bobby");   // Bobby is busy again
 
-        dispatch.updateIncident(edited(first, "First fire", IncidentStatus.IN_PROGRESS, idOf("Bobby")));
+        dispatch.updateIncident(edited(first, "First fire", IncidentStatus.IN_PROGRESS, idOf("Bobby")),token);
     }
 
     @Test
@@ -290,7 +290,7 @@ public class IncidentServiceIntegrationTest {
         Incident second = dispatch.createIncident(newIncident("Second fire"),token);
 
         try {
-            dispatch.updateIncident(edited(second, "Second fire", IncidentStatus.NEW, idOf("Bobby")));
+            dispatch.updateIncident(edited(second, "Second fire", IncidentStatus.NEW, idOf("Bobby")),token);
             fail("Expected Bobby to be rejected as unavailable");
         } catch (FirstResponderUnavailableException expected) {
             // rejected, so the second incident must not have gained a responder
@@ -304,12 +304,12 @@ public class IncidentServiceIntegrationTest {
         Incident ghost = new Incident(9999, "Ghost", "Description", "Location",
                 IncidentStatus.NEW, IncidentType.FIRE, IncidentPriority.LOW);
 
-        dispatch.updateIncident(ghost);
+        dispatch.updateIncident(ghost,token);
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void testUpdatingNullIncidentThrows() {
-        dispatch.updateIncident(null);
+        dispatch.updateIncident(null,token);
     }
 
     @Test(expected = IllegalArgumentException.class)
@@ -383,7 +383,7 @@ public class IncidentServiceIntegrationTest {
     public void testUpdatingToBlankTitleIsRejected() {
         Incident created = dispatch.createIncident(newIncident("Warehouse fire"),token);
 
-        dispatch.updateIncident(edited(created, "", IncidentStatus.NEW));
+        dispatch.updateIncident(edited(created, "", IncidentStatus.NEW),token);
     }
 
     @Test
@@ -391,7 +391,7 @@ public class IncidentServiceIntegrationTest {
         Incident created = dispatch.createIncident(newIncident("Warehouse fire"),token);
 
         try {
-            dispatch.updateIncident(edited(created, "", IncidentStatus.RESOLVED));
+            dispatch.updateIncident(edited(created, "", IncidentStatus.RESOLVED),token);
             fail("Expected the blank title to be rejected");
         } catch (InvalidIncidentException expected) {
             // rejected
@@ -407,7 +407,7 @@ public class IncidentServiceIntegrationTest {
         Incident created = dispatch.createIncident(newIncident("Warehouse fire"),token);
 
         try {
-            dispatch.updateIncident(edited(created, "", IncidentStatus.NEW, idOf("Lilly")));
+            dispatch.updateIncident(edited(created, "", IncidentStatus.NEW, idOf("Lilly")),token);
             fail("Expected the blank title to be rejected");
         } catch (InvalidIncidentException expected) {
             // rejected
@@ -422,7 +422,7 @@ public class IncidentServiceIntegrationTest {
         Incident created = createWithResponder("Warehouse fire", "Bobby");
 
         try {
-            dispatch.updateIncident(edited(created, "", IncidentStatus.NEW));   // removes Bobby, blank title
+            dispatch.updateIncident(edited(created, "", IncidentStatus.NEW),token);   // removes Bobby, blank title
             fail("Expected the blank title to be rejected");
         } catch (InvalidIncidentException expected) {
             // rejected
