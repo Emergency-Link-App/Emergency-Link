@@ -108,7 +108,7 @@ public class IncidentCreationViewModel extends ViewModel {
         // 3. Save the incident.
         try {
 
-            Incident createdIncident = dispatchService.createIncident(incident);
+            Incident createdIncident = dispatchService.dispatchIncident(incident);
 
 
             return IncidentCreationResult.success(createdIncident);
