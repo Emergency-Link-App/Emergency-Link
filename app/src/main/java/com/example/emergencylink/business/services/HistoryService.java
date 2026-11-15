@@ -1,5 +1,7 @@
 package com.example.emergencylink.business.services;
 
+import android.annotation.SuppressLint;
+
 import com.example.emergencylink.business.validators.HistoryValidator;
 import com.example.emergencylink.objects.ActionType;
 import com.example.emergencylink.objects.HistoryItem;
@@ -33,8 +35,9 @@ public class HistoryService{
         repo.add(item);
     }
 
+    @SuppressLint("DefaultLocale")
     public void recordEdit(Incident edited, Incident old, SessionToken sessionToken,
-                           ArrayList<Integer> addedResponders,ArrayList<Integer> removedResponders){
+                           ArrayList<Integer> addedResponders, ArrayList<Integer> removedResponders){
         ArrayList<String> changes = new ArrayList<>();
         if(!edited.getDescription().equals(old.getDescription())){
             changes.add(String.format("Description changed: From {%s} To {%s}",old.getDescription(),edited.getDescription()));
