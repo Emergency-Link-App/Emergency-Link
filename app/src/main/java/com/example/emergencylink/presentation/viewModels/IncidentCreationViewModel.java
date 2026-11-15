@@ -101,11 +101,8 @@ public class IncidentCreationViewModel extends ViewModel {
                 type,
                 priority
         );
-        // 2. Assign the responder if one was selected;
-        if(selectedResponder !=null){
-            incident.addAssignedResponder(selectedResponder.getId());
-        }
-        // 3. Save the incident.
+
+        // dispatch the incident (assign a first responder then add to persistence)
         try {
 
             Incident createdIncident = dispatchService.dispatchIncident(incident);
