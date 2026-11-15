@@ -13,10 +13,12 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import com.example.emergencylink.Exceptions.InvalidUserException;
 import com.example.emergencylink.Exceptions.UserDoesNotExistException;
 import com.example.emergencylink.business.services.UserService;
+import com.example.emergencylink.business.util.FakeHasher;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.objects.UserType;
+import com.example.emergencylink.persistence.fake.StubCredentialRepository;
 import com.example.emergencylink.persistence.real.AppDatabaseHelper;
 import com.example.emergencylink.persistence.real.SQLUserRepository;
 
@@ -41,7 +43,10 @@ public class UserServiceIntegrationTest {
         Context context = ApplicationProvider.getApplicationContext();
 
         dbHelper = new AppDatabaseHelper(context, null);
-        userService = new UserService(new SQLUserRepository(dbHelper));
+        userService = new UserService(
+                new SQLUserRepository(dbHelper),
+                new FakeHasher(),
+                new StubCredentialRepository());
 
         userService.add(User.FirstResponder("Bobby", "Hill", "bhill", CallStatus.Available, IncidentType.FIRE));
         userService.add(User.FirstResponder("Pan", "Rogers", "progers", CallStatus.Available, IncidentType.POLICE));
@@ -246,7 +251,7 @@ public class UserServiceIntegrationTest {
 
     @Test(expected = UserDoesNotExistException.class)
     public void testUpdatingUnknownUserThrows() {
-        User ghost = User.FromRecord(9999, "Ghost", "User", "ghost",
+        User ghost = User.FromRecord(9999, "Ghost", "User", "ghost", "pass1",
                 UserType.FirstResponder, CallStatus.Available, IncidentType.FIRE);
 
         userService.updateUser(ghost);
@@ -254,7 +259,7 @@ public class UserServiceIntegrationTest {
 
     @Test
     public void testUpdatingUnknownUserDoesNotCreateIt() {
-        User ghost = User.FromRecord(9999, "Ghost", "User", "ghost",
+        User ghost = User.FromRecord(9999, "Ghost", "User", "ghost", "pass2",
                 UserType.FirstResponder, CallStatus.Available, IncidentType.FIRE);
 
         try {
