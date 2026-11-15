@@ -4,6 +4,8 @@ import android.content.Intent;
 import android.os.Bundle;
 
 import com.example.emergencylink.R;
+import com.example.emergencylink.objects.SessionToken;
+import com.example.emergencylink.presentation.Util.SessionHelper;
 import com.example.emergencylink.presentation.view.IncidentCreationActivity;
 import com.example.emergencylink.presentation.view.MainViewInitializer;
 
@@ -29,6 +31,9 @@ public class MainActivity extends ComponentActivity {
 
         //tells Android to display the UI defined in activity_main_view.xml
         setContentView(R.layout.activity_main_view);
+
+        // get session token
+        SessionToken token = SessionHelper.GetSession(this);
 
         // Creates or retrieves the ViewModel for managing incident data.
         viewModel = new ViewModelProvider(
