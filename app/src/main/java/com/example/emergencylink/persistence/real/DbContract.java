@@ -117,7 +117,7 @@ public final class DbContract {
 
         public static String CREATE_TABLE ="CREATE TABLE " + TABLE+
                 "("+
-                USER_NAME +"INTEGER PRIMARY KEY, "+
+                USER_NAME +" TEXT PRIMARY KEY, "+
                 PASSWORD +" TEXT NOT NULL, "+
                 SALT+" TEXT NOT NULL "+
                 "FOREIGN KEY (" + USER_NAME +
