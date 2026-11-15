@@ -30,21 +30,13 @@ public class DispatchServiceTest {
     private IncidentService incidentService;
     private UserService userService;
     private SessionToken sessionToken;
-    private UserService userService;
-    private IncidentService incidentService;
-    private DispatchService dispatch;
-    @Before
-    public void setup(){
-        this.userService = new UserService(new StubUserRepository(), new FakeHasher(), new StubCredentialRepository());
-        this.incidentService = new IncidentService(new StubIncidentRepository());
-        this.dispatch = new DispatchService(incidentService, userService);
-    }
+
 
     @Before
     public void setUp(){
         Clock clock = mock(Clock.class);
         when(clock.instant()).thenReturn(Instant.parse("2026-01-01T00:00:00Z"));
-        this.userService = new UserService(new StubUserRepository());
+        this.userService = new UserService(new StubUserRepository(), new FakeHasher(), new StubCredentialRepository());
         this.incidentService = new IncidentService(new StubIncidentRepository(),clock);
         this.dispatchService = new DispatchService(incidentService, userService,
                 new HistoryService(new StubHistoryRepo()));
@@ -75,7 +67,7 @@ public class DispatchServiceTest {
     }
     @Test(expected = IllegalArgumentException.class)
     public void testUpdateWithNullIncidentThrowsException(){
-        dispatch.updateIncident(null);
+        dispatchService.updateIncident(null);
     }
 
     @Test(expected = InvalidIdException.class)
