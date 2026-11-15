@@ -2,6 +2,8 @@ package com.example.emergencylink.presentation.viewModels;
 
 import static androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY;
 
+import android.content.Intent;
+
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
@@ -11,6 +13,7 @@ import com.example.emergencylink.EmergencyLink;
 import com.example.emergencylink.Exceptions.IdAlreadyExists;
 import com.example.emergencylink.Exceptions.InvalidUserException;
 import com.example.emergencylink.business.services.UserService;
+import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.objects.UserType;
 
@@ -39,15 +42,21 @@ public class UserCreationViewModel extends ViewModel {
      * @param userType user type //TODO change to proper class
      * @param callBack function to call on successful user creation
      */
-    public void onSignUpClick(String username, String password, String fname, String lname, UserType userType, Runnable callBack){
+    public void onSignUpClick(String username, String password, String fname, String lname, UserType userType, Intent intent, Runnable callBack){
 
         try{
             User user = User.FromUserCreation(username, password, fname, lname, userType);
 
             //add new user to repo
-            userService.add(user);
+            user = userService.add(user);
 
-            //if successfull perform callback
+            //create session token
+            SessionToken token = userService.createSessionToken(user);
+
+            //store session token for routing
+            intent.putExtra(SessionToken.KEY, token);
+
+            //if successful perform callback
             callBack.run();
 
         } catch (InvalidUserException | IllegalArgumentException | IdAlreadyExists e) {

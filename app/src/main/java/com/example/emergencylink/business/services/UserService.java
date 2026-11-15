@@ -7,6 +7,7 @@ import com.example.emergencylink.business.validators.UserCreationValidator;
 import com.example.emergencylink.business.validators.UserValidator;
 import com.example.emergencylink.objects.Credential;
 import com.example.emergencylink.objects.IncidentType;
+import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.objects.UserType;
 import com.example.emergencylink.persistence.interfaces.CredentialRepository;
 import com.example.emergencylink.persistence.interfaces.UserRepository;
@@ -109,9 +110,25 @@ public class UserService {
                 .build();
         return userRepo.find(query);
     }
+
     public void updateUser(User user){
         userValidator.validateOrThrow(user);
         userRepo.update(user);
+    }
+
+
+    /**
+     * Creates a session token for newly created users
+     * @param user to generate session token for
+     * @return session token for user
+     */
+    public SessionToken createSessionToken(User user){
+
+        return new SessionToken(user.getId()
+                , user.getUserName()
+                , user.getFirstName()
+                , user.getLastName()
+                , user.getUserType());
     }
 
 
