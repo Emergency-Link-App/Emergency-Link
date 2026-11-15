@@ -55,17 +55,12 @@ public class DispatchService {
                 // assign that first responder to the incident
                 incidentService.assignFirstResponder(incident, firstResponders.get(0).getId());
             }
-
-            //add the incident to persistence
-            incidentService.add(incident);
-
-            return incident;
-
-            //TODO always empty for now, cant assign anyone in the UI
-            //when the UI is updated, update this
-        }else{
-            return null;
         }
+
+        //add the incident to persistence
+        incidentService.add(incident);
+
+        return incident;
     }
 
     /*
