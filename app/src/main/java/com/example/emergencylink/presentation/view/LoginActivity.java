@@ -63,7 +63,7 @@ public class LoginActivity extends ComponentActivity {
         loginButton.setOnClickListener(view -> viewModel.onLoginClick(username.getText().toString()
                 , password.getText().toString()
                 , mainActivity
-                , () -> startActivity(mainActivity)));
+                , this));
 
         //set up click listener for sign up button
         createButton.setOnClickListener(view -> startActivity(userCreationActivity));

@@ -2,6 +2,7 @@ package com.example.emergencylink.presentation.viewModels;
 
 import static androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY;
 
+import android.app.Activity;
 import android.content.Intent;
 
 import androidx.lifecycle.LiveData;
@@ -14,6 +15,7 @@ import com.example.emergencylink.Exceptions.InvalidCredentialExection;
 import com.example.emergencylink.Exceptions.InvalidLoginException;
 import com.example.emergencylink.business.services.LoginService;
 import com.example.emergencylink.objects.SessionToken;
+import com.example.emergencylink.presentation.Util.SessionHelper;
 
 
 /**
@@ -40,9 +42,9 @@ public class LoginViewModel extends ViewModel {
      * handles errors if error found
      * @param username input in the username field as at the click
      * @param password input in the password field as at the click
-     * @param onLoginCallBack callBack function for successful logins
+     * @param activity current activity
      */
-    public void onLoginClick(String username, String password, Intent intent, Runnable onLoginCallBack){
+    public void onLoginClick(String username, String password, Intent intent, Activity activity){
 
         // validate user input and return a session token on success
         try{
@@ -51,11 +53,8 @@ public class LoginViewModel extends ViewModel {
             // handle a successful login attempt
             if (token != null) {
 
-                //store session token to pass to next page
-                intent.putExtra(SessionToken.KEY, token);
-
-                //run call back
-                onLoginCallBack.run();
+                // route to main activity with session token
+                SessionHelper.RouteWithSessionTokenNoStack(activity, intent, token);
             }
 
         //TODO add toast for user awareness

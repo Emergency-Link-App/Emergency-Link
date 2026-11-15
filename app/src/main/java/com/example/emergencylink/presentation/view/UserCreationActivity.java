@@ -86,7 +86,7 @@ public class UserCreationActivity extends ComponentActivity {
                 ,lname.getText().toString()
                 ,(UserType) userType.getSelectedItem()
                 ,mainActivity
-                ,() -> pageNavCallBack(mainActivity)));
+                ,this));
 
         //set up click listener for back button
         backBttn.setOnClickListener(view -> pageNavCallBack(loginActivity));

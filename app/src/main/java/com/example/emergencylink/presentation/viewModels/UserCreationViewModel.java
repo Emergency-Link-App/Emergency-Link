@@ -2,6 +2,7 @@ package com.example.emergencylink.presentation.viewModels;
 
 import static androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY;
 
+import android.app.Activity;
 import android.content.Intent;
 
 import androidx.lifecycle.LiveData;
@@ -16,6 +17,7 @@ import com.example.emergencylink.business.services.UserService;
 import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.objects.UserType;
+import com.example.emergencylink.presentation.Util.SessionHelper;
 
 
 public class UserCreationViewModel extends ViewModel {
@@ -40,9 +42,9 @@ public class UserCreationViewModel extends ViewModel {
      * @param fname first name
      * @param lname last name
      * @param userType user type //TODO change to proper class
-     * @param callBack function to call on successful user creation
+     * @param activity current activity
      */
-    public void onSignUpClick(String username, String password, String fname, String lname, UserType userType, Intent intent, Runnable callBack){
+    public void onSignUpClick(String username, String password, String fname, String lname, UserType userType, Intent intent, Activity activity){
 
         try{
             User user = User.FromUserCreation(username, password, fname, lname, userType);
@@ -53,11 +55,8 @@ public class UserCreationViewModel extends ViewModel {
             //create session token
             SessionToken token = userService.createSessionToken(user);
 
-            //store session token for routing
-            intent.putExtra(SessionToken.KEY, token);
-
-            //if successful perform callback
-            callBack.run();
+            // route to main activity with session token
+            SessionHelper.RouteWithSessionTokenNoStack(activity, intent, token);
 
         } catch (InvalidUserException | IllegalArgumentException | IdAlreadyExists e) {
             this.errorMsg.setValue(e.getMessage());
