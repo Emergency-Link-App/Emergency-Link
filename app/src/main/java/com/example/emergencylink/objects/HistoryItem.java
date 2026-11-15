@@ -1,4 +1,6 @@
 package com.example.emergencylink.objects;
+import com.example.emergencylink.business.services.HistoryService;
+
 import java.time.Instant;
 
 public class HistoryItem {
@@ -13,6 +15,14 @@ public class HistoryItem {
         this.incidentId = incidentId;
         this.dateTime = dateTime;
         this.description = description;
+    }
+
+    public HistoryItem(HistoryItem other){
+        this.type = other.type;
+        this.userId = other.userId;
+        this.incidentId = other.incidentId;
+        this.dateTime = other.dateTime;
+        this.description = other.description;
     }
 
     //Getters
