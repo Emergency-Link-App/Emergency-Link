@@ -8,6 +8,7 @@ import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.business.services.LoginService;
 import com.example.emergencylink.business.util.FakeHasher;
 import com.example.emergencylink.objects.SessionToken;
+import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.persistence.fake.StubCredentialRepository;
 import com.example.emergencylink.persistence.fake.StubHistoryRepo;
 import com.example.emergencylink.persistence.interfaces.CredentialRepository;

@@ -32,6 +32,7 @@ import java.util.function.Supplier;
 public class IncidentCreationViewModel extends ViewModel {
 
     private final UserService userService;
+    private SessionToken sessionToken;
     private final IncidentService incidentService;
     private final DispatchService dispatchService;
     private final Supplier<SessionToken> onTokenIssued;
