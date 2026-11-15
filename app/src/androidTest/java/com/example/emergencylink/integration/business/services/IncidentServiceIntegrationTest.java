@@ -17,12 +17,14 @@ import com.example.emergencylink.Exceptions.UserTypeMismatchException;
 import com.example.emergencylink.business.services.DispatchService;
 import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.business.services.UserService;
+import com.example.emergencylink.business.util.FakeHasher;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.User;
+import com.example.emergencylink.persistence.fake.StubCredentialRepository;
 import com.example.emergencylink.persistence.real.AppDatabaseHelper;
 import com.example.emergencylink.persistence.real.SQLIncidentRepository;
 import com.example.emergencylink.persistence.real.SQLUserRepository;
@@ -50,7 +52,10 @@ public class IncidentServiceIntegrationTest {
         Context context = ApplicationProvider.getApplicationContext();
 
         dbHelper = new AppDatabaseHelper(context, null);
-        userService = new UserService(new SQLUserRepository(dbHelper));
+        userService = new UserService(
+                new SQLUserRepository(dbHelper),
+                new FakeHasher(),
+                new StubCredentialRepository());
         incidentService = new IncidentService(new SQLIncidentRepository(dbHelper));
         dispatch = new DispatchService(incidentService, userService);
 
