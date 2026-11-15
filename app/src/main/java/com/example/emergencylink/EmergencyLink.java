@@ -7,6 +7,7 @@ import com.example.emergencylink.business.services.HistoryService;
 import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.business.services.LoginService;
 import com.example.emergencylink.business.util.FakeHasher;
+import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.persistence.fake.StubCredentialRepository;
 import com.example.emergencylink.persistence.fake.StubHistoryRepo;
 import com.example.emergencylink.persistence.interfaces.CredentialRepository;
@@ -24,6 +25,7 @@ import java.time.Clock;
 
 public class EmergencyLink extends Application {
     private HistoryService historyService;
+    private SessionToken sessionToken;
     private UserRepository userRepo;
     private UserService userService;
     private IncidentService incidentService;
@@ -48,7 +50,7 @@ public class EmergencyLink extends Application {
             this.incidentRepo = new StubIncidentRepository();
             this.userRepo = new StubUserRepository();
             historyService = new HistoryService(new StubHistoryRepo());
-            this.incidentService = new IncidentService(incidentRepo, Clock.SystemUTC());
+            this.incidentService = new IncidentService(incidentRepo, Clock.systemUTC());
             this.credentialRepository = new StubCredentialRepository();
             this.loginService = new LoginService(userRepo, credentialRepository, new FakeHasher());
             this.userService = new UserService(userRepo, new FakeHasher(),credentialRepository);
@@ -66,4 +68,11 @@ public class EmergencyLink extends Application {
     }
     public DispatchService getDispatchService(){return this.dispatchService;}
     public LoginService getLoginService(){return this.loginService;}
+
+    public void setSessionToken(SessionToken sessionToken) {
+        this.sessionToken = sessionToken;
+    }
+    public SessionToken getSessionToken(){
+        return this.sessionToken;
+    }
 }

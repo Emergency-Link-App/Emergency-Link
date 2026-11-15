@@ -31,13 +31,15 @@ import java.util.List;
 public class IncidentCreationViewModel extends ViewModel {
 
     private final UserService userService;
+    private SessionToken sessionToken;
     private final IncidentService incidentService;
     private final DispatchService dispatchService;
     public IncidentCreationViewModel(UserService userService, IncidentService incidentService,
-                                     DispatchService dispatchService){
+                                     DispatchService dispatchService, SessionToken sessionToken){
         this.userService = userService;
         this.incidentService = incidentService;
         this.dispatchService = dispatchService;
+        this.sessionToken = sessionToken;
     }
 
     public Incident getIncidentById(int incidentId) {
@@ -79,7 +81,8 @@ public class IncidentCreationViewModel extends ViewModel {
                 assert app != null;
                 SavedStateHandle savedStateHandle = createSavedStateHandle(creationExtras);
 
-                return new IncidentCreationViewModel(app.getUserService(), app.getIncidentService(),app.getDispatchService());
+                return new IncidentCreationViewModel(app.getUserService(), app.getIncidentService(),
+                        app.getDispatchService(),app.getSessionToken());
             }
     );
 
@@ -108,8 +111,7 @@ public class IncidentCreationViewModel extends ViewModel {
         }
         // 3. Save the incident.
         try {
-            //TODO pass session token into createIncident.
-            Incident createdIncident = dispatchService.createIncident(incident , new SessionToken(1,"TimAllen","Allen","Tim",UserType.Dispatcher));
+            Incident createdIncident = dispatchService.createIncident(incident,this.sessionToken);
 
 
             return IncidentCreationResult.success(createdIncident);
