@@ -8,11 +8,18 @@ import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.viewmodel.ViewModelInitializer;
 
 import com.example.emergencylink.EmergencyLink;
+import com.example.emergencylink.Exceptions.IdAlreadyExists;
+import com.example.emergencylink.Exceptions.InvalidUserException;
 import com.example.emergencylink.business.services.UserService;
+import com.example.emergencylink.objects.User;
+import com.example.emergencylink.objects.UserType;
+
+
 public class UserCreationViewModel extends ViewModel {
+    private final UserService userService;
 
     public UserCreationViewModel(UserService userService){
-        // service to handle user creation
+        this.userService = userService;
     }
 
     //store error state
@@ -29,18 +36,21 @@ public class UserCreationViewModel extends ViewModel {
      * @param password password
      * @param fname first name
      * @param lname last name
-     * @param userType user type
+     * @param userType user type //TODO change to proper class
      * @param callBack function to call on successful user creation
      */
-    public void onSignUpClick(String username, String password, String fname, String lname, String userType, Runnable callBack){
+    public void onSignUpClick(String username, String password, String fname, String lname, UserType userType, Runnable callBack){
 
         try{
+            User user = User.FromUserCreation(username, password, fname, lname, userType);
 
-            //TODO cant do anything until the user class is cleaned up
-            //calling the user service class right now is not clean
-            //kevin's refactor solves this
+            //add new user to repo
+            userService.add(user);
 
-        } catch (Exception e) {
+            //if successfull perform callback
+            callBack.run();
+
+        } catch (InvalidUserException | IllegalArgumentException | IdAlreadyExists e) {
             this.errorMsg.setValue(e.getMessage());
         }
     }

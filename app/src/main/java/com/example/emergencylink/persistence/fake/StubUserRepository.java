@@ -118,9 +118,9 @@ public class StubUserRepository implements UserRepository {
     }
 
     private void setupFakeData(){
-        this.add(User.FirstResponder("Bobby","Hill","ThatsMyPurse",CallStatus.Available,IncidentType.FIRE));
-        this.add(User.FirstResponder("Pan","Rogers","aUserName",CallStatus.Available,IncidentType.POLICE));
-        this.add(User.FirstResponder("Lilly","Smith","lSmith2020",CallStatus.Available,IncidentType.EMT));
+        this.add(User.FirstResponder("Bobby","Hill",CallStatus.Available,IncidentType.FIRE));
+        this.add(User.FirstResponder("Pan","Rogers",CallStatus.Available,IncidentType.POLICE));
+        this.add(User.FirstResponder("Lilly","Smith",CallStatus.Available,IncidentType.EMT));
 
         //setting up a user that is being used in an incident.
         this.add(User.FirstResponder("Philip","Fry","Pfry",CallStatus.Responding,IncidentType.EMT));

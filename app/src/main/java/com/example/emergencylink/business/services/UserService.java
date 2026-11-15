@@ -3,8 +3,10 @@ package com.example.emergencylink.business.services;
 import com.example.emergencylink.Exceptions.InvalidIdException;
 import com.example.emergencylink.Exceptions.UserDoesNotExistException;
 import com.example.emergencylink.business.validators.UserValidator;
+import com.example.emergencylink.objects.Credential;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.UserType;
+import com.example.emergencylink.persistence.interfaces.CredentialRepository;
 import com.example.emergencylink.persistence.interfaces.UserRepository;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.User;
@@ -20,11 +22,17 @@ public class UserService {
 
     private final UserRepository userRepo;
     private final UserValidator userValidator;
+    private final UserCreationValidator creationValidator;
+    private final PasswordHasher passwordHasher;
+    private final CredentialRepository credsRepo;
 
     //constructor
-    public UserService(UserRepository repo){
+    public UserService(UserRepository repo, PasswordHasher hasher, CredentialRepository credsRepo){
         this.userRepo = repo;
         this.userValidator = new UserValidator();
+        this.creationValidator = new UserCreationValidator();
+        this.passwordHasher = hasher;
+        this.credsRepo = credsRepo;
     }
 
     /**
@@ -70,6 +78,11 @@ public class UserService {
         if(user.getId()!=0){
             throw new IllegalArgumentException("User already has been assigned an id, use update");
         }
+
+        String salt = passwordHasher.getNextSalt();
+        String hashedPassword = passwordHasher.hash(user.getPassword(),salt);
+        Credential credential = new Credential(user.getUserName(), hashedPassword, salt);
+        credsRepo.add(credential);
 
         //add to repo and return the object that was added
         return userRepo.add(user);

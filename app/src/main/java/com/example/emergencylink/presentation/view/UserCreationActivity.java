@@ -2,14 +2,17 @@ package com.example.emergencylink.presentation.view;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.Spinner;
 import android.widget.TextView;
 
 import androidx.activity.ComponentActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.emergencylink.R;
+import com.example.emergencylink.objects.UserType;
 import com.example.emergencylink.presentation.MainActivity;
 import com.example.emergencylink.presentation.viewModels.UserCreationViewModel;
 
@@ -28,7 +31,7 @@ public class UserCreationActivity extends ComponentActivity {
         EditText password = findViewById(R.id.usc_password_field);
         EditText fname = findViewById(R.id.usc_fname_field);
         EditText lname = findViewById(R.id.usc_lname_field);
-        EditText userType = findViewById(R.id.usc_user_type_field);
+        Spinner userType = findViewById(R.id.usc_user_type_field);
         Button confirmBttn = findViewById(R.id.usc_confirm_button);
         Button backBttn = findViewById(R.id.usc_back_button);
         TextView errorMsg = findViewById(R.id.usc_errorMsg);
@@ -59,6 +62,16 @@ public class UserCreationActivity extends ComponentActivity {
             //implement error styling
         });
 
+        // Create an ArrayAdapter using the UserTpe enum
+        ArrayAdapter<UserType> adapter = new ArrayAdapter<>(this
+                , android.R.layout.simple_spinner_item
+                , UserType.values());
+
+        // Specify the layout to use when the list of choices appears.
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        // Apply the adapter to the spinner.
+        userType.setAdapter(adapter);
+
         //set the error message
         viewModel.getErrorMsg().observe(this, errorMsg::setText);
 
@@ -71,7 +84,7 @@ public class UserCreationActivity extends ComponentActivity {
                 ,password.getText().toString()
                 ,fname.getText().toString()
                 ,lname.getText().toString()
-                ,userType.getText().toString()
+                ,(UserType) userType.getSelectedItem()
                 ,() -> pageNavCallBack(mainActivity)));
 
         //set up click listener for back button
