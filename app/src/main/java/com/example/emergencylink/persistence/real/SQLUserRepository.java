@@ -190,6 +190,7 @@ public class SQLUserRepository implements UserRepository {
                 cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Users.FIRSTNAME)),
                 cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Users.LASTNAME)),
                 cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Users.USERNAME)),
+                "",
                 userType,
                 status,
                 incidentType

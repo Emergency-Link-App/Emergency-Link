@@ -9,65 +9,55 @@ import com.example.emergencylink.persistence.fake.StubUserRepository;
 import com.example.emergencylink.persistence.interfaces.CredentialRepository;
 import com.example.emergencylink.persistence.interfaces.UserRepository;
 
+import org.junit.Before;
 import org.junit.Test;
 
 public class LoginServiceTest {
+    private UserRepository userRepo;
+    private CredentialRepository credentialRepository;
+    private LoginService loginService;
+
+
+    @Before
+    public void setup(){
+        this.userRepo = new StubUserRepository();
+        this.credentialRepository = new StubCredentialRepository();
+        this.loginService = new LoginService(userRepo,credentialRepository,new FakeHasher());
+
+    }
+
     @Test
     public void testAuthenticationWithValidCredsPasses(){
-        UserRepository userRepo = new StubUserRepository();
-        CredentialRepository credentialRepository = new StubCredentialRepository();
-        LoginService loginService = new LoginService(userRepo,credentialRepository,new FakeHasher());
-
-        assertNotNull(loginService.authenticate("ThePropaneMan","LadyBird123!"));
+        assertNotNull(loginService.authenticate("test","test"));
     }
 
     @Test(expected = InvalidCredentialExection.class)
     public void testAuthenticationWithInvalidUserFails(){
-        UserRepository userRepo = new StubUserRepository();
-        CredentialRepository credentialRepository = new StubCredentialRepository();
-        LoginService loginService = new LoginService(userRepo,credentialRepository,new FakeHasher());
-
         loginService.authenticate("timmyJo","123");
     }
 
     @Test(expected = InvalidCredentialExection.class)
     public void testAuthenticationWithInvalidPasswordFails(){
-        UserRepository userRepo = new StubUserRepository();
-        CredentialRepository credentialRepository = new StubCredentialRepository();
-        LoginService loginService = new LoginService(userRepo,credentialRepository,new FakeHasher());
-
         loginService.authenticate("HankHill","123");
     }
 
     @Test(expected = InvalidLoginException.class)
     public void testAuthenticationWithNullPasswordFails(){
-        UserRepository userRepo = new StubUserRepository();
-        CredentialRepository credentialRepository = new StubCredentialRepository();
-        LoginService loginService = new LoginService(userRepo,credentialRepository,new FakeHasher());
         loginService.authenticate("HankHill", null);
     }
 
     @Test(expected = InvalidLoginException.class)
     public void testAuthenticationWithNullUsernameFails(){
-        UserRepository userRepo = new StubUserRepository();
-        CredentialRepository credentialRepository = new StubCredentialRepository();
-        LoginService loginService = new LoginService(userRepo,credentialRepository,new FakeHasher());
         loginService.authenticate(null, "HankHill");
     }
 
     @Test(expected = InvalidLoginException.class)
     public void testAuthenticationWithEmptyPasswordFails(){
-        UserRepository userRepo = new StubUserRepository();
-        CredentialRepository credentialRepository = new StubCredentialRepository();
-        LoginService loginService = new LoginService(userRepo,credentialRepository,new FakeHasher());
         loginService.authenticate("HankHill", "");
     }
 
     @Test(expected = InvalidLoginException.class)
     public void testAuthenticationWithEmptyUsernameFails(){
-        UserRepository userRepo = new StubUserRepository();
-        CredentialRepository credentialRepository = new StubCredentialRepository();
-        LoginService loginService = new LoginService(userRepo,credentialRepository,new FakeHasher());
         loginService.authenticate("", "HankHill");
     }
 }

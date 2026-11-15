@@ -1,10 +1,14 @@
 package com.example.emergencylink.business.services;
 
 import com.example.emergencylink.Exceptions.IdAlreadyExists;
-import com.example.emergencylink.Exceptions.InvalidIdException;
+import com.example.emergencylink.Exceptions.InvalidUserException;
+import com.example.emergencylink.business.util.PasswordHasher;
+import com.example.emergencylink.business.validators.UserCreationValidator;
 import com.example.emergencylink.business.validators.UserValidator;
+import com.example.emergencylink.objects.Credential;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.UserType;
+import com.example.emergencylink.persistence.interfaces.CredentialRepository;
 import com.example.emergencylink.persistence.interfaces.UserRepository;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.User;
@@ -20,11 +24,17 @@ public class UserService {
 
     private final UserRepository userRepo;
     private final UserValidator userValidator;
+    private final UserCreationValidator creationValidator;
+    private final PasswordHasher passwordHasher;
+    private final CredentialRepository credsRepo;
 
     //constructor
-    public UserService(UserRepository repo){
+    public UserService(UserRepository repo, PasswordHasher hasher, CredentialRepository credsRepo){
         this.userRepo = repo;
         this.userValidator = new UserValidator();
+        this.creationValidator = new UserCreationValidator();
+        this.passwordHasher = hasher;
+        this.credsRepo = credsRepo;
     }
 
     /**
@@ -59,24 +69,26 @@ public class UserService {
      * @return added object if successful
      * @throws IllegalArgumentException with invalid id
      * @throws IdAlreadyExists when userId already exists in the system
-     * @throws InvalidIdException with invalid id
+     * @throws InvalidUserException with invalid user inputs
      */
-    public User add(User user) {
-        if(user ==null){
-            throw new IllegalArgumentException("User must not be null");
-        }
+    public User add(User user) throws IllegalArgumentException, IdAlreadyExists, InvalidUserException {
 
-        //TODO do not throw illegal arg exception.
         //user validation
-        userValidator.validateOrThrow(user);
-        if(user.getId()!=0){
-            //update this please.
-            throw new IllegalArgumentException("Incident already has been assigned an id, use update");
+        creationValidator.validateOrThrow(user);
+
+        //check if user already has ID
+        if(user.getId()!=User.NewId){
+            throw new IllegalArgumentException("user already has been assigned an id, use update");
         }
         boolean emptyList = getAll().isEmpty();
 
         //check if userId already exists in persistence
         if(!emptyList && getById(user.getId()) != null) throw new IdAlreadyExists("UserId already exists");
+
+        String salt = passwordHasher.getNextSalt();
+        String hashedPassword = passwordHasher.hash(user.getPassword(),salt);
+        Credential credential = new Credential(user.getUserName(), hashedPassword, salt);
+        credsRepo.add(credential);
 
         //add to repo and return the object that was added
         return userRepo.add(user);
