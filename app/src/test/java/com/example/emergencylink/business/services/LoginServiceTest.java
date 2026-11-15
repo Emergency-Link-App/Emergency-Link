@@ -1,5 +1,6 @@
 package com.example.emergencylink.business.services;
 import static org.junit.Assert.assertNotNull;
+import static org.mockito.Mockito.mock;
 
 import com.example.emergencylink.Exceptions.InvalidCredentialExection;
 import com.example.emergencylink.business.util.FakeHasher;
@@ -17,6 +18,11 @@ public class LoginServiceTest {
     private CredentialRepository credentialRepository;
     private LoginService loginService;
 
+    private UserRepository mockUserRepository;
+    private CredentialRepository mockCredentialRepository;
+    private FakeHasher mockHasher;
+    private LoginService mockLoginService;
+
 
     @Before
     public void setup(){
@@ -24,6 +30,11 @@ public class LoginServiceTest {
         this.credentialRepository = new StubCredentialRepository();
         this.loginService = new LoginService(userRepo,credentialRepository,new FakeHasher());
 
+        //setup mock as well
+        this.mockUserRepository = mock(UserRepository.class);
+        this.mockCredentialRepository = mock(CredentialRepository.class);
+        this.mockHasher = mock(FakeHasher.class);
+        this.mockLoginService = new LoginService(mockUserRepository,mockCredentialRepository,mockHasher);
     }
 
     @Test
@@ -43,21 +54,21 @@ public class LoginServiceTest {
 
     @Test(expected = InvalidLoginException.class)
     public void testAuthenticationWithNullPasswordFails(){
-        loginService.authenticate("HankHill", null);
+        mockLoginService.authenticate("HankHill", null);
     }
 
     @Test(expected = InvalidLoginException.class)
     public void testAuthenticationWithNullUsernameFails(){
-        loginService.authenticate(null, "HankHill");
+        mockLoginService.authenticate(null, "HankHill");
     }
 
     @Test(expected = InvalidLoginException.class)
     public void testAuthenticationWithEmptyPasswordFails(){
-        loginService.authenticate("HankHill", "");
+        mockLoginService.authenticate("HankHill", "");
     }
 
     @Test(expected = InvalidLoginException.class)
     public void testAuthenticationWithEmptyUsernameFails(){
-        loginService.authenticate("", "HankHill");
+        mockLoginService.authenticate("", "HankHill");
     }
 }
