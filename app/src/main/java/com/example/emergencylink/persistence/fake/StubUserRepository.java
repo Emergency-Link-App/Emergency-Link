@@ -84,6 +84,9 @@ public class StubUserRepository implements UserRepository {
         if(query.getUserType()!= null){
             p = p.and(user->query.getUserType().equals(user.getUserType()));
         }
+        if(query.getIncidentType()!=null){
+            p= p.and(user->query.getIncidentType().equals((user).getIncidentType()));
+        }
         if(query.getStatus()!=null){
             p = p.and(user->query.getStatus().equals((user).getCallStatus()));
         }
@@ -127,6 +130,7 @@ public class StubUserRepository implements UserRepository {
         User hank = User.FirstResponder("Hank", "Hill", CallStatus.Responding, IncidentType.EMT);
         hank.setUserName("ThePropaneMan");
         this.add(hank);
+        this.add(User.Dispatcher("Peggy", "Hill", "ImDispatch")); //testing user list
 
         User temp = User.FirstResponder("test","test", CallStatus.Unavailable,IncidentType.FIRE);
         temp.setUserName("test");

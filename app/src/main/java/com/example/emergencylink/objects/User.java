@@ -66,6 +66,8 @@ public class User {
             responderDetails = null;
         }
     }
+
+    public String getPassword(){return this.password;}
     public String getUserName(){return this.userName;}
 
     public String getLastName() {
@@ -81,23 +83,23 @@ public class User {
     }
 
     public void setFirstName(String fName) {
-        this.firstName = firstName;
+        this.firstName = fName;
     }
 
     public void setUserName(String username){
         this.userName = username;
     }
 
-    public CallStatus getCallStatus(){
-        return responderDetails.getStatus();
+    public CallStatus getCallStatus() {
+        return responderDetails == null ? null : responderDetails.getStatus();
     }
 
     public IncidentType getIncidentType(){
-        return responderDetails.getType();
+        return responderDetails == null ? null : responderDetails.getType();
     }
 
     public void setStatus(CallStatus status){
-        this.responderDetails.setSetatus(status);
+        this.responderDetails.setStatus(status);
     }
     public void setIncidentType(IncidentType type){this.responderDetails.setType(type);}
 

@@ -209,7 +209,7 @@ public class UserServiceTest {
         boolean expected = true;
         boolean result = false;
         userService.add(TestUser.aFirstResponder().build());
-        List<User> list = userService.getAvailableResponders(IncidentType.FIRE);
+        List<User> list = userService.findUsers(UserType.FirstResponder, CallStatus.Available, IncidentType.FIRE);
 
         for(User user : list) {
             assertTrue("Not a first responder: " + user.getId(), user.getUserType().equals(UserType.FirstResponder));
