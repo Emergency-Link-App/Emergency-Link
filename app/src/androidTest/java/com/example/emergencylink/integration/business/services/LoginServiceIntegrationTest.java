@@ -45,7 +45,7 @@ public class LoginServiceIntegrationTest {
 
         dbHelper = new AppDatabaseHelper(context, null);
         SQLUserRepository userRepo = new SQLUserRepository(dbHelper);
-        userService = new UserService(userRepo);
+        userService = new UserService(userRepo, new FakeHasher(), new StubCredentialRepository());
 
         // Swap this for the SQL credential repository.
         credentialRepo = new StubCredentialRepository();

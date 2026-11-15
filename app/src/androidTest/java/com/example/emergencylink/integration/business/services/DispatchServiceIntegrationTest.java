@@ -12,12 +12,14 @@ import com.example.emergencylink.Exceptions.FirstResponderUnavailableException;
 import com.example.emergencylink.business.services.DispatchService;
 import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.business.services.UserService;
+import com.example.emergencylink.business.util.FakeHasher;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.User;
+import com.example.emergencylink.persistence.fake.StubCredentialRepository;
 import com.example.emergencylink.persistence.real.AppDatabaseHelper;
 import com.example.emergencylink.persistence.real.SQLIncidentRepository;
 import com.example.emergencylink.persistence.real.SQLUserRepository;
@@ -44,7 +46,9 @@ public class DispatchServiceIntegrationTest {
         Context context = ApplicationProvider.getApplicationContext();
 
         dbHelper = new AppDatabaseHelper(context, null);
-        userService = new UserService(new SQLUserRepository(dbHelper));
+
+        //TODO ADD REALHASHER AND SQL CREDS REPO
+        userService = new UserService(new SQLUserRepository(dbHelper), new FakeHasher(), new StubCredentialRepository());
         incidentService = new IncidentService(new SQLIncidentRepository(dbHelper));
         dispatch = new DispatchService(incidentService, userService);
 
