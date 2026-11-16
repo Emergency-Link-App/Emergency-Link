@@ -9,6 +9,10 @@ import com.example.emergencylink.EmergencyLink;
 import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.business.services.UserService;
 import com.example.emergencylink.objects.Incident;
+import com.example.emergencylink.objects.IncidentPriority;
+import com.example.emergencylink.objects.IncidentSortOption;
+import com.example.emergencylink.objects.IncidentStatus;
+import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.objects.UserType;
 
@@ -27,10 +31,27 @@ public class IncidentListViewModel extends ViewModel {
     private final MutableLiveData<List<IncidentListItem>> incidents = new MutableLiveData<>(new ArrayList<>());
     private final UserService userService;
 
+    private IncidentType typeFilter = null;
+    private IncidentStatus statusFilter = null;
+    private IncidentPriority priorityFilter = null;
+    private IncidentSortOption sortOption = IncidentSortOption.PRIORITY_HIGH_FIRST;
+
     // Receive the IncidentService when creating the ViewModel.
     public IncidentListViewModel(IncidentService incidentService, UserService userService) {
         this.incidentService = incidentService;
         this.userService =userService;
+    }
+
+    // Saves the selected filters and sort order, then reloads the incident list with them.
+    // A null filter means "any". The selections are kept here so they persist when the
+    // list is reloaded (e.g. in onResume).
+    public void setFilters(IncidentType type, IncidentStatus status,
+                           IncidentPriority priority, IncidentSortOption sort) {
+        this.typeFilter = type;
+        this.statusFilter = status;
+        this.priorityFilter = priority;
+        this.sortOption = sort;
+        loadIncidents();
     }
 
     //TODO why is this here? (ill keep it here until this code is used)
@@ -42,14 +63,13 @@ public class IncidentListViewModel extends ViewModel {
         return incidents;
     }
     public void loadIncidents() {
-        List<Incident> allIncidents = incidentService.getAll();
+        List<Incident> filtered = incidentService.find(
+                typeFilter, statusFilter, priorityFilter, sortOption);
         List<IncidentListItem> items = new ArrayList<>();
 
-        for (Incident incident : allIncidents) {
-            String responderNames = getResponderNames(incident);
-            items.add(new IncidentListItem(incident, responderNames));
+        for (Incident incident : filtered) {
+            items.add(new IncidentListItem(incident, getResponderNames(incident)));
         }
-
         incidents.setValue(items);
     }
 
