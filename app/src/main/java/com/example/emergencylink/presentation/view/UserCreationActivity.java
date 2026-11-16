@@ -7,6 +7,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.ComponentActivity;
 import androidx.lifecycle.ViewModelProvider;
@@ -90,7 +91,10 @@ public class UserCreationActivity extends ComponentActivity {
                 ,fname.getText().toString()
                 ,lname.getText().toString()
                 ,(UserType) userType.getSelectedItem()
-                ,() -> pageNavCallBack(mainActivity)));
+                ,() -> {
+                    Toast.makeText(this,"User creation Successful", Toast.LENGTH_SHORT).show();
+                    pageNavCallBack(mainActivity);
+                }));
 
         //set up click listener for back button
         backBttn.setOnClickListener(view -> pageNavCallBack(loginActivity));
