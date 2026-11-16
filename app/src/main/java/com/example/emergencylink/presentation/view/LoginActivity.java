@@ -40,11 +40,13 @@ public class LoginActivity extends ComponentActivity {
         // observe for changes in the validity of the username
         viewModel.getIsValidUserName().observe(this, valid -> {
             setErrorMsg(valid,"username",viewModel.getErrorMsg().getValue(),username);
+            styleInput(username, valid);
         });
 
         // observe for changes in the validity of the password
         viewModel.getIsValidPassword().observe(this, valid -> {
             setErrorMsg(valid,"password",viewModel.getErrorMsg().getValue(),password);
+            styleInput(password, valid);
         });
 
         // observe for changes in the error message
@@ -97,6 +99,16 @@ public class LoginActivity extends ComponentActivity {
 
         if(!errorMsg.isEmpty())return errorMsg.split(ValidationException.DELIMITER)[0].trim();
         else return null;
+    }
+
+    /**
+     * Apply background to an input depending on its error state
+     * @param input to apply styles to
+     * @param valid error state of the input
+     */
+    private void styleInput(EditText input, boolean valid){
+        if(valid) input.setBackgroundResource(R.drawable.input_background);
+        else input.setBackgroundResource(R.drawable.input_error);
     }
 }
 
