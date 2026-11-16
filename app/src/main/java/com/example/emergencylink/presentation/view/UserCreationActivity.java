@@ -12,6 +12,7 @@ import android.widget.Toast;
 import androidx.activity.ComponentActivity;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.example.emergencylink.Exceptions.ValidationException;
 import com.example.emergencylink.R;
 import com.example.emergencylink.objects.UserType;
 import com.example.emergencylink.presentation.MainActivity;
@@ -79,7 +80,7 @@ public class UserCreationActivity extends ComponentActivity {
         userType.setAdapter(adapter);
 
         //set the error message
-        viewModel.getErrorMsg().observe(this, errorMsg::setText);
+        viewModel.getErrorMsg().observe(this, (e) -> errorMsg.setText(e.split(ValidationException.DELIMITER)[0].trim()));
 
         //intents to navigate back to the login page and to main activity
         Intent loginActivity = new Intent(this, LoginActivity.class);
