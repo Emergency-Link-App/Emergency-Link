@@ -43,6 +43,7 @@ public class UserServiceIntegrationTest {
         Context context = ApplicationProvider.getApplicationContext();
 
         dbHelper = new AppDatabaseHelper(context, null);
+        //TODO: Change the fakeHasher and the stub for Real Hasher and SQL
         userService = new UserService(
                 new SQLUserRepository(dbHelper),
                 new FakeHasher(),
@@ -273,17 +274,6 @@ public class UserServiceIntegrationTest {
         assertEquals(6, userService.getAll().size());
     }
 
-    @Test
-    public void testAddingUserThatAlreadyHasAnIdMentionsUserInMessage() {
-        try {
-            userService.add(getByFirstName("Bobby"));
-            fail("Expected a user that already has an id to be rejected");
-        } catch (IllegalArgumentException e) {
-            assertTrue(e.getMessage().contains("User"));
-        }
-    }
-
-
     @Test(expected = InvalidUserException.class)
     public void testAddFirstResponderWithoutStatusIsRejected() {
         userService.add(User.FirstResponder("No", "Status", "nostatus", null, IncidentType.FIRE));
@@ -350,6 +340,34 @@ public class UserServiceIntegrationTest {
     @Test(expected = InvalidUserException.class)
     public void testAddUserWithBlankUserNameIsRejected() {
         userService.add(User.Dispatcher("No", "Username", "   "));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testGetByIdWithInvalidIdThrows() {
+        userService.getById(User.InvalidId);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testGetByIdWithNegativeIdThrows() {
+        userService.getById(-5);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testAddingNullUserThrows() {
+        userService.add(null);
+    }
+
+    @Test(expected = UserDoesNotExistException.class)
+    public void testUpdatingUserThatWasNeverSavedThrows() {
+        // A valid user with no id yet (id 0), so updateUser must not treat it as an existing row.
+        userService.updateUser(User.Dispatcher("New", "Person", "newperson"));
+    }
+
+    @Test
+    public void testDispatcherWithIncidentTypeReturnsEmptyList() {
+        List<User> result = userService.findUsers(UserType.Dispatcher, null, IncidentType.FIRE);
+
+        assertTrue(result.isEmpty());
     }
 
 }

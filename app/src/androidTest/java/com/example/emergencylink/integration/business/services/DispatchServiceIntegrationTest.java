@@ -1,6 +1,7 @@
 package com.example.emergencylink.integration.business.services;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import android.content.Context;
@@ -9,6 +10,7 @@ import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import com.example.emergencylink.Exceptions.FirstResponderUnavailableException;
+import com.example.emergencylink.Exceptions.UserTypeMismatchException;
 import com.example.emergencylink.business.services.DispatchService;
 import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.business.services.UserService;
@@ -241,5 +243,78 @@ public class DispatchServiceIntegrationTest {
 
         assertEquals(CallStatus.Responding, statusOf("Bobby"));   // still on the first incident
         assertEquals(CallStatus.Available, statusOf("Lilly"));    // freed by the resolve
+    }
+
+    // ---------- editing while keeping responders ----------
+
+    @Test
+    public void testEditingUnresolvedIncidentKeepsItsResponder() {
+        Incident created = createWithResponders("Warehouse fire", "Bobby");
+
+        // Same responder, new title and status. Bobby is busy, but he's already on this incident.
+        dispatch.updateIncident(edited(created, "Warehouse fire (renamed)",
+                IncidentStatus.IN_PROGRESS, "Bobby"));
+
+        Incident loaded = incidentService.getById(created.getId());
+        assertEquals("Warehouse fire (renamed)", loaded.getTitle());
+        assertEquals(idsOf("Bobby"), sorted(loaded.getAssignedResponders()));
+        assertEquals(CallStatus.Responding, statusOf("Bobby"));
+    }
+
+    @Test
+    public void testAddingSecondResponderKeepsTheFirst() {
+        Incident created = createWithResponders("Warehouse fire", "Bobby");
+
+        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.NEW, "Bobby", "Lilly"));
+
+        List<Integer> saved = incidentService.getById(created.getId()).getAssignedResponders();
+        assertEquals(idsOf("Bobby", "Lilly"), sorted(saved));
+        assertEquals(CallStatus.Responding, statusOf("Bobby"));
+        assertEquals(CallStatus.Responding, statusOf("Lilly"));
+    }
+
+    @Test
+    public void testRemovingOneOfTwoRespondersFreesOnlyThatOne() {
+        Incident created = createWithResponders("Warehouse fire", "Bobby", "Lilly");
+
+        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.NEW, "Bobby"));
+
+        assertEquals(idsOf("Bobby"),
+                sorted(incidentService.getById(created.getId()).getAssignedResponders()));
+        assertEquals(CallStatus.Responding, statusOf("Bobby"));
+        assertEquals(CallStatus.Available, statusOf("Lilly"));
+    }
+
+// ---------- invalid responders on update ----------
+
+    @Test
+    public void testAssigningDispatcherOnUpdateIsRejected() {
+        userService.add(User.Dispatcher("Peggy", "Hill", "phill"));
+        Incident created = dispatch.createIncident(newIncident("Warehouse fire"));
+
+        try {
+            dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.NEW, "Peggy"));
+            fail("Expected the Dispatcher to be rejected");
+        } catch (UserTypeMismatchException expected) {
+            // rejected
+        }
+
+        assertTrue(incidentService.getById(created.getId()).getAssignedResponders().isEmpty());
+    }
+
+    @Test
+    public void testAssigningUnknownUserOnUpdateIsRejected() {
+        Incident created = dispatch.createIncident(newIncident("Warehouse fire"));
+        Incident withGhost = edited(created, "Warehouse fire", IncidentStatus.NEW);
+        withGhost.addAssignedResponder(9999);
+
+        try {
+            dispatch.updateIncident(withGhost);
+            fail("Expected the unknown user to be rejected");
+        } catch (IllegalArgumentException expected) {
+            // rejected
+        }
+
+        assertTrue(incidentService.getById(created.getId()).getAssignedResponders().isEmpty());
     }
 }
