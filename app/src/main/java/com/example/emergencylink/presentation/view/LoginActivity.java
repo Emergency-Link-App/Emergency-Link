@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.ComponentActivity;
 import androidx.lifecycle.ViewModelProvider;
@@ -64,7 +65,7 @@ public class LoginActivity extends ComponentActivity {
         //pass username, password and a callback function to the onclick handler
         loginButton.setOnClickListener(view -> viewModel.onLoginClick(username.getText().toString()
                 , password.getText().toString()
-                , () -> startActivity(mainActivity)));
+                , () -> onSuccessCallBack(mainActivity)));
 
         //set up click listener for sign up button
         createButton.setOnClickListener(view -> startActivity(userCreationActivity));
@@ -109,6 +110,16 @@ public class LoginActivity extends ComponentActivity {
     private void styleInput(EditText input, boolean valid){
         if(valid) input.setBackgroundResource(R.drawable.input_background);
         else input.setBackgroundResource(R.drawable.input_error);
+    }
+
+    /**
+     * callback for a successful login.
+     * displays a toast then navigates to the next page
+     * @param activity to navigate to
+     */
+    private void onSuccessCallBack(Intent activity){
+        Toast.makeText(this, "Login Successful", Toast.LENGTH_SHORT).show();
+        startActivity(activity);
     }
 }
 
