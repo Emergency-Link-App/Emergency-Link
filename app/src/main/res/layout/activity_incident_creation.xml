@@ -134,10 +134,34 @@
         android:layout_marginBottom="20dp" />
 
     <!-- Submit -->
-    <Button
-        android:id="@+id/btnSubmitIncident"
+
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Create Incident" />
+        android:layout_height="match_parent"
+        android:layout_marginTop="@dimen/spacing_md">
+
+        <Button
+            android:id="@+id/btnSubmitIncident"
+            style="@style/button.primary"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="24dp"
+            android:singleLine="true"
+            android:text="Create Incident"
+            app:layout_constraintEnd_toStartOf="@+id/bttnIncidentBack"
+            app:layout_constraintHorizontal_bias="0.5"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <Button
+            android:id="@+id/bttnIncidentBack"
+            style="@style/button.secondary"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="24dp"
+            android:text="@string/cancel_button"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.5"
+            app:layout_constraintStart_toEndOf="@+id/btnSubmitIncident" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
 </LinearLayout>
