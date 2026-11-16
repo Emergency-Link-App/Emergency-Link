@@ -23,9 +23,9 @@ public class UserValidator extends Validator<User>{
         }
         List<String> errors = new ArrayList<>();
 
+        if(Strings.isBlank(user.getUserName())) errors.add("Username is required");
         if(Strings.isBlank(user.getFirstName())) errors.add("First Name is required");
         if(Strings.isBlank(user.getLastName())) errors.add("Last name is required");
-        if(Strings.isBlank(user.getUserName())) errors.add("Username is required");
         if(user.getId()<0) errors.add("User ID cannot be negative");
         if(user.getUserType()==null){
             errors.add("User type is required");
