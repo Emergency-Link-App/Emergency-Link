@@ -71,7 +71,7 @@ public class DispatchServiceTest {
         User user = userService.add(TestUser.aFirstResponder().build());
 
         incident.addAssignedResponder(user.getId());
-        dispatch.dispatchIncident(incident);
+        dispatch.createIncident(incident);
     }
 
     @Test
@@ -81,7 +81,7 @@ public class DispatchServiceTest {
         User user = userService.add(TestUser.aFirstResponder().build());
         int newId = user.getId();
         incident.addAssignedResponder(newId);
-        dispatch.dispatchIncident(incident);
+        dispatch.createIncident(incident);
 
         User userCheck = userService.getById(newId);
         assertEquals(CallStatus.Responding, userCheck.getCallStatus());
@@ -91,6 +91,6 @@ public class DispatchServiceTest {
     public void testCreateWithNullIncidentThrowsException(){
         IncidentService incidentService = new IncidentService(new StubIncidentRepository());
         DispatchService dispatch = new DispatchService(incidentService, userService);
-        dispatch.dispatchIncident(null);
+        dispatch.createIncident(null);
     }
 }

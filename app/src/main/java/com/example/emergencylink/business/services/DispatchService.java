@@ -31,11 +31,11 @@ public class DispatchService {
     }
 
     /**
-     * dispatch an incident to an available first responder
-     * @param incident to dispatch to first responder
-     * @return the incident that was dispatched
+     *
+     * @param incident
+     * @return
      */
-    public Incident dispatchIncident(Incident incident){
+    public Incident createIncident(Incident incident){
         if(incident==null){
             throw new IllegalArgumentException("Incident must not be null");
         }
