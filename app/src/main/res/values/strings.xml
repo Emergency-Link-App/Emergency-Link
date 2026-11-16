@@ -13,4 +13,6 @@
     <string name="login_create_button">Sign up</string>
     <string name="sign_up_button">Sign Up</string>
     <string name="cancel_button">Cancel</string>
+    <string name="create_incident_button">Create Incident</string>
+    <string name="view_users_button">View Users</string>
 </resources>

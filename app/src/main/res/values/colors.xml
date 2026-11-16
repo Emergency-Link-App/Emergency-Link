@@ -32,7 +32,8 @@
     <color name="surface_highlight">#334155</color>
 
     <!-- Text -->
-    <color name="text_primary">#F8FAFC</color>
+<!--    <color name="text_primary">#F8FAFC</color>-->
+    <color name="text_primary">@color/primary_dark</color>
     <color name="text_secondary">#94A3B8</color>
     <color name="text_disabled">#64748B</color>
 
