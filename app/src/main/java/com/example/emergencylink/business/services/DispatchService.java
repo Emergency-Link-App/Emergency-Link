@@ -1,6 +1,5 @@
 package com.example.emergencylink.business.services;
 import com.example.emergencylink.Exceptions.FirstResponderUnavailableException;
-import com.example.emergencylink.Exceptions.IdAlreadyExists;
 import com.example.emergencylink.Exceptions.IncidentDoesNotExistException;
 import com.example.emergencylink.Exceptions.InvalidIncidentException;
 import com.example.emergencylink.Exceptions.UserTypeMismatchException;
@@ -35,37 +34,24 @@ public class DispatchService {
      * dispatch an incident to an available first responder
      * @param incident to dispatch to first responder
      * @return the incident that was dispatched
-     * @throws IllegalArgumentException for null incidents
-     * @throws InvalidIncidentException when Information about Incident is invalidated
      */
-    public Incident dispatchIncident(Incident incident) throws IllegalArgumentException, InvalidIncidentException {
-
-        if(incident == null) throw new IllegalArgumentException("Incident must not be null");
-
-        //check if the incident was already assigned
-        if(incident.getAssignedResponders().isEmpty()){
-
-            //get an available responder (the first one on the list)
-            ArrayList<User> firstResponders = (ArrayList<User>) userService.findUsers(UserType.FirstResponder, CallStatus.Available, null);
-
-            //TODO do something if there are no first responders to assign
-            //make sure the list isn't empty
-            if(!firstResponders.isEmpty()){
-
-                // assign that first responder to the incident
-                incidentService.assignFirstResponder(incident, firstResponders.get(0).getId());
-            }
-
-            //add the incident to persistence
-            incidentService.add(incident);
-
-            return incident;
-
-            //TODO always empty for now, cant assign anyone in the UI
-            //when the UI is updated, update this
-        }else{
-            return null;
+    public Incident dispatchIncident(Incident incident){
+        if(incident==null){
+            throw new IllegalArgumentException("Incident must not be null");
         }
+        if(incident.getStatus()==null){
+            throw new InvalidIncidentException(List.of("Status must not be null"));}
+        if(incident.getStatus().equals(IncidentStatus.RESOLVED)){
+            throw new InvalidIncidentException(List.of("New Incidents cannot be created as resolved"));
+        }
+        checkRespondersAvailable(incident.getAssignedResponders());
+        //Incident is first added, then responder is assigned.
+        Incident createdIncident = incidentService.add(incident);
+        if(createdIncident != null && incident.getAssignedResponders()!=null){
+            assignResponders(incident);
+        }
+
+        return createdIncident;
     }
 
     /*
@@ -155,6 +141,18 @@ public class DispatchService {
             if(!before.getAssignedResponders().contains(currentResponder)){
                 addedIds.add(currentResponder);
             }
+        }
+    }
+
+    /**
+     * Updates the users that are assigned to an incident so that their status is set to responding.
+     * @param incident
+     */
+    private void assignResponders(Incident incident){
+        for (Integer userId: incident.getAssignedResponders()) {
+            User user = userService.getById(userId);
+            user.setStatus(CallStatus.Responding);
+            userService.updateUser(user);
         }
     }
 
