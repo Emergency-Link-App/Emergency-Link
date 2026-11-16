@@ -16,6 +16,7 @@ import com.example.emergencylink.R;
 import com.example.emergencylink.objects.UserType;
 import com.example.emergencylink.presentation.MainActivity;
 import com.example.emergencylink.presentation.styles.InputStyles;
+import com.example.emergencylink.presentation.styles.SpinnerStyles;
 import com.example.emergencylink.presentation.viewModels.UserCreationViewModel;
 
 
@@ -63,9 +64,8 @@ public class UserCreationActivity extends ComponentActivity {
             InputStyles.StyleInput(lname, valid);
         });
 
-        //TODO implement styling for spinner errors
         viewModel.getIsValidUserType().observe(this, valid -> {
-            //implement error styling
+            SpinnerStyles.StyleInput(userType, valid);
         });
 
         // Create an ArrayAdapter using the UserTpe enum

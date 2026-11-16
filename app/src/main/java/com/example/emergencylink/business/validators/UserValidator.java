@@ -32,6 +32,8 @@ public class UserValidator extends Validator<User>{
         }
         if(user.getUserType()!=null && user.getUserType() == UserType.FirstResponder){
             if(user.getCallStatus() == null){errors.add("Call Status must not be null for First Responders");}
+
+            //TODO we assume a first responder is always going to be assigned an incident why?
             if(user.getIncidentType() ==null){errors.add("Incident Type must not be null for First Responders");}
         }
 
