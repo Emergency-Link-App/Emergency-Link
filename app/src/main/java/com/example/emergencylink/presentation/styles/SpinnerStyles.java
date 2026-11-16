@@ -11,7 +11,7 @@ public class SpinnerStyles {
      * @param spinner to apply styles to
      * @param valid error state of the input
      */
-    public static void StyleInput(View spinner, boolean valid){
+    public static void StyleSpinnerContainer(View spinner, boolean valid){
         if(valid) spinner.setBackgroundResource(R.drawable.spinner_background);
         else spinner.setBackgroundResource(R.drawable.spinner_error);
     }

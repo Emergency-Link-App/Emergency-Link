@@ -12,7 +12,7 @@ import com.example.emergencylink.Exceptions.InvalidCredentialExection;
 import com.example.emergencylink.Exceptions.InvalidLoginException;
 import com.example.emergencylink.business.services.LoginService;
 import com.example.emergencylink.objects.SessionToken;
-import com.example.emergencylink.presentation.utils.InputViewValidator;
+import com.example.emergencylink.presentation.styles.ErrorMessageStyles;
 
 
 /**
@@ -59,8 +59,8 @@ public class LoginViewModel extends ViewModel {
             setErrorMsg(e.getMessage());
 
             //set error state for invalid field
-            InputViewValidator.SetInputValidity(e.toString(), "username", this.isValidUsername);
-            InputViewValidator.SetInputValidity(e.toString(), "password", this.isValidPassword);
+            ErrorMessageStyles.StyleErrorMessage(e.toString(), "username", this.isValidUsername);
+            ErrorMessageStyles.StyleErrorMessage(e.toString(), "password", this.isValidPassword);
 
         }
     }

@@ -46,27 +46,27 @@ public class UserCreationActivity extends ComponentActivity {
 
         // 2. Observe the LiveData for automatic UI updates
         viewModel.getIsValidUsername().observe(this, valid -> {
-            InputStyles.SetErrorMsg(valid, "username", viewModel.getErrorMsg().getValue(),username);
-            InputStyles.StyleInput(username, valid);
+            InputStyles.SetInputError(valid, "username", viewModel.getErrorMsg().getValue(),username);
+            InputStyles.StyleInputContainer(username, valid);
         });
 
         viewModel.getIsValidPassword().observe(this, valid -> {
-            InputStyles.SetErrorMsg(valid, "password", viewModel.getErrorMsg().getValue(),password);
-            InputStyles.StyleInput(password, valid);
+            InputStyles.SetInputError(valid, "password", viewModel.getErrorMsg().getValue(),password);
+            InputStyles.StyleInputContainer(password, valid);
         });
 
         viewModel.getIsValidFName().observe(this, valid -> {
-            InputStyles.SetErrorMsg(valid, "first", viewModel.getErrorMsg().getValue(),fname);
-            InputStyles.StyleInput(fname, valid);
+            InputStyles.SetInputError(valid, "first", viewModel.getErrorMsg().getValue(),fname);
+            InputStyles.StyleInputContainer(fname, valid);
         });
 
         viewModel.getIsValidLname().observe(this, valid -> {
-            InputStyles.SetErrorMsg(valid, "last", viewModel.getErrorMsg().getValue(),lname);
-            InputStyles.StyleInput(lname, valid);
+            InputStyles.SetInputError(valid, "last", viewModel.getErrorMsg().getValue(),lname);
+            InputStyles.StyleInputContainer(lname, valid);
         });
 
         viewModel.getIsValidUserType().observe(this, valid -> {
-            SpinnerStyles.StyleInput(userType, valid);
+            SpinnerStyles.StyleSpinnerContainer(userType, valid);
         });
 
         // Create an ArrayAdapter using the UserTpe enum

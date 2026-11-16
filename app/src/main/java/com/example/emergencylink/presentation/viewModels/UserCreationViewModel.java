@@ -13,7 +13,7 @@ import com.example.emergencylink.Exceptions.InvalidUserException;
 import com.example.emergencylink.business.services.UserService;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.objects.UserType;
-import com.example.emergencylink.presentation.utils.InputViewValidator;
+import com.example.emergencylink.presentation.styles.ErrorMessageStyles;
 
 
 public class UserCreationViewModel extends ViewModel {
@@ -55,11 +55,11 @@ public class UserCreationViewModel extends ViewModel {
             this.errorMsg.setValue(e.getMessage());
 
             //trigger observer, update fields based on error state
-            InputViewValidator.SetInputValidity(e.toString(),"username", this.isValidUsername);
-            InputViewValidator.SetInputValidity(e.toString(),"password", this.isValidPassword);
-            InputViewValidator.SetInputValidity(e.toString(),"first", this.isValidFName);
-            InputViewValidator.SetInputValidity(e.toString(),"last", this.isValidLname);
-            InputViewValidator.SetInputValidity(e.toString(),"user type", this.isValidUserType);
+            ErrorMessageStyles.StyleErrorMessage(e.toString(),"username", this.isValidUsername);
+            ErrorMessageStyles.StyleErrorMessage(e.toString(),"password", this.isValidPassword);
+            ErrorMessageStyles.StyleErrorMessage(e.toString(),"first", this.isValidFName);
+            ErrorMessageStyles.StyleErrorMessage(e.toString(),"last", this.isValidLname);
+            ErrorMessageStyles.StyleErrorMessage(e.toString(),"user type", this.isValidUserType);
 
         }
     }
