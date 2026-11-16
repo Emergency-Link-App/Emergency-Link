@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
 
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
@@ -20,10 +22,12 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Type"
+        android:textColor="@color/text_primary"
         android:textStyle="bold" />
 
     <Spinner
         android:id="@+id/spinnerIncidentType"
+        style="@style/spinners"
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:layout_marginBottom="12dp" />
@@ -33,59 +37,68 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Title"
+        android:textColor="@color/text_primary"
         android:textStyle="bold" />
 
     <EditText
         android:id="@+id/editTextIncidentTitle"
+        style="@style/input_text"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
         android:hint="Enter incident title"
         android:inputType="textCapSentences"
-        android:singleLine="true"
-        android:layout_marginBottom="12dp" />
+        android:singleLine="true" />
 
     <!-- Location -->
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Location"
+        android:textColor="@color/text_primary"
         android:textStyle="bold" />
 
     <EditText
         android:id="@+id/editTextIncidentLocation"
+        style="@style/input_text"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
         android:hint="Enter incident location"
         android:inputType="textCapSentences"
-        android:singleLine="true"
-        android:layout_marginBottom="12dp" />
+        android:singleLine="true" />
 
     <!-- Description -->
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Description"
+        android:textColor="@color/text_primary"
         android:textStyle="bold" />
 
     <EditText
         android:id="@+id/editTextIncidentDescription"
+        style="@style/cards"
         android:layout_width="match_parent"
         android:layout_height="120dp"
+        android:layout_marginTop="0dp"
+        android:layout_marginBottom="12dp"
         android:gravity="top|start"
         android:hint="Describe the incident"
         android:inputType="textCapSentences|textMultiLine"
-        android:padding="12dp"
-        android:layout_marginBottom="12dp" />
+        android:padding="12dp" />
 
     <!-- First Responder -->
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="First Responder"
+        android:textColor="@color/text_primary"
         android:textStyle="bold" />
 
     <Spinner
         android:id="@+id/spinnerFirstResponder"
+        style="@style/spinners"
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:layout_marginBottom="12dp" />
@@ -95,10 +108,12 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Status"
+        android:textColor="@color/text_primary"
         android:textStyle="bold" />
 
     <Spinner
         android:id="@+id/spinnerIncidentStatus"
+        style="@style/spinners"
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:layout_marginBottom="12dp" />
@@ -108,10 +123,12 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Priority"
+        android:textColor="@color/text_primary"
         android:textStyle="bold" />
 
     <Spinner
         android:id="@+id/spinnerIncidentPriority"
+        style="@style/spinners"
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:layout_marginBottom="20dp" />
