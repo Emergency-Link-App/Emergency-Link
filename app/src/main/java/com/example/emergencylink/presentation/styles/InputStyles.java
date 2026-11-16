@@ -15,7 +15,7 @@ public class InputStyles {
      * @param key of error that is being searched for
      * @param errorMsg received from validator
      */
-    public static void SetErrorMsg(boolean isValid, String key, String errorMsg, EditText element){
+    public static void SetInputError(boolean isValid, String key, String errorMsg, EditText element){
 
         if(!isValid && errorMsg != null){
             String[] errors = errorMsg.split(ValidationException.DELIMITER);
@@ -35,7 +35,7 @@ public class InputStyles {
      * @param input to apply styles to
      * @param valid error state of the input
      */
-    public static void StyleInput(EditText input, boolean valid){
+    public static void StyleInputContainer(EditText input, boolean valid){
         if(valid) input.setBackgroundResource(R.drawable.input_background);
         else input.setBackgroundResource(R.drawable.input_error);
     }

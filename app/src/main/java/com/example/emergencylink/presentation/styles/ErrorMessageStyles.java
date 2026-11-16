@@ -1,8 +1,8 @@
-package com.example.emergencylink.presentation.utils;
+package com.example.emergencylink.presentation.styles;
 
 import androidx.lifecycle.MutableLiveData;
 
-public class InputViewValidator {
+public class ErrorMessageStyles {
 
     /**
      * after each failed validation, update fields accordingly
@@ -10,7 +10,7 @@ public class InputViewValidator {
      * @param key to check error message against
      * @param observer observer to update
      */
-    public static void SetInputValidity(String errorMsg, String key,  MutableLiveData<Boolean> observer){
+    public static void StyleErrorMessage(String errorMsg, String key, MutableLiveData<Boolean> observer){
         if(errorMsg.toLowerCase().contains(key)) observer.setValue(false);
         else observer.setValue(true);
     }
