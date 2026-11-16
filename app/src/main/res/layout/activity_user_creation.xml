@@ -149,6 +149,7 @@
 
         <Spinner
             android:id="@+id/usc_user_type_field"
+            style="@style/spinners"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="@dimen/spacing_xxl"
