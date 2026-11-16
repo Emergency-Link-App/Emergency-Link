@@ -17,42 +17,109 @@
         android:textSize="24sp"
         android:textStyle="bold" />
 
-    <!-- Create Incident button near the top -->
-    <Button
-        android:id="@+id/btnCreateIncident"
+    <!-- Create Incident and View Users side by side -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:text="Create Incident" />
+        android:orientation="horizontal">
 
-    <!-- View Users button-->
-    <Button
-        android:id="@+id/btnViewUsers"
+        <Button
+            android:id="@+id/btnCreateIncident"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="4dp"
+            android:text="Create Incident" />
+
+        <Button
+            android:id="@+id/btnViewUsers"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:text="View Users" />
+    </LinearLayout>
+
+    <!-- Incident list heading with the filter toggle on the right -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="View Users" />
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingTop="8dp">
 
-    <!-- Incident list heading -->
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Incidents"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        android:paddingTop="16dp"
-        android:paddingBottom="8dp" />
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Incidents"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnToggleFilters"
+            style="?android:attr/buttonBarButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Filter &amp; Sort" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/tap_to_update_instruction"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Tap on an incident to update it."
-        android:textSize="14sp"
+        android:textSize="12sp"
         android:textColor="@android:color/darker_gray"
-        android:gravity="center"
-        android:padding="8dp" />
+        android:paddingBottom="4dp" />
 
+    <!-- Collapsible filter/sort panel, hidden by default -->
+    <LinearLayout
+        android:id="@+id/layoutFilters"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone"
+        android:padding="8dp">
+
+        <Spinner
+            android:id="@+id/spinnerFilterType"
+            android:layout_width="match_parent"
+            android:layout_height="48dp" />
+
+        <Spinner
+            android:id="@+id/spinnerFilterStatus"
+            android:layout_width="match_parent"
+            android:layout_height="48dp" />
+
+        <Spinner
+            android:id="@+id/spinnerFilterPriority"
+            android:layout_width="match_parent"
+            android:layout_height="48dp" />
+
+        <Spinner
+            android:id="@+id/spinnerSort"
+            android:layout_width="match_parent"
+            android:layout_height="48dp" />
+
+        <Button
+            android:id="@+id/btnClearFilters"
+            style="?android:attr/buttonBarButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:text="Clear" />
+    </LinearLayout>
+
+    <!-- Outside the panel so it still shows when the panel is collapsed -->
+    <TextView
+        android:id="@+id/textNoIncidents"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="No incidents match the current filters."
+        android:visibility="gone"
+        android:padding="16dp" />
 
     <!-- Displays the incidents -->
     <androidx.recyclerview.widget.RecyclerView

@@ -48,10 +48,10 @@ public class EmergencyLink extends Application {
             this.userRepo = new StubUserRepository();
 
             this.incidentService = new IncidentService(incidentRepo);
-            this.dispatchService = new DispatchService(incidentService, userService);
             this.credentialRepository = new StubCredentialRepository();
             this.loginService = new LoginService(userRepo, credentialRepository, new FakeHasher());
             this.userService = new UserService(userRepo, new FakeHasher(),credentialRepository);
+            this.dispatchService = new DispatchService(incidentService, userService);
         }
 
     }
