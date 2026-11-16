@@ -8,7 +8,7 @@
     <string name="lname_input_header">Last Name</string>
     <string name="user_type_input_header">User Type</string>
     <string name="login_button">Login</string>
-    <string name="login_create_button">Click here to Sign up</string>
+    <string name="login_create_button">Sign up</string>
     <string name="sign_up_button">Sign Up</string>
     <string name="cancel_button">Cancel</string>
 </resources>
