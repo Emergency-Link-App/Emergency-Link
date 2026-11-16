@@ -13,6 +13,7 @@ import com.example.emergencylink.Exceptions.InvalidUserException;
 import com.example.emergencylink.business.services.UserService;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.objects.UserType;
+import com.example.emergencylink.presentation.utils.InputViewValidator;
 
 
 public class UserCreationViewModel extends ViewModel {
@@ -50,20 +51,16 @@ public class UserCreationViewModel extends ViewModel {
             //if successful perform callback
             callBack.run();
 
-        } catch (InvalidUserException e) {
+        } catch (InvalidUserException | IllegalArgumentException| IdAlreadyExists e) {
             this.errorMsg.setValue(e.getMessage());
 
-            //trigger observer
-            if(e.toString().toLowerCase().contains("username")) this.isValidUsername.setValue(false);
-            if(e.toString().toLowerCase().contains("password")) this.isValidPassword.setValue(false);
-            if(e.toString().toLowerCase().contains("first")) this.isValidFName.setValue(false);
-            if(e.toString().toLowerCase().contains("last")) this.isValidLname.setValue(false);
-            if(e.toString().toLowerCase().contains("user type")) this.isValidUserType.setValue(false);
+            //trigger observer, update fields based on error state
+            InputViewValidator.SetInputValidity(e.toString(),"username", this.isValidUsername);
+            InputViewValidator.SetInputValidity(e.toString(),"password", this.isValidPassword);
+            InputViewValidator.SetInputValidity(e.toString(),"first", this.isValidFName);
+            InputViewValidator.SetInputValidity(e.toString(),"last", this.isValidLname);
+            InputViewValidator.SetInputValidity(e.toString(),"user type", this.isValidUserType);
 
-        } catch (IllegalArgumentException | IdAlreadyExists e) {
-
-            //catch all other errors
-            this.errorMsg.setValue(e.getMessage());
         }
     }
 
