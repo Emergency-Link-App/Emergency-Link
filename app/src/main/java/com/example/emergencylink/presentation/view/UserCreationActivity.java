@@ -14,6 +14,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.emergencylink.R;
 import com.example.emergencylink.objects.UserType;
 import com.example.emergencylink.presentation.MainActivity;
+import com.example.emergencylink.presentation.styles.InputStyles;
 import com.example.emergencylink.presentation.viewModels.UserCreationViewModel;
 
 
@@ -40,25 +41,29 @@ public class UserCreationActivity extends ComponentActivity {
         viewModel = new ViewModelProvider(this, ViewModelProvider.Factory.from(UserCreationViewModel.initializer))
                 .get(UserCreationViewModel.class);
 
-        //TODO: implement error styling
         // 2. Observe the LiveData for automatic UI updates
-        viewModel.getIsValidUsername().observe(this, newCount -> {
-            //implement error styling
+        viewModel.getIsValidUsername().observe(this, valid -> {
+            InputStyles.SetErrorMsg(valid, "username", viewModel.getErrorMsg().getValue(),username);
+            InputStyles.StyleInput(username, valid);
         });
 
-        viewModel.getIsValidPassword().observe(this, newCount -> {
-            //implement error styling
+        viewModel.getIsValidPassword().observe(this, valid -> {
+            InputStyles.SetErrorMsg(valid, "password", viewModel.getErrorMsg().getValue(),password);
+            InputStyles.StyleInput(password, valid);
         });
 
-        viewModel.getIsValidFName().observe(this, newCount -> {
-            //implement error styling
+        viewModel.getIsValidFName().observe(this, valid -> {
+            InputStyles.SetErrorMsg(valid, "first", viewModel.getErrorMsg().getValue(),fname);
+            InputStyles.StyleInput(fname, valid);
         });
 
-        viewModel.getIsValidLname().observe(this, newCount -> {
-            //implement error styling
+        viewModel.getIsValidLname().observe(this, valid -> {
+            InputStyles.SetErrorMsg(valid, "last", viewModel.getErrorMsg().getValue(),lname);
+            InputStyles.StyleInput(lname, valid);
         });
 
-        viewModel.getIsValidUserType().observe(this, newCount -> {
+        //TODO implement styling for spinner errors
+        viewModel.getIsValidUserType().observe(this, valid -> {
             //implement error styling
         });
 

@@ -28,7 +28,7 @@ public class UserCreationViewModel extends ViewModel {
     private final MutableLiveData<Boolean> isValidFName = new MutableLiveData<>(true);
     private final MutableLiveData<Boolean> isValidLname = new MutableLiveData<>(true);
     private final MutableLiveData<Boolean> isValidUserType = new MutableLiveData<>(true);
-    private final MutableLiveData<String> errorMsg = new MutableLiveData<>(); //TODO add error msg to UI
+    private final MutableLiveData<String> errorMsg = new MutableLiveData<>();
 
     /**
      * listener for the confirmation button click event
@@ -36,7 +36,7 @@ public class UserCreationViewModel extends ViewModel {
      * @param password password
      * @param fname first name
      * @param lname last name
-     * @param userType user type //TODO change to proper class
+     * @param userType user type
      * @param callBack function to call on successful user creation
      */
     public void onSignUpClick(String username, String password, String fname, String lname, UserType userType, Runnable callBack){
@@ -47,10 +47,22 @@ public class UserCreationViewModel extends ViewModel {
             //add new user to repo
             userService.add(user);
 
-            //if successfull perform callback
+            //if successful perform callback
             callBack.run();
 
-        } catch (InvalidUserException | IllegalArgumentException | IdAlreadyExists e) {
+        } catch (InvalidUserException e) {
+            this.errorMsg.setValue(e.getMessage());
+
+            //trigger observer
+            if(e.toString().toLowerCase().contains("username")) this.isValidUsername.setValue(false);
+            if(e.toString().toLowerCase().contains("password")) this.isValidPassword.setValue(false);
+            if(e.toString().toLowerCase().contains("first")) this.isValidFName.setValue(false);
+            if(e.toString().toLowerCase().contains("last")) this.isValidLname.setValue(false);
+            if(e.toString().toLowerCase().contains("user type")) this.isValidUserType.setValue(false);
+
+        } catch (IllegalArgumentException | IdAlreadyExists e) {
+
+            //catch all other errors
             this.errorMsg.setValue(e.getMessage());
         }
     }
