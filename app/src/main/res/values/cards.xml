@@ -4,5 +4,6 @@
         <item name="android:background">@drawable/card_background</item>
         <item name="android:padding">@dimen/spacing_lg</item>
         <item name="android:layout_marginTop">@dimen/spacing_sm</item>
+        <item name="android:elevation">@dimen/spacing_xs</item>
     </style>
 </resources>
