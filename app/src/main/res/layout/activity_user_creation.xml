@@ -32,7 +32,7 @@
             android:layout_marginStart="32dp"
             android:layout_marginTop="64dp"
             android:text="@string/username_input_header"
-            android:textColor="@color/primary_dark"
+            android:textColor="@color/text_primary"
             android:textSize="14sp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
@@ -60,7 +60,7 @@
             android:layout_marginStart="@dimen/spacing_xxl"
             android:layout_marginTop="16dp"
             android:text="@string/password_input_header"
-            android:textColor="@color/primary_dark"
+            android:textColor="@color/text_primary"
             android:textSize="14sp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/usc_username_field" />
@@ -88,7 +88,7 @@
             android:layout_marginStart="32dp"
             android:layout_marginTop="16dp"
             android:text="@string/fname_input_header"
-            android:textColor="@color/primary_dark"
+            android:textColor="@color/text_primary"
             android:textSize="14sp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/usc_password_field" />
@@ -115,7 +115,7 @@
             android:layout_marginStart="32dp"
             android:layout_marginTop="16dp"
             android:text="@string/lname_input_header"
-            android:textColor="@color/primary_dark"
+            android:textColor="@color/text_primary"
             android:textSize="14sp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/usc_fname_field" />
@@ -142,7 +142,7 @@
             android:layout_marginStart="32dp"
             android:layout_marginTop="16dp"
             android:text="@string/user_type_input_header"
-            android:textColor="@color/primary_dark"
+            android:textColor="@color/text_primary"
             android:textSize="14sp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/usc_lname_field" />
