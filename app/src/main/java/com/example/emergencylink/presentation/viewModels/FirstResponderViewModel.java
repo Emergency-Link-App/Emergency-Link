@@ -19,7 +19,7 @@ import java.util.List;
 
 public class FirstResponderViewModel extends ViewModel {
 
-    private final MutableLiveData<String> titleDisplay = new MutableLiveData<>(null);
+    private final MutableLiveData<String> title = new MutableLiveData<>(null);
     private final MutableLiveData<IncidentType> type = new MutableLiveData<>(null);
     private final MutableLiveData<String> location = new MutableLiveData<>(null);
     private final MutableLiveData<IncidentStatus> status = new MutableLiveData<>(null);
@@ -71,7 +71,7 @@ public class FirstResponderViewModel extends ViewModel {
     public void inflateData(Incident incident){
 
         if (incident != null){
-            titleDisplay.setValue(incident.getTitle());
+            title.setValue(incident.getTitle());
             type.setValue(incident.getType());
             location.setValue(incident.getLocation());
             status.setValue(incident.getStatus());
@@ -97,7 +97,7 @@ public class FirstResponderViewModel extends ViewModel {
     );
 
     //getters
-    public LiveData<String> getTitle() {return this.titleDisplay;}
+    public LiveData<String> getTitle() {return this.title;}
 
     public LiveData<IncidentType> getType() {return this.type;}
 
