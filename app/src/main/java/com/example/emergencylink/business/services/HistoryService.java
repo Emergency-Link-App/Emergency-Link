@@ -72,7 +72,7 @@ public class HistoryService{
 
         //Check that anything actually changed. If it did add to the repo.
         if(!Strings.isBlank(description)){
-            HistoryItem item = new HistoryItem(ActionType.EDIT,sessionToken.getId(),
+            HistoryItem item = new HistoryItem(ActionType.EDIT,sessionToken.getUserId(),
                     edited.getId(),edited.getUpdated(),description);
             validator.validateOrThrow(item);
             repo.add(item);
