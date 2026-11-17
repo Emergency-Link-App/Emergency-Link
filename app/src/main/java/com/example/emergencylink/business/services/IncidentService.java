@@ -62,6 +62,8 @@ public class IncidentService {
         if(incident.getId()!=0){throw new IllegalArgumentException("Incident already has been assigned an id, use update");}
 
         incidentValidator.validateOrThrow(incident);
+
+        //set the current created time to now.
         Instant now = Instant.now(clock);
         incident.setCreated(now);
         return incidentRepo.add(incident);
