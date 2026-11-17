@@ -15,6 +15,8 @@ import com.example.emergencylink.R;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.presentation.viewModels.FirstResponderPrevViewModel;
 
+import java.util.List;
+
 public class FirstResponderPrevFragment extends Fragment {
 
     //inflate the fragment. at this stage of the life cycle you are jost attaching the host to te fragment mainly
@@ -48,26 +50,28 @@ public class FirstResponderPrevFragment extends Fragment {
                 .get(FirstResponderPrevViewModel.class);
 
         //fetch the latest incident
-        Incident incident = viewModel.fetchLatestIncident();
+        List<Incident> incidents = viewModel.fetchLatestIncident(1);
 
         PageViews views = new PageViews(title, type, location, status, priority, description, created, updated);
 
         //populate page
-        refreshPage(incident, viewModel, views);
+        refreshPage(incidents, viewModel, views);
 
         //set on click listener for refresh button to refetch data
-        refresh.setOnClickListener(v -> refreshPage(viewModel.fetchLatestIncident(), viewModel, views));
+        refresh.setOnClickListener(v -> refreshPage(viewModel.fetchLatestIncident(1), viewModel, views));
     }
 
     /**
      * Repopulate the page data
-     * @param incident most recent incident if any
+     * @param incidents list most recent incident if any
      * @param viewModel first responder view model
      * @param pageViews text field to be populated
      */
-    private void refreshPage(Incident incident, FirstResponderPrevViewModel viewModel, PageViews pageViews){
+    private void refreshPage(List<Incident> incidents, FirstResponderPrevViewModel viewModel, PageViews pageViews){
         //TODO do something when there is no assigned incident
-        if(incident != null) {
+        if(!incidents.isEmpty()) {
+            //get the first incident
+            Incident incident = incidents.get(0);
 
             //feed incident data to view observers
             viewModel.inflateData(incident);

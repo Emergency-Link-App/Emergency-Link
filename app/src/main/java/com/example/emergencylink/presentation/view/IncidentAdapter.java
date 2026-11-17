@@ -14,16 +14,19 @@ import com.example.emergencylink.presentation.viewModels.IncidentListItem;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 // Adapter connects incident data to the RecyclerView.
 public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.IncidentViewHolder> {
     // Stores the incidents to display.
-    private final List<IncidentListItem> incidents = new ArrayList<>();
+    private List<IncidentListItem> incidents;
 
     private final OnIncidentClickListener listener;
 
     public IncidentAdapter(OnIncidentClickListener listener) {
         this.listener = listener;
+        this.incidents = new ArrayList<>();
     }
 
     // Holds references to the inputs in one row.
@@ -122,5 +125,37 @@ public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.Incide
         incidents.clear();                 // Remove old incidents.
         incidents.addAll(newIncidents);    // Add the updated incidents.
         notifyDataSetChanged();             // Refresh the RecyclerView.
+    }
+
+    // Replaces the displayed list with the latest data.
+    public void refreshAdapter(List<Incident> newIncidents) {
+
+        if(incidents != null){
+            //convert type
+            List<IncidentListItem> newList = toIncidentList(newIncidents);
+
+            //call replace function above
+            setIncidents(newList);
+        }
+    }
+
+    public static IncidentAdapter CreateAdapter(List<Incident> incidents, Runnable callBack){
+
+        //set up adapter
+        IncidentAdapter adapter = new IncidentAdapter(incident -> callBack.run());
+
+        //convert stream to list
+        if(incidents != null) adapter.incidents = toIncidentList(incidents);
+
+        //return the adapter to display
+        return adapter;
+    }
+
+    private static ArrayList<IncidentListItem> toIncidentList(List<Incident> incidents){
+        //convert incidents to incident list item
+        Stream<IncidentListItem> itemStream = incidents.stream().map(a -> new IncidentListItem(a, ""));
+
+        //convert stream to list
+        return itemStream.collect(Collectors.toCollection(ArrayList::new));
     }
 }

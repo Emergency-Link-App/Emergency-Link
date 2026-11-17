@@ -7,9 +7,12 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.emergencylink.R;
 import com.example.emergencylink.objects.Incident;
+import com.example.emergencylink.presentation.view.IncidentAdapter;
 import com.example.emergencylink.presentation.viewModels.FirstResponderPrevViewModel;
 
 public class FirstResponderListFragment extends Fragment {
@@ -25,6 +28,11 @@ public class FirstResponderListFragment extends Fragment {
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+
+        RecyclerView recyclerView = view.findViewById(R.id.fr_list);
+        recyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
+        IncidentAdapter adapter = IncidentAdapter.CreateAdapter(null, () -> {}); // itemList is your data source
+        recyclerView.setAdapter(adapter);
 
     }
 
