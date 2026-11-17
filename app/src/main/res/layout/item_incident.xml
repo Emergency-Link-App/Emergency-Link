@@ -12,6 +12,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Incident title"
+        android:textColor="@color/text_secondary"
         android:textSize="18sp"
         android:textStyle="bold" />
 
@@ -20,21 +21,24 @@
         android:id="@+id/textIncidentLocation"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Location" />
+        android:text="Location"
+        android:textColor="@color/text_secondary" />
 
     <!-- Category or type of the incident. -->
     <TextView
         android:id="@+id/textIncidentType"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Type" />
+        android:text="Type"
+        android:textColor="@color/text_secondary" />
 
     <!-- Current status of the incident. -->
     <TextView
         android:id="@+id/textIncidentStatus"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Status" />
+        android:text="Status"
+        android:textColor="@color/text_secondary" />
 
 
     <TextView
