@@ -162,6 +162,12 @@ public class SQLIncidentRepository implements IncidentRepository {
         return Collections.emptyList();
     }
 
+    //TODO implement this
+    @Override
+    public List<Incident> findByUserID(int id, Integer limit) {
+        return Collections.emptyList();
+    }
+
     /**
      * Update an existing Incident in the DB. Must pass an incident object that has a matching ID.
      *
