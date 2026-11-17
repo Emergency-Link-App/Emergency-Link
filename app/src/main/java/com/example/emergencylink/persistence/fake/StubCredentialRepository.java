@@ -28,7 +28,7 @@ public class StubCredentialRepository implements CredentialRepository {
     }
 
     private void setupFakeData(){
-        credentials.add(new Credential("test",
-                FakeHasher.FAKE_SALT+"test",FakeHasher.FAKE_SALT));
+        credentials.add(new Credential("test", FakeHasher.FAKE_SALT+"test",FakeHasher.FAKE_SALT));
+        credentials.add(new Credential("test1", FakeHasher.FAKE_SALT+"test1",FakeHasher.FAKE_SALT));
     }
 }
