@@ -22,9 +22,13 @@ public class FirstResponderActivity extends ComponentActivity {
         TextView location = findViewById(R.id.fr_location);
         TextView status = findViewById(R.id.fr_status);
         TextView priority = findViewById(R.id.fr_priority);
-//        TextView assignedTo = findViewById(R.id.fr_assignedTo); //TODO implement this and time stuff
         TextView description = findViewById(R.id.fr_description);
-//        TextView errorMsg = findViewById(R.id.fr_errorMsg);
+        TextView created = findViewById(R.id.fr_created);
+        TextView updated = findViewById(R.id.fr_updated);
+
+        //TODO implement this
+        //TextView assignedTo = findViewById(R.id.fr_assignedTo);
+        //TextView errorMsg = findViewById(R.id.fr_errorMsg);
 
         FirstResponderViewModel viewModel = new ViewModelProvider(this, ViewModelProvider.Factory.from(FirstResponderViewModel.initializer))
                 .get(FirstResponderViewModel.class);
@@ -38,23 +42,29 @@ public class FirstResponderActivity extends ComponentActivity {
             //feed incident data to view observers
             viewModel.inflateData(incident);
 
-            // observe for changes in the validity of the title
+            // observe for changes to title
             viewModel.getTitle().observe(this, title::setText);
 
-            // observe for changes in the validity of the type
+            // observe for changes to type
             viewModel.getType().observe(this, i -> type.setText(i.getDisplayValue()));
 
-            // observe for changes in the validity of the location
+            // observe for changes to location
             viewModel.getLocation().observe(this, location::setText);
 
-            // observe for changes in the validity of the status
+            // observe for changes to status
             viewModel.getStatus().observe(this, i -> status.setText(i.getDisplayValue()));
 
-            // observe for changes in the validity of the priority
+            // observe for changes to priority
             viewModel.getPriority().observe(this, i -> priority.setText(i.getDisplayValue()));
 
-            // observe for changes in the validity of the assignedTo
+            // observe for changes to assignedTo
             viewModel.getDescription().observe(this, description::setText);
+
+            //observe for changes to creates
+            viewModel.getCreated().observe(this, created::setText);
+
+            //observe for changes to updated
+            viewModel.getUpdated().observe(this, updated::setText);
         }
 
     }

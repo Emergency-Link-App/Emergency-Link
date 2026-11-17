@@ -26,6 +26,8 @@ public class FirstResponderViewModel extends ViewModel {
     private final MutableLiveData<IncidentPriority> priority = new MutableLiveData<>(null);
     private final MutableLiveData<List<Integer>> assignedTo = new MutableLiveData<>(null);
     private final MutableLiveData<String> description = new MutableLiveData<>(null);
+    private final MutableLiveData<String> created = new MutableLiveData<>(null);
+    private final MutableLiveData<String> updated = new MutableLiveData<>(null);
     private final MutableLiveData<String> errorMsg = new MutableLiveData<>(null);
 
     private final IncidentService incidentService;
@@ -78,6 +80,8 @@ public class FirstResponderViewModel extends ViewModel {
             priority.setValue(incident.getPriority());
             assignedTo.setValue(incident.getAssignedResponders());
             description.setValue(incident.getDescription());
+            created.setValue(incident.getCreated().toString());
+            updated.setValue(incident.getUpdated().toString());
         }
     }
 
@@ -107,7 +111,9 @@ public class FirstResponderViewModel extends ViewModel {
 
     public LiveData<IncidentPriority> getPriority() {return this.priority;}
 
-    public LiveData<List<Integer>> getAssignedTo() {return this.assignedTo;}
-
     public LiveData<String> getDescription() {return this.description;}
+
+    public LiveData<String> getCreated() {return this.created;}
+
+    public LiveData<String> getUpdated() {return this.updated;}
 }
