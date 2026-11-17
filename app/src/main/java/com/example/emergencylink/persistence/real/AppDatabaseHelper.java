@@ -46,6 +46,8 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
             sqLiteDatabase.execSQL(DbContract.IncidentResponders.DROP_TABLE);
             sqLiteDatabase.execSQL(DbContract.Incidents.DROP_TABLE);
             sqLiteDatabase.execSQL(DbContract.ResponderDetails.DROP_TABLE);
+            sqLiteDatabase.execSQL(DbContract.UnitResponders.DROP_TABLE);
+            sqLiteDatabase.execSQL(DbContract.Unit.DROP_TABLE);
             sqLiteDatabase.execSQL(DbContract.Users.DROP_TABLE);
             onCreate(sqLiteDatabase);
         }
