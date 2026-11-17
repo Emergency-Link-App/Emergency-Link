@@ -1,23 +1,32 @@
 package com.example.emergencylink.business.services;
 
 import static org.junit.Assert.assertEquals;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
 import com.example.emergencylink.Exceptions.*;
 import com.example.emergencylink.persistence.fake.StubIncidentRepository;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
+import com.example.emergencylink.persistence.interfaces.IncidentRepository;
+import com.example.emergencylink.persistence.interfaces.UnitRegistrationRepository;
 
 import org.junit.Before;
 import org.junit.Test;
-
 import java.time.Clock;
 
 public class IncidentServiceTest {
     IncidentService service;
+    private IncidentRepository mockIncidentRepository;
+    private IncidentService mockIncidentService;
     @Before
     public void tearDown(){
         this.service = new IncidentService(new StubIncidentRepository(), Clock.systemUTC());
+        mockIncidentRepository = mock(IncidentRepository.class);
+        mockIncidentService = new IncidentService(mockIncidentRepository,Clock.systemUTC());
     }
     //=============================
     //ADD tests
@@ -34,51 +43,103 @@ public class IncidentServiceTest {
 
     @Test(expected = InvalidIncidentException.class)
     public void addWithNullType(){
+        //Arrange
+        IncidentService service = mockIncidentService;
+
         //Act
         Incident i = new Incident(0,"Test", "Test","Test",IncidentStatus.NEW, null, IncidentPriority.LOW);
+
+        when(mockIncidentRepository.add(i)).thenReturn(i);
+
         service.add(i);
+
+        verifyNoInteractions(mockIncidentRepository);
     }
 
     @Test(expected = InvalidIncidentException.class)
     public void addWithNullTitle(){
+        //Arrange
+        IncidentService service = mockIncidentService;
+
         //Act
         Incident i = new Incident(0, null, "Test","Test",IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW);
+
+        when(mockIncidentRepository.add(i)).thenReturn(i);
+
         service.add(i);
+
+        verifyNoInteractions(mockIncidentRepository);
     }
 
     @Test(expected = InvalidIncidentException.class)
     public void addWithNullDescription(){
+        //Arrange
+        IncidentService service = mockIncidentService;
         //Act
         Incident i = new Incident(0, "Test", null,"Test",IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW);
+
+        when(mockIncidentRepository.add(i)).thenReturn(i);
+
         service.add(i);
+
+        verifyNoInteractions(mockIncidentRepository);
     }
 
     @Test(expected = InvalidIncidentException.class)
     public void addWithNullLocation(){
+        //Arrange
+        IncidentService service = mockIncidentService;
         //Act
         Incident i = new Incident(0, "Test","Test",null,IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW);
+
+        when(mockIncidentRepository.add(i)).thenReturn(i);
+
         service.add(i);
+
+        verifyNoInteractions(mockIncidentRepository);
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void addWithNullIncident(){
+        //Arrange
+        IncidentService service = mockIncidentService;
+
         //Act
         Incident i = null;
+        when(mockIncidentRepository.add(i)).thenReturn(i);
         service.add(i);
+
+        verifyNoInteractions(mockIncidentRepository);
     }
 
     @Test(expected = InvalidIncidentException.class)
     public void addWithEmptyTitle(){
+        //Arrange
+        IncidentService service = mockIncidentService;
+
         //Act
         Incident i = new Incident(0, "","Test","Test", IncidentStatus.NEW,IncidentType.EMT, IncidentPriority.LOW);
+
+        when(mockIncidentRepository.add(i)).thenReturn(i);
+
         service.add(i);
+
+        verifyNoInteractions(mockIncidentRepository);
     }
 
     @Test(expected = InvalidIncidentException.class)
     public void addWithEmptyLocation(){
+        //Arrange
+        IncidentService service = mockIncidentService;
+
         //Act
         Incident i = new Incident(0, "Test","Test","", IncidentStatus.NEW,IncidentType.EMT, IncidentPriority.LOW);
+
+        when(mockIncidentRepository.add(i)).thenReturn(i);
+
         service.add(i);
+
+        verifyNoInteractions(mockIncidentRepository);
     }
 
     @Test
@@ -120,6 +181,9 @@ public class IncidentServiceTest {
 
     @Test(expected = InvalidIncidentException.class)
     public void addWithNullPriority() {
+        // Arrange
+        IncidentService service = mockIncidentService;
+
         Incident incident = new Incident(
                 0,
                 "Test",
@@ -129,8 +193,12 @@ public class IncidentServiceTest {
                 null
         );
 
+        when(mockIncidentRepository.add(incident)).thenReturn(incident);
+
         // Act
         service.add(incident);
+
+        verifyNoInteractions(mockIncidentRepository);
     }
 
     //=============================
@@ -141,8 +209,16 @@ public class IncidentServiceTest {
     @Test(expected = InvalidIdException.class)
     //Fixed this since you are hoping for an exception by ID. Setting type null would throw that exception.
     public void getInvalidIdThrowsException(){
+        //Arrange
+        IncidentService service = mockIncidentService;
+
         //Act
-        Incident added = service.add(new Incident(0, "Test","Test","Test",IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW));
+        Incident added = new Incident(new Incident(0, "Test","Test","Test",IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW));
+
+        when(mockIncidentRepository.add(added)).thenReturn(added);
+
+        service.add(added);
+
         Incident result = service.getById(-1);
 
         //check
@@ -204,6 +280,11 @@ public class IncidentServiceTest {
 
     @Test(expected = IllegalArgumentException.class)
     public void updateNullIncidentThrowsException() {
+        //arrange
+        IncidentService service = mockIncidentService;
+
+        when(mockIncidentRepository.update(null)).thenReturn(null);
+
         //act
         service.update(null);
     }
