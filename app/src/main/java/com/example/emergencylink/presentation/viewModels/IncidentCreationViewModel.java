@@ -40,6 +40,8 @@ public class IncidentCreationViewModel extends ViewModel {
         this.userService = userService;
         this.incidentService = incidentService;
         this.dispatchService = dispatchService;
+
+        //This is used to get the sessionToken from the application class (EmergencyLink).
         this.onTokenIssued = onTokenIssued;
     }
 

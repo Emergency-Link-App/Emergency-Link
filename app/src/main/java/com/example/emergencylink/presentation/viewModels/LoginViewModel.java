@@ -29,7 +29,11 @@ public class LoginViewModel extends ViewModel {
     private final LoginService loginService;    // logic layer service to handle user login
     private final Consumer<SessionToken> onTokenIssued;
 
-    // constructor to init service
+    /**
+     * constructor to init service
+     *
+     * onTokenIssued, consumer used to pass the session token after login is authenticated.
+     */
     public LoginViewModel(LoginService loginService, Consumer<SessionToken> onTokenIssued){
         this.loginService = loginService;
         this.onTokenIssued = onTokenIssued;
@@ -52,6 +56,8 @@ public class LoginViewModel extends ViewModel {
 
             // handle a successful login attempt
             if (token != null) {
+
+                //Issue session token to application for use elsewhere.
                 onTokenIssued.accept(token);
                 //run call back
                 onLoginCallBack.run();

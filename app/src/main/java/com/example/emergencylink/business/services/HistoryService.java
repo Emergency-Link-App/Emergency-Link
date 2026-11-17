@@ -19,6 +19,11 @@ public class HistoryService{
         validator = new HistoryValidator();
     }
 
+    /**
+     * Use to track creating a new incident.
+     * @param incident
+     * @param sessionToken
+     */
     public void recordCreate(Incident incident, SessionToken sessionToken){
         HistoryItem item = new HistoryItem(ActionType.CREATE, sessionToken.getUserId(),
                 incident.getId(), incident.getCreated(),"Created incident "+incident.getId());
