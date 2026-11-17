@@ -46,25 +46,29 @@ public class FirstResponderActivity extends ComponentActivity {
             viewModel.getTitle().observe(this, title::setText);
 
             // observe for changes to type
-            viewModel.getType().observe(this, i -> type.setText(i.getDisplayValue()));
+            viewModel.getType().observe(this, incidentType -> type.setText(incidentType.getDisplayValue()));
 
             // observe for changes to location
             viewModel.getLocation().observe(this, location::setText);
 
             // observe for changes to status
-            viewModel.getStatus().observe(this, i -> status.setText(i.getDisplayValue()));
+            viewModel.getStatus().observe(this, incidentStatus -> status.setText(incidentStatus.getDisplayValue()));
 
             // observe for changes to priority
-            viewModel.getPriority().observe(this, i -> priority.setText(i.getDisplayValue()));
+            viewModel.getPriority().observe(this, incidentPriority -> priority.setText(incidentPriority.getDisplayValue()));
 
             // observe for changes to assignedTo
             viewModel.getDescription().observe(this, description::setText);
 
             //observe for changes to creates
-            viewModel.getCreated().observe(this, created::setText);
+            viewModel.getCreated().observe(this, instant -> {
+                if(instant != null) created.setText(instant.toString());
+            });
 
             //observe for changes to updated
-            viewModel.getUpdated().observe(this, updated::setText);
+            viewModel.getUpdated().observe(this, instant -> {
+                if(instant != null) updated.setText(instant.toString());
+            });
         }
 
     }

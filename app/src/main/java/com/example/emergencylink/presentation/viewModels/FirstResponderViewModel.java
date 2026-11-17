@@ -15,6 +15,7 @@ import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.SessionToken;
 
+import java.time.Instant;
 import java.util.List;
 
 public class FirstResponderViewModel extends ViewModel {
@@ -26,8 +27,8 @@ public class FirstResponderViewModel extends ViewModel {
     private final MutableLiveData<IncidentPriority> priority = new MutableLiveData<>(null);
     private final MutableLiveData<List<Integer>> assignedTo = new MutableLiveData<>(null);
     private final MutableLiveData<String> description = new MutableLiveData<>(null);
-    private final MutableLiveData<String> created = new MutableLiveData<>(null);
-    private final MutableLiveData<String> updated = new MutableLiveData<>(null);
+    private final MutableLiveData<Instant> created = new MutableLiveData<>(null);
+    private final MutableLiveData<Instant> updated = new MutableLiveData<>(null);
     private final MutableLiveData<String> errorMsg = new MutableLiveData<>(null);
 
     private final IncidentService incidentService;
@@ -80,8 +81,8 @@ public class FirstResponderViewModel extends ViewModel {
             priority.setValue(incident.getPriority());
             assignedTo.setValue(incident.getAssignedResponders());
             description.setValue(incident.getDescription());
-            created.setValue(incident.getCreated().toString());
-            updated.setValue(incident.getUpdated().toString());
+            created.setValue(incident.getCreated());
+            updated.setValue(incident.getUpdated());
         }
     }
 
@@ -113,7 +114,7 @@ public class FirstResponderViewModel extends ViewModel {
 
     public LiveData<String> getDescription() {return this.description;}
 
-    public LiveData<String> getCreated() {return this.created;}
+    public LiveData<Instant> getCreated() {return this.created;}
 
-    public LiveData<String> getUpdated() {return this.updated;}
+    public LiveData<Instant> getUpdated() {return this.updated;}
 }
