@@ -1,6 +1,7 @@
 package com.example.emergencylink.presentation.view;
 
 import android.os.Bundle;
+import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.activity.ComponentActivity;
@@ -25,6 +26,7 @@ public class FirstResponderActivity extends ComponentActivity {
         TextView description = findViewById(R.id.fr_description);
         TextView created = findViewById(R.id.fr_created);
         TextView updated = findViewById(R.id.fr_updated);
+        Button refresh = findViewById(R.id.fr_refresh_button);
 
         //TODO implement this
         //TextView assignedTo = findViewById(R.id.fr_assignedTo);
@@ -36,6 +38,22 @@ public class FirstResponderActivity extends ComponentActivity {
         //fetch the latest incident
         Incident incident = viewModel.fetchLatestIncident();
 
+        PageViews views = new PageViews(title, type, location, status, priority, description, created, updated);
+
+        //populate page
+        refreshPage(incident, viewModel, views);
+
+        //set on click listener for refresh button to refetch data
+        refresh.setOnClickListener(view -> refreshPage(viewModel.fetchLatestIncident(), viewModel, views));
+    }
+
+    /**
+     * Repopulate the page data
+     * @param incident most recent incident if any
+     * @param viewModel first responder view model
+     * @param pageViews text field to be populated
+     */
+    private void refreshPage(Incident incident, FirstResponderViewModel viewModel, PageViews pageViews){
         //TODO do something when there is no assigned incident
         if(incident != null) {
 
@@ -43,33 +61,57 @@ public class FirstResponderActivity extends ComponentActivity {
             viewModel.inflateData(incident);
 
             // observe for changes to title
-            viewModel.getTitle().observe(this, title::setText);
+            viewModel.getTitle().observe(this, pageViews.title::setText);
 
             // observe for changes to type
-            viewModel.getType().observe(this, incidentType -> type.setText(incidentType.getDisplayValue()));
+            viewModel.getType().observe(this, incidentType -> pageViews.type.setText(incidentType.getDisplayValue()));
 
             // observe for changes to location
-            viewModel.getLocation().observe(this, location::setText);
+            viewModel.getLocation().observe(this, pageViews.location::setText);
 
             // observe for changes to status
-            viewModel.getStatus().observe(this, incidentStatus -> status.setText(incidentStatus.getDisplayValue()));
+            viewModel.getStatus().observe(this, incidentStatus -> pageViews.status.setText(incidentStatus.getDisplayValue()));
 
             // observe for changes to priority
-            viewModel.getPriority().observe(this, incidentPriority -> priority.setText(incidentPriority.getDisplayValue()));
+            viewModel.getPriority().observe(this, incidentPriority -> pageViews.priority.setText(incidentPriority.getDisplayValue()));
 
             // observe for changes to assignedTo
-            viewModel.getDescription().observe(this, description::setText);
+            viewModel.getDescription().observe(this, pageViews.description::setText);
 
             //observe for changes to creates
             viewModel.getCreated().observe(this, instant -> {
-                if(instant != null) created.setText(instant.toString());
+                if (instant != null) pageViews.created.setText(instant.toString());
             });
 
             //observe for changes to updated
             viewModel.getUpdated().observe(this, instant -> {
-                if(instant != null) updated.setText(instant.toString());
+                if (instant != null) pageViews.updated.setText(instant.toString());
             });
         }
+    }
 
+    /**
+     * inner class to help parse data better
+     */
+    private static class PageViews {
+        private final TextView title;
+        private final TextView type;
+        private final TextView location;
+        private final TextView status;
+        private final TextView priority;
+        private final TextView description;
+        private final TextView created;
+        private final TextView updated;
+
+        private PageViews(TextView title, TextView type, TextView location, TextView status, TextView priority, TextView description, TextView created, TextView updated) {
+            this.title = title;
+            this.type = type;
+            this.location = location;
+            this.status = status;
+            this.priority = priority;
+            this.description = description;
+            this.created = created;
+            this.updated = updated;
+        }
     }
 }

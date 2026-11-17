@@ -19,4 +19,5 @@
     <string name="assigned_to_display">Assigned to: </string>
     <string name="created_display">Created: </string>
     <string name="updated_display">Updated: </string>
+    <string name="refresh_button">REFRESH</string>
 </resources>
