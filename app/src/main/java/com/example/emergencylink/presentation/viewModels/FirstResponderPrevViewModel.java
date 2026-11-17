@@ -43,17 +43,14 @@ public class FirstResponderPrevViewModel extends ViewModel {
      * fetch the most recent incident assigned to a first responder
      * @return the latest incident assigned to a first responder or null if there are none assigned
      */
-    public Incident fetchLatestIncident(){
+    public List<Incident> fetchLatestIncident(int limit){
 
         int userId = token.getUserId();
-        Incident incident = null;
+        List<Incident> incidents = null;
 
         try{
             //fetch all incidents related to the user
-            List<Incident> incidents = incidentService.findIncidentsByUserId(userId, 1);
-
-            //return the first found or null
-            if(!incidents.isEmpty()) incident = incidents.get(0);
+            incidents = incidentService.findIncidentsByUserId(userId, limit);
 
             //reset error message
             errorMsg.setValue(null);
@@ -64,7 +61,7 @@ public class FirstResponderPrevViewModel extends ViewModel {
             errorMsg.setValue(e.getMessage());
         }
 
-        return incident;
+        return incidents;
     }
 
     /**
