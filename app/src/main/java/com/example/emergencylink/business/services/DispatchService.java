@@ -54,7 +54,11 @@ public class DispatchService {
             assignResponders(incident);
         }
 
-        historyService.recordCreate(createdIncident, sessionToken);
+        //if object is successfully saved create history entry.
+        if(createdIncident !=null){
+            historyService.recordCreate(createdIncident, sessionToken);
+        }
+
         return createdIncident;
     }
 
