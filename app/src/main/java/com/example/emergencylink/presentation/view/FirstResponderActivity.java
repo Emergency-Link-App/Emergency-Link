@@ -1,6 +1,7 @@
 package com.example.emergencylink.presentation.view;
 
 import android.os.Bundle;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
@@ -16,6 +17,15 @@ public class FirstResponderActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_first_responder);
 
+        TextView title = findViewById(R.id.fr_title);
+        TextView type = findViewById(R.id.fr_type);
+        TextView location = findViewById(R.id.fr_location);
+        TextView status = findViewById(R.id.fr_status);
+        TextView priority = findViewById(R.id.fr_priority);
+//        TextView assignedTo = findViewById(R.id.fr_assignedTo); //TODO implement this and time stuff
+        TextView description = findViewById(R.id.fr_description);
+//        TextView errorMsg = findViewById(R.id.fr_errorMsg);
+
         FirstResponderViewModel viewModel = new ViewModelProvider(this, ViewModelProvider.Factory.from(FirstResponderViewModel.initializer))
                 .get(FirstResponderViewModel.class);
 
@@ -26,46 +36,21 @@ public class FirstResponderActivity extends AppCompatActivity {
         if(incident != null) viewModel.inflateData(incident);
 
         // observe for changes in the validity of the title
-        viewModel.getTitle().observe(this, newIsValid -> {
-
-            // style the username field depending on state
-        });
+        viewModel.getTitle().observe(this, title::setText);
 
         // observe for changes in the validity of the type
-        viewModel.getType().observe(this, newIsValid -> {
-
-            //do something when validity of password changes
-        });
+        viewModel.getType().observe(this, i -> type.setText(i.getDisplayValue()));
 
         // observe for changes in the validity of the location
-        viewModel.getLocation().observe(this, newIsValid -> {
-
-            //do something when validity of password changes
-        });
+        viewModel.getLocation().observe(this, location::setText);
 
         // observe for changes in the validity of the status
-        viewModel.getStatus().observe(this, newIsValid -> {
-
-            //do something when validity of password changes
-        });
+        viewModel.getStatus().observe(this, i -> status.setText(i.getDisplayValue()));
 
         // observe for changes in the validity of the priority
-        viewModel.getPriority().observe(this, newIsValid -> {
-
-            //do something when validity of password changes
-        });
+        viewModel.getPriority().observe(this, i -> priority.setText(i.getDisplayValue()));
 
         // observe for changes in the validity of the assignedTo
-        viewModel.getAssignedTo().observe(this, newIsValid -> {
-
-            //do something when validity of password changes
-        });
-
-        // observe for changes in the validity of the description
-        viewModel.getDescription().observe(this, newIsValid -> {
-
-            //do something when validity of password changes
-        });
-
+        viewModel.getDescription().observe(this, description::setText);
     }
 }
