@@ -6,10 +6,4 @@
         <item name="android:layout_marginTop">@dimen/spacing_sm</item>
         <item name="android:elevation">@dimen/spacing_xs</item>
     </style>
-
-    <!-- card without background    -->
-    <style name="cards.input">
-        <item name="android:background">@drawable/card_no_background</item>
-        <item name="android:padding">@dimen/spacing_md</item>
-    </style>
 </resources>

@@ -78,7 +78,7 @@
 
     <EditText
         android:id="@+id/editTextIncidentDescription"
-        style="@style/cards.input"
+        style="@style/input_text.multi_line"
         android:layout_width="match_parent"
         android:layout_height="120dp"
         android:layout_marginTop="0dp"

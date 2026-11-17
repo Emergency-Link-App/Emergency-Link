@@ -11,4 +11,10 @@
 
         <item name="android:padding">@dimen/spacing_md</item>
     </style>
+
+    <!-- card without background    -->
+    <style name="input_text.multi_line">
+        <item name="android:background">@drawable/card_no_background</item>
+        <item name="android:padding">@dimen/spacing_md</item>
+    </style>
 </resources>
