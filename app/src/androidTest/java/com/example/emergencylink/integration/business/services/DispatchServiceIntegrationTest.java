@@ -141,7 +141,7 @@ public class DispatchServiceIntegrationTest {
     public void testAddingTwoRespondersOnUpdateAssignsBoth() {
         Incident created = dispatch.createIncident(newIncident("Warehouse fire"),sessionToken);
 
-        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.NEW, "Bobby", "Lilly"));
+        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.NEW, "Bobby", "Lilly"), sessionToken);
 
         List<Integer> saved = incidentService.getById(created.getId()).getAssignedResponders();
         assertEquals(idsOf("Bobby", "Lilly"), sorted(saved));
@@ -153,7 +153,7 @@ public class DispatchServiceIntegrationTest {
     public void testResolvingFreesEveryResponder() {
         Incident created = createWithResponders("Warehouse fire", "Bobby", "Lilly");
 
-        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.RESOLVED, "Bobby", "Lilly"));
+        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.RESOLVED, "Bobby", "Lilly"), sessionToken);
 
         assertEquals(CallStatus.Available, statusOf("Bobby"));
         assertEquals(CallStatus.Available, statusOf("Lilly"));
@@ -181,7 +181,7 @@ public class DispatchServiceIntegrationTest {
         Incident second = createWithResponders("Second fire", "Pan");
 
         try {
-            dispatch.updateIncident(edited(second, "Second fire", IncidentStatus.NEW, "Pan", "Lilly", "Bobby"));
+            dispatch.updateIncident(edited(second, "Second fire", IncidentStatus.NEW, "Pan", "Lilly", "Bobby"), sessionToken);
             fail("Expected Bobby to be rejected as unavailable");
         } catch (FirstResponderUnavailableException expected) {
             // rejected
@@ -197,9 +197,9 @@ public class DispatchServiceIntegrationTest {
     @Test
     public void testEditingResolvedIncidentKeepsResponderAvailable() {
         Incident created = createWithResponders("Warehouse fire", "Bobby");
-        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.RESOLVED, "Bobby"));
+        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.RESOLVED, "Bobby"), sessionToken);
 
-        dispatch.updateIncident(edited(created, "Warehouse fire (renamed)", IncidentStatus.RESOLVED, "Bobby"));
+        dispatch.updateIncident(edited(created, "Warehouse fire (renamed)", IncidentStatus.RESOLVED, "Bobby"), sessionToken);
 
         assertEquals("Warehouse fire (renamed)", incidentService.getById(created.getId()).getTitle());
         assertEquals(CallStatus.Available, statusOf("Bobby"));
@@ -208,9 +208,9 @@ public class DispatchServiceIntegrationTest {
     @Test
     public void testAddingResponderToResolvedIncidentDoesNotMakeThemBusy() {
         Incident created = dispatch.createIncident(newIncident("Warehouse fire"), sessionToken);
-        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.RESOLVED));
+        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.RESOLVED), sessionToken);
 
-        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.RESOLVED, "Lilly"));
+        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.RESOLVED, "Lilly"), sessionToken);
 
         // Lilly is listed on the incident, but a resolved incident holds nobody.
         assertEquals(CallStatus.Available, statusOf("Lilly"));
@@ -219,11 +219,11 @@ public class DispatchServiceIntegrationTest {
     @Test
     public void testEditingResolvedIncidentDoesNotFreeResponderBusyElsewhere() {
         Incident first = createWithResponders("First fire", "Bobby");
-        dispatch.updateIncident(edited(first, "First fire", IncidentStatus.RESOLVED, "Bobby"));
+        dispatch.updateIncident(edited(first, "First fire", IncidentStatus.RESOLVED, "Bobby"), sessionToken);
         createWithResponders("Second fire", "Bobby");   // Bobby is busy on the second incident
 
         // Rename the resolved first incident. Bobby is still listed on it.
-        dispatch.updateIncident(edited(first, "First fire (renamed)", IncidentStatus.RESOLVED, "Bobby"));
+        dispatch.updateIncident(edited(first, "First fire (renamed)", IncidentStatus.RESOLVED, "Bobby"), sessionToken);
 
         assertEquals(CallStatus.Responding, statusOf("Bobby"));
     }
@@ -231,11 +231,11 @@ public class DispatchServiceIntegrationTest {
     @Test
     public void testRemovingResponderFromResolvedIncidentDoesNotFreeThemElsewhere() {
         Incident first = createWithResponders("First fire", "Bobby");
-        dispatch.updateIncident(edited(first, "First fire", IncidentStatus.RESOLVED, "Bobby"));
+        dispatch.updateIncident(edited(first, "First fire", IncidentStatus.RESOLVED, "Bobby"), sessionToken);
         createWithResponders("Second fire", "Bobby");   // Bobby is busy on the second incident
 
         // Take Bobby off the resolved first incident.
-        dispatch.updateIncident(edited(first, "First fire", IncidentStatus.RESOLVED));
+        dispatch.updateIncident(edited(first, "First fire", IncidentStatus.RESOLVED), sessionToken);
 
         assertEquals(CallStatus.Responding, statusOf("Bobby"));
     }
@@ -246,7 +246,7 @@ public class DispatchServiceIntegrationTest {
         Incident second = createWithResponders("Second fire", "Lilly");
 
         // Resolve the second incident and list Bobby on it. A resolved incident holds nobody.
-        dispatch.updateIncident(edited(second, "Second fire", IncidentStatus.RESOLVED, "Lilly", "Bobby"));
+        dispatch.updateIncident(edited(second, "Second fire", IncidentStatus.RESOLVED, "Lilly", "Bobby"), sessionToken);
 
         assertEquals(CallStatus.Responding, statusOf("Bobby"));   // still on the first incident
         assertEquals(CallStatus.Available, statusOf("Lilly"));    // freed by the resolve
