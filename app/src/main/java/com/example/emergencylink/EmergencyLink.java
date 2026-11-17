@@ -3,12 +3,13 @@ package com.example.emergencylink;
 import android.app.Application;
 
 import com.example.emergencylink.business.services.DispatchService;
+import com.example.emergencylink.business.services.HistoryService;
 import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.business.services.LoginService;
 import com.example.emergencylink.business.util.FakeHasher;
-import com.example.emergencylink.business.util.PasswordHasher;
-import com.example.emergencylink.business.util.RealPasswordHasher;
+import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.persistence.fake.StubCredentialRepository;
+import com.example.emergencylink.persistence.fake.StubHistoryRepo;
 import com.example.emergencylink.persistence.interfaces.CredentialRepository;
 import com.example.emergencylink.persistence.interfaces.IncidentRepository;
 import com.example.emergencylink.business.services.UserService;
@@ -20,16 +21,18 @@ import com.example.emergencylink.persistence.real.DbContract;
 import com.example.emergencylink.persistence.real.SQLIncidentRepository;
 
 import java.security.SecureRandom;
+import java.time.Clock;
 
 public class EmergencyLink extends Application {
-
+    private HistoryService historyService;
+    private SessionToken sessionToken;
     private UserRepository userRepo;
     private UserService userService;
     private IncidentService incidentService;
     private IncidentRepository incidentRepo;
-    private CredentialRepository credentialRepository;
     private DispatchService dispatchService;
     private LoginService loginService;
+    private CredentialRepository credentialRepository;
 
     @Override
     public void onCreate() {
@@ -46,12 +49,12 @@ public class EmergencyLink extends Application {
         }else{
             this.incidentRepo = new StubIncidentRepository();
             this.userRepo = new StubUserRepository();
-
-            this.incidentService = new IncidentService(incidentRepo);
+            historyService = new HistoryService(new StubHistoryRepo());
+            this.incidentService = new IncidentService(incidentRepo, Clock.systemUTC());
             this.credentialRepository = new StubCredentialRepository();
             this.loginService = new LoginService(userRepo, credentialRepository, new FakeHasher());
             this.userService = new UserService(userRepo, new FakeHasher(),credentialRepository);
-            this.dispatchService = new DispatchService(incidentService, userService);
+            this.dispatchService = new DispatchService(incidentService, userService, historyService);
         }
 
     }
@@ -65,4 +68,11 @@ public class EmergencyLink extends Application {
     }
     public DispatchService getDispatchService(){return this.dispatchService;}
     public LoginService getLoginService(){return this.loginService;}
+
+    public void setSessionToken(SessionToken sessionToken) {
+        this.sessionToken = sessionToken;
+    }
+    public SessionToken getSessionToken(){
+        return this.sessionToken;
+    }
 }

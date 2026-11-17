@@ -11,6 +11,7 @@ import com.example.emergencylink.persistence.query.UserQuery;
 
 /**
  * this class is meant to be used to seed data in related to users, so User table and credentials.
+ * This is for the sql repos.
  */
 public class UserDemoDataSeeder {
     private final UserRepository userRepo;

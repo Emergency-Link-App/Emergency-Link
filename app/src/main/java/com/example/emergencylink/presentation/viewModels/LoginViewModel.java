@@ -13,6 +13,8 @@ import com.example.emergencylink.Exceptions.InvalidLoginException;
 import com.example.emergencylink.business.services.LoginService;
 import com.example.emergencylink.objects.SessionToken;
 
+import java.util.function.Consumer;
+
 
 /**
  * View model for the login page.
@@ -25,10 +27,16 @@ public class LoginViewModel extends ViewModel {
     private final MutableLiveData<Boolean> isValidUsername = new MutableLiveData<>(true);    // error state for the username field
     private final MutableLiveData<Boolean> isValidPassword = new MutableLiveData<>(true);    // error state for the password field
     private final LoginService loginService;    // logic layer service to handle user login
+    private final Consumer<SessionToken> onTokenIssued;
 
-    // constructor to init service
-    public LoginViewModel(LoginService loginService){
+    /**
+     * constructor to init service
+     *
+     * onTokenIssued, consumer used to pass the session token after login is authenticated.
+     */
+    public LoginViewModel(LoginService loginService, Consumer<SessionToken> onTokenIssued){
         this.loginService = loginService;
+        this.onTokenIssued = onTokenIssued;
     }
 
 
@@ -49,6 +57,8 @@ public class LoginViewModel extends ViewModel {
             // handle a successful login attempt
             if (token != null) {
 
+                //Issue session token to application for use elsewhere.
+                onTokenIssued.accept(token);
                 //run call back
                 onLoginCallBack.run();
             }
@@ -83,7 +93,7 @@ public class LoginViewModel extends ViewModel {
                     throw new IllegalStateException("Application is not available");
                 }
 
-                return new LoginViewModel(app.getLoginService());
+                return new LoginViewModel(app.getLoginService(), app::setSessionToken);
             }
     );
 
