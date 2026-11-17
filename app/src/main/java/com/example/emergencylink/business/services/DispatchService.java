@@ -6,10 +6,9 @@ import com.example.emergencylink.Exceptions.UserTypeMismatchException;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentStatus;
+import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.objects.UserType;
-
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -23,21 +22,25 @@ import java.util.List;
 public class DispatchService {
     private final IncidentService incidentService;
     private final UserService userService;
+    private final HistoryService historyService;
 
     //constructor.
-    public DispatchService(IncidentService incidentService, UserService userService){
+    public DispatchService(IncidentService incidentService, UserService userService, HistoryService incidentHistory){
         this.userService = userService;
         this.incidentService = incidentService;
+        this.historyService = incidentHistory;
     }
 
     /**
      *
-     * @param incident
-     * @return
+     * This function is used for creating an incident.
      */
-    public Incident createIncident(Incident incident){
+    public Incident createIncident(Incident incident, SessionToken sessionToken){
         if(incident==null){
             throw new IllegalArgumentException("Incident must not be null");
+        }
+        if(sessionToken == null){
+            throw new IllegalArgumentException("Session Token must not be null");
         }
         if(incident.getStatus()==null){
             throw new InvalidIncidentException(List.of("Status must not be null"));}
@@ -49,6 +52,11 @@ public class DispatchService {
         Incident createdIncident = incidentService.add(incident);
         if(createdIncident != null && incident.getAssignedResponders()!=null){
             assignResponders(incident);
+        }
+
+        //if object is successfully saved create history entry.
+        if(createdIncident !=null){
+            historyService.recordCreate(createdIncident, sessionToken);
         }
 
         return createdIncident;
@@ -137,4 +145,6 @@ public class DispatchService {
             }
         }
     }
+
+
 }
