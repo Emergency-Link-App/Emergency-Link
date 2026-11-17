@@ -1,5 +1,6 @@
 package com.example.emergencylink.presentation.view;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.AdapterView;
@@ -14,6 +15,7 @@ import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.User;
+import com.example.emergencylink.presentation.MainActivity;
 import com.example.emergencylink.presentation.components.ResponderOption;
 import com.example.emergencylink.presentation.viewModels.IncidentCreationResult;
 import com.example.emergencylink.presentation.viewModels.IncidentCreationViewModel;
@@ -78,10 +80,15 @@ public class IncidentCreationActivity extends ComponentActivity {
 
             }
         });
-        views.getSubmitButton().setOnClickListener(
-                view -> submitIncident());
 
+        views.getSubmitButton().setOnClickListener(view -> submitIncident());
 
+        // route back to main activity
+        views.getCancelButton().setOnClickListener(view -> {
+            Intent mainActivity = new Intent(this, MainActivity.class);
+            startActivity(mainActivity);
+            finish();
+        });
     }
 
     private void updateFirstRespondersSpinner(IncidentType type) {
