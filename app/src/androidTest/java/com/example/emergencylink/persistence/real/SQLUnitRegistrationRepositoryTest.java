@@ -18,8 +18,8 @@ import org.junit.Test;
 
 //Simple tests just to make sure this works.
 public class SQLUnitRegistrationRepositoryTest {
-
-    private static final String TEST_DB="";
+    //Leave test DB_Null to get in-memory database.
+    private static final String TEST_DB=null;
     private SQLUnitRegistrationRepository repo;
     private SQLiteDatabase db;
 
