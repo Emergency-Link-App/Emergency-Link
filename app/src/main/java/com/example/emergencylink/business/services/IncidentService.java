@@ -122,6 +122,7 @@ public class IncidentService {
      * @param updated of incident
      * @param limit of incident
      * @return list of incidents matching query params
+     * @throws InvalidIncidentException for invalid query params
      */
     public List<Incident> findIncidents(int id
                                         , String title
@@ -133,26 +134,44 @@ public class IncidentService {
                                         , ArrayList<Integer> assignedResponders
                                         , Instant created
                                         , Instant updated
-                                        , Integer limit)
+                                        , Integer limit) throws InvalidIncidentException
     {
 
         //create builder
         IncidentQuery.Builder builder = IncidentQuery.BuilderFactory().withId(id)
-                .withTitle(title)
-                .withDescription(description)
-                .withLocation(location)
-                .withStatus(status)
-                .withType(type)
-                .withPriority(priority)
-                .withAssignedResponders(assignedResponders)
-                .withCreated(created)
-                .withUpdated(updated)
-                .withLimit(limit);
+                                                                      .withTitle(title)
+                                                                      .withDescription(description)
+                                                                      .withLocation(location)
+                                                                      .withStatus(status)
+                                                                      .withType(type)
+                                                                      .withPriority(priority)
+                                                                      .withAssignedResponders(assignedResponders)
+                                                                      .withCreated(created)
+                                                                      .withUpdated(updated)
+                                                                      .withLimit(limit);
 
         // validate and build the query THROWS InvalidIncidentException
         IncidentQuery query = builder.build();
 
+        //query persistence
         return incidentRepo.find(query);
+    }
+
+    /**
+     * Fetch incidents assigned to a first responder (user)
+     * @param id user ID to find incidents for
+     * @param limit max number of entries to return
+     * @return list containing incidents assigned to a first responder (user)
+     * @throws IllegalArgumentException for invalid user ID
+     */
+    public List<Incident> findIncidentsByUserId(int id, Integer limit) throws IllegalArgumentException {
+
+        //validate inputs
+        if(id <= Incident.NEW_ID) throw new IllegalArgumentException("user ID must be greater than 0");
+        if(limit != null && limit <= 0) throw new IllegalArgumentException("Limit must be greater than 0 OR nil");
+
+        //query persistence
+        return incidentRepo.findByUserID(id, limit);
     }
 
     //===============================================

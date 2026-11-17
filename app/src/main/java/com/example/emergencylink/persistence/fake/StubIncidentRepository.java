@@ -101,6 +101,24 @@ public class StubIncidentRepository implements IncidentRepository {
         return result.collect(Collectors.toList());
     }
 
+    /**
+     * fetch all incidents assigned to a first responder (user)
+     * @param id of first responder (user)
+     * @param limit max number of entries, can be null
+     * @return list containing incidents assigned to a first responder
+     */
+    public List<Incident> findByUserID(int id, Integer limit){
+        Predicate<Incident> p = incident -> true;
+
+        p = p.and(incident-> incident.getAssignedResponders().stream().anyMatch(i -> i == id));
+
+        Stream<Incident> result = incidents.stream().filter(p);
+
+        if(limit != null) result = result.limit(limit);
+
+        return result.collect(Collectors.toList());
+    }
+
 
     /**
      * Replaces the updated incident with the outdated incident
