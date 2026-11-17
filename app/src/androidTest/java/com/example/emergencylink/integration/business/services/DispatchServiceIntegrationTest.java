@@ -10,6 +10,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import com.example.emergencylink.Exceptions.FirstResponderUnavailableException;
 import com.example.emergencylink.business.services.DispatchService;
+import com.example.emergencylink.business.services.HistoryService;
 import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.business.services.UserService;
 import com.example.emergencylink.business.util.FakeHasher;
@@ -18,8 +19,11 @@ import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
+import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.objects.User;
+import com.example.emergencylink.objects.UserType;
 import com.example.emergencylink.persistence.fake.StubCredentialRepository;
+import com.example.emergencylink.persistence.fake.StubHistoryRepo;
 import com.example.emergencylink.persistence.real.AppDatabaseHelper;
 import com.example.emergencylink.persistence.real.SQLIncidentRepository;
 import com.example.emergencylink.persistence.real.SQLUserRepository;
@@ -29,6 +33,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -40,6 +45,8 @@ public class DispatchServiceIntegrationTest {
     private UserService userService;
     private IncidentService incidentService;
     private DispatchService dispatch;
+    private HistoryService histService;
+    private SessionToken sessionToken;
 
     @Before
     public void setUp() {
@@ -49,12 +56,14 @@ public class DispatchServiceIntegrationTest {
 
         //TODO ADD REALHASHER AND SQL CREDS REPO
         userService = new UserService(new SQLUserRepository(dbHelper), new FakeHasher(), new StubCredentialRepository());
-        incidentService = new IncidentService(new SQLIncidentRepository(dbHelper));
-        dispatch = new DispatchService(incidentService, userService);
+        incidentService = new IncidentService(new SQLIncidentRepository(dbHelper), Clock.systemUTC());
+        histService = new HistoryService(new StubHistoryRepo());
+        dispatch = new DispatchService(incidentService, userService,histService);
 
         userService.add(User.FirstResponder("Bobby", "Hill", "bhill", CallStatus.Available, IncidentType.FIRE));
         userService.add(User.FirstResponder("Lilly", "Smith", "lsmith", CallStatus.Available, IncidentType.EMT));
         userService.add(User.FirstResponder("Pan", "Rogers", "progers", CallStatus.Available, IncidentType.POLICE));
+        sessionToken = new SessionToken(1,"test","test","Test", UserType.Dispatcher);
     }
 
     @After
@@ -103,7 +112,7 @@ public class DispatchServiceIntegrationTest {
         for (String name : names) {
             incident.addAssignedResponder(idOf(name));
         }
-        return dispatch.createIncident(incident);
+        return dispatch.createIncident(incident,sessionToken);
     }
 
     // An edited copy of an incident (same id) with exactly the given responders.
@@ -130,7 +139,7 @@ public class DispatchServiceIntegrationTest {
 
     @Test
     public void testAddingTwoRespondersOnUpdateAssignsBoth() {
-        Incident created = dispatch.createIncident(newIncident("Warehouse fire"));
+        Incident created = dispatch.createIncident(newIncident("Warehouse fire"),sessionToken);
 
         dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.NEW, "Bobby", "Lilly"));
 
@@ -198,7 +207,7 @@ public class DispatchServiceIntegrationTest {
 
     @Test
     public void testAddingResponderToResolvedIncidentDoesNotMakeThemBusy() {
-        Incident created = dispatch.createIncident(newIncident("Warehouse fire"));
+        Incident created = dispatch.createIncident(newIncident("Warehouse fire"), sessionToken);
         dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.RESOLVED));
 
         dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.RESOLVED, "Lilly"));
