@@ -8,7 +8,7 @@ import androidx.fragment.app.FragmentTransaction;
 
 
 import com.example.emergencylink.R;
-import com.example.emergencylink.presentation.fragments.FirstResponderFragment;
+import com.example.emergencylink.presentation.fragments.FirstResponderPrevFragment;
 
 public class FirstResponderActivity extends FragmentActivity {
 
@@ -17,7 +17,7 @@ public class FirstResponderActivity extends FragmentActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_first_responder);
 
-        Fragment fragment = new FirstResponderFragment();      //init your fragment
+        Fragment fragment = new FirstResponderPrevFragment();      //init your fragment
 
         // Get fragment manager and begin fragment transaction
         FragmentTransaction fragmentTransaction = getSupportFragmentManager().beginTransaction();

@@ -13,14 +13,14 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.emergencylink.R;
 import com.example.emergencylink.objects.Incident;
-import com.example.emergencylink.presentation.viewModels.FirstResponderViewModel;
+import com.example.emergencylink.presentation.viewModels.FirstResponderPrevViewModel;
 
-public class FirstResponderFragment extends Fragment {
+public class FirstResponderPrevFragment extends Fragment {
 
     //inflate the fragment. at this stage of the life cycle you are jost attaching the host to te fragment mainly
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.activity_first_responder_incident, container, false);
+        return inflater.inflate(R.layout.activity_first_responder_preview, container, false);
     }
 
     // this is called after the views are created and visible.
@@ -44,8 +44,8 @@ public class FirstResponderFragment extends Fragment {
         TextView errorMsg = findViewById(R.id.fr_errorMsg);
         */
 
-        FirstResponderViewModel viewModel = new ViewModelProvider(this, ViewModelProvider.Factory.from(FirstResponderViewModel.initializer))
-                .get(FirstResponderViewModel.class);
+        FirstResponderPrevViewModel viewModel = new ViewModelProvider(this, ViewModelProvider.Factory.from(FirstResponderPrevViewModel.initializer))
+                .get(FirstResponderPrevViewModel.class);
 
         //fetch the latest incident
         Incident incident = viewModel.fetchLatestIncident();
@@ -65,7 +65,7 @@ public class FirstResponderFragment extends Fragment {
      * @param viewModel first responder view model
      * @param pageViews text field to be populated
      */
-    private void refreshPage(Incident incident, FirstResponderViewModel viewModel, PageViews pageViews){
+    private void refreshPage(Incident incident, FirstResponderPrevViewModel viewModel, PageViews pageViews){
         //TODO do something when there is no assigned incident
         if(incident != null) {
 
