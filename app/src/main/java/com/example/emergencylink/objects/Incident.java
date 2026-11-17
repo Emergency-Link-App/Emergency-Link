@@ -4,6 +4,7 @@ import java.util.ArrayList;
 
 public class Incident {
 
+    public static final int NEW_ID = 0;
     private int id; //Id for Incident auto increment from db
     private String title;
     private String description;
@@ -19,7 +20,7 @@ public class Incident {
 
     //Required Fields Constructor,  generally this should be the mainly required fields
     public Incident(){
-        this.id=0;
+        this.id=NEW_ID;
         this.title = "";
         this.description = "";
         this.location = "";
@@ -40,7 +41,7 @@ public class Incident {
 
     public Incident(String title, String description,String location, IncidentStatus status,
                     IncidentType type, IncidentPriority priority){
-        this.id = 0;
+        this.id = NEW_ID;
         this.title = title;
         this.description = description; //can be empty
         this.location = location;
@@ -111,6 +112,7 @@ public class Incident {
     public Instant getCreated(){
         return this.created;
     }
+    public Instant getUpdated(){return this.updated;}
 
 
 
@@ -140,7 +142,7 @@ public class Incident {
     public void setCreated(Instant dateTime){
         this.created = dateTime;
     }
-    public void setUpdate(Instant now) {
+    public void setUpdated(Instant now) {
         this.updated = now;
     }
 
@@ -148,11 +150,13 @@ public class Incident {
         this.assignedResponders = responders;
     }
 
+    public void setTitle(String title) { this.title = title;}
+
+    public void setPriority(IncidentPriority priority) { this.priority = priority;}
 
     @Override
     public boolean equals(Object other){
         return ((Incident)other).getId() == this.id;
     }
-
 
 }

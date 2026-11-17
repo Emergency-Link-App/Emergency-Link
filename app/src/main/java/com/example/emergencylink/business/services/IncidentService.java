@@ -12,11 +12,13 @@ import com.example.emergencylink.objects.IncidentSortOption;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.persistence.interfaces.IncidentRepository;
+import com.example.emergencylink.persistence.query.IncidentQuery;
 
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.List;
 
 /**
  * This class handles the logic of how an incident can be manipulated and validates the state.
@@ -104,6 +106,53 @@ public class IncidentService {
         // Fall back to the default sort if none was given.
         results.sort(comparatorFor(sort == null ? IncidentSortOption.PRIORITY_HIGH_FIRST : sort));
         return results;
+    }
+
+    /**
+     * find incidents based o passed parameters
+     * @param id of incident
+     * @param title of incidemt
+     * @param description of incident
+     * @param location of incident
+     * @param status of incident
+     * @param type of incident
+     * @param priority of incident
+     * @param assignedResponders of incident
+     * @param created of incident
+     * @param updated of incident
+     * @param limit of incident
+     * @return list of incidents matching query params
+     */
+    public List<Incident> findIncidents(int id
+                                        , String title
+                                        , String description
+                                        , String location
+                                        , IncidentStatus status
+                                        , IncidentType type
+                                        , IncidentPriority priority
+                                        , ArrayList<Integer> assignedResponders
+                                        , Instant created
+                                        , Instant updated
+                                        , Integer limit)
+    {
+
+        //create builder
+        IncidentQuery.Builder a = IncidentQuery.BuilderFactory().withId(id)
+                .withTitle(title)
+                .withDescription(description)
+                .withLocation(location)
+                .withStatus(status)
+                .withType(type)
+                .withPriority(priority)
+                .withAssignedResponders(assignedResponders)
+                .withCreated(created)
+                .withUpdated(updated)
+                .withLimit(limit);
+
+        // validate and build the query THROWS InvalidIncidentException
+        IncidentQuery query = a.build();
+
+        return incidentRepo.find(query);
     }
 
     //===============================================

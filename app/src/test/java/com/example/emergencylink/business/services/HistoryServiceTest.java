@@ -39,7 +39,7 @@ public class HistoryServiceTest {
         Incident newIncident = new Incident(1,"T","D","L", IncidentStatus.IN_PROGRESS,
                 IncidentType.EMT, IncidentPriority.LOW);
         newIncident.setCreated(clock.instant());
-        newIncident.setUpdate(clock.instant());
+        newIncident.setUpdated(clock.instant());
         SessionToken test = new SessionToken(1,"Heisenberg","Walter",
                 "White", UserType.Dispatcher);
 
