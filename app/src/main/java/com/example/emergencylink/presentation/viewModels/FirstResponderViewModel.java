@@ -9,22 +9,24 @@ import androidx.lifecycle.viewmodel.ViewModelInitializer;
 
 import com.example.emergencylink.EmergencyLink;
 import com.example.emergencylink.business.services.IncidentService;
-import com.example.emergencylink.objects.CallStatus;
+import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
+import com.example.emergencylink.objects.IncidentStatus;
+import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.SessionToken;
-import com.example.emergencylink.objects.User;
 
 import java.util.List;
 
 public class FirstResponderViewModel extends ViewModel {
 
-    private final MutableLiveData<String> titleDisplay = new MutableLiveData<>("");
-    private final MutableLiveData<String> type = new MutableLiveData<>("");
-    private final MutableLiveData<String> location = new MutableLiveData<>("");
-    private final MutableLiveData<CallStatus> status = new MutableLiveData<>(null);
+    private final MutableLiveData<String> titleDisplay = new MutableLiveData<>(null);
+    private final MutableLiveData<IncidentType> type = new MutableLiveData<>(null);
+    private final MutableLiveData<String> location = new MutableLiveData<>(null);
+    private final MutableLiveData<IncidentStatus> status = new MutableLiveData<>(null);
     private final MutableLiveData<IncidentPriority> priority = new MutableLiveData<>(null);
-    private final MutableLiveData<List<User>> assignedTo = new MutableLiveData<>(null);
-    private final MutableLiveData<String> description = new MutableLiveData<>("");
+    private final MutableLiveData<List<Integer>> assignedTo = new MutableLiveData<>(null);
+    private final MutableLiveData<String> description = new MutableLiveData<>(null);
+    private final MutableLiveData<String> errorMsg = new MutableLiveData<>(null);
 
     private final IncidentService incidentService;
     private final SessionToken token;
@@ -32,6 +34,51 @@ public class FirstResponderViewModel extends ViewModel {
     public FirstResponderViewModel(IncidentService incidentService, SessionToken token){
         this.incidentService = incidentService;
         this.token = token;
+    }
+
+    /**
+     * fetch the most recent incident assigned to a first responder
+     * @return the latest incident assigned to a first responder or null if there are none assigned
+     */
+    public Incident fetchLatestIncident(){
+
+        int userId = token.getUserId();
+        Incident incident = null;
+
+        try{
+            //fetch all incidents related to the user
+            List<Incident> incidents = incidentService.findIncidentsByUserId(userId, 1);
+
+            //return the first found or null
+            if(!incidents.isEmpty()) incident = incidents.get(0);
+
+            //reset error message
+            errorMsg.setValue(null);
+
+        }catch (IllegalArgumentException e) {
+
+            //set the error message
+            errorMsg.setValue(e.getMessage());
+        }
+
+        return incident;
+    }
+
+    /**
+     * Feed latest incident data to page observers
+     * @param incident most recent incident to be displayed
+     */
+    public void inflateData(Incident incident){
+
+        if (incident != null){
+            titleDisplay.setValue(incident.getTitle());
+            type.setValue(incident.getType());
+            location.setValue(incident.getLocation());
+            status.setValue(incident.getStatus());
+            priority.setValue(incident.getPriority());
+            assignedTo.setValue(incident.getAssignedResponders());
+            description.setValue(incident.getDescription());
+        }
     }
 
     //view model initializer
@@ -52,15 +99,15 @@ public class FirstResponderViewModel extends ViewModel {
     //getters
     public LiveData<String> getTitle() {return this.titleDisplay;}
 
-    public LiveData<String> getType() {return this.type;}
+    public LiveData<IncidentType> getType() {return this.type;}
 
     public LiveData<String> getLocation() {return this.location;}
 
-    public LiveData<CallStatus> getStatus() {return this.status;}
+    public LiveData<IncidentStatus> getStatus() {return this.status;}
 
     public LiveData<IncidentPriority> getPriority() {return this.priority;}
 
-    public LiveData<List<User>> getAssignedTo() {return this.assignedTo;}
+    public LiveData<List<Integer>> getAssignedTo() {return this.assignedTo;}
 
     public LiveData<String> getDescription() {return this.description;}
 }
