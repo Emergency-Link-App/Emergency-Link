@@ -24,7 +24,7 @@ public class IncidentQuery implements Query{
     private final Instant updated;
     private final Integer limit;
 
-    public IncidentQuery(Builder builder){
+    private IncidentQuery(Builder builder){
         this.id = builder.incident.getId();
         this.title = builder.incident.getTitle();
         this.description = builder.incident.getDescription();
