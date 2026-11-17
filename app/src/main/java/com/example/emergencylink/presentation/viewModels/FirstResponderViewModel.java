@@ -11,6 +11,7 @@ import com.example.emergencylink.EmergencyLink;
 import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.IncidentPriority;
+import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.objects.User;
 
 import java.util.List;
@@ -26,9 +27,11 @@ public class FirstResponderViewModel extends ViewModel {
     private final MutableLiveData<String> description = new MutableLiveData<>("");
 
     private final IncidentService incidentService;
+    private final SessionToken token;
 
-    public FirstResponderViewModel(IncidentService incidentService){
+    public FirstResponderViewModel(IncidentService incidentService, SessionToken token){
         this.incidentService = incidentService;
+        this.token = token;
     }
 
     //view model initializer
@@ -42,7 +45,7 @@ public class FirstResponderViewModel extends ViewModel {
                     throw new IllegalStateException("Application is not available");
                 }
 
-                return new FirstResponderViewModel(app.getIncidentService());
+                return new FirstResponderViewModel(app.getIncidentService(), app.getSessionToken());
             }
     );
 
