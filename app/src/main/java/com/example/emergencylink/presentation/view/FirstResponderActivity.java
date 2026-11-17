@@ -6,6 +6,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.emergencylink.R;
+import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.presentation.viewModels.FirstResponderViewModel;
 
 public class FirstResponderActivity extends AppCompatActivity {
@@ -17,6 +18,12 @@ public class FirstResponderActivity extends AppCompatActivity {
 
         FirstResponderViewModel viewModel = new ViewModelProvider(this, ViewModelProvider.Factory.from(FirstResponderViewModel.initializer))
                 .get(FirstResponderViewModel.class);
+
+        //fetch the latest incident
+        Incident incident = viewModel.fetchLatestIncident();
+
+        //TODO do something when there is no assigned incident
+        if(incident != null) viewModel.inflateData(incident);
 
         // observe for changes in the validity of the title
         viewModel.getTitle().observe(this, newIsValid -> {
