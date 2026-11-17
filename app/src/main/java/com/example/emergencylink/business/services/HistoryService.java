@@ -20,7 +20,7 @@ public class HistoryService{
     }
 
     public void recordCreate(Incident incident, SessionToken sessionToken){
-        HistoryItem item = new HistoryItem(ActionType.CREATE, sessionToken.getId(),
+        HistoryItem item = new HistoryItem(ActionType.CREATE, sessionToken.getUserId(),
                 incident.getId(), incident.getCreated(),"Created incident "+incident.getId());
         validator.validateOrThrow(item);
         repo.add(item);
