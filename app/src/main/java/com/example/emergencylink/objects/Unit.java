@@ -61,6 +61,11 @@ public class Unit {
         if (!assignedResponders.contains(responder)) {assignedResponders.add(responder);}
     }
 
+    public void addAssignedResponders(ArrayList<Integer> responders){
+        this.assignedResponders.addAll(responders);
+
+    }
+
     public void removeAssignedResponder(int responder) {
         assignedResponders.removeIf( i -> i == responder);
     }

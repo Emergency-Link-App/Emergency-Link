@@ -9,7 +9,7 @@ public final class DbContract {
     public static final String DATABASE_NAME = "EmergencyLink.db";
 
     //this needs to be incremented when we make changes to a table or add a table.
-    public static final int DATABASE_VERSION = 3;
+    public static final int DATABASE_VERSION = 4;
 
     /**
      * Incidents table stores all incident created.
@@ -41,7 +41,7 @@ public final class DbContract {
     /**
      * Incident Responders is the table to store the responders associated with an incident.
      */
-    public static class IncidentResponders{
+    public static final class IncidentResponders{
         public static final String TABLE = "incidentResponders";
         public static final String RESPONDERID = "responderId";
         public static final String INCIDENTID = "incidentId";
@@ -67,7 +67,7 @@ public final class DbContract {
     /**
      * Users table
      */
-    public static class Users{
+    public static final class Users{
         public static final String TABLE = "users";
         public static final String ID = "id";
         public static final String FIRSTNAME = "firstName";
@@ -91,7 +91,7 @@ public final class DbContract {
                 + " = " + DbContract.ResponderDetails.TABLE+"."+DbContract.ResponderDetails.USERID;
     }
 
-    public static class ResponderDetails{
+    public static final class ResponderDetails{
         public static final String TABLE = "responderDetails";
         public static final String USERID = "userId";
         public static final String CALL_STATUS = "callStatus";
@@ -109,7 +109,7 @@ public final class DbContract {
         public static final String DROP_TABLE = "DROP TABLE IF EXISTS "+TABLE;
     }
 
-    public static class Credentials{
+    public static final class Credentials{
         public static final String  TABLE = "credentials";
         public static final String USER_NAME= "username";
         public static final String PASSWORD = "password";
@@ -127,4 +127,33 @@ public final class DbContract {
 
     }
 
+    public static final class Unit{
+        public static String TABLE = "unit";
+        public static String ID = "id";
+        public static String UNIT_NAME = "unitName";
+        public static String UNIT_TYPE = "unitType";
+        public static String ASSIGNED_LOCATION = "assignedLocation";
+
+        public static String CREATE_TABLE = "CREATE TABLE " + TABLE+
+                "("+ID + " INTEGER PRIMARY KEY, "+
+                UNIT_NAME + " TEXT NOT NULL, "+
+                UNIT_TYPE + " TEXT NOT NULL, "+
+                ASSIGNED_LOCATION + " TEXT NOT NULL)";
+
+        public static final String DROP_TABLE = "DROP TABLE IF EXISTS "+TABLE;
+    }
+
+    public static final class UnitResponders{
+        public static String TABLE = "unitResponders";
+        public static final String RESPONDER_ID ="responderId";
+        public static final String UNIT_ID = "unitId";
+
+        public static final String CREATE_TABLE = "CREATE TABLE "+ TABLE+
+                "("+RESPONDER_ID+" INTEGER, "+
+                UNIT_ID + " INTEGER NOT NULL, "+
+                "PRIMARY KEY("+ UNIT_ID+", "+RESPONDER_ID+"), "+
+                "FOREIGN KEY("+ UNIT_ID +") REFERENCES "+ Unit.TABLE +"("+Unit.ID+") ON DELETE CASCADE)";
+
+        public static final String DROP_TABLE = "DROP TABLE IF EXISTS "+ TABLE;
+    }
 }
