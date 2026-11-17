@@ -17,4 +17,6 @@
     <string name="status_display">Status: </string>
     <string name="priority_display">Priority: </string>
     <string name="assigned_to_display">Assigned to: </string>
+    <string name="created_display">Created: </string>
+    <string name="updated_display">Updated: </string>
 </resources>
