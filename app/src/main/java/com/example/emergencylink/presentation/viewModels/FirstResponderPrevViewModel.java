@@ -18,7 +18,7 @@ import com.example.emergencylink.objects.SessionToken;
 import java.time.Instant;
 import java.util.List;
 
-public class FirstResponderViewModel extends ViewModel {
+public class FirstResponderPrevViewModel extends ViewModel {
 
     private final MutableLiveData<String> title = new MutableLiveData<>(null);
     private final MutableLiveData<IncidentType> type = new MutableLiveData<>(null);
@@ -34,7 +34,7 @@ public class FirstResponderViewModel extends ViewModel {
     private final IncidentService incidentService;
     private final SessionToken token;
 
-    public FirstResponderViewModel(IncidentService incidentService, SessionToken token){
+    public FirstResponderPrevViewModel(IncidentService incidentService, SessionToken token){
         this.incidentService = incidentService;
         this.token = token;
     }
@@ -87,7 +87,7 @@ public class FirstResponderViewModel extends ViewModel {
     }
 
     //view model initializer
-    public static final ViewModelInitializer<FirstResponderViewModel> initializer = new ViewModelInitializer<>( FirstResponderViewModel.class
+    public static final ViewModelInitializer<FirstResponderPrevViewModel> initializer = new ViewModelInitializer<>( FirstResponderPrevViewModel.class
 
             // Getting the Application instance from creation extras.
             , creationExtras -> {
@@ -97,7 +97,7 @@ public class FirstResponderViewModel extends ViewModel {
                     throw new IllegalStateException("Application is not available");
                 }
 
-                return new FirstResponderViewModel(app.getIncidentService(), app.getSessionToken());
+                return new FirstResponderPrevViewModel(app.getIncidentService(), app.getSessionToken());
             }
     );
 
