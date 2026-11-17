@@ -3,14 +3,14 @@ package com.example.emergencylink.presentation.view;
 import android.os.Bundle;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AppCompatActivity;
+import androidx.activity.ComponentActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.emergencylink.R;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.presentation.viewModels.FirstResponderViewModel;
 
-public class FirstResponderActivity extends AppCompatActivity {
+public class FirstResponderActivity extends ComponentActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -33,24 +33,29 @@ public class FirstResponderActivity extends AppCompatActivity {
         Incident incident = viewModel.fetchLatestIncident();
 
         //TODO do something when there is no assigned incident
-        if(incident != null) viewModel.inflateData(incident);
+        if(incident != null) {
 
-        // observe for changes in the validity of the title
-        viewModel.getTitle().observe(this, title::setText);
+            //feed incident data to view observers
+            viewModel.inflateData(incident);
 
-        // observe for changes in the validity of the type
-        viewModel.getType().observe(this, i -> type.setText(i.getDisplayValue()));
+            // observe for changes in the validity of the title
+            viewModel.getTitle().observe(this, title::setText);
 
-        // observe for changes in the validity of the location
-        viewModel.getLocation().observe(this, location::setText);
+            // observe for changes in the validity of the type
+            viewModel.getType().observe(this, i -> type.setText(i.getDisplayValue()));
 
-        // observe for changes in the validity of the status
-        viewModel.getStatus().observe(this, i -> status.setText(i.getDisplayValue()));
+            // observe for changes in the validity of the location
+            viewModel.getLocation().observe(this, location::setText);
 
-        // observe for changes in the validity of the priority
-        viewModel.getPriority().observe(this, i -> priority.setText(i.getDisplayValue()));
+            // observe for changes in the validity of the status
+            viewModel.getStatus().observe(this, i -> status.setText(i.getDisplayValue()));
 
-        // observe for changes in the validity of the assignedTo
-        viewModel.getDescription().observe(this, description::setText);
+            // observe for changes in the validity of the priority
+            viewModel.getPriority().observe(this, i -> priority.setText(i.getDisplayValue()));
+
+            // observe for changes in the validity of the assignedTo
+            viewModel.getDescription().observe(this, description::setText);
+        }
+
     }
 }
