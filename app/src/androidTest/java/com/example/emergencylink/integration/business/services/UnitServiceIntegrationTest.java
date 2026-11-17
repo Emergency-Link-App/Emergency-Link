@@ -5,6 +5,10 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
+import android.database.sqlite.SQLiteDatabase;
+
+import androidx.test.core.app.ApplicationProvider;
+
 import com.example.emergencylink.Exceptions.InvalidIdException;
 import com.example.emergencylink.Exceptions.InvalidUnitException;
 import com.example.emergencylink.Exceptions.UnitDoesNotExistException;
@@ -13,7 +17,10 @@ import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.Unit;
 import com.example.emergencylink.persistence.fake.StubUnitRepository;
 import com.example.emergencylink.persistence.interfaces.UnitRegistrationRepository;
+import com.example.emergencylink.persistence.real.AppDatabaseHelper;
+import com.example.emergencylink.persistence.real.SQLUnitRegistrationRepository;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Ignore;
 import org.junit.Test;
@@ -40,20 +47,30 @@ public class UnitServiceIntegrationTest {
             update(unit);
         }
     }
-
+    //Leave this null to use-in memory DB.
+    private static final String TEST_DB = null;
     private TestableUnitService service;
     private Unit engine;
     private Unit medic;
     private Unit patrol;
+    private AppDatabaseHelper dbHelper;
 
     @Before
     public void setUp() {
         // Swap this for the SQL unit repository once it exists.
-        service = new TestableUnitService(new StubUnitRepository());
+        dbHelper = new AppDatabaseHelper(ApplicationProvider.getApplicationContext(),TEST_DB);
+        service = new TestableUnitService(new SQLUnitRegistrationRepository(dbHelper));
 
         engine = service.addUnit(newUnit("Engine 1", IncidentType.FIRE, "Station 1", 11));
         medic = service.addUnit(newUnit("Medic 2", IncidentType.EMT, "Station 2"));
         patrol = service.addUnit(newUnit("Patrol 3", IncidentType.POLICE, "Downtown", 12, 13));
+    }
+
+    @After
+    public void tearDown(){
+        if(dbHelper!=null){
+            dbHelper.close();
+        }
     }
 
     // ---------- helpers ----------
