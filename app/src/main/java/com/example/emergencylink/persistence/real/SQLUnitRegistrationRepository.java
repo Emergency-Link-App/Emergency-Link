@@ -32,6 +32,14 @@ public class SQLUnitRegistrationRepository implements UnitRegistrationRepository
 
             unitID = (int)db.insertOrThrow(DbContract.Unit.TABLE,null, values);
 
+            for(int responder: unit.getAssignedResponders()){
+                    ContentValues contentValues = new ContentValues();
+                    contentValues.put(DbContract.UnitResponders.RESPONDER_ID,responder);
+                    contentValues.put(DbContract.UnitResponders.UNIT_ID, unitID);
+                    db.insertOrThrow(DbContract.UnitResponders.TABLE, null,contentValues);
+            }
+
+
             //set Transaction successful so it will save data
             db.setTransactionSuccessful();
         }finally{
@@ -94,19 +102,21 @@ public class SQLUnitRegistrationRepository implements UnitRegistrationRepository
         if(!units.isEmpty()){
             String respondersQuery  = "SELECT * FROM " +DbContract.UnitResponders.TABLE;
             try(Cursor cursor = db.rawQuery(respondersQuery,null)){
-                do{
-                    int responderId = cursor.getInt(cursor.getColumnIndexOrThrow(DbContract.UnitResponders.RESPONDER_ID));
-                    int unitId = cursor.getInt(cursor.getColumnIndexOrThrow(DbContract.UnitResponders.UNIT_ID));
+                if(cursor.moveToFirst()){
+                    do{
+                        int responderId = cursor.getInt(cursor.getColumnIndexOrThrow(DbContract.UnitResponders.RESPONDER_ID));
+                        int unitId = cursor.getInt(cursor.getColumnIndexOrThrow(DbContract.UnitResponders.UNIT_ID));
 
-                    ArrayList<Integer> responders = respondersByUnit.get(unitId);
-                    if(responders !=null){
-                        responders.add(responderId);
-                    }else{
-                        throw new IllegalStateException("DB Contains first responder (" +responderId+") for " +
-                                "Unit (" + unitId +") that does not exist" );
-                    }
+                        ArrayList<Integer> responders = respondersByUnit.get(unitId);
+                        if(responders !=null){
+                            responders.add(responderId);
+                        }else{
+                            throw new IllegalStateException("DB Contains first responder (" +responderId+") for " +
+                                    "Unit (" + unitId +") that does not exist" );
+                        }
 
-                }while(cursor.moveToNext());
+                    }while(cursor.moveToNext());
+                }
             }
         }
 
