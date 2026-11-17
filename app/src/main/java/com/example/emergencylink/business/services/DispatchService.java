@@ -97,7 +97,7 @@ public class DispatchService {
     }
 
     // The responders in an incident keeps busy: none if it is resolved.
-    private List<Integer> heldResponders(Incident incident) {
+    private ArrayList<Integer> heldResponders(Incident incident) {
         if (incident.getStatus() == IncidentStatus.RESOLVED) {
             return new ArrayList<>();
         }
@@ -105,8 +105,8 @@ public class DispatchService {
     }
 
     // Ids that are in "from" but not in "minus".
-    private List<Integer> difference(List<Integer> from, List<Integer> minus) {
-        List<Integer> result = new ArrayList<>(from);
+    private ArrayList<Integer> difference(List<Integer> from, List<Integer> minus) {
+        ArrayList<Integer> result = new ArrayList<>(from);
         result.removeAll(minus);
         return result;
     }
