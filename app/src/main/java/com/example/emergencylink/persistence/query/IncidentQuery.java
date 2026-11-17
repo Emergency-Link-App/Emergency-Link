@@ -123,6 +123,8 @@ public class IncidentQuery implements Query{
             if(incident.getLocation() != null && incident.getLocation().isEmpty()) errors.add("Location cannot be empty");
             if(limit != null && limit <= 0) errors.add("Limit must be greater than 0");
 
+            //TODO Check that no responder has an illegal ID
+
             //TODO add test for created and updated
 
             //if there are no errors return null

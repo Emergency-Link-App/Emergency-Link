@@ -10,5 +10,6 @@ public interface IncidentRepository extends Repository<Incident>, Queryable<Inci
     Incident getById(int id);
     ArrayList<Incident> getAll();
     List<Incident> find(IncidentQuery query);
+    List<Incident> findByUserID(int id, Integer limit);
     Incident update(Incident incident);
 }
