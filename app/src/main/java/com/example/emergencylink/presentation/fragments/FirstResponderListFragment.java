@@ -7,6 +7,7 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -14,6 +15,8 @@ import com.example.emergencylink.R;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.presentation.view.IncidentAdapter;
 import com.example.emergencylink.presentation.viewModels.FirstResponderPrevViewModel;
+
+import java.util.List;
 
 public class FirstResponderListFragment extends Fragment {
 
@@ -28,28 +31,25 @@ public class FirstResponderListFragment extends Fragment {
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        FirstResponderPrevViewModel viewModel = new ViewModelProvider(this, ViewModelProvider.Factory.from(FirstResponderPrevViewModel.initializer))
+                .get(FirstResponderPrevViewModel.class);
+
+        //fetch the 20 latest incidents
+        List<Incident> incidents = viewModel.fetchLatestIncident(20);
+
 
         RecyclerView recyclerView = view.findViewById(R.id.fr_list);
         recyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
-        IncidentAdapter adapter = IncidentAdapter.CreateAdapter(null, () -> {}); // itemList is your data source
+        IncidentAdapter adapter = IncidentAdapter.CreateAdapter(incidents, (e) -> {}); //TODO navigate to incident
         recyclerView.setAdapter(adapter);
-
     }
 
     /**
      * Repopulate the page data
      * @param incident most recent incident if any
      * @param viewModel first responder view model
-     * @param pageViews text field to be populated
      */
-    private void refreshPage(Incident incident, FirstResponderPrevViewModel viewModel, PageViews pageViews){
-
-    }
-
-    /**
-     * inner class to help parse data better
-     */
-    private static class PageViews {
-
+    private void refreshPage(Incident incident, FirstResponderPrevViewModel viewModel){
+        //TODO implement
     }
 }

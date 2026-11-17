@@ -127,7 +127,10 @@ public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.Incide
         notifyDataSetChanged();             // Refresh the RecyclerView.
     }
 
-    // Replaces the displayed list with the latest data.
+    /**
+     * refresh the page UI with a new list of incidents
+     * @param newIncidents new list of incidents
+     */
     public void refreshAdapter(List<Incident> newIncidents) {
 
         if(incidents != null){
@@ -139,10 +142,16 @@ public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.Incide
         }
     }
 
-    public static IncidentAdapter CreateAdapter(List<Incident> incidents, Runnable callBack){
+    /**
+     * Factory method to create adapter instances for incident recycle view
+     * @param incidents list of incident to hold
+     * @param listener function for on item click
+     * @return adapter ready to set
+     */
+    public static IncidentAdapter CreateAdapter(List<Incident> incidents, OnIncidentClickListener listener){
 
         //set up adapter
-        IncidentAdapter adapter = new IncidentAdapter(incident -> callBack.run());
+        IncidentAdapter adapter = new IncidentAdapter(listener);
 
         //convert stream to list
         if(incidents != null) adapter.incidents = toIncidentList(incidents);
@@ -151,6 +160,11 @@ public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.Incide
         return adapter;
     }
 
+    /**
+     * parses incidents to incident list item
+     * @param incidents incident list to convert
+     * @return parsed list
+     */
     private static ArrayList<IncidentListItem> toIncidentList(List<Incident> incidents){
         //convert incidents to incident list item
         Stream<IncidentListItem> itemStream = incidents.stream().map(a -> new IncidentListItem(a, ""));
