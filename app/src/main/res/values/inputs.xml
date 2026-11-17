@@ -9,7 +9,6 @@
 
         <item name="android:background">@drawable/input_background</item>
 
-        <item name="android:paddingHorizontal">@dimen/spacing_md</item>
-        <item name="android:paddingVertical">@dimen/spacing_md</item>
+        <item name="android:padding">@dimen/spacing_md</item>
     </style>
 </resources>
