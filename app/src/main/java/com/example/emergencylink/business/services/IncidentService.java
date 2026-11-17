@@ -137,7 +137,7 @@ public class IncidentService {
     {
 
         //create builder
-        IncidentQuery.Builder a = IncidentQuery.BuilderFactory().withId(id)
+        IncidentQuery.Builder builder = IncidentQuery.BuilderFactory().withId(id)
                 .withTitle(title)
                 .withDescription(description)
                 .withLocation(location)
@@ -150,7 +150,7 @@ public class IncidentService {
                 .withLimit(limit);
 
         // validate and build the query THROWS InvalidIncidentException
-        IncidentQuery query = a.build();
+        IncidentQuery query = builder.build();
 
         return incidentRepo.find(query);
     }
