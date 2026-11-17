@@ -15,7 +15,7 @@
         android:textStyle="bold" />
 
     <androidx.fragment.app.FragmentContainerView
-        android:id="@+id/testf"
+        android:id="@+id/fr_fragment_container"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1" />
