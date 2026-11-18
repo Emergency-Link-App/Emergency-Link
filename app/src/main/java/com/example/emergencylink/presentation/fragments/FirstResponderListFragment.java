@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
@@ -17,7 +18,6 @@ import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.presentation.view.IncidentAdapter;
 import com.example.emergencylink.presentation.viewModels.FirstResponderListViewModel;
-import com.example.emergencylink.presentation.viewModels.FirstResponderPrevViewModel;
 
 import java.util.List;
 
@@ -40,9 +40,11 @@ public class FirstResponderListFragment extends Fragment {
         FirstResponderListViewModel viewModel = new ViewModelProvider(this, ViewModelProvider.Factory.from(FirstResponderListViewModel.initializer))
                                                                      .get(FirstResponderListViewModel.class);
 
+        Button refreshButton = view.findViewById(R.id.frl_refresh);
+
         //TODO do something with error message
         //fetch the 20 latest incidents
-        List<Incident> incidents = viewModel.fetchLatestIncident(MAX_DISPLAY);
+        List<Incident> incidents = viewModel.fetchLatestIncidents(MAX_DISPLAY);
 
         //set up recycle view
         RecyclerView recyclerView = view.findViewById(R.id.fr_list);
@@ -50,8 +52,8 @@ public class FirstResponderListFragment extends Fragment {
         IncidentAdapter adapter = IncidentAdapter.CreateAdapter(incidents, this::onIncidentClick);
         recyclerView.setAdapter(adapter);
 
-        //set on click listener for refresh button to refetch data
-//        refresh.setOnClickListener(v -> refreshPage(viewModel.fetchLatestIncident(MAX_DISPLAY), viewModel, views));
+        //set on click listener for refresh button to refetch UI data
+        refreshButton.setOnClickListener(v -> refreshPage(viewModel, adapter));
     }
 
     /**
@@ -78,10 +80,12 @@ public class FirstResponderListFragment extends Fragment {
 
     /**
      * Repopulate the page data
-     * @param incident most recent incident if any
      * @param viewModel first responder view model
      */
-    private void refreshPage(Incident incident, FirstResponderPrevViewModel viewModel){
-        //TODO implement
+    private void refreshPage(FirstResponderListViewModel viewModel, IncidentAdapter adapter){
+        //fetch latest incidents
+        List<Incident> incidents = viewModel.fetchLatestIncidents(MAX_DISPLAY);
+
+        if(!incidents.isEmpty()) adapter.refreshAdapter(incidents);
     }
 }

@@ -29,7 +29,7 @@ public class FirstResponderListViewModel extends ViewModel {
      * fetch the most recent incident assigned to a first responder
      * @return the latest incident assigned to a first responder or null if there are none assigned
      */
-    public List<Incident> fetchLatestIncident(int limit){
+    public List<Incident> fetchLatestIncidents(int limit){
 
         int userId = token.getUserId();
         List<Incident> incidents = null;
