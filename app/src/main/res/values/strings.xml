@@ -23,4 +23,5 @@
     <string name="home">HOME</string>
     <string name="create_incident_button">CREATE INCIDENT</string>
     <string name="view_users_button">VIEW USERS</string>
+    <string name="frl_title">Your Incidents</string>
 </resources>
