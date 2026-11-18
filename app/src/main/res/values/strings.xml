@@ -15,4 +15,6 @@
     <string name="cancel_button">Cancel</string>
     <string name="create_incident_button">Create Incident</string>
     <string name="view_users_button">View Users</string>
+    <string name="create_units_button">Create Unit</string>
+    <string name="view_units_button">View Units</string>
 </resources>

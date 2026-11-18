@@ -20,6 +20,9 @@
             android:name=".presentation.view.IncidentCreationActivity"
             android:exported="false" />
         <activity
+            android:name=".presentation.view.UnitCreationActivity"
+            android:exported="false" />
+        <activity
             android:name=".presentation.view.LoginActivity"
             android:exported="true">
             <intent-filter>
@@ -33,6 +36,9 @@
             android:exported="false" />
         <activity
             android:name=".presentation.view.UserCreationActivity"
+            android:exported="false" />
+        <activity
+            android:name=".presentation.view.UnitListActivity"
             android:exported="false" />
     </application>
 

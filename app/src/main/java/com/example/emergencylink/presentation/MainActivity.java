@@ -19,6 +19,8 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.emergencylink.presentation.view.IncidentAdapter;
+import com.example.emergencylink.presentation.view.UnitCreationActivity;
+import com.example.emergencylink.presentation.view.UnitListActivity;
 import com.example.emergencylink.presentation.viewModels.IncidentListViewModel;
 
 import com.example.emergencylink.presentation.view.UserListActivity;
@@ -69,6 +71,9 @@ public class MainActivity extends ComponentActivity {
         //Setting Listeners
         views.getCreateButton().setOnClickListener(view -> showIncidentCreation());
         views.getViewUsersButton().setOnClickListener(view -> showUsers());
+        views.getViewUnitButton().setOnClickListener(view -> showUnits());
+        views.getUnitCreateButton().setOnClickListener(view -> showUnitCreation());
+
 
         // Re-apply the filters whenever any spinner selection changes.
         AdapterView.OnItemSelectedListener filterListener = new AdapterView.OnItemSelectedListener() {
@@ -137,9 +142,18 @@ public class MainActivity extends ComponentActivity {
         this.startActivity(new Intent(this, IncidentCreationActivity.class));
     }
 
+    private void showUnitCreation() {
+        // Opens the incident creation screen.
+        this.startActivity(new Intent(this, UnitCreationActivity.class));
+    }
+
     // Navigates from the main screen to the users list screen.
     private void showUsers() {
         startActivity(new Intent(this, UserListActivity.class));
+    }
+
+    private void showUnits() {
+        startActivity(new Intent(this, UnitListActivity.class));
     }
 
     // Called whenever the Activity returns to the mainScreen.
