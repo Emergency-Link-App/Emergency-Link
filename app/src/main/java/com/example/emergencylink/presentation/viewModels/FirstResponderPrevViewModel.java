@@ -32,25 +32,24 @@ public class FirstResponderPrevViewModel extends ViewModel {
     private final MutableLiveData<String> errorMsg = new MutableLiveData<>(null);
 
     private final IncidentService incidentService;
-    private final SessionToken token;
+    private final SessionToken token;  //TODO is this needed here still
 
     public FirstResponderPrevViewModel(IncidentService incidentService, SessionToken token){
         this.incidentService = incidentService;
         this.token = token;
     }
 
+    //TODO handlee error
     /**
-     * fetch the most recent incident assigned to a first responder
+     * fetch the incident that was clicked from persistence
      * @return the latest incident assigned to a first responder or null if there are none assigned
      */
-    public List<Incident> fetchLatestIncident(int limit){
-
-        int userId = token.getUserId();
-        List<Incident> incidents = null;
+    public Incident fetchIncident(int id){
+        Incident incident = null;
 
         try{
             //fetch all incidents related to the user
-            incidents = incidentService.findIncidentsByUserId(userId, limit);
+            incident = incidentService.getById(id);
 
             //reset error message
             errorMsg.setValue(null);
@@ -61,7 +60,7 @@ public class FirstResponderPrevViewModel extends ViewModel {
             errorMsg.setValue(e.getMessage());
         }
 
-        return incidents;
+        return incident;
     }
 
     /**

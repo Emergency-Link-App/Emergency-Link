@@ -14,7 +14,9 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.emergencylink.R;
 import com.example.emergencylink.objects.Incident;
+import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.presentation.view.IncidentAdapter;
+import com.example.emergencylink.presentation.viewModels.FirstResponderListViewModel;
 import com.example.emergencylink.presentation.viewModels.FirstResponderPrevViewModel;
 
 import java.util.List;
@@ -35,9 +37,10 @@ public class FirstResponderListFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         //initialize view model
-        FirstResponderPrevViewModel viewModel = new ViewModelProvider(this, ViewModelProvider.Factory.from(FirstResponderPrevViewModel.initializer))
-                                                                     .get(FirstResponderPrevViewModel.class);
+        FirstResponderListViewModel viewModel = new ViewModelProvider(this, ViewModelProvider.Factory.from(FirstResponderListViewModel.initializer))
+                                                                     .get(FirstResponderListViewModel.class);
 
+        //TODO do something with error message
         //fetch the 20 latest incidents
         List<Incident> incidents = viewModel.fetchLatestIncident(MAX_DISPLAY);
 
@@ -46,6 +49,9 @@ public class FirstResponderListFragment extends Fragment {
         recyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
         IncidentAdapter adapter = IncidentAdapter.CreateAdapter(incidents, this::onIncidentClick);
         recyclerView.setAdapter(adapter);
+
+        //set on click listener for refresh button to refetch data
+//        refresh.setOnClickListener(v -> refreshPage(viewModel.fetchLatestIncident(MAX_DISPLAY), viewModel, views));
     }
 
     /**
@@ -56,7 +62,7 @@ public class FirstResponderListFragment extends Fragment {
     private void onIncidentClick(Incident incident){
         //bundle data to pass on
         Bundle bundle = new Bundle();
-        bundle.putInt("id", incident.getId());
+        bundle.putInt(SessionToken.KEY, incident.getId());
 
         //store incident ID
         FirstResponderPrevFragment prevFrag = new FirstResponderPrevFragment();

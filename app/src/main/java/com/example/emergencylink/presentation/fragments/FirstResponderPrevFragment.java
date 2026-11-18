@@ -13,13 +13,10 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.emergencylink.R;
 import com.example.emergencylink.objects.Incident;
+import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.presentation.viewModels.FirstResponderPrevViewModel;
 
-import java.util.List;
-
 public class FirstResponderPrevFragment extends Fragment {
-
-    private static final int MAX_DISPLAY = 1;
 
     //inflate the fragment. at this stage of the life cycle you are jost attaching the host to te fragment mainly
     @Override
@@ -31,6 +28,18 @@ public class FirstResponderPrevFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        int incidentId = Incident.NEW_ID;    //default value
+
+        //set up view model
+        FirstResponderPrevViewModel viewModel = new ViewModelProvider(this, ViewModelProvider.Factory.from(FirstResponderPrevViewModel.initializer))
+                .get(FirstResponderPrevViewModel.class);
+
+        //fetch incident ID
+        if(getArguments() != null) incidentId = getArguments().getInt(SessionToken.KEY);
+
+        //TODO display null incident view (doesnt break anything though)
+        //fetch incident from persistence
+        Incident incident = viewModel.fetchIncident(incidentId);
 
         TextView title = view.findViewById(R.id.fr_title);
         TextView type = view.findViewById(R.id.fr_type);
@@ -48,32 +57,21 @@ public class FirstResponderPrevFragment extends Fragment {
         TextView errorMsg = findViewById(R.id.fr_errorMsg);
         */
 
-        FirstResponderPrevViewModel viewModel = new ViewModelProvider(this, ViewModelProvider.Factory.from(FirstResponderPrevViewModel.initializer))
-                .get(FirstResponderPrevViewModel.class);
-
-        //fetch the latest incident
-        List<Incident> incidents = viewModel.fetchLatestIncident(MAX_DISPLAY);
-
         PageViews views = new PageViews(title, type, location, status, priority, description, created, updated);
 
         //populate page
-        refreshPage(incidents, viewModel, views);
-
-        //set on click listener for refresh button to refetch data
-        refresh.setOnClickListener(v -> refreshPage(viewModel.fetchLatestIncident(MAX_DISPLAY), viewModel, views));
+        refreshPage(incident, viewModel, views);
     }
 
     /**
      * Repopulate the page data
-     * @param incidents list most recent incident if any
+     * @param incident being previewed
      * @param viewModel first responder view model
      * @param pageViews text field to be populated
      */
-    private void refreshPage(List<Incident> incidents, FirstResponderPrevViewModel viewModel, PageViews pageViews){
+    private void refreshPage(Incident incident, FirstResponderPrevViewModel viewModel, PageViews pageViews){
         //TODO do something when there is no assigned incident
-        if(!incidents.isEmpty()) {
-            //get the first incident
-            Incident incident = incidents.get(0);
+        if(incident != null) {
 
             //feed incident data to view observers
             viewModel.inflateData(incident);
