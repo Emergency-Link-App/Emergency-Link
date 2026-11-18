@@ -5,7 +5,9 @@ import com.example.emergencylink.Exceptions.InvalidIdException;
 import com.example.emergencylink.Exceptions.InvalidUnitException;
 import com.example.emergencylink.Exceptions.UnitDoesNotExistException;
 import com.example.emergencylink.business.validators.UnitValidator;
+import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.Unit;
+import com.example.emergencylink.objects.User;
 import com.example.emergencylink.persistence.interfaces.UnitRegistrationRepository;
 
 import java.util.ArrayList;
@@ -50,7 +52,7 @@ public class UnitService {
      * @throws InvalidUnitException when Information about Unit is invalidated
      * @throws IdAlreadyExists when unitId already exist in the system
      */
-    protected Unit add(Unit unit){
+    public Unit add(Unit unit){
         if(unit == null) {throw new IllegalArgumentException("Unit is required");}
         if(unit.getId()!=0){throw new IllegalArgumentException("Unit already has been assigned an id, use update");}
 
@@ -61,7 +63,7 @@ public class UnitService {
         return unitRepo.add(unit);
     }
 
-    protected void update(Unit unit) {
+    public void update(Unit unit) {
         if (unit == null) {
             throw new IllegalArgumentException("Unit is required.");
         }
@@ -77,6 +79,14 @@ public class UnitService {
         unitRepo.update(unit);
     }
 
+    public ArrayList<Unit> find(IncidentType type){
+        ArrayList<Unit> results = new ArrayList<>();
+        for (Unit unit : getAll()) {
+            if (type != null && unit.getUnitType() != type) continue;
+            results.add(unit);
+        }
+        return results;
+    }
     //===============================================
     //HELPERS
     //===============================================

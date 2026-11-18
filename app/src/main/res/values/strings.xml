@@ -30,4 +30,6 @@
     <string name="responder_type_header">Responder Type</string>
     <string name="profile_button">Profile</string>
     <string name="view_history_button">History</string>
+    <string name="create_units_button">Create Unit</string>
+    <string name="view_units_button">View Units</string>
 </resources>
