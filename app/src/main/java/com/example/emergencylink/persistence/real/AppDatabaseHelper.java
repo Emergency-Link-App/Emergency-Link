@@ -34,6 +34,7 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         sqLiteDatabase.execSQL(DbContract.Users.CREATE_TABLE);
         sqLiteDatabase.execSQL(DbContract.ResponderDetails.CREATE_TABLE);
         sqLiteDatabase.execSQL(DbContract.Credentials.CREATE_TABLE);
+        sqLiteDatabase.execSQL(DbContract.History.CREATE_TABLE);
         sqLiteDatabase.execSQL(DbContract.Unit.CREATE_TABLE);
         sqLiteDatabase.execSQL(DbContract.UnitResponders.CREATE_TABLE);
     }
@@ -42,6 +43,7 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
     public void onUpgrade(SQLiteDatabase sqLiteDatabase, int oldVersion, int newVersion) {
         if (oldVersion != newVersion) {
             // Simplest implementation is to drop all old tables and recreate them
+            sqLiteDatabase.execSQL(DbContract.History.DROP_TABLE);
             sqLiteDatabase.execSQL(DbContract.Credentials.DROP_TABLE);
             sqLiteDatabase.execSQL(DbContract.IncidentResponders.DROP_TABLE);
             sqLiteDatabase.execSQL(DbContract.Incidents.DROP_TABLE);
