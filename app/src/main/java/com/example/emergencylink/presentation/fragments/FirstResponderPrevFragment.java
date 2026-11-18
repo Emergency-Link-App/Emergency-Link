@@ -28,19 +28,15 @@ public class FirstResponderPrevFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        int incidentId = Incident.NEW_ID;    //default value
+
+        //fetch incident ID if page arguments are not null otherwise pass 0
+        final int incidentId = (getArguments() != null) ? getArguments().getInt(SessionToken.KEY) : Incident.NEW_ID;
 
         //set up view model
         FirstResponderPrevViewModel viewModel = new ViewModelProvider(this, ViewModelProvider.Factory.from(FirstResponderPrevViewModel.initializer))
                 .get(FirstResponderPrevViewModel.class);
 
-        //fetch incident ID
-        if(getArguments() != null) incidentId = getArguments().getInt(SessionToken.KEY);
-
         //TODO display null incident view (doesnt break anything though)
-        //fetch incident from persistence
-        Incident incident = viewModel.fetchIncident(incidentId);
-
         TextView title = view.findViewById(R.id.fr_title);
         TextView type = view.findViewById(R.id.fr_type);
         TextView location = view.findViewById(R.id.fr_location);
@@ -49,7 +45,7 @@ public class FirstResponderPrevFragment extends Fragment {
         TextView description = view.findViewById(R.id.fr_description);
         TextView created = view.findViewById(R.id.fr_created);
         TextView updated = view.findViewById(R.id.fr_updated);
-        Button refresh = view.findViewById(R.id.fr_refresh_button);
+        Button refreshButton = view.findViewById(R.id.fr_refresh_button);
 
         /*
         TODO implement this
@@ -57,19 +53,26 @@ public class FirstResponderPrevFragment extends Fragment {
         TextView errorMsg = findViewById(R.id.fr_errorMsg);
         */
 
+        //holds page views
         PageViews views = new PageViews(title, type, location, status, priority, description, created, updated);
 
         //populate page
-        refreshPage(incident, viewModel, views);
+        refreshPage(incidentId, viewModel, views);
+
+        //refresh page data when you click refresh button
+        refreshButton.setOnClickListener(v -> refreshPage(incidentId, viewModel, views));
     }
 
     /**
      * Repopulate the page data
-     * @param incident being previewed
+     * @param incidentId being previewed
      * @param viewModel first responder view model
      * @param pageViews text field to be populated
      */
-    private void refreshPage(Incident incident, FirstResponderPrevViewModel viewModel, PageViews pageViews){
+    private void refreshPage(int incidentId, FirstResponderPrevViewModel viewModel, PageViews pageViews){
+
+        Incident incident = viewModel.fetchIncident(incidentId);
+
         //TODO do something when there is no assigned incident
         if(incident != null) {
 

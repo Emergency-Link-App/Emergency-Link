@@ -30,13 +30,10 @@ public class FirstResponderPrevViewModel extends ViewModel {
     private final MutableLiveData<Instant> created = new MutableLiveData<>(null);
     private final MutableLiveData<Instant> updated = new MutableLiveData<>(null);
     private final MutableLiveData<String> errorMsg = new MutableLiveData<>(null);
-
     private final IncidentService incidentService;
-    private final SessionToken token;  //TODO is this needed here still
 
-    public FirstResponderPrevViewModel(IncidentService incidentService, SessionToken token){
+    public FirstResponderPrevViewModel(IncidentService incidentService){
         this.incidentService = incidentService;
-        this.token = token;
     }
 
     //TODO handlee error
@@ -93,7 +90,7 @@ public class FirstResponderPrevViewModel extends ViewModel {
                     throw new IllegalStateException("Application is not available");
                 }
 
-                return new FirstResponderPrevViewModel(app.getIncidentService(), app.getSessionToken());
+                return new FirstResponderPrevViewModel(app.getIncidentService());
             }
     );
 

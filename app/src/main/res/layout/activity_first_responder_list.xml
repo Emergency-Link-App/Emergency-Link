@@ -20,6 +20,6 @@ android:layout_height="match_parent">
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
         android:layout_margin="16dp"
-        android:text="Tap me" />
+        android:text="@string/refresh_button" />
 
 </FrameLayout>
