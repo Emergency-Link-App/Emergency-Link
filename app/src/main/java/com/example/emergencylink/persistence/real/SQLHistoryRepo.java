@@ -4,6 +4,8 @@ import android.content.ContentValues;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 
+import androidx.sqlite.db.SupportSQLiteDatabase;
+
 import com.example.emergencylink.objects.ActionType;
 import com.example.emergencylink.objects.HistoryItem;
 import com.example.emergencylink.persistence.interfaces.HistoryRepo;
@@ -22,13 +24,13 @@ public class SQLHistoryRepo implements HistoryRepo {
             throw new IllegalArgumentException("History Item must not be null");
         }
 
-        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        SupportSQLiteDatabase db = dbHelper.getWritableDatabase();
 
         db.beginTransaction();
 
         try{
             ContentValues values = getContentValuesFromHistory(historyItem);
-            db.insertOrThrow(DbContract.History.TABLE, null, values);
+            db.insert(DbContract.History.TABLE, SQLiteDatabase.CONFLICT_ABORT, values);
 
             db.setTransactionSuccessful();
         }finally {
@@ -38,13 +40,13 @@ public class SQLHistoryRepo implements HistoryRepo {
 
     @Override
     public ArrayList<HistoryItem> getAllByIncidentId(int incidentId) {
-        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        SupportSQLiteDatabase db = dbHelper.getReadableDatabase();
         ArrayList<HistoryItem> results = new ArrayList<>();
         String historyQuery =  "SELECT * FROM " +
                 DbContract.History.TABLE +
                 " WHERE " + DbContract.History.OBJECT_ID + " = ?";
 
-        try(Cursor cursor = db.rawQuery(historyQuery, new String[]{String.valueOf(incidentId)})){
+        try(Cursor cursor = db.query(historyQuery, new String[]{String.valueOf(incidentId)})){
             if(cursor.moveToFirst()){
                 do{
                     results.add(getHistoryItemFromCursor(cursor));
