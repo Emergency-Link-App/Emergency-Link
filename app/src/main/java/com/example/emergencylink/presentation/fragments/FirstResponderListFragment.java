@@ -56,7 +56,12 @@ public class FirstResponderListFragment extends Fragment {
 
         //observe changes in error message
         //change page prompt text if there is an error
-        viewModel.getErrorMsg().observe(getViewLifecycleOwner() , pagePrompt::setText);
+        viewModel.getErrorMsg().observe(getViewLifecycleOwner() , err -> {
+
+            //display error if there is one otherwise, default prompt
+            if(err == null) pagePrompt.setText(R.string.no_incidents);
+            else pagePrompt.setText(err);
+        });
 
         //fetch the 20 latest incidents
         List<Incident> incidents = viewModel.fetchLatestIncidents(MAX_DISPLAY);
