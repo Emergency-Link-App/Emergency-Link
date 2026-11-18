@@ -26,4 +26,10 @@
         <item name="android:background">@drawable/button_secondary</item>
         <item name="android:textColor">@color/primary</item>
     </style>
+
+    <style name="button.round">
+        <item name="android:background">@drawable/button_round</item>
+        <item name="android:layout_width">@dimen/radius_button</item>
+        <item name="android:layout_height">@dimen/radius_button</item>
+    </style>
 </resources>

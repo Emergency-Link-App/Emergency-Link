@@ -131,11 +131,9 @@
 
     <Button
         android:id="@+id/fr_refresh_button"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        style="@style/button.round"
         android:layout_gravity="bottom|end"
-        android:layout_margin="16dp"
-        android:text="@string/refresh_button" />
+        android:layout_margin="32dp" />
 
 </FrameLayout>
 

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item>
+        <selector>
+            <!-- Pressed state -->
+            <item android:state_pressed="true">
+                <shape android:shape="oval">
+                    <solid android:color="@color/primary_dark"/>
+                </shape>
+            </item>
+
+            <!--  default -->
+            <item>
+                <shape android:shape="oval">
+                    <solid android:color="@color/primary" />
+                </shape>
+            </item>
+        </selector>
+
+    </item>
+
+    <!--    add refresh icon-->
+    <item
+        android:gravity="center"
+        android:drawable="@drawable/ic_refresh" />
+</layer-list>

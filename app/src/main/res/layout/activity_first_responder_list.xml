@@ -16,10 +16,7 @@ android:layout_height="match_parent">
 
     <Button
         android:id="@+id/frl_refresh"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        style="@style/button.round"
         android:layout_gravity="bottom|end"
-        android:layout_margin="16dp"
-        android:text="@string/refresh_button" />
-
+        android:layout_margin="32dp" />
 </FrameLayout>
