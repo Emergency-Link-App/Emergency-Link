@@ -14,8 +14,6 @@ import com.example.emergencylink.business.services.LoginService;
 import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.presentation.styles.ErrorMessageStyles;
 
-import java.util.function.Consumer;
-
 
 /**
  * View model for the login page.
