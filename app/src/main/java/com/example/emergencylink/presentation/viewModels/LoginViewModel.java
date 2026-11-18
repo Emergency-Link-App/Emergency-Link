@@ -12,6 +12,7 @@ import com.example.emergencylink.Exceptions.InvalidCredentialExection;
 import com.example.emergencylink.Exceptions.InvalidLoginException;
 import com.example.emergencylink.business.services.LoginService;
 import com.example.emergencylink.objects.SessionToken;
+import com.example.emergencylink.presentation.styles.ErrorMessageStyles;
 
 import java.util.function.Consumer;
 
@@ -63,18 +64,14 @@ public class LoginViewModel extends ViewModel {
                 onLoginCallBack.run();
             }
 
-        //TODO add toast for user awareness
-        }catch(InvalidLoginException e){
+        }catch(InvalidLoginException | InvalidCredentialExection e){
             //set error message
             setErrorMsg(e.getMessage());
 
             //set error state for invalid field
-            if(e.toString().toLowerCase().contains("username")) this.isValidUsername.setValue(false);
-            else this.isValidPassword.setValue(false);
+            ErrorMessageStyles.StyleErrorMessage(e.toString(), "username", this.isValidUsername);
+            ErrorMessageStyles.StyleErrorMessage(e.toString(), "password", this.isValidPassword);
 
-        } catch (InvalidCredentialExection e) {
-            //set error message
-            setErrorMsg(e.getMessage());
         }
     }
 

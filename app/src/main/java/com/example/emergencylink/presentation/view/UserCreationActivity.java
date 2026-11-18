@@ -7,13 +7,17 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.ComponentActivity;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.example.emergencylink.Exceptions.ValidationException;
 import com.example.emergencylink.R;
 import com.example.emergencylink.objects.UserType;
 import com.example.emergencylink.presentation.MainActivity;
+import com.example.emergencylink.presentation.styles.InputStyles;
+import com.example.emergencylink.presentation.styles.SpinnerStyles;
 import com.example.emergencylink.presentation.viewModels.UserCreationViewModel;
 
 
@@ -40,26 +44,29 @@ public class UserCreationActivity extends ComponentActivity {
         viewModel = new ViewModelProvider(this, ViewModelProvider.Factory.from(UserCreationViewModel.initializer))
                 .get(UserCreationViewModel.class);
 
-        //TODO: implement error styling
         // 2. Observe the LiveData for automatic UI updates
-        viewModel.getIsValidUsername().observe(this, newCount -> {
-            //implement error styling
+        viewModel.getIsValidUsername().observe(this, valid -> {
+            InputStyles.SetInputError(valid, "username", viewModel.getErrorMsg().getValue(),username);
+            InputStyles.StyleInputContainer(username, valid);
         });
 
-        viewModel.getIsValidPassword().observe(this, newCount -> {
-            //implement error styling
+        viewModel.getIsValidPassword().observe(this, valid -> {
+            InputStyles.SetInputError(valid, "password", viewModel.getErrorMsg().getValue(),password);
+            InputStyles.StyleInputContainer(password, valid);
         });
 
-        viewModel.getIsValidFName().observe(this, newCount -> {
-            //implement error styling
+        viewModel.getIsValidFName().observe(this, valid -> {
+            InputStyles.SetInputError(valid, "first", viewModel.getErrorMsg().getValue(),fname);
+            InputStyles.StyleInputContainer(fname, valid);
         });
 
-        viewModel.getIsValidLname().observe(this, newCount -> {
-            //implement error styling
+        viewModel.getIsValidLname().observe(this, valid -> {
+            InputStyles.SetInputError(valid, "last", viewModel.getErrorMsg().getValue(),lname);
+            InputStyles.StyleInputContainer(lname, valid);
         });
 
-        viewModel.getIsValidUserType().observe(this, newCount -> {
-            //implement error styling
+        viewModel.getIsValidUserType().observe(this, valid -> {
+            SpinnerStyles.StyleSpinnerContainer(userType, valid);
         });
 
         // Create an ArrayAdapter using the UserTpe enum
@@ -73,7 +80,7 @@ public class UserCreationActivity extends ComponentActivity {
         userType.setAdapter(adapter);
 
         //set the error message
-        viewModel.getErrorMsg().observe(this, errorMsg::setText);
+        viewModel.getErrorMsg().observe(this, (e) -> errorMsg.setText(e.split(ValidationException.DELIMITER)[0].trim()));
 
         //intents to navigate back to the login page and to main activity
         Intent loginActivity = new Intent(this, LoginActivity.class);
@@ -85,7 +92,10 @@ public class UserCreationActivity extends ComponentActivity {
                 ,fname.getText().toString()
                 ,lname.getText().toString()
                 ,(UserType) userType.getSelectedItem()
-                ,() -> pageNavCallBack(mainActivity)));
+                ,() -> {
+                    Toast.makeText(this,"User creation Successful", Toast.LENGTH_SHORT).show();
+                    pageNavCallBack(mainActivity);
+                }));
 
         //set up click listener for back button
         backBttn.setOnClickListener(view -> pageNavCallBack(loginActivity));
