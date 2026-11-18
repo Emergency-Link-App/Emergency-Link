@@ -5,6 +5,8 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
@@ -16,6 +18,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.emergencylink.R;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.SessionToken;
+import com.example.emergencylink.presentation.styles.ToggleVisibility;
 import com.example.emergencylink.presentation.view.IncidentAdapter;
 import com.example.emergencylink.presentation.viewModels.FirstResponderListViewModel;
 
@@ -41,10 +44,13 @@ public class FirstResponderListFragment extends Fragment {
                                                                      .get(FirstResponderListViewModel.class);
 
         Button refreshButton = view.findViewById(R.id.frl_refresh);
+        TextView noIncidentPrompt = view.findViewById(R.id.fr_no_incident);
 
-        //TODO do something with error message
         //fetch the 20 latest incidents
         List<Incident> incidents = viewModel.fetchLatestIncidents(MAX_DISPLAY);
+
+        //hide no incident prompt if there are incidents
+        ToggleVisibility.Toggle(noIncidentPrompt, incidents.isEmpty());
 
         //set up recycle view
         RecyclerView recyclerView = view.findViewById(R.id.fr_list);
@@ -53,8 +59,9 @@ public class FirstResponderListFragment extends Fragment {
         recyclerView.setAdapter(adapter);
 
         //set on click listener for refresh button to refetch UI data
-        refreshButton.setOnClickListener(v -> refreshPage(viewModel, adapter));
+        refreshButton.setOnClickListener(v -> refreshPage(viewModel, adapter, view, noIncidentPrompt));
     }
+
 
     /**
      * on click listener for incident items.
@@ -81,11 +88,21 @@ public class FirstResponderListFragment extends Fragment {
     /**
      * Repopulate the page data
      * @param viewModel first responder view model
+     * @param adapter containing incident list
+     * @param view reference to this fragment
+     * @param textView reference to no incident prompt
      */
-    private void refreshPage(FirstResponderListViewModel viewModel, IncidentAdapter adapter){
+    private void refreshPage(FirstResponderListViewModel viewModel, IncidentAdapter adapter, View view, TextView textView){
         //fetch latest incidents
         List<Incident> incidents = viewModel.fetchLatestIncidents(MAX_DISPLAY);
 
+        //toggle no incident prompt
+        ToggleVisibility.Toggle(textView, incidents.isEmpty());
+
+        //refresh page UI
         if(!incidents.isEmpty()) adapter.refreshAdapter(incidents);
+
+        //alert the user
+        Toast.makeText(view.getContext(), "Refreshing...",Toast.LENGTH_SHORT).show();
     }
 }
