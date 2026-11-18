@@ -19,6 +19,8 @@ import java.util.List;
 
 public class FirstResponderPrevFragment extends Fragment {
 
+    private static final int MAX_DISPLAY = 1;
+
     //inflate the fragment. at this stage of the life cycle you are jost attaching the host to te fragment mainly
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -50,7 +52,7 @@ public class FirstResponderPrevFragment extends Fragment {
                 .get(FirstResponderPrevViewModel.class);
 
         //fetch the latest incident
-        List<Incident> incidents = viewModel.fetchLatestIncident(1);
+        List<Incident> incidents = viewModel.fetchLatestIncident(MAX_DISPLAY);
 
         PageViews views = new PageViews(title, type, location, status, priority, description, created, updated);
 
@@ -58,7 +60,7 @@ public class FirstResponderPrevFragment extends Fragment {
         refreshPage(incidents, viewModel, views);
 
         //set on click listener for refresh button to refetch data
-        refresh.setOnClickListener(v -> refreshPage(viewModel.fetchLatestIncident(1), viewModel, views));
+        refresh.setOnClickListener(v -> refreshPage(viewModel.fetchLatestIncident(MAX_DISPLAY), viewModel, views));
     }
 
     /**
