@@ -28,7 +28,7 @@ public class FirstResponderListFragment extends Fragment {
 
     private static final int MAX_DISPLAY = 20;
 
-    //inflate the fragment. at this stage of the life cycle you are just attaching the host to te fragment mainly
+    //inflate the fragment. at this stage of the life cycle you are jost attaching the host to te fragment mainly
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         return inflater.inflate(R.layout.activity_first_responder_list, container, false);
@@ -44,22 +44,13 @@ public class FirstResponderListFragment extends Fragment {
                                                                      .get(FirstResponderListViewModel.class);
 
         Button refreshButton = view.findViewById(R.id.frl_refresh);
-        TextView pagePrompt = view.findViewById(R.id.frl_no_incident);
-
-        //observe changes in error message
-        //display page prompt if there is none
-        viewModel.getIncidents().observe(getViewLifecycleOwner() ,incidents -> {
-
-            //display page prompt if there are no incidents
-            ToggleVisibility.Toggle(pagePrompt, incidents == null || incidents.isEmpty());
-        });
-
-        //observe changes in error message
-        //change page prompt text if there is an error
-        viewModel.getErrorMsg().observe(getViewLifecycleOwner() , pagePrompt::setText);
+        TextView noIncidentPrompt = view.findViewById(R.id.frl_no_incident);
 
         //fetch the 20 latest incidents
         List<Incident> incidents = viewModel.fetchLatestIncidents(MAX_DISPLAY);
+
+        //hide no incident prompt if there are incidents
+        ToggleVisibility.Toggle(noIncidentPrompt, incidents.isEmpty());
 
         //set up recycle view
         RecyclerView recyclerView = view.findViewById(R.id.fr_list);
@@ -68,7 +59,7 @@ public class FirstResponderListFragment extends Fragment {
         recyclerView.setAdapter(adapter);
 
         //set on click listener for refresh button to refetch UI data
-        refreshButton.setOnClickListener(v -> refreshPage(viewModel, adapter, view, pagePrompt));
+        refreshButton.setOnClickListener(v -> refreshPage(viewModel, adapter, view, noIncidentPrompt));
     }
 
 
@@ -105,8 +96,11 @@ public class FirstResponderListFragment extends Fragment {
         //fetch latest incidents
         List<Incident> incidents = viewModel.fetchLatestIncidents(MAX_DISPLAY);
 
+        //toggle no incident prompt
+        ToggleVisibility.Toggle(textView, incidents.isEmpty());
+
         //refresh page UI
-        if(incidents != null && !incidents.isEmpty()) adapter.refreshAdapter(incidents);
+        if(!incidents.isEmpty()) adapter.refreshAdapter(incidents);
 
         //alert the user
         Toast.makeText(view.getContext(), "Refreshing...",Toast.LENGTH_SHORT).show();

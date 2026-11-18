@@ -17,7 +17,6 @@ import java.util.List;
 public class FirstResponderListViewModel extends ViewModel {
 
     private final MutableLiveData<String> errorMsg = new MutableLiveData<>(null);
-    private final MutableLiveData<List<Incident>> incidents = new MutableLiveData<>(null);
     private final IncidentService incidentService;
     private final SessionToken token;
 
@@ -33,14 +32,11 @@ public class FirstResponderListViewModel extends ViewModel {
     public List<Incident> fetchLatestIncidents(int limit){
 
         int userId = token.getUserId();
-        List<Incident> result = null;
+        List<Incident> incidents = null;
 
         try{
             //fetch all incidents related to the user
-            result = incidentService.findIncidentsByUserId(userId, limit);
-
-            //trigger observer
-            incidents.setValue(result);
+            incidents = incidentService.findIncidentsByUserId(userId, limit);
 
             //reset error message
             errorMsg.setValue(null);
@@ -51,7 +47,7 @@ public class FirstResponderListViewModel extends ViewModel {
             errorMsg.setValue(e.getMessage());
         }
 
-        return result;
+        return incidents;
     }
 
 
@@ -70,7 +66,7 @@ public class FirstResponderListViewModel extends ViewModel {
             }
     );
 
-    //getter
+    //TODO handle errors
+    //getters
     public LiveData<String> getErrorMsg() {return this.errorMsg;}
-    public LiveData<List<Incident>> getIncidents() {return this.incidents;}
 }
