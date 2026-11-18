@@ -83,7 +83,7 @@ public class DispatchServiceTest {
         User user = userService.add(TestUser.aFirstResponder().build());
 
         incident.addAssignedResponder(user.getId());
-        dispatch.createIncident(incident);
+        dispatchService.createIncident(incident,sessionToken);
     }
 
     @Test
@@ -93,7 +93,7 @@ public class DispatchServiceTest {
         User user = userService.add(TestUser.aFirstResponder().build());
         int newId = user.getId();
         incident.addAssignedResponder(newId);
-        dispatch.createIncident(incident);
+        dispatchService.createIncident(incident,sessionToken);
 
         User userCheck = userService.getById(newId);
         assertEquals(CallStatus.Responding, userCheck.getCallStatus());
@@ -101,8 +101,20 @@ public class DispatchServiceTest {
 
     @Test(expected = IllegalArgumentException.class)
     public void testCreateWithNullIncidentThrowsException(){
-        IncidentService incidentService = new IncidentService(new StubIncidentRepository());
-        DispatchService dispatch = new DispatchService(incidentService, userService);
-        dispatch.createIncident(null);
+        dispatchService.createIncident(null,sessionToken);
+    }
+
+    @Test
+    public void createIncidentRecordsHistoryForAddedIncident(){
+        IncidentService incidentMock = mock(IncidentService.class);
+        HistoryService historyMock = mock(HistoryService.class);
+        DispatchService dispatchService1 = new DispatchService(incidentMock, userService,historyMock);
+        Incident input = new Incident(0, "T", "D", "L", IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW);
+        Incident saved = new Incident(5, "T", "D", "L", IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW);
+        when(incidentMock.add(input)).thenReturn(saved);
+        Incident result = dispatchService1.createIncident(input, sessionToken);
+
+        assertSame(saved, result);
+        verify(historyMock).recordCreate(saved,sessionToken);
     }
 }
