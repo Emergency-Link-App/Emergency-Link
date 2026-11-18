@@ -73,7 +73,7 @@ public class FirstResponderListFragment extends Fragment {
         recyclerView.setAdapter(adapter);
 
         //set on click listener for refresh button to refetch UI data
-        refreshButton.setOnClickListener(v -> refreshPage(viewModel, adapter, view, pagePrompt));
+        refreshButton.setOnClickListener(v -> refreshPage(viewModel, adapter, view));
     }
 
 
@@ -104,9 +104,8 @@ public class FirstResponderListFragment extends Fragment {
      * @param viewModel first responder view model
      * @param adapter containing incident list
      * @param view reference to this fragment
-     * @param textView reference to no incident prompt
      */
-    private void refreshPage(FirstResponderListViewModel viewModel, IncidentAdapter adapter, View view, TextView textView){
+    private void refreshPage(FirstResponderListViewModel viewModel, IncidentAdapter adapter, View view){
         //fetch latest incidents
         List<Incident> incidents = viewModel.fetchLatestIncidents(MAX_DISPLAY);
 
