@@ -44,7 +44,7 @@ public class FirstResponderListFragment extends Fragment {
                                                                      .get(FirstResponderListViewModel.class);
 
         Button refreshButton = view.findViewById(R.id.frl_refresh);
-        TextView noIncidentPrompt = view.findViewById(R.id.no_incident_display);
+        TextView noIncidentPrompt = view.findViewById(R.id.frl_no_incident);
 
         //fetch the 20 latest incidents
         List<Incident> incidents = viewModel.fetchLatestIncidents(MAX_DISPLAY);
