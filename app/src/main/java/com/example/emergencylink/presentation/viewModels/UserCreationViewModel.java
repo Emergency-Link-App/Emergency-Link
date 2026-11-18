@@ -11,6 +11,7 @@ import com.example.emergencylink.EmergencyLink;
 import com.example.emergencylink.Exceptions.IdAlreadyExists;
 import com.example.emergencylink.Exceptions.InvalidUserException;
 import com.example.emergencylink.business.services.UserService;
+import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.objects.UserType;
 import com.example.emergencylink.presentation.styles.ErrorMessageStyles;
@@ -29,6 +30,7 @@ public class UserCreationViewModel extends ViewModel {
     private final MutableLiveData<Boolean> isValidFName = new MutableLiveData<>(true);
     private final MutableLiveData<Boolean> isValidLname = new MutableLiveData<>(true);
     private final MutableLiveData<Boolean> isValidUserType = new MutableLiveData<>(true);
+    private final MutableLiveData<Boolean> isValidIncidentType = new MutableLiveData<>(true);
     private final MutableLiveData<String> errorMsg = new MutableLiveData<>();
 
     /**
@@ -40,10 +42,10 @@ public class UserCreationViewModel extends ViewModel {
      * @param userType user type
      * @param callBack function to call on successful user creation
      */
-    public void onSignUpClick(String username, String password, String fname, String lname, UserType userType, Runnable callBack){
+    public void onSignUpClick(String username, String password, String fname, String lname, UserType userType, IncidentType incidentType, Runnable callBack){
 
         try{
-            User user = User.FromUserCreation(username, password, fname, lname, userType);
+            User user = User.FromUserCreation(username, password, fname, lname, userType, incidentType);
 
             //add new user to repo
             userService.add(user);
@@ -60,6 +62,7 @@ public class UserCreationViewModel extends ViewModel {
             ErrorMessageStyles.StyleErrorMessage(e.toString(),"first", this.isValidFName);
             ErrorMessageStyles.StyleErrorMessage(e.toString(),"last", this.isValidLname);
             ErrorMessageStyles.StyleErrorMessage(e.toString(),"user type", this.isValidUserType);
+            ErrorMessageStyles.StyleErrorMessage(e.toString(),"incident", this.isValidIncidentType);
 
         }
     }
@@ -94,5 +97,5 @@ public class UserCreationViewModel extends ViewModel {
     public LiveData<Boolean> getIsValidLname(){return this.isValidLname;}
     public LiveData<Boolean> getIsValidUserType(){return this.isValidUserType;}
     public LiveData<String> getErrorMsg(){return this.errorMsg;}
-
+    public MutableLiveData<Boolean> getIsValidIncidentType() { return isValidIncidentType;}
 }
