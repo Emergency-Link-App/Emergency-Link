@@ -20,6 +20,10 @@ android {
     }
 
     buildTypes {
+        debug{
+            enableAndroidTestCoverage = true   // instrumented / integration tests
+            enableUnitTestCoverage = true     // src/test unit tests (same setup, adds a Gradle report for them too)
+        }
         release {
             optimization {
                 enable = false
