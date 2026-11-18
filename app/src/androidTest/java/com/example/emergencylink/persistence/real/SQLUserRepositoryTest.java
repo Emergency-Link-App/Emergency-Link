@@ -25,7 +25,7 @@ import org.junit.Test;
 
 
 public class SQLUserRepositoryTest {
-    private static final String TEST_DB = "";
+    private static final String TEST_DB = null;
     private SQLUserRepository repo;
     private AppDatabaseHelper dbHelper;
     private Context context;
@@ -35,7 +35,7 @@ public class SQLUserRepositoryTest {
     @Before
     public void setUp(){
         context = ApplicationProvider.getApplicationContext();
-        dbHelper = new AppDatabaseHelper(context, null);
+        dbHelper = new AppDatabaseHelper(context, TEST_DB);
         db = dbHelper.getWritableDatabase();
         repo = new SQLUserRepository(dbHelper);
 
@@ -48,7 +48,6 @@ public class SQLUserRepositoryTest {
     @After
     public void tearDown(){
         dbHelper.close();
-        context.deleteDatabase(null);
     }
     @Test
     public void testAddUserWorks(){

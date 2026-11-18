@@ -18,6 +18,7 @@ import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
+import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.objects.User;
 
 import com.example.emergencylink.business.services.IncidentService;
@@ -26,17 +27,22 @@ import com.example.emergencylink.objects.UserType;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 public class IncidentCreationViewModel extends ViewModel {
 
     private final UserService userService;
     private final IncidentService incidentService;
     private final DispatchService dispatchService;
+    private final Supplier<SessionToken> onTokenIssued;
     public IncidentCreationViewModel(UserService userService, IncidentService incidentService,
-                                     DispatchService dispatchService){
+                                     DispatchService dispatchService, Supplier<SessionToken> onTokenIssued){
         this.userService = userService;
         this.incidentService = incidentService;
         this.dispatchService = dispatchService;
+
+        //This is used to get the sessionToken from the application class (EmergencyLink).
+        this.onTokenIssued = onTokenIssued;
     }
 
     public Incident getIncidentById(int incidentId) {
@@ -78,7 +84,8 @@ public class IncidentCreationViewModel extends ViewModel {
                 assert app != null;
                 SavedStateHandle savedStateHandle = createSavedStateHandle(creationExtras);
 
-                return new IncidentCreationViewModel(app.getUserService(), app.getIncidentService(),app.getDispatchService());
+                return new IncidentCreationViewModel(app.getUserService(), app.getIncidentService(),
+                        app.getDispatchService(),app::getSessionToken);
             }
     );
 
@@ -107,8 +114,7 @@ public class IncidentCreationViewModel extends ViewModel {
         }
         // 3. Save the incident.
         try {
-
-            Incident createdIncident = dispatchService.createIncident(incident);
+            Incident createdIncident = dispatchService.createIncident(incident,onTokenIssued.get());
 
 
             return IncidentCreationResult.success(createdIncident);

@@ -13,6 +13,8 @@ import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.persistence.interfaces.IncidentRepository;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 
@@ -22,9 +24,11 @@ import java.util.Comparator;
 public class IncidentService {
     private final IncidentRepository incidentRepo;
     private final IncidentValidator incidentValidator;
-    public IncidentService(IncidentRepository incidentRepo){
+    private final Clock clock;
+    public IncidentService(IncidentRepository incidentRepo, Clock clock){
         this.incidentRepo = incidentRepo;
         this.incidentValidator = new IncidentValidator();
+        this.clock = clock;
     }
 
     /**
@@ -58,6 +62,10 @@ public class IncidentService {
         if(incident.getId()!=0){throw new IllegalArgumentException("Incident already has been assigned an id, use update");}
 
         incidentValidator.validateOrThrow(incident);
+
+        //set the current created time to now.
+        Instant now = Instant.now(clock);
+        incident.setCreated(now);
         return incidentRepo.add(incident);
     }
 

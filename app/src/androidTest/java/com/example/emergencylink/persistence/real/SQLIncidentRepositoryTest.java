@@ -23,7 +23,8 @@ import org.junit.Test;
 import java.util.ArrayList;
 
 public class SQLIncidentRepositoryTest{
-    private static final String TEST_DB = "test_emergencylink.db";
+    //Leave TEST_DB null and it will use an in-memory database that doesn't need to be deleted.
+    private static final String TEST_DB = null;
     private SQLIncidentRepository repo;
     private AppDatabaseHelper dbHelper;
     private Context context;
@@ -32,7 +33,6 @@ public class SQLIncidentRepositoryTest{
     @Before
     public void setUp(){
         context = ApplicationProvider.getApplicationContext();
-        context.deleteDatabase(TEST_DB);
         dbHelper = new AppDatabaseHelper(context, TEST_DB);
         db = dbHelper.getWritableDatabase();
         repo = new SQLIncidentRepository(dbHelper);
@@ -40,7 +40,6 @@ public class SQLIncidentRepositoryTest{
     @After
     public void tearDown(){
         dbHelper.close();
-        context.deleteDatabase(TEST_DB);
     }
     @Test
     public void testAddIncidentSetsId(){

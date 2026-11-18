@@ -19,7 +19,7 @@ public class UserValidator extends Validator<User>{
     @Override
     public List<String> validate(User user){
         if(user == null){
-            throw new IllegalArgumentException("User must no be null");
+            throw new IllegalArgumentException("User must not be null");
         }
         List<String> errors = new ArrayList<>();
 
