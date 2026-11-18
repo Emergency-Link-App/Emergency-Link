@@ -5,17 +5,13 @@ import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.ComponentActivity;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.example.emergencylink.Exceptions.ValidationException;
 import com.example.emergencylink.R;
 import com.example.emergencylink.presentation.MainActivity;
-import com.example.emergencylink.presentation.styles.InputStyles;
 import com.example.emergencylink.presentation.viewModels.LoginViewModel;
-
 
 /**
  * activity that represents the login page of the application
@@ -39,25 +35,25 @@ public class LoginActivity extends ComponentActivity {
         viewModel = new ViewModelProvider(this, ViewModelProvider.Factory.from(LoginViewModel.initializer))
                 .get(LoginViewModel.class);
 
+        //TODO do some styling
         // observe for changes in the validity of the username
-        viewModel.getIsValidUserName().observe(this, valid -> {
-            InputStyles.SetInputError(valid,"username",viewModel.getErrorMsg().getValue(),username);
-            InputStyles.StyleInputContainer(username, valid);
+        viewModel.getIsValidUserName().observe(this, newIsValid -> {
+
+            // style the username field depending on state
         });
 
         // observe for changes in the validity of the password
-        viewModel.getIsValidPassword().observe(this, valid -> {
-            InputStyles.SetInputError(valid,"password",viewModel.getErrorMsg().getValue(),password);
-            InputStyles.StyleInputContainer(password, valid);
+        viewModel.getIsValidPassword().observe(this, newIsValid -> {
+
+            //do something when validity of password changes
         });
 
         // observe for changes in the error message
-        viewModel.getErrorMsg().observe(this, (errors) ->{
-            errorMsg.setText(printErrorMsg(errors));
-        });
+        viewModel.getErrorMsg().observe(this, errorMsg::setText);
 
         //intent to navigate to incidents page
         Intent mainActivity = new Intent(this, MainActivity.class);
+        Intent firstResponderActivity = new Intent(this, FirstResponderActivity.class);
 
         //intent to navigate to user creation page
         Intent userCreationActivity = new Intent(this, UserCreationActivity.class);
@@ -66,33 +62,12 @@ public class LoginActivity extends ComponentActivity {
         //pass username, password and a callback function to the onclick handler
         loginButton.setOnClickListener(view -> viewModel.onLoginClick(username.getText().toString()
                 , password.getText().toString()
-                , () -> onSuccessCallBack(mainActivity)));
+                , mainActivity
+                , firstResponderActivity
+                , this));
 
         //set up click listener for sign up button
         createButton.setOnClickListener(view -> startActivity(userCreationActivity));
     }
-
-    /**
-     * get the first error message to display or none
-     * @param errorMsg list of all error messages from validation with delimiter
-     * @return the first error message if any or null
-     */
-    private String printErrorMsg(String errorMsg){
-
-        if(!errorMsg.isEmpty())return errorMsg.split(ValidationException.DELIMITER)[0].trim();
-        else return null;
-    }
-
-    /**
-     * callback for a successful login.
-     * displays a toast then navigates to the next page
-     * @param activity to navigate to
-     */
-    private void onSuccessCallBack(Intent activity){
-        Toast.makeText(this, "Login Successful", Toast.LENGTH_SHORT).show();
-        startActivity(activity);
-    }
 }
-
-
 
