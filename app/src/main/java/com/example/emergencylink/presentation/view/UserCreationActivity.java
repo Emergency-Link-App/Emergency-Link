@@ -43,6 +43,7 @@ public class UserCreationActivity extends ComponentActivity {
         EditText lname = findViewById(R.id.usc_lname_field);
         Spinner userType = findViewById(R.id.usc_user_type_field);
         Spinner incidentType = findViewById(R.id.usc_inc_type_field);
+        TextView incidentTitle = findViewById(R.id.usc_inc_type_title);
         Button confirmBttn = findViewById(R.id.usc_confirm_button);
         Button backBttn = findViewById(R.id.usc_back_button);
         TextView errorMsg = findViewById(R.id.usc_errorMsg);
@@ -80,12 +81,12 @@ public class UserCreationActivity extends ComponentActivity {
             SpinnerStyles.StyleSpinnerContainer(incidentType, valid);
         });
 
+        //set the error message
+        viewModel.getErrorMsg().observe(this, (e) -> errorMsg.setText(e.split(ValidationException.DELIMITER)[0].trim()));
+
         // initialize spinners
         initializeSpinner(UserType.class, userType);
         initializeSpinner(IncidentType.class, incidentType);
-
-        //set the error message
-        viewModel.getErrorMsg().observe(this, (e) -> errorMsg.setText(e.split(ValidationException.DELIMITER)[0].trim()));
 
         //intents to navigate back to the login page and to main activity
         Intent loginActivity = new Intent(this, LoginActivity.class);
@@ -115,6 +116,7 @@ public class UserCreationActivity extends ComponentActivity {
 
                 //toggle visibility of the incident type spinner if selected item is first responder
                 ToggleVisibility.Toggle(incidentType, selected == UserType.FirstResponder);
+                ToggleVisibility.Toggle(incidentTitle, selected == UserType.FirstResponder);
             }
 
             @Override
