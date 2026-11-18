@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.emergencylink.R;
 import com.example.emergencylink.objects.Incident;
+import com.example.emergencylink.presentation.styles.IncidentStyles;
 import com.example.emergencylink.presentation.viewModels.IncidentListItem;
 
 import java.util.ArrayList;
@@ -87,31 +88,8 @@ public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.Incide
         holder.priority.setTextSize(20);
         holder.priority.setTypeface(null, android.graphics.Typeface.BOLD);
 
-        switch (priority.toUpperCase(java.util.Locale.ROOT)) {
-            case "CRITICAL":
-                holder.priority.setTextColor(
-                        android.graphics.Color.parseColor("#B71C1C"));
-                break;
-            case "HIGH":
-                holder.priority.setTextColor(
-                        android.graphics.Color.parseColor("#C62828"));
-                break;
-
-            case "MEDIUM":
-                holder.priority.setTextColor(
-                        android.graphics.Color.parseColor("#EF6C00"));
-                break;
-
-            case "LOW":
-                holder.priority.setTextColor(
-                        android.graphics.Color.parseColor("#2E7D32"));
-                break;
-
-            default:
-                holder.priority.setTextColor(
-                        android.graphics.Color.DKGRAY);
-                break;
-        }
+        //set priority style depending on context
+        IncidentStyles.StylePriority(holder.priority, incident.getPriority());
     }
 
     // Returns the total number of incidents.

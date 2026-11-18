@@ -14,6 +14,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.emergencylink.R;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.SessionToken;
+import com.example.emergencylink.presentation.styles.IncidentStyles;
 import com.example.emergencylink.presentation.viewModels.FirstResponderPrevViewModel;
 
 public class FirstResponderPrevFragment extends Fragment {
@@ -92,7 +93,10 @@ public class FirstResponderPrevFragment extends Fragment {
             viewModel.getStatus().observe(getViewLifecycleOwner(), incidentStatus -> pageViews.status.setText(incidentStatus.getDisplayValue()));
 
             // observe for changes to priority
-            viewModel.getPriority().observe(getViewLifecycleOwner(), incidentPriority -> pageViews.priority.setText(incidentPriority.getDisplayValue()));
+            viewModel.getPriority().observe(getViewLifecycleOwner(), incidentPriority -> {
+                pageViews.priority.setText(incidentPriority.getDisplayValue());
+                IncidentStyles.StylePriority(pageViews.priority, incident.getPriority());   //style priority
+            });
 
             // observe for changes to assignedTo
             viewModel.getDescription().observe(getViewLifecycleOwner(), pageViews.description::setText);
