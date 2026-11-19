@@ -2,7 +2,6 @@
 <FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
@@ -14,10 +13,11 @@
         android:paddingBottom="16dp">
 
         <TextView
-            android:id="@+id/usp_fname"
+            android:id="@+id/usp_lname"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
+            android:capitalize="words"
             android:fontFamily="monospace"
             android:textColor="@color/text_primary"
             android:textSize="20sp"
@@ -26,15 +26,15 @@
             app:layout_constraintTop_toTopOf="parent" />
 
         <TextView
-            android:id="@+id/usp_lname"
+            android:id="@+id/usp_fname"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="8dp"
             android:textColor="@color/text_secondary"
             android:textStyle="bold"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/usp_fname" />
+            app:layout_constraintTop_toBottomOf="@+id/usp_lname" />
 
         <TextView
             android:id="@+id/textView9"
@@ -45,7 +45,7 @@
             android:text="@string/username_input_header"
             android:textColor="@color/text_secondary"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/usp_lname" />
+            app:layout_constraintTop_toBottomOf="@+id/usp_fname" />
 
         <TextView
             android:id="@+id/usp_username"
@@ -56,7 +56,7 @@
             android:textColor="@color/text_secondary"
             android:textStyle="bold"
             app:layout_constraintStart_toEndOf="@+id/textView9"
-            app:layout_constraintTop_toBottomOf="@+id/usp_lname" />
+            app:layout_constraintTop_toBottomOf="@+id/usp_fname" />
 
         <TextView
             android:id="@+id/textView14"
