@@ -43,12 +43,26 @@ public class UserPreviewFragment extends Fragment {
         TextView errorMsg = view.findViewById(R.id.usp_error);
         Button toEditButton = view.findViewById(R.id.usp_edit_bttn);
 
-
         //holds page views
         PageViews views = new PageViews(username, fName, lName, userType, callStatus, incidentType, errorMsg);
 
         //populate page
         refreshPage(viewModel, views);
+
+        // observe for changes to title
+        viewModel.getUsername().observe(getViewLifecycleOwner(), username::setText);
+        viewModel.getFName().observe(getViewLifecycleOwner(), fName::setText);
+        viewModel.getLName().observe(getViewLifecycleOwner(), lName::setText);
+        viewModel.getUserType().observe(getViewLifecycleOwner(), (i) -> userType.setText(i.name()));
+        viewModel.getCallStatus().observe(getViewLifecycleOwner(), (i) -> callStatus.setText(i.name()));
+        viewModel.getIncidentType().observe(getViewLifecycleOwner(), (i) -> incidentType.setText(i.name()));
+
+        //set error message
+        viewModel.getErrorMsg().observe(getViewLifecycleOwner(), error -> {
+            boolean isError = errorMsg != null;
+            if(isError) errorMsg.setText(error);       //set the display text
+            ToggleVisibility.Toggle(errorMsg, isError);   //set the visibility of the error dialogue
+        });
 
         //refresh page data when you click refresh button
         toEditButton.setOnClickListener(v -> toEditView());
@@ -61,28 +75,11 @@ public class UserPreviewFragment extends Fragment {
      */
     private void refreshPage(UserViewModel viewModel, PageViews pageViews){
 
+        //fetch the latest user data
         User user = viewModel.fetchUser();
 
-        if(user != null) {
-
-            //feed incident data to view observers
-            viewModel.inflateData(user);
-
-            // observe for changes to title
-            viewModel.getUsername().observe(getViewLifecycleOwner(), pageViews.username::setText);
-            viewModel.getFName().observe(getViewLifecycleOwner(), pageViews.fName::setText);
-            viewModel.getLName().observe(getViewLifecycleOwner(), pageViews.lName::setText);
-            viewModel.getUserType().observe(getViewLifecycleOwner(), (i) -> pageViews.userType.setText(i.name()));
-            viewModel.getCallStatus().observe(getViewLifecycleOwner(), (i) -> pageViews.callStatus.setText(i.name()));
-            viewModel.getIncidentType().observe(getViewLifecycleOwner(), (i) -> pageViews.incidentType.setText(i.name()));
-        }
-
-        //set error message
-        viewModel.getErrorMsg().observe(getViewLifecycleOwner(), errorMsg -> {
-            boolean isError = errorMsg != null;
-            if(isError) pageViews.errorMsg.setText(errorMsg);       //set the display text
-            ToggleVisibility.Toggle(pageViews.errorMsg, isError);   //set the visibility of the error dialogue
-        });
+        //feed incident data to view observers
+        if(user != null) viewModel.inflateData(user);
     }
 
     /**
