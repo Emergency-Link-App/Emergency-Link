@@ -18,7 +18,6 @@ import com.example.emergencylink.Exceptions.ValidationException;
 import com.example.emergencylink.R;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.UserType;
-import com.example.emergencylink.presentation.MainActivity;
 import com.example.emergencylink.presentation.styles.InputStyles;
 import com.example.emergencylink.presentation.styles.SpinnerStyles;
 import com.example.emergencylink.presentation.styles.ToggleVisibility;

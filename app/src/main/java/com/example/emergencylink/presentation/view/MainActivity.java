@@ -1,4 +1,4 @@
-package com.example.emergencylink.presentation;
+package com.example.emergencylink.presentation.view;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -10,18 +10,13 @@ import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentSortOption;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
-import com.example.emergencylink.presentation.view.IncidentCreationActivity;
-import com.example.emergencylink.presentation.view.MainViewInitializer;
 
 import androidx.activity.ComponentActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.emergencylink.presentation.view.IncidentAdapter;
 import com.example.emergencylink.presentation.viewModels.IncidentListViewModel;
-
-import com.example.emergencylink.presentation.view.UserListActivity;
 
 //Android calls onCreate() automatically when it launches MainActivity
 public class MainActivity extends ComponentActivity {
