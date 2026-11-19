@@ -19,6 +19,9 @@ import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.objects.UserType;
+import com.example.emergencylink.presentation.styles.InputStyles;
+import com.example.emergencylink.presentation.styles.SpinnerStyles;
+import com.example.emergencylink.presentation.styles.ToggleVisibility;
 import com.example.emergencylink.presentation.util.SpinnerUtil;
 import com.example.emergencylink.presentation.viewModels.UserViewModel;
 
@@ -60,44 +63,51 @@ public class UserEditFragment extends Fragment {
         loadData(viewModel, username, password, fName, lName, userType, callStatus, incidentType);
 
         // observe for changes to title
-//        viewModel.getUsername().observe(getViewLifecycleOwner(), valid -> {
-//            InputStyles.SetInputError(valid,"username",viewModel.getErrorMsg().getValue(), username);
-//            InputStyles.StyleInputContainer(username, valid);
-//        });
-//
-//        viewModel.getPassword().observe(getViewLifecycleOwner(), valid -> {
-//            InputStyles.SetInputError(valid,"password",viewModel.getErrorMsg().getValue(), password);
-//            InputStyles.StyleInputContainer(password, valid);
-//        });
-//
-//        viewModel.getFName().observe(getViewLifecycleOwner(), valid -> {
-//            InputStyles.SetInputError(valid,"fName",viewModel.getErrorMsg().getValue(), fName);
-//            InputStyles.StyleInputContainer(fName, valid);
-//        });
-//
-//        viewModel.getLName().observe(getViewLifecycleOwner(), valid -> {
-//            InputStyles.SetInputError(valid,"lName",viewModel.getErrorMsg().getValue(), lName);
-//            InputStyles.StyleInputContainer(lName, valid);
-//        });
-//
-//        viewModel.getUserType().observe(getViewLifecycleOwner(), valid -> {
-//            SpinnerStyles.StyleSpinnerContainer(userType, valid);
-//        });
-//
-//        viewModel.getCallStatus().observe(getViewLifecycleOwner(), valid -> {
-//            SpinnerStyles.StyleSpinnerContainer(callStatus, valid);
-//        });
-//
-//        viewModel.getIncidentType().observe(getViewLifecycleOwner(), valid -> {
-//            SpinnerStyles.StyleSpinnerContainer(incidentType, valid);
-//        });
+        viewModel.getUsername().observe(getViewLifecycleOwner(), valid -> {
+            if (valid == null) return; //make sure the page is set up before doing this
+            InputStyles.SetInputError(valid,"username",viewModel.getErrorMsg().getValue(), username);
+            InputStyles.StyleInputContainer(username, valid);
+        });
+
+        viewModel.getPassword().observe(getViewLifecycleOwner(), valid -> {
+            if (valid == null) return;
+            InputStyles.SetInputError(valid,"password",viewModel.getErrorMsg().getValue(), password);
+            InputStyles.StyleInputContainer(password, valid);
+        });
+
+        viewModel.getFName().observe(getViewLifecycleOwner(), valid -> {
+            if (valid == null) return;
+            InputStyles.SetInputError(valid,"fName",viewModel.getErrorMsg().getValue(), fName);
+            InputStyles.StyleInputContainer(fName, valid);
+        });
+
+        viewModel.getLName().observe(getViewLifecycleOwner(), valid -> {
+            if (valid == null) return;
+            InputStyles.SetInputError(valid,"lName",viewModel.getErrorMsg().getValue(), lName);
+            InputStyles.StyleInputContainer(lName, valid);
+        });
+
+        viewModel.getUserType().observe(getViewLifecycleOwner(), valid -> {
+            if (valid == null) return;
+            SpinnerStyles.StyleSpinnerContainer(userType, valid);
+        });
+
+        viewModel.getCallStatus().observe(getViewLifecycleOwner(), valid -> {
+            if (valid == null) return;
+            SpinnerStyles.StyleSpinnerContainer(callStatus, valid);
+        });
+
+        viewModel.getIncidentType().observe(getViewLifecycleOwner(), valid -> {
+            if (valid == null) return;
+            SpinnerStyles.StyleSpinnerContainer(incidentType, valid);
+        });
 
         //set error message
-//        viewModel.getErrorMsg().observe(getViewLifecycleOwner(), error -> {
-//            boolean isError = errorMsg != null;
-//            if(isError) errorMsg.setText(error);       //set the display text
-//            ToggleVisibility.Toggle(errorMsg, isError);   //set the visibility of the error dialogue
-//        });
+        viewModel.getErrorMsg().observe(getViewLifecycleOwner(), error -> {
+            boolean isError = error != null;
+            if(isError) errorMsg.setText(error);       //set the display text
+            ToggleVisibility.Toggle(errorMsg, isError);   //set the visibility of the error dialogue
+        });
 
         //listener for submitting changes
         confirmButton.setOnClickListener(i -> viewModel.onUpdate(
