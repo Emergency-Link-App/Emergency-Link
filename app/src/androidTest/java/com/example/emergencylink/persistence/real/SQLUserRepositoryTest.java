@@ -2,19 +2,16 @@ package com.example.emergencylink.persistence.real;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
+
 
 import android.content.Context;
-import android.database.sqlite.SQLiteDatabase;
-
+import androidx.sqlite.db.SupportSQLiteDatabase;
 import androidx.test.core.app.ApplicationProvider;
 
 import com.example.emergencylink.business.util.FakeHasher;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.User;
-import com.example.emergencylink.objects.UserType;
 import com.example.emergencylink.persistence.fake.StubCredentialRepository;
 import com.example.emergencylink.persistence.query.UserQuery;
 import com.example.emergencylink.persistence.seeders.UserDemoDataSeeder;
@@ -29,7 +26,7 @@ public class SQLUserRepositoryTest {
     private SQLUserRepository repo;
     private AppDatabaseHelper dbHelper;
     private Context context;
-    private SQLiteDatabase db;
+    private SupportSQLiteDatabase db;
     private UserDemoDataSeeder seeder;
 
     @Before
