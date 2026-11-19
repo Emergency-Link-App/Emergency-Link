@@ -40,6 +40,11 @@
         <activity
             android:name=".presentation.view.HistoryListActivity"
             android:exported="false" />
+        <activity
+            android:name=".presentation.view.UserActivity"
+            android:exported="false"
+            android:theme="@style/Theme.EmergencyLink"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>
