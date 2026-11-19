@@ -48,7 +48,7 @@ public class UserPreviewFragment extends Fragment {
 
         // observer to set error message
         viewModel.getErrorMsg().observe(getViewLifecycleOwner(), error -> {
-            boolean isError = errorMsg != null;
+            boolean isError = error != null;
             if(isError) errorMsg.setText(error);       //set the display text
             ToggleVisibility.Toggle(errorMsg, isError);   //set the visibility of the error dialogue
         });
