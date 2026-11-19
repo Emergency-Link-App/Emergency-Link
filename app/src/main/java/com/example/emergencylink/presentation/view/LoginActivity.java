@@ -16,7 +16,6 @@ import com.example.emergencylink.presentation.MainActivity;
 import com.example.emergencylink.presentation.styles.InputStyles;
 import com.example.emergencylink.presentation.viewModels.LoginViewModel;
 
-
 /**
  * activity that represents the login page of the application
  */
@@ -58,6 +57,7 @@ public class LoginActivity extends ComponentActivity {
 
         //intent to navigate to incidents page
         Intent mainActivity = new Intent(this, MainActivity.class);
+        Intent firstResponderActivity = new Intent(this, FirstResponderActivity.class);
 
         //intent to navigate to user creation page
         Intent userCreationActivity = new Intent(this, UserCreationActivity.class);
@@ -66,7 +66,9 @@ public class LoginActivity extends ComponentActivity {
         //pass username, password and a callback function to the onclick handler
         loginButton.setOnClickListener(view -> viewModel.onLoginClick(username.getText().toString()
                 , password.getText().toString()
-                , () -> onSuccessCallBack(mainActivity)));
+                , mainActivity
+                , firstResponderActivity
+                , this));
 
         //set up click listener for sign up button
         createButton.setOnClickListener(view -> startActivity(userCreationActivity));
@@ -93,6 +95,4 @@ public class LoginActivity extends ComponentActivity {
         startActivity(activity);
     }
 }
-
-
 

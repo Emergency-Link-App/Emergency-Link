@@ -5,6 +5,8 @@ package com.example.emergencylink.objects;
  * be passed around the application without leaking important user data like the password.
  */
 public class SessionToken {
+
+    public static final String KEY = "id";
     private final int userId;
     private final String userName;
     private final String firstName;

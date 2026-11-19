@@ -148,6 +148,7 @@
             android:layout_marginEnd="24dp"
             android:singleLine="true"
             android:text="Create Incident"
+            android:textSize="14sp"
             app:layout_constraintEnd_toStartOf="@+id/btnIncidentBack"
             app:layout_constraintHorizontal_bias="0.5"
             app:layout_constraintStart_toStartOf="parent" />

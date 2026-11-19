@@ -129,9 +129,9 @@ public class StubUserRepository implements UserRepository {
         this.add(hank);
         this.add(User.Dispatcher("Peggy", "Hill", "ImDispatch")); //testing user list
 
-        User temp = User.FirstResponder("test","test", "test", CallStatus.Unavailable,IncidentType.FIRE);
-        temp.setPassword("test");
-        this.add(temp);
+        //use these to swap between roles
+        this.add(User.FirstResponder("test","test", "test", CallStatus.Available,IncidentType.FIRE));
+        this.add(User.Dispatcher("test1", "test1","test1"));
     }
 
 }

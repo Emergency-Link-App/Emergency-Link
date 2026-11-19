@@ -2,6 +2,9 @@ package com.example.emergencylink.presentation.viewModels;
 
 import static androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY;
 
+import android.app.Activity;
+import android.content.Intent;
+
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
@@ -13,6 +16,7 @@ import com.example.emergencylink.Exceptions.InvalidLoginException;
 import com.example.emergencylink.business.services.LoginService;
 import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.presentation.styles.ErrorMessageStyles;
+import com.example.emergencylink.objects.UserType;
 
 import java.util.function.Consumer;
 
@@ -47,9 +51,11 @@ public class LoginViewModel extends ViewModel {
      * handles errors if error found
      * @param username input in the username field as at the click
      * @param password input in the password field as at the click
-     * @param onLoginCallBack callBack function for successful logins
+     * @param mainActivity intent to route t0 main activity for dispatchers
+     * @param firstResponderActivity intent to route to first responder activity
+     * @param curActivity the current activity
      */
-    public void onLoginClick(String username, String password, Runnable onLoginCallBack){
+    public void onLoginClick(String username, String password, Intent mainActivity, Intent firstResponderActivity, Activity curActivity){
 
         // validate user input and return a session token on success
         try{
@@ -60,11 +66,13 @@ public class LoginViewModel extends ViewModel {
 
                 //Issue session token to application for use elsewhere.
                 onTokenIssued.accept(token);
-                //run call back
-                onLoginCallBack.run();
+
+                //route to next page depending on user type
+                if(token.getUserType() == UserType.FirstResponder) curActivity.startActivity(firstResponderActivity);
+                else curActivity.startActivity(mainActivity);
             }
 
-        }catch(InvalidLoginException | InvalidCredentialExection e){
+        }catch(InvalidLoginException e){
             //set error message
             setErrorMsg(e.getMessage());
 
@@ -72,6 +80,9 @@ public class LoginViewModel extends ViewModel {
             ErrorMessageStyles.StyleErrorMessage(e.toString(), "username", this.isValidUsername);
             ErrorMessageStyles.StyleErrorMessage(e.toString(), "password", this.isValidPassword);
 
+        } catch (InvalidCredentialExection e) {
+            //set error message
+            setErrorMsg(e.getMessage());
         }
     }
 

@@ -10,20 +10,24 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.emergencylink.R;
 import com.example.emergencylink.objects.Incident;
+import com.example.emergencylink.presentation.styles.IncidentStyles;
 import com.example.emergencylink.presentation.viewModels.IncidentListItem;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 // Adapter connects incident data to the RecyclerView.
 public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.IncidentViewHolder> {
     // Stores the incidents to display.
-    private final List<IncidentListItem> incidents = new ArrayList<>();
+    private List<IncidentListItem> incidents;
 
     private final OnIncidentClickListener listener;
 
     public IncidentAdapter(OnIncidentClickListener listener) {
         this.listener = listener;
+        this.incidents = new ArrayList<>();
     }
 
     // Holds references to the inputs in one row.
@@ -84,31 +88,8 @@ public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.Incide
         holder.priority.setTextSize(20);
         holder.priority.setTypeface(null, android.graphics.Typeface.BOLD);
 
-        switch (priority.toUpperCase(java.util.Locale.ROOT)) {
-            case "CRITICAL":
-                holder.priority.setTextColor(
-                        android.graphics.Color.parseColor("#B71C1C"));
-                break;
-            case "HIGH":
-                holder.priority.setTextColor(
-                        android.graphics.Color.parseColor("#C62828"));
-                break;
-
-            case "MEDIUM":
-                holder.priority.setTextColor(
-                        android.graphics.Color.parseColor("#EF6C00"));
-                break;
-
-            case "LOW":
-                holder.priority.setTextColor(
-                        android.graphics.Color.parseColor("#2E7D32"));
-                break;
-
-            default:
-                holder.priority.setTextColor(
-                        android.graphics.Color.DKGRAY);
-                break;
-        }
+        //set priority style depending on context
+        IncidentStyles.StylePriority(holder.priority, incident.getPriority());
     }
 
     // Returns the total number of incidents.
@@ -122,5 +103,51 @@ public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.Incide
         incidents.clear();                 // Remove old incidents.
         incidents.addAll(newIncidents);    // Add the updated incidents.
         notifyDataSetChanged();             // Refresh the RecyclerView.
+    }
+
+    /**
+     * refresh the page UI with a new list of incidents
+     * @param newIncidents new list of incidents
+     */
+    public void refreshAdapter(List<Incident> newIncidents) {
+
+        if(incidents != null){
+            //convert type
+            List<IncidentListItem> newList = toIncidentList(newIncidents);
+
+            //call replace function above
+            setIncidents(newList);
+        }
+    }
+
+    /**
+     * Factory method to create adapter instances for incident recycle view
+     * @param incidents list of incident to hold
+     * @param listener function for on item click
+     * @return adapter ready to set
+     */
+    public static IncidentAdapter CreateAdapter(List<Incident> incidents, OnIncidentClickListener listener){
+
+        //set up adapter
+        IncidentAdapter adapter = new IncidentAdapter(listener);
+
+        //convert stream to list
+        if(incidents != null) adapter.incidents = toIncidentList(incidents);
+
+        //return the adapter to display
+        return adapter;
+    }
+
+    /**
+     * parses incidents to incident list item
+     * @param incidents incident list to convert
+     * @return parsed list
+     */
+    private static ArrayList<IncidentListItem> toIncidentList(List<Incident> incidents){
+        //convert incidents to incident list item
+        Stream<IncidentListItem> itemStream = incidents.stream().map(a -> new IncidentListItem(a, ""));
+
+        //convert stream to list
+        return itemStream.collect(Collectors.toCollection(ArrayList::new));
     }
 }

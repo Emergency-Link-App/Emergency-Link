@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">emergencyLink</string>
+    <string name="app_name_display">Emergency Link</string>
     <string name="select_responder">Select First Responder</string>
     <string name="title_activity_login">LoginActivity</string>
     <string name="username_input_header">Username</string>
@@ -13,6 +14,16 @@
     <string name="login_create_button">Sign up</string>
     <string name="sign_up_button">Sign Up</string>
     <string name="cancel_button">Cancel</string>
-    <string name="create_incident_button">Create Incident</string>
-    <string name="view_users_button">View Users</string>
+    <string name="status_display">Status: </string>
+    <string name="priority_display">Priority: </string>
+    <string name="assigned_to_display">Assigned to: </string>
+    <string name="created_display">Created: </string>
+    <string name="updated_display">Updated: </string>
+    <string name="refresh_button">REFRESH</string>
+    <string name="home">HOME</string>
+    <string name="create_incident_button">CREATE INCIDENT</string>
+    <string name="view_users_button">VIEW USERS</string>
+    <string name="frl_title">Your Incidents</string>
+    <string name="no_incidents">No incidents yet…</string>
+    <string name="call_status_header">Call Status</string>
 </resources>
