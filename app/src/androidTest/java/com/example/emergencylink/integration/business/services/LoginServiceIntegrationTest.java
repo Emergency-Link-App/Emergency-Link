@@ -1,13 +1,14 @@
 package com.example.emergencylink.integration.business.services;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 
 import android.content.Context;
 
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import com.example.emergencylink.Exceptions.InvalidCredentialExection;
+import com.example.emergencylink.Exceptions.InvalidCredentialException;
 import com.example.emergencylink.Exceptions.InvalidLoginException;
 import com.example.emergencylink.business.services.LoginService;
 import com.example.emergencylink.business.services.UserService;
@@ -81,7 +82,7 @@ public class LoginServiceIntegrationTest {
     private String failureMessage(String userName, String password) {
         try {
             loginService.authenticate(userName, password);
-        } catch (InvalidCredentialExection e) {
+        } catch (InvalidCredentialException e) {
             return e.getMessage();
         }
         throw new AssertionError("Expected the login to be rejected");
@@ -124,22 +125,22 @@ public class LoginServiceIntegrationTest {
 
     // ---------- rejected logins ----------
 
-    @Test(expected = InvalidCredentialExection.class)
+    @Test(expected = InvalidCredentialException.class)
     public void testWrongPasswordIsRejected() {
         loginService.authenticate("bhill", "wrong");
     }
 
-    @Test(expected = InvalidCredentialExection.class)
+    @Test(expected = InvalidCredentialException.class)
     public void testPasswordIsCaseSensitive() {
         loginService.authenticate("bhill", "propane123!");
     }
 
-    @Test(expected = InvalidCredentialExection.class)
+    @Test(expected = InvalidCredentialException.class)
     public void testUnknownUserNameIsRejected() {
         loginService.authenticate("nobody", "Propane123!");
     }
 
-    @Test(expected = InvalidCredentialExection.class)
+    @Test(expected = InvalidCredentialException.class)
     public void testOneUsersPasswordDoesNotWorkForAnotherUser() {
         loginService.authenticate("bhill", "Dispatch456!");
     }
@@ -163,5 +164,51 @@ public class LoginServiceIntegrationTest {
     @Test(expected = InvalidLoginException.class)
     public void testEmptyPasswordIsRejected() {
         loginService.authenticate("bhill", "");
+    }
+
+    // ---------- password changes ----------
+
+    @Test
+    public void testLoginSucceedsWithNewPasswordAfterChange() {
+        userService.updatePassword("bhill", "NewPropane789!");
+
+        SessionToken token = loginService.authenticate("bhill", "NewPropane789!");
+
+        assertEquals(bobby.getId(), token.getUserId());
+        assertEquals("bhill", token.getUserName());
+    }
+
+    @Test(expected = InvalidCredentialException.class)
+    public void testLoginFailsWithOldPasswordAfterChange() {
+        userService.updatePassword("bhill", "NewPropane789!");
+
+        loginService.authenticate("bhill", "Propane123!");
+    }
+
+    @Test
+    public void testPasswordChangeGeneratesNewSalt() {
+        Credential before = credentialRepo.getCredentialByUserName("bhill");
+
+        userService.updatePassword("bhill", "NewPropane789!");
+
+        Credential after = credentialRepo.getCredentialByUserName("bhill");
+        assertNotEquals(before.getSalt(), after.getSalt());
+        assertNotEquals(before.getPassword(), after.getPassword());
+    }
+
+    @Test
+    public void testChangingToSamePasswordStillLogsIn() {
+        userService.updatePassword("bhill", "Propane123!");
+
+        assertEquals("bhill", loginService.authenticate("bhill", "Propane123!").getUserName());
+    }
+
+    @Test
+    public void testPasswordChangeDoesNotAffectOtherUser() {
+        userService.updatePassword("bhill", "NewPropane789!");
+
+        SessionToken token = loginService.authenticate("phill", "Dispatch456!");
+
+        assertEquals(peggy.getId(), token.getUserId());
     }
 }

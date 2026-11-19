@@ -8,4 +8,7 @@ import com.example.emergencylink.objects.Credential;
 public interface CredentialRepository {
     public Credential getCredentialByUserName(String userName);
     public void add(Credential credential);
+    public void update(Credential credential);
+    public void deleteByUserName(String userName);
+    public void renameCredential(String oldUsername, String newUserName);
 }
