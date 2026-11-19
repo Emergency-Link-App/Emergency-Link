@@ -4,7 +4,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -13,16 +12,16 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.emergencylink.R;
 import com.example.emergencylink.objects.Incident;
-import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.presentation.styles.IncidentStyles;
 import com.example.emergencylink.presentation.viewModels.FirstResponderPrevViewModel;
+import com.example.emergencylink.presentation.viewModels.UserViewModel;
 
 public class UserEditFragment extends Fragment {
 
     //inflate the fragment. at this stage of the life cycle you are jost attaching the host to te fragment mainly
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.activity_first_responder_preview, container, false);
+        return inflater.inflate(R.layout.activity_user_edit, container, false);
     }
 
     // this is called after the views are created and visible.
@@ -30,38 +29,11 @@ public class UserEditFragment extends Fragment {
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        //fetch incident ID if page arguments are not null otherwise pass 0
-        final int incidentId = (getArguments() != null) ? getArguments().getInt(SessionToken.KEY) : Incident.NEW_ID;
-
         //set up view model
-        FirstResponderPrevViewModel viewModel = new ViewModelProvider(this, ViewModelProvider.Factory.from(FirstResponderPrevViewModel.initializer))
-                .get(FirstResponderPrevViewModel.class);
+        UserViewModel viewModel = new ViewModelProvider(this, ViewModelProvider.Factory.from(UserViewModel.initializer))
+                .get(UserViewModel.class);
 
-        //TODO display null incident view (doesnt break anything though)
-        TextView title = view.findViewById(R.id.fr_title);
-        TextView type = view.findViewById(R.id.fr_type);
-        TextView location = view.findViewById(R.id.fr_location);
-        TextView status = view.findViewById(R.id.fr_status);
-        TextView priority = view.findViewById(R.id.fr_priority);
-        TextView description = view.findViewById(R.id.fr_description);
-        TextView created = view.findViewById(R.id.fr_created);
-        TextView updated = view.findViewById(R.id.fr_updated);
-        Button refreshButton = view.findViewById(R.id.fr_refresh_button);
 
-        /*
-        TODO implement this
-        TextView assignedTo = findViewById(R.id.fr_assignedTo);
-        TextView errorMsg = findViewById(R.id.fr_errorMsg);
-        */
-
-        //holds page views
-        PageViews views = new PageViews(title, type, location, status, priority, description, created, updated);
-
-        //populate page
-        refreshPage(incidentId, viewModel, views);
-
-        //refresh page data when you click refresh button
-        refreshButton.setOnClickListener(v -> refreshPage(incidentId, viewModel, views));
     }
 
     /**

@@ -131,7 +131,7 @@
         style="@style/errorPrompt"/>
 
     <Button
-        android:id="@+id/fr_refresh_button"
+        android:id="@+id/usp_edit_bttn"
         style="@style/button.round"
         android:layout_gravity="bottom|end"
         android:layout_margin="32dp" />
