@@ -155,11 +155,6 @@ public class IncidentCreationViewModel extends ViewModel {
                 // The user chose a responder: use only that one.
                 newIncident.addAssignedResponder(selectedResponder.getId());
             }
-            // A responder is assigned only if one was selected.
-            // "Select..." (null) leaves the incident unassigned.
-            if (selectedResponder != null) {
-                newIncident.addAssignedResponder(selectedResponder.getId());
-            }
             // Validate and persist through the business layer.
             dispatchService.updateIncident(newIncident,onTokenIssued.get());
 
@@ -171,6 +166,19 @@ public class IncidentCreationViewModel extends ViewModel {
                  | IncidentDoesNotExistException
                  | IllegalArgumentException e) {
             return IncidentCreationResult.failure(e.getMessage());
+        }
+    }
+    /**
+     * Deletes an incident.
+     * @return null if deleted, otherwise a message to show the user
+     */
+    public String deleteIncident(int incidentId) {
+        try {
+            dispatchService.deleteIncident(incidentId, onTokenIssued.get());
+            return null;
+        } catch (RuntimeException e) {
+            // InvalidId, IncidentDoesNotExist, IllegalState (resolved), IllegalArgument (no session)
+            return e.getMessage();
         }
     }
 }
