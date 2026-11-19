@@ -6,7 +6,7 @@ package com.example.emergencylink.objects;
 public class User {
 
     public static final int InvalidId = -1;     //invalid user ID
-    public static final int NewId = 0;     //invalid user ID
+    public static final int NEW_ID = 0;     //invalid user ID
 
     private int id = InvalidId;   //userID initialized to -1
     private String firstName;       //first name
@@ -121,25 +121,25 @@ public class User {
 
     public static User FromLogin(String userName, String password){
 
-        return new User(User.NewId, null, null, userName,password, null ,null, null );
+        return new User(User.NEW_ID, null, null, userName,password, null ,null, null );
     }
 
     public static User FromUserCreation(String username, String password, String fname, String lname, UserType userType, IncidentType incidentType){
-        return new User(User.NewId, fname, lname, username, password, userType, CallStatus.Available, incidentType);
+        return new User(User.NEW_ID, fname, lname, username, password, userType, CallStatus.Available, incidentType);
     }
 
     //TODO fix the username
     public static User FirstResponder(String firstName, String lastName, CallStatus status, IncidentType type){
-        return new User(User.NewId, firstName, lastName, "","",UserType.FirstResponder, status, type);
+        return new User(User.NEW_ID, firstName, lastName, "","",UserType.FirstResponder, status, type);
     }
     //Just for tests
     public static User FirstResponder(String firstName, String lastName, String userName,
                                       CallStatus status, IncidentType type){
-        return new User(User.NewId, firstName, lastName, userName, "", UserType.FirstResponder, status, type);
+        return new User(User.NEW_ID, firstName, lastName, userName, "", UserType.FirstResponder, status, type);
     }
 
     //TODO make sure the same problem above isnt here
     public static User Dispatcher(String firstName, String lastName, String userName){
-        return new User(User.NewId, firstName, lastName, userName,"",UserType.Dispatcher, null, null);
+        return new User(User.NEW_ID, firstName, lastName, userName,"",UserType.Dispatcher, null, null);
     }
 }
