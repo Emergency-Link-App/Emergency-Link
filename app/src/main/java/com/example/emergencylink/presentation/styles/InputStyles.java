@@ -2,7 +2,6 @@ package com.example.emergencylink.presentation.styles;
 
 import android.widget.EditText;
 
-import com.example.emergencylink.Exceptions.ValidationException;
 import com.example.emergencylink.R;
 
 /**
