@@ -37,6 +37,11 @@
             android:exported="false"
             android:theme="@style/Theme.EmergencyLink"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".presentation.view.UserActivity"
+            android:exported="false"
+            android:theme="@style/Theme.EmergencyLink"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>
