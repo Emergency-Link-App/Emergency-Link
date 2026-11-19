@@ -128,13 +128,7 @@
 
     <TextView
         android:id="@+id/usp_error"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:textAlignment="center"
-        android:textColor="@color/text_primary"
-        android:textSize="28sp"
-        android:textStyle="bold" />
+        style="@style/errorPrompt"/>
 
     <Button
         android:id="@+id/fr_refresh_button"
