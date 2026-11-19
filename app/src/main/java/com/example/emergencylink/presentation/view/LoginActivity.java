@@ -39,11 +39,13 @@ public class LoginActivity extends ComponentActivity {
 
         // observe for changes in the validity of the username
         viewModel.getIsValidUserName().observe(this, valid -> {
+            InputStyles.SetInputError(valid,"username",viewModel.getErrorMsg().getValue(),username);
             InputStyles.StyleInputContainer(username, valid);
         });
 
         // observe for changes in the validity of the password
         viewModel.getIsValidPassword().observe(this, valid -> {
+            InputStyles.SetInputError(valid,"password",viewModel.getErrorMsg().getValue(),password);
             InputStyles.StyleInputContainer(password, valid);
         });
 
