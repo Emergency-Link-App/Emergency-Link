@@ -33,3 +33,10 @@ Selecting an Incident from the IncidentList will bring the user to the Incident 
 
 **Available Actions**
 1. Save Changes.
+
+# Running Integration Tests with Coverage
+It is possible run integration tests and get a coverage report using the following command:
+
+    ./gradlew createDebugCoverageReport
+    
+Reports will appear in /app/build/reports/coverage/androidTest/debug/connected/index.html
