@@ -2,8 +2,12 @@ package com.example.emergencylink.business.services;
 
 import static org.junit.Assert.assertEquals;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.times;
 
 import com.example.emergencylink.Exceptions.*;
 import com.example.emergencylink.persistence.fake.StubIncidentRepository;
@@ -12,7 +16,7 @@ import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.persistence.interfaces.IncidentRepository;
-import com.example.emergencylink.persistence.interfaces.UnitRegistrationRepository;
+
 
 import org.junit.Before;
 import org.junit.Test;
@@ -327,5 +331,45 @@ public class IncidentServiceTest {
         //Act
 
         service.update(invalid);
+    }
+
+    @Test(expected = InvalidIdException.class)
+    public void testDeleteWithInvalidIdThrows() {
+        service.delete(0);
+    }
+
+    @Test
+    public void testDeleteUnknownIncidentNeverCallsRepoDelete() {
+        when(mockIncidentRepository.getById(7)).thenReturn(null);
+        try {
+            mockIncidentService.delete(7);
+            throw new AssertionError("Expected IncidentDoesNotExistException");
+        } catch (IncidentDoesNotExistException expected) {
+            verify(mockIncidentRepository, never()).delete(anyInt());
+        }
+    }
+
+    @Test
+    public void testDeleteResolvedIncidentIsRejectedAndNeverDeleted() {
+        Incident resolved = new Incident(3, "Title", "Description", "Location",
+                IncidentStatus.RESOLVED, IncidentType.FIRE, IncidentPriority.LOW);
+        when(mockIncidentRepository.getById(3)).thenReturn(resolved);
+        try {
+            mockIncidentService.delete(3);
+            throw new AssertionError("Expected IllegalStateException");
+        } catch (IllegalStateException expected) {
+            verify(mockIncidentRepository, never()).delete(anyInt());
+        }
+    }
+
+    @Test
+    public void testDeleteUnresolvedIncidentCallsRepoOnce() {
+        Incident open = new Incident(4, "Title", "Description", "Location",
+                IncidentStatus.NEW, IncidentType.FIRE, IncidentPriority.LOW);
+        when(mockIncidentRepository.getById(4)).thenReturn(open);
+
+        mockIncidentService.delete(4);
+
+        verify(mockIncidentRepository, times(1)).delete(4);
     }
 }

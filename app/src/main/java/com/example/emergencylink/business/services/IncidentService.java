@@ -144,6 +144,23 @@ public class IncidentService {
         return incidentRepo.findByUserID(id, limit);
     }
 
+    /**
+     * Deletes an incident that has not been resolved.
+     * @throws InvalidIdException if the id is invalid
+     * @throws IncidentDoesNotExistException if no such incident exists
+     * @throws IllegalStateException if the incident is resolved
+     */
+    protected void delete(int id) {
+        checkNegID(id);
+        Incident existing = incidentRepo.getById(id);
+        if (existing == null) throw new IncidentDoesNotExistException(id);
+
+        if (existing.getStatus() == IncidentStatus.RESOLVED) {
+            throw new IllegalStateException("Resolved incidents cannot be deleted");
+        }
+        incidentRepo.delete(id);
+    }
+
     //===============================================
     //HELPERS
     //===============================================
