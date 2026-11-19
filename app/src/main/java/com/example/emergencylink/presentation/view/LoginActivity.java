@@ -12,7 +12,6 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.emergencylink.Exceptions.ValidationException;
 import com.example.emergencylink.R;
-import com.example.emergencylink.presentation.MainActivity;
 import com.example.emergencylink.presentation.styles.InputStyles;
 import com.example.emergencylink.presentation.viewModels.LoginViewModel;
 
