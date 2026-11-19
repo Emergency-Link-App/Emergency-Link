@@ -29,7 +29,7 @@ import com.example.emergencylink.presentation.viewModels.UserViewModel;
 
 public class UserEditFragment extends Fragment {
 
-    //inflate the fragment. at this stage of the life cycle you are jost attaching the host to te fragment mainly
+    //inflate the fragment. at this stage of the life cycle you are just attaching the host to te fragment mainly
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         return inflater.inflate(R.layout.activity_user_edit, container, false);
@@ -161,7 +161,15 @@ public class UserEditFragment extends Fragment {
      * @param callStatus page view ref
      * @param incidentType page view ref
      */
-    private void loadData(UserViewModel viewModel, EditText username, EditText password, EditText fName, EditText lName, Spinner userType, Spinner callStatus, Spinner incidentType) {
+    private void loadData(UserViewModel viewModel
+            , EditText username
+            , EditText password
+            , EditText fName
+            , EditText lName
+            , Spinner userType
+            , Spinner callStatus
+            , Spinner incidentType) {
+
         User user = viewModel.fetchUser();
 
         if(user != null){

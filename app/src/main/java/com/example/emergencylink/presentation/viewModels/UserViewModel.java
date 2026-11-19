@@ -73,7 +73,14 @@ public class UserViewModel extends ViewModel {
      * @param respType of user
      * @param callback of user
      */
-    public void onUpdate(String username, String password, String fName, String lName, UserType userType, CallStatus callStatus, IncidentType respType, Runnable callback){
+    public void onUpdate(String username
+            , String password
+            , String fName
+            , String lName
+            , UserType userType
+            , CallStatus callStatus
+            , IncidentType respType
+            , Runnable callback){
 
         try{
             User user = User.FromRecord(token.getUserId(), fName, lName, username, password, userType, callStatus, respType);
