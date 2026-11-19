@@ -15,6 +15,7 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.example.emergencylink.Exceptions.ValidationException;
 import com.example.emergencylink.R;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.IncidentType;
@@ -108,7 +109,7 @@ public class UserEditFragment extends Fragment {
         //set error message
         viewModel.getErrorMsg().observe(getViewLifecycleOwner(), error -> {
             boolean isError = error != null;
-            if(isError) errorMsg.setText(error);       //set the display text
+            if(isError) errorMsg.setText(getError(error));       //set the display text
             ToggleVisibility.Toggle(errorMsg, isError);   //set the visibility of the error dialogue
         });
 
@@ -172,6 +173,15 @@ public class UserEditFragment extends Fragment {
             callStatus.setSelection(user.getCallStatus().ordinal());
             incidentType.setSelection(user.getIncidentType().ordinal());
         }
+    }
+
+    /**
+     * Return a single error message from a list of error messages
+     * @param errorMsg full error message
+     * @return the first error message from the list
+     */
+    private String getError(String errorMsg){
+        return errorMsg.split(ValidationException.DELIMITER)[0].trim();
     }
 
     /**
