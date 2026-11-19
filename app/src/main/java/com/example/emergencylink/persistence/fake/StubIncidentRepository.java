@@ -4,7 +4,13 @@ import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.persistence.interfaces.IncidentRepository;
 import com.example.emergencylink.objects.Incident;
+import com.example.emergencylink.persistence.query.IncidentQuery;
+
 import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class StubIncidentRepository implements IncidentRepository {
     private final ArrayList<Incident> incidents;
@@ -45,6 +51,72 @@ public class StubIncidentRepository implements IncidentRepository {
     @Override
     public ArrayList<Incident> getAll() {
         return cloneList();
+    }
+
+    /**
+     * fetch a list of incidents based on a passed query
+     * @param query to investigate
+     * @return list of incidents that match the query
+     */
+    @Override
+    public List<Incident> find(IncidentQuery query) {
+        Predicate<Incident> p = incident -> true;
+
+        if(query.getId() > Incident.NEW_ID){
+            p = p.and(incident-> query.getId() == incident.getId());
+        }
+        if(query.getTitle() != null){
+            p = p.and(incident-> query.getTitle().equals(incident.getTitle()));
+        }
+        if(query.getDescription() != null){
+            p = p.and(incident-> query.getDescription().equals(incident.getDescription()));
+        }
+        if(query.getLocation() != null){
+            p = p.and(incident-> query.getLocation().equals(incident.getLocation()));
+        }
+        if(query.getStatus() != null){
+            p = p.and(incident-> query.getStatus() == incident.getStatus());
+        }
+        if(query.getType() != null){
+            p = p.and(incident-> query.getType() == incident.getType());
+        }
+        if(query.getPriority() != null){
+            p = p.and(incident-> query.getPriority() == incident.getPriority());
+        }
+        if(query.getAssignedResponders() != null){
+            p = p.and(incident-> query.getAssignedResponders() == incident.getAssignedResponders());
+        }
+        if(query.getCreated() != null){
+            p = p.and(incident-> query.getCreated() == incident.getCreated());
+        }
+        if(query.getUpdated() != null){
+            p = p.and(incident-> query.getUpdated() == incident.getUpdated());
+        }
+
+        Stream<Incident> result = incidents.stream().filter(p);
+        if(query.getLimit()!=null){
+            result = result.limit(query.getLimit());
+        }
+
+        return result.collect(Collectors.toList());
+    }
+
+    /**
+     * fetch all incidents assigned to a first responder (user)
+     * @param id of first responder (user)
+     * @param limit max number of entries, can be null
+     * @return list containing incidents assigned to a first responder
+     */
+    public List<Incident> findByUserID(int id, Integer limit){
+        Predicate<Incident> p = incident -> true;
+
+        p = p.and(incident-> incident.getAssignedResponders().stream().anyMatch(i -> i == id));
+
+        Stream<Incident> result = incidents.stream().filter(p);
+
+        if(limit != null) result = result.limit(limit);
+
+        return result.collect(Collectors.toList());
     }
 
 

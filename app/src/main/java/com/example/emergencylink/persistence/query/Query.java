@@ -1,5 +1,3 @@
 package com.example.emergencylink.persistence.query;
 
-public interface Query{
-
-}
+public interface Query{}

@@ -11,11 +11,13 @@ import java.util.List;
  * use regular Exception.getMessage() to get all errors in one string
  */
 public abstract class ValidationException extends RuntimeException{
+
+    public static final String DELIMITER = ";";
     private final List<String> errors;      //list of error messages
     protected ValidationException(List<String> errors){
 
         //join all the error messages using ; as a delimiter and pass that to Exception class
-        super(String.join(";", errors));
+        super(String.join(DELIMITER, errors));
 
         //pass those error strings to the errors list of this instance to be accessed later
         this.errors = new ArrayList<>(errors);

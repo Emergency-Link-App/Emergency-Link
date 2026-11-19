@@ -36,6 +36,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="User Type"
+                android:textColor="@color/text_primary"
                 android:textSize="12sp" />
 
             <Spinner
@@ -54,6 +55,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Call Status"
+                android:textColor="@color/text_primary"
                 android:textSize="12sp" />
 
             <Spinner
@@ -72,6 +74,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Incident Type"
+                android:textColor="@color/text_primary"
                 android:textSize="12sp" />
 
             <Spinner

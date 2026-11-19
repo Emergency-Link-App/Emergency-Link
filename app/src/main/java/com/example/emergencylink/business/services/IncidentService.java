@@ -12,11 +12,13 @@ import com.example.emergencylink.objects.IncidentSortOption;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.persistence.interfaces.IncidentRepository;
+import com.example.emergencylink.persistence.query.IncidentQuery;
 
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.List;
 
 /**
  * This class handles the logic of how an incident can be manipulated and validates the state.
@@ -104,6 +106,72 @@ public class IncidentService {
         // Fall back to the default sort if none was given.
         results.sort(comparatorFor(sort == null ? IncidentSortOption.PRIORITY_HIGH_FIRST : sort));
         return results;
+    }
+
+    /**
+     * find incidents based o passed parameters
+     * @param id of incident
+     * @param title of incidemt
+     * @param description of incident
+     * @param location of incident
+     * @param status of incident
+     * @param type of incident
+     * @param priority of incident
+     * @param assignedResponders of incident
+     * @param created of incident
+     * @param updated of incident
+     * @param limit of incident
+     * @return list of incidents matching query params
+     * @throws InvalidIncidentException for invalid query params
+     */
+    public List<Incident> findIncidents(int id
+                                        , String title
+                                        , String description
+                                        , String location
+                                        , IncidentStatus status
+                                        , IncidentType type
+                                        , IncidentPriority priority
+                                        , ArrayList<Integer> assignedResponders
+                                        , Instant created
+                                        , Instant updated
+                                        , Integer limit) throws InvalidIncidentException
+    {
+
+        //create builder
+        IncidentQuery.Builder builder = IncidentQuery.BuilderFactory().withId(id)
+                                                                      .withTitle(title)
+                                                                      .withDescription(description)
+                                                                      .withLocation(location)
+                                                                      .withStatus(status)
+                                                                      .withType(type)
+                                                                      .withPriority(priority)
+                                                                      .withAssignedResponders(assignedResponders)
+                                                                      .withCreated(created)
+                                                                      .withUpdated(updated)
+                                                                      .withLimit(limit);
+
+        // validate and build the query THROWS InvalidIncidentException
+        IncidentQuery query = builder.build();
+
+        //query persistence
+        return incidentRepo.find(query);
+    }
+
+    /**
+     * Fetch incidents assigned to a first responder (user)
+     * @param id user ID to find incidents for
+     * @param limit max number of entries to return
+     * @return list containing incidents assigned to a first responder (user)
+     * @throws IllegalArgumentException for invalid user ID
+     */
+    public List<Incident> findIncidentsByUserId(int id, Integer limit) throws IllegalArgumentException {
+
+        //validate inputs
+        if(id <= Incident.NEW_ID) throw new IllegalArgumentException("user ID must be greater than 0");
+        if(limit != null && limit <= 0) throw new IllegalArgumentException("Limit must be greater than 0 OR nil");
+
+        //query persistence
+        return incidentRepo.findByUserID(id, limit);
     }
 
     //===============================================

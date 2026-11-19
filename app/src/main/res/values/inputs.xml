@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- input-->
+    <style name="input_text">
+        <!-- Dimensions -->
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+
+        <item name="android:background">@drawable/input_background</item>
+
+        <item name="android:padding">@dimen/spacing_md</item>
+    </style>
+
+    <!-- card without background    -->
+    <style name="input_text.multi_line">
+        <item name="android:background">@drawable/card_no_background</item>
+        <item name="android:padding">@dimen/spacing_md</item>
+    </style>
+</resources>

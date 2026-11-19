@@ -160,6 +160,7 @@ public class SQLUserRepository implements UserRepository {
         return user;
 
     }
+    //TODO Make sure we don't insert the USERID when creating a new User. Copy unit version of htis method.
     private ContentValues getUserContentValues(User user){
         ContentValues values = new ContentValues();
         values.put(DbContract.Users.FIRSTNAME, user.getFirstName());

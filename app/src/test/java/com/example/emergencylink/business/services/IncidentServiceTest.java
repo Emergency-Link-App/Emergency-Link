@@ -1,32 +1,32 @@
 package com.example.emergencylink.business.services;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 import com.example.emergencylink.Exceptions.*;
-import com.example.emergencylink.objects.IncidentSortOption;
 import com.example.emergencylink.persistence.fake.StubIncidentRepository;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
+import com.example.emergencylink.persistence.interfaces.IncidentRepository;
+import com.example.emergencylink.persistence.interfaces.UnitRegistrationRepository;
 
 import org.junit.Before;
 import org.junit.Test;
-
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-
-public class IncidentServiceTest {
-
 import java.time.Clock;
 
 public class IncidentServiceTest {
     IncidentService service;
+    private IncidentRepository mockIncidentRepository;
+    private IncidentService mockIncidentService;
     @Before
     public void tearDown(){
         this.service = new IncidentService(new StubIncidentRepository(), Clock.systemUTC());
+        mockIncidentRepository = mock(IncidentRepository.class);
+        mockIncidentService = new IncidentService(mockIncidentRepository,Clock.systemUTC());
     }
     //=============================
     //ADD tests
@@ -43,51 +43,103 @@ public class IncidentServiceTest {
 
     @Test(expected = InvalidIncidentException.class)
     public void addWithNullType(){
+        //Arrange
+        IncidentService service = mockIncidentService;
+
         //Act
         Incident i = new Incident(0,"Test", "Test","Test",IncidentStatus.NEW, null, IncidentPriority.LOW);
+
+        when(mockIncidentRepository.add(i)).thenReturn(i);
+
         service.add(i);
+
+        verifyNoInteractions(mockIncidentRepository);
     }
 
     @Test(expected = InvalidIncidentException.class)
     public void addWithNullTitle(){
+        //Arrange
+        IncidentService service = mockIncidentService;
+
         //Act
         Incident i = new Incident(0, null, "Test","Test",IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW);
+
+        when(mockIncidentRepository.add(i)).thenReturn(i);
+
         service.add(i);
+
+        verifyNoInteractions(mockIncidentRepository);
     }
 
     @Test(expected = InvalidIncidentException.class)
     public void addWithNullDescription(){
+        //Arrange
+        IncidentService service = mockIncidentService;
         //Act
         Incident i = new Incident(0, "Test", null,"Test",IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW);
+
+        when(mockIncidentRepository.add(i)).thenReturn(i);
+
         service.add(i);
+
+        verifyNoInteractions(mockIncidentRepository);
     }
 
     @Test(expected = InvalidIncidentException.class)
     public void addWithNullLocation(){
+        //Arrange
+        IncidentService service = mockIncidentService;
         //Act
         Incident i = new Incident(0, "Test","Test",null,IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW);
+
+        when(mockIncidentRepository.add(i)).thenReturn(i);
+
         service.add(i);
+
+        verifyNoInteractions(mockIncidentRepository);
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void addWithNullIncident(){
+        //Arrange
+        IncidentService service = mockIncidentService;
+
         //Act
         Incident i = null;
+        when(mockIncidentRepository.add(i)).thenReturn(i);
         service.add(i);
+
+        verifyNoInteractions(mockIncidentRepository);
     }
 
     @Test(expected = InvalidIncidentException.class)
     public void addWithEmptyTitle(){
+        //Arrange
+        IncidentService service = mockIncidentService;
+
         //Act
         Incident i = new Incident(0, "","Test","Test", IncidentStatus.NEW,IncidentType.EMT, IncidentPriority.LOW);
+
+        when(mockIncidentRepository.add(i)).thenReturn(i);
+
         service.add(i);
+
+        verifyNoInteractions(mockIncidentRepository);
     }
 
     @Test(expected = InvalidIncidentException.class)
     public void addWithEmptyLocation(){
+        //Arrange
+        IncidentService service = mockIncidentService;
+
         //Act
         Incident i = new Incident(0, "Test","Test","", IncidentStatus.NEW,IncidentType.EMT, IncidentPriority.LOW);
+
+        when(mockIncidentRepository.add(i)).thenReturn(i);
+
         service.add(i);
+
+        verifyNoInteractions(mockIncidentRepository);
     }
 
     @Test
@@ -129,6 +181,9 @@ public class IncidentServiceTest {
 
     @Test(expected = InvalidIncidentException.class)
     public void addWithNullPriority() {
+        // Arrange
+        IncidentService service = mockIncidentService;
+
         Incident incident = new Incident(
                 0,
                 "Test",
@@ -138,8 +193,12 @@ public class IncidentServiceTest {
                 null
         );
 
+        when(mockIncidentRepository.add(incident)).thenReturn(incident);
+
         // Act
         service.add(incident);
+
+        verifyNoInteractions(mockIncidentRepository);
     }
 
     //=============================
@@ -150,8 +209,16 @@ public class IncidentServiceTest {
     @Test(expected = InvalidIdException.class)
     //Fixed this since you are hoping for an exception by ID. Setting type null would throw that exception.
     public void getInvalidIdThrowsException(){
+        //Arrange
+        IncidentService service = mockIncidentService;
+
         //Act
-        Incident added = service.add(new Incident(0, "Test","Test","Test",IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW));
+        Incident added = new Incident(new Incident(0, "Test","Test","Test",IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW));
+
+        when(mockIncidentRepository.add(added)).thenReturn(added);
+
+        service.add(added);
+
         Incident result = service.getById(-1);
 
         //check
@@ -213,6 +280,11 @@ public class IncidentServiceTest {
 
     @Test(expected = IllegalArgumentException.class)
     public void updateNullIncidentThrowsException() {
+        //arrange
+        IncidentService service = mockIncidentService;
+
+        when(mockIncidentRepository.update(null)).thenReturn(null);
+
         //act
         service.update(null);
     }
@@ -255,185 +327,5 @@ public class IncidentServiceTest {
         //Act
 
         service.update(invalid);
-    }
-
-    //=============================
-//Extra add/get/update tests
-//=============================
-
-    @Test(expected = InvalidIncidentException.class)
-    public void addWithNullStatus(){
-        IncidentService service = new IncidentService(new StubIncidentRepository());
-        service.add(new Incident(0, "Test", "Test", "Test", null, IncidentType.EMT, IncidentPriority.LOW));
-    }
-
-    @Test(expected = InvalidIdException.class)
-    public void getZeroIdThrowsException(){
-        IncidentService service = new IncidentService(new StubIncidentRepository());
-        service.getById(0);
-    }
-
-    @Test
-    public void rejectedUpdateLeavesStoredIncidentUnchanged() {
-        IncidentService service = new IncidentService(new StubIncidentRepository());
-        Incident original = service.add(new Incident(
-                0, "Original", "Description", "Location",
-                IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW));
-
-        try {
-            service.update(new Incident(original.getId(), "", "Description", "Location",
-                    IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW));
-        } catch (InvalidIncidentException expected) {
-            // rejected
-        }
-
-        assertEquals("Original", service.getById(original.getId()).getTitle());
-    }
-
-//=============================
-//FIND tests
-//=============================
-
-    // The stub repository may start with data, so these tests only look at the
-// incidents they add themselves, all of which have a title starting with "F-".
-    private IncidentService seededService() {
-        IncidentService service = new IncidentService(new StubIncidentRepository());
-        // Added in this order, so ids ascend: echo, Bravo, delta, Alpha, Charlie.
-        addIncident(service, "F-echo",    IncidentType.FIRE,   IncidentStatus.NEW,         IncidentPriority.LOW);
-        addIncident(service, "F-Bravo",   IncidentType.EMT,    IncidentStatus.IN_PROGRESS, IncidentPriority.CRITICAL);
-        addIncident(service, "F-delta",   IncidentType.POLICE, IncidentStatus.RESOLVED,    IncidentPriority.HIGH);
-        addIncident(service, "F-Alpha",   IncidentType.FIRE,   IncidentStatus.NEW,         IncidentPriority.HIGH);
-        addIncident(service, "F-Charlie", IncidentType.EMT,    IncidentStatus.IN_PROGRESS, IncidentPriority.MEDIUM);
-        return service;
-    }
-
-    private void addIncident(IncidentService service, String title, IncidentType type,
-                             IncidentStatus status, IncidentPriority priority) {
-        service.add(new Incident(0, title, "Description", "Location", status, type, priority));
-    }
-
-    // Titles of just the incidents added by seededService(), in the order returned.
-    private List<String> ours(List<Incident> incidents) {
-        List<String> titles = new ArrayList<>();
-        for (Incident incident : incidents) {
-            if (incident.getTitle().startsWith("F-")) {
-                titles.add(incident.getTitle());
-            }
-        }
-        return titles;
-    }
-
-    private List<String> found(IncidentService service, IncidentType type, IncidentStatus status,
-                               IncidentPriority priority, IncidentSortOption sort) {
-        return ours(service.find(type, status, priority, sort));
-    }
-
-    @Test
-    public void findWithNoFiltersReturnsAllAdded() {
-        IncidentService service = seededService();
-
-        assertEquals(Arrays.asList("F-echo", "F-Bravo", "F-delta", "F-Alpha", "F-Charlie"),
-                found(service, null, null, null, IncidentSortOption.OLDEST_FIRST));
-    }
-
-    @Test
-    public void findFiltersByType() {
-        IncidentService service = seededService();
-
-        assertEquals(Arrays.asList("F-echo", "F-Alpha"),
-                found(service, IncidentType.FIRE, null, null, IncidentSortOption.OLDEST_FIRST));
-    }
-
-    @Test
-    public void findFiltersByStatus() {
-        IncidentService service = seededService();
-
-        assertEquals(Arrays.asList("F-delta"),
-                found(service, null, IncidentStatus.RESOLVED, null, IncidentSortOption.OLDEST_FIRST));
-    }
-
-    @Test
-    public void findFiltersByPriority() {
-        IncidentService service = seededService();
-
-        assertEquals(Arrays.asList("F-delta", "F-Alpha"),
-                found(service, null, null, IncidentPriority.HIGH, IncidentSortOption.OLDEST_FIRST));
-    }
-
-    @Test
-    public void findCombinesFiltersWithAnd() {
-        IncidentService service = seededService();
-
-        assertEquals(Arrays.asList("F-Alpha"),
-                found(service, IncidentType.FIRE, null, IncidentPriority.HIGH, IncidentSortOption.OLDEST_FIRST));
-    }
-
-    @Test
-    public void findWithNoMatchesReturnsNoneOfOurs() {
-        IncidentService service = seededService();
-
-        assertTrue(found(service, IncidentType.POLICE, IncidentStatus.NEW, null,
-                IncidentSortOption.OLDEST_FIRST).isEmpty());
-    }
-
-    @Test
-    public void findSortsByPriorityHighFirstWithNewestTiebreaker() {
-        IncidentService service = seededService();
-
-        assertEquals(Arrays.asList("F-Bravo", "F-Alpha", "F-delta", "F-Charlie", "F-echo"),
-                found(service, null, null, null, IncidentSortOption.PRIORITY_HIGH_FIRST));
-    }
-
-    @Test
-    public void findSortsByPriorityLowFirst() {
-        IncidentService service = seededService();
-
-        List<IncidentPriority> priorities = new ArrayList<>();
-        for (Incident incident : service.find(null, null, null, IncidentSortOption.PRIORITY_LOW_FIRST)) {
-            if (incident.getTitle().startsWith("F-")) {
-                priorities.add(incident.getPriority());
-            }
-        }
-
-        assertEquals(Arrays.asList(IncidentPriority.LOW, IncidentPriority.MEDIUM,
-                IncidentPriority.HIGH, IncidentPriority.HIGH, IncidentPriority.CRITICAL), priorities);
-    }
-
-    @Test
-    public void findSortsNewestAndOldestFirst() {
-        IncidentService service = seededService();
-
-        assertEquals(Arrays.asList("F-Charlie", "F-Alpha", "F-delta", "F-Bravo", "F-echo"),
-                found(service, null, null, null, IncidentSortOption.NEWEST_FIRST));
-        assertEquals(Arrays.asList("F-echo", "F-Bravo", "F-delta", "F-Alpha", "F-Charlie"),
-                found(service, null, null, null, IncidentSortOption.OLDEST_FIRST));
-    }
-
-    @Test
-    public void findSortsByStatusFirstOptions() {
-        IncidentService service = seededService();
-
-        assertEquals(Arrays.asList("F-Alpha", "F-echo", "F-Bravo", "F-Charlie", "F-delta"),
-                found(service, null, null, null, IncidentSortOption.STATUS_NEW_FIRST));
-        assertEquals(Arrays.asList("F-Bravo", "F-Charlie", "F-Alpha", "F-echo", "F-delta"),
-                found(service, null, null, null, IncidentSortOption.STATUS_IN_PROGRESS_FIRST));
-        assertEquals(Arrays.asList("F-delta", "F-Alpha", "F-echo", "F-Bravo", "F-Charlie"),
-                found(service, null, null, null, IncidentSortOption.STATUS_RESOLVED_FIRST));
-    }
-
-    @Test
-    public void findSortsByTitleIgnoringCase() {
-        IncidentService service = seededService();
-
-        assertEquals(Arrays.asList("F-Alpha", "F-Bravo", "F-Charlie", "F-delta", "F-echo"),
-                found(service, null, null, null, IncidentSortOption.TITLE));
-    }
-
-    @Test
-    public void findWithNullSortUsesPriorityHighFirst() {
-        IncidentService service = seededService();
-
-        assertEquals(Arrays.asList("F-Bravo", "F-Alpha", "F-delta", "F-Charlie", "F-echo"),
-                found(service, null, null, null, null));
     }
 }

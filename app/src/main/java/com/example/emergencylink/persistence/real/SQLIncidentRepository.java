@@ -8,9 +8,12 @@ import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.persistence.interfaces.IncidentRepository;
+import com.example.emergencylink.persistence.query.IncidentQuery;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 
 /**
  * This is the IncidentRepository that makes use of SQL, used for production releases.
@@ -151,6 +154,18 @@ public class SQLIncidentRepository implements IncidentRepository {
         }
 
         return incidents;
+    }
+
+    //TODO implement this
+    @Override
+    public List<Incident> find(IncidentQuery query) {
+        return Collections.emptyList();
+    }
+
+    //TODO implement this
+    @Override
+    public List<Incident> findByUserID(int id, Integer limit) {
+        return Collections.emptyList();
     }
 
     /**

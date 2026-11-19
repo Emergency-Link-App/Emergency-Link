@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<!-- Spacing -->
+<dimen name="spacing_xs">4dp</dimen>
+<dimen name="spacing_sm">8dp</dimen>
+<dimen name="spacing_md">12dp</dimen>
+<dimen name="spacing_lg">16dp</dimen>
+<dimen name="spacing_xl">24dp</dimen>
+<dimen name="spacing_xxl">32dp</dimen>
+
+<!-- Layout -->
+<dimen name="screen_padding">20dp</dimen>
+<dimen name="card_padding">16dp</dimen>
+<dimen name="toolbar_height">56dp</dimen>
+<dimen name="button_height">48dp</dimen>
+
+<!-- Shapes -->
+<dimen name="radius_small">6dp</dimen>
+<dimen name="radius_medium">10dp</dimen>
+<dimen name="radius_large">16dp</dimen>
+<dimen name="radius_xlarge">20dp</dimen>
+<dimen name="radius_button">64dp</dimen>
+</resources>

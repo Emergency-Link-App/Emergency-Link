@@ -36,6 +36,7 @@ public class IncidentCreationViewInitializer {
     private final Spinner incidentStatusSpinner;
     private final Spinner incidentPrioritySpinner;
     private final Button submitButton;
+    private final Button cancelButton;
 
     // Receives the Activity whose dropdowns need to be initialized.
     public IncidentCreationViewInitializer(Activity activity) {
@@ -54,6 +55,7 @@ public class IncidentCreationViewInitializer {
         incidentPrioritySpinner = activity.findViewById(R.id.spinnerIncidentPriority);
 
         submitButton = activity.findViewById(R.id.btnSubmitIncident);
+        cancelButton = activity.findViewById(R.id.btnIncidentBack);
     }
 
     //========================================
@@ -67,6 +69,7 @@ public class IncidentCreationViewInitializer {
     public Spinner getIncidentStatusSpinner() {return incidentStatusSpinner;}
     public Spinner getIncidentPrioritySpinner() {return incidentPrioritySpinner;}
     public Button getSubmitButton() {return submitButton;}
+    public Button getCancelButton() {return this.cancelButton;}
 
     public void populateTextFields(Incident incident) {
         titleInput.setText(incident.getTitle());

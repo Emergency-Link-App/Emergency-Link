@@ -124,10 +124,8 @@ public class User {
         return new User(User.NewId, null, null, userName,password, null ,null, null );
     }
 
-    public static User FromUserCreation(String username, String password, String fname, String lname, UserType userType){
-
-        User user = new User(User.NewId, fname, lname, username, password, userType, CallStatus.Available, null);
-        return user;
+    public static User FromUserCreation(String username, String password, String fname, String lname, UserType userType, IncidentType incidentType){
+        return new User(User.NewId, fname, lname, username, password, userType, CallStatus.Available, incidentType);
     }
 
     //TODO fix the username
