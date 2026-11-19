@@ -30,6 +30,11 @@ public class StubIncidentRepository implements IncidentRepository {
         return incident;
     }
 
+    @Override
+    public boolean delete(int id) {
+        return incidents.removeIf(i -> i.getId() == id);
+    }
+
 
     /**
      * retreives an incident by

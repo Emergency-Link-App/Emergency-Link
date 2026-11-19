@@ -77,7 +77,7 @@ public class HistoryServiceTest {
         assertEquals(1, saved.getUserId());
         assertEquals(1, saved.getIncidentId());
         assertEquals(NOW, saved.getDateTime());
-        assertEquals("Created incident 1", saved.getDescription());
+        assertEquals("Created incident 1, title: T", saved.getDescription());
     }
 
     @Test
