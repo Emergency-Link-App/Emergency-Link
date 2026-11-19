@@ -84,10 +84,11 @@ public class UserService {
         String salt = passwordHasher.getNextSalt();
         String hashedPassword = passwordHasher.hash(user.getPassword(),salt);
         Credential credential = new Credential(user.getUserName(), hashedPassword, salt);
+        User added = userRepo.add(user);
         credsRepo.add(credential);
 
         //add to repo and return the object that was added
-        return userRepo.add(user);
+        return added;
     }
 
     // Finds users matching the given filters. A null filter means "don't filter on this".
