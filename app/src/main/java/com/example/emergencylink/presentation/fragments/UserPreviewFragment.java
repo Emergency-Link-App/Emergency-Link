@@ -4,10 +4,12 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.emergencylink.R;
@@ -39,6 +41,7 @@ public class UserPreviewFragment extends Fragment {
         TextView callStatus = view.findViewById(R.id.usp_call_status);
         TextView incidentType = view.findViewById(R.id.usp_res_type);
         TextView errorMsg = view.findViewById(R.id.usp_error);
+        Button toEditButton = view.findViewById(R.id.usp_edit_bttn);
 
 
         //holds page views
@@ -48,7 +51,7 @@ public class UserPreviewFragment extends Fragment {
         refreshPage(viewModel, views);
 
         //refresh page data when you click refresh button
-//        refreshButton.setOnClickListener(v -> refreshPage(incidentId, viewModel, views));
+        toEditButton.setOnClickListener(v -> toEditView());
     }
 
     /**
@@ -80,6 +83,20 @@ public class UserPreviewFragment extends Fragment {
             if(isError) pageViews.errorMsg.setText(errorMsg);       //set the display text
             ToggleVisibility.Toggle(pageViews.errorMsg, isError);   //set the visibility of the error dialogue
         });
+    }
+
+    /**
+     * navigates to the user edit fragment
+     */
+    private void toEditView(){
+
+        //set up transaction manager
+        FragmentTransaction fragmentTransaction = getParentFragmentManager().beginTransaction()
+                .replace(R.id.user_fragment_container, new UserEditFragment())
+                .addToBackStack(null);
+
+        //commit transaction
+        fragmentTransaction.commit();
     }
 
     /**
