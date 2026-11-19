@@ -126,22 +126,20 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-<!--    <TextView-->
-<!--        android:id="@+id/frp_no_incident"-->
-<!--        android:layout_width="wrap_content"-->
-<!--        android:layout_height="wrap_content"-->
-<!--        android:layout_gravity="center"-->
-<!--        android:text="@string/no_incidents"-->
-<!--        android:textAlignment="center"-->
-<!--        android:textColor="@color/text_primary"-->
-<!--        android:textSize="28sp"-->
-<!--        android:textStyle="bold" />-->
+    <TextView
+        android:id="@+id/usp_error"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:textAlignment="center"
+        android:textColor="@color/text_primary"
+        android:textSize="28sp"
+        android:textStyle="bold" />
 
     <Button
         android:id="@+id/fr_refresh_button"
         style="@style/button.round"
         android:layout_gravity="bottom|end"
         android:layout_margin="32dp" />
-
 </FrameLayout>
 

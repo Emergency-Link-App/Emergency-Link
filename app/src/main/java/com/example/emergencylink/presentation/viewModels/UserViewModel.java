@@ -32,17 +32,17 @@ public class UserViewModel extends ViewModel {
         this.token = token;
     }
 
-    //TODO handlee error
+
     /**
      * fetch the incident that was clicked from persistence
      * @return the latest incident assigned to a first responder or null if there are none assigned
      */
-    public User fetchUser(int id){
+    public User fetchUser(){
         User user = null;
 
         try{
             //fetch user data
-            user = userService.getById(id);
+            user = userService.getById(token.getUserId());
 
             //reset error message
             errorMsg.setValue(null);
@@ -95,5 +95,4 @@ public class UserViewModel extends ViewModel {
     public MutableLiveData<CallStatus> getCallStatus() { return callStatus;}
     public MutableLiveData<IncidentType> getIncidentType() { return incidentType;}
     public MutableLiveData<String> getErrorMsg() { return errorMsg;}
-    public int getUserId() { return this.token.getUserId();}
 }
