@@ -2,37 +2,30 @@ package com.example.emergencylink.presentation.viewModels;
 
 import static androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY;
 
-import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.viewmodel.ViewModelInitializer;
 
 import com.example.emergencylink.EmergencyLink;
-import com.example.emergencylink.business.services.IncidentService;
-import com.example.emergencylink.objects.Incident;
-import com.example.emergencylink.objects.IncidentPriority;
-import com.example.emergencylink.objects.IncidentStatus;
+import com.example.emergencylink.business.services.UserService;
+import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.IncidentType;
-
-import java.time.Instant;
-import java.util.List;
+import com.example.emergencylink.objects.User;
+import com.example.emergencylink.objects.UserType;
 
 public class UserViewModel extends ViewModel {
 
-    private final MutableLiveData<String> title = new MutableLiveData<>(null);
-    private final MutableLiveData<IncidentType> type = new MutableLiveData<>(null);
-    private final MutableLiveData<String> location = new MutableLiveData<>(null);
-    private final MutableLiveData<IncidentStatus> status = new MutableLiveData<>(null);
-    private final MutableLiveData<IncidentPriority> priority = new MutableLiveData<>(null);
-    private final MutableLiveData<List<Integer>> assignedTo = new MutableLiveData<>(null);
-    private final MutableLiveData<String> description = new MutableLiveData<>(null);
-    private final MutableLiveData<Instant> created = new MutableLiveData<>(null);
-    private final MutableLiveData<Instant> updated = new MutableLiveData<>(null);
+    private final MutableLiveData<String> username = new MutableLiveData<>(null);
+    private final MutableLiveData<String> fName = new MutableLiveData<>(null);
+    private final MutableLiveData<String> lName = new MutableLiveData<>(null);
+    private final MutableLiveData<UserType> userType = new MutableLiveData<>(null);
+    private final MutableLiveData<CallStatus> callStatus = new MutableLiveData<>(null);
+    private final MutableLiveData<IncidentType> incidentType = new MutableLiveData<>(null);
     private final MutableLiveData<String> errorMsg = new MutableLiveData<>(null);
-    private final IncidentService incidentService;
+    private final UserService userService;
 
-    public UserViewModel(IncidentService incidentService){
-        this.incidentService = incidentService;
+    public UserViewModel(UserService userService){
+        this.userService = userService;
     }
 
     //TODO handlee error
@@ -40,12 +33,12 @@ public class UserViewModel extends ViewModel {
      * fetch the incident that was clicked from persistence
      * @return the latest incident assigned to a first responder or null if there are none assigned
      */
-    public Incident fetchIncident(int id){
-        Incident incident = null;
+    public User fetchUser(int id){
+        User user = null;
 
         try{
-            //fetch all incidents related to the user
-            incident = incidentService.getById(id);
+            //fetch user data
+            user = userService.getById(id);
 
             //reset error message
             errorMsg.setValue(null);
@@ -56,25 +49,22 @@ public class UserViewModel extends ViewModel {
             errorMsg.setValue(e.getMessage());
         }
 
-        return incident;
+        return user;
     }
 
     /**
-     * Feed latest incident data to page observers
-     * @param incident most recent incident to be displayed
+     * Feed user data to page views
+     * @param user user data
      */
-    public void inflateData(Incident incident){
+    public void inflateData(User user){
 
-        if (incident != null){
-            title.setValue(incident.getTitle());
-            type.setValue(incident.getType());
-            location.setValue(incident.getLocation());
-            status.setValue(incident.getStatus());
-            priority.setValue(incident.getPriority());
-            assignedTo.setValue(incident.getAssignedResponders());
-            description.setValue(incident.getDescription());
-            created.setValue(incident.getCreated());
-            updated.setValue(incident.getUpdated());
+        if (user != null){
+            username.setValue(user.getUserName());
+            fName.setValue(user.getFirstName());
+            lName.setValue(user.getLastName());
+            userType.setValue(user.getUserType());
+            callStatus.setValue(user.getCallStatus());
+            incidentType.setValue(user.getIncidentType());
         }
     }
 
@@ -89,24 +79,16 @@ public class UserViewModel extends ViewModel {
                     throw new IllegalStateException("Application is not available");
                 }
 
-                return new UserViewModel(app.getIncidentService());
+                return new UserViewModel(app.getUserService());
             }
     );
 
     //getters
-    public LiveData<String> getTitle() {return this.title;}
-
-    public LiveData<IncidentType> getType() {return this.type;}
-
-    public LiveData<String> getLocation() {return this.location;}
-
-    public LiveData<IncidentStatus> getStatus() {return this.status;}
-
-    public LiveData<IncidentPriority> getPriority() {return this.priority;}
-
-    public LiveData<String> getDescription() {return this.description;}
-
-    public LiveData<Instant> getCreated() {return this.created;}
-
-    public LiveData<Instant> getUpdated() {return this.updated;}
+    public MutableLiveData<String> getUsername() { return username;}
+    public MutableLiveData<String> getFName() { return fName;}
+    public MutableLiveData<String> getLName() { return lName;}
+    public MutableLiveData<UserType> getUserType() { return userType;}
+    public MutableLiveData<CallStatus> getCallStatus() { return callStatus;}
+    public MutableLiveData<IncidentType> getIncidentType() { return incidentType;}
+    public MutableLiveData<String> getErrorMsg() { return errorMsg;}
 }
