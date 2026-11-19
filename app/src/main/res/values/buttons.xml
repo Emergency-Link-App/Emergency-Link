@@ -27,9 +27,17 @@
         <item name="android:textColor">@color/primary</item>
     </style>
 
+<!--    round button-->
     <style name="button.round">
-        <item name="android:background">@drawable/button_round</item>
         <item name="android:layout_width">@dimen/radius_button</item>
         <item name="android:layout_height">@dimen/radius_button</item>
+    </style>
+
+    <style name="button.round.refresh">
+        <item name="android:background">@drawable/button_round_refresh</item>
+    </style>
+
+    <style name="button.round.edit">
+        <item name="android:background">@drawable/button_round_edit</item>
     </style>
 </resources>

@@ -166,7 +166,7 @@
 
     <Button
         android:id="@+id/fr_refresh_button"
-        style="@style/button.round"
+        style="@style/button.round.refresh"
         android:layout_gravity="bottom|end"
         android:layout_margin="32dp" />
 

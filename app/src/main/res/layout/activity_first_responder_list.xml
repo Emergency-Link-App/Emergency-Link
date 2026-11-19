@@ -67,7 +67,7 @@
 
         <Button
             android:id="@+id/frl_refresh"
-            style="@style/button.round"
+            style="@style/button.round.refresh"
             android:layout_gravity="bottom|end"
             android:layout_margin="32dp" />
     </FrameLayout>
