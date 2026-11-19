@@ -8,7 +8,6 @@ import androidx.fragment.app.FragmentTransaction;
 
 
 import com.example.emergencylink.R;
-import com.example.emergencylink.presentation.fragments.UserEditFragment;
 import com.example.emergencylink.presentation.fragments.UserPreviewFragment;
 
 public class UserActivity extends FragmentActivity {
@@ -20,7 +19,6 @@ public class UserActivity extends FragmentActivity {
 
         //set up page fragments
         Fragment previewFragment = new UserPreviewFragment();
-        Fragment editFragment = new UserEditFragment();
 
         // Get fragment manager and begin fragment transaction
         FragmentTransaction fragmentTransaction = getSupportFragmentManager().beginTransaction();
