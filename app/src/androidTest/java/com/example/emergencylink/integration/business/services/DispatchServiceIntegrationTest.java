@@ -15,7 +15,7 @@ import com.example.emergencylink.business.services.DispatchService;
 import com.example.emergencylink.business.services.HistoryService;
 import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.business.services.UserService;
-import com.example.emergencylink.business.util.FakeHasher;
+
 import com.example.emergencylink.business.util.RealPasswordHasher;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.Incident;
@@ -25,7 +25,7 @@ import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.objects.UserType;
-import com.example.emergencylink.persistence.fake.StubCredentialRepository;
+
 import com.example.emergencylink.persistence.fake.StubHistoryRepo;
 import com.example.emergencylink.persistence.real.AppDatabaseHelper;
 import com.example.emergencylink.persistence.real.SQLCredentialRepository;
@@ -41,7 +41,6 @@ import java.security.SecureRandom;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.List;
 
 @RunWith(AndroidJUnit4.class)
 public class DispatchServiceIntegrationTest {
@@ -91,8 +90,8 @@ public class DispatchServiceIntegrationTest {
     }
 
     // Sorted ids for the given names, so assertions don't depend on row order.
-    private List<Integer> idsOf(String... names) {
-        List<Integer> ids = new ArrayList<>();
+    private ArrayList<Integer> idsOf(String... names) {
+        ArrayList<Integer> ids = new ArrayList<>();
         for (String name : names) {
             ids.add(idOf(name));
         }
@@ -100,8 +99,8 @@ public class DispatchServiceIntegrationTest {
         return ids;
     }
 
-    private List<Integer> sorted(List<Integer> ids) {
-        List<Integer> copy = new ArrayList<>(ids);
+    private ArrayList<Integer> sorted(ArrayList<Integer> ids) {
+        ArrayList<Integer> copy = new ArrayList<>(ids);
         Collections.sort(copy);
         return copy;
     }
@@ -135,7 +134,7 @@ public class DispatchServiceIntegrationTest {
     public void testCreatingWithTwoRespondersAssignsBoth() {
         Incident created = createWithResponders("Warehouse fire", "Bobby", "Lilly");
 
-        List<Integer> saved = incidentService.getById(created.getId()).getAssignedResponders();
+        ArrayList<Integer> saved = incidentService.getById(created.getId()).getAssignedResponders();
         assertEquals(idsOf("Bobby", "Lilly"), sorted(saved));
         assertEquals(CallStatus.Responding, statusOf("Bobby"));
         assertEquals(CallStatus.Responding, statusOf("Lilly"));
@@ -147,7 +146,7 @@ public class DispatchServiceIntegrationTest {
 
         dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.NEW, "Bobby", "Lilly"), sessionToken);
 
-        List<Integer> saved = incidentService.getById(created.getId()).getAssignedResponders();
+        ArrayList<Integer> saved = incidentService.getById(created.getId()).getAssignedResponders();
         assertEquals(idsOf("Bobby", "Lilly"), sorted(saved));
         assertEquals(CallStatus.Responding, statusOf("Bobby"));
         assertEquals(CallStatus.Responding, statusOf("Lilly"));
@@ -192,7 +191,7 @@ public class DispatchServiceIntegrationTest {
         }
 
         assertEquals(CallStatus.Available, statusOf("Lilly"));
-        List<Integer> saved = incidentService.getById(second.getId()).getAssignedResponders();
+        ArrayList<Integer> saved = incidentService.getById(second.getId()).getAssignedResponders();
         assertEquals(idsOf("Pan"), sorted(saved));
     }
 
@@ -264,7 +263,7 @@ public class DispatchServiceIntegrationTest {
 
         // Same responder, new title and status. Bobby is busy, but he's already on this incident.
         dispatch.updateIncident(edited(created, "Warehouse fire (renamed)",
-                IncidentStatus.IN_PROGRESS, "Bobby"));
+                IncidentStatus.IN_PROGRESS, "Bobby"), sessionToken);
 
         Incident loaded = incidentService.getById(created.getId());
         assertEquals("Warehouse fire (renamed)", loaded.getTitle());
@@ -276,9 +275,9 @@ public class DispatchServiceIntegrationTest {
     public void testAddingSecondResponderKeepsTheFirst() {
         Incident created = createWithResponders("Warehouse fire", "Bobby");
 
-        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.NEW, "Bobby", "Lilly"));
+        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.NEW, "Bobby", "Lilly"), sessionToken);
 
-        List<Integer> saved = incidentService.getById(created.getId()).getAssignedResponders();
+        ArrayList<Integer> saved = incidentService.getById(created.getId()).getAssignedResponders();
         assertEquals(idsOf("Bobby", "Lilly"), sorted(saved));
         assertEquals(CallStatus.Responding, statusOf("Bobby"));
         assertEquals(CallStatus.Responding, statusOf("Lilly"));
@@ -288,7 +287,7 @@ public class DispatchServiceIntegrationTest {
     public void testRemovingOneOfTwoRespondersFreesOnlyThatOne() {
         Incident created = createWithResponders("Warehouse fire", "Bobby", "Lilly");
 
-        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.NEW, "Bobby"));
+        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.NEW, "Bobby"), sessionToken);
 
         assertEquals(idsOf("Bobby"),
                 sorted(incidentService.getById(created.getId()).getAssignedResponders()));
@@ -304,7 +303,7 @@ public class DispatchServiceIntegrationTest {
         Incident created = dispatch.createIncident(newIncident("Warehouse fire"), sessionToken);
 
         try {
-            dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.NEW, "Peggy"));
+            dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.NEW, "Peggy"), sessionToken);
             fail("Expected the Dispatcher to be rejected");
         } catch (UserTypeMismatchException expected) {
             // rejected
@@ -320,7 +319,7 @@ public class DispatchServiceIntegrationTest {
         withGhost.addAssignedResponder(9999);
 
         try {
-            dispatch.updateIncident(withGhost);
+            dispatch.updateIncident(withGhost, sessionToken);
             fail("Expected the unknown user to be rejected");
         } catch (IllegalArgumentException expected) {
             // rejected

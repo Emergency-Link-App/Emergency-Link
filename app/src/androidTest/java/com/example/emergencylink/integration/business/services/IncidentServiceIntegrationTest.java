@@ -17,7 +17,6 @@ import com.example.emergencylink.business.services.DispatchService;
 import com.example.emergencylink.business.services.HistoryService;
 import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.business.services.UserService;
-import com.example.emergencylink.business.util.FakeHasher;
 import com.example.emergencylink.business.util.RealPasswordHasher;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.Incident;
@@ -28,7 +27,6 @@ import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.objects.UserType;
-import com.example.emergencylink.persistence.fake.StubCredentialRepository;
 import com.example.emergencylink.persistence.fake.StubHistoryRepo;
 import com.example.emergencylink.persistence.real.AppDatabaseHelper;
 import com.example.emergencylink.persistence.real.SQLCredentialRepository;
@@ -42,13 +40,9 @@ import org.junit.runner.RunWith;
 
 import java.security.SecureRandom;
 import java.time.Clock;
-import java.time.Instant;
-import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 @RunWith(AndroidJUnit4.class)
@@ -180,7 +174,7 @@ public class IncidentServiceIntegrationTest {
 
         dispatch.createIncident(newIncident("Third"),token);   // no responders
 
-        Map<String, List<Integer>> respondersByTitle = new HashMap<>();
+        Map<String, ArrayList<Integer>> respondersByTitle = new HashMap<>();
         for (Incident incident : incidentService.getAll()) {
             respondersByTitle.put(incident.getTitle(), incident.getAssignedResponders());
         }
@@ -469,7 +463,7 @@ public class IncidentServiceIntegrationTest {
     @Test(expected = InvalidIdException.class)
     public void testUpdatingWithInvalidIdThrows() {
         dispatch.updateIncident(new Incident(0, "Title", "Description", "Location",
-                IncidentStatus.NEW, IncidentType.FIRE, IncidentPriority.LOW));
+                IncidentStatus.NEW, IncidentType.FIRE, IncidentPriority.LOW),token);
     }
 
     // ===== find(): filtering and sorting =====
@@ -482,7 +476,7 @@ public class IncidentServiceIntegrationTest {
                 new Incident(title, "Description", "Location",
                         IncidentStatus.NEW, type, priority), token);
         if (status != IncidentStatus.NEW) {
-            dispatch.updateIncident(edited(created, title, status));
+            dispatch.updateIncident(edited(created, title, status),token);
         }
         return created;
     }
@@ -497,16 +491,16 @@ public class IncidentServiceIntegrationTest {
         createIncident("Charlie", IncidentType.EMT,    IncidentStatus.IN_PROGRESS, IncidentPriority.MEDIUM);
     }
 
-    private List<String> titles(List<Incident> incidents) {
-        List<String> titles = new ArrayList<>();
+    private ArrayList<String> titles(ArrayList<Incident> incidents) {
+        ArrayList<String> titles = new ArrayList<>();
         for (Incident incident : incidents) {
             titles.add(incident.getTitle());
         }
         return titles;
     }
 
-    private List<IncidentPriority> priorities(List<Incident> incidents) {
-        List<IncidentPriority> priorities = new ArrayList<>();
+    private ArrayList<IncidentPriority> priorities(ArrayList<Incident> incidents) {
+        ArrayList<IncidentPriority> priorities = new ArrayList<>();
         for (Incident incident : incidents) {
             priorities.add(incident.getPriority());
         }
@@ -514,7 +508,7 @@ public class IncidentServiceIntegrationTest {
     }
 
     // Filters are checked with OLDEST_FIRST so the expected order is predictable.
-    private List<String> findTitles(IncidentType type, IncidentStatus status, IncidentPriority priority) {
+    private ArrayList<String> findTitles(IncidentType type, IncidentStatus status, IncidentPriority priority) {
         return titles(incidentService.find(type, status, priority, IncidentSortOption.OLDEST_FIRST));
     }
 
@@ -587,7 +581,7 @@ public class IncidentServiceIntegrationTest {
         Incident created = createIncident("Alpha", IncidentType.FIRE,
                 IncidentStatus.NEW, IncidentPriority.HIGH);
 
-        List<Incident> results = incidentService.find(IncidentType.FIRE, null, null, null);
+        ArrayList<Incident> results = incidentService.find(IncidentType.FIRE, null, null, null);
 
         assertEquals(1, results.size());
         assertEquals(created.getId(), results.get(0).getId());
@@ -687,7 +681,7 @@ public class IncidentServiceIntegrationTest {
     @Test
     public void testFindDoesNotChangeStoredIncidents() {
         seedIncidents();
-        List<String> before = titles(incidentService.getAll());
+        ArrayList<String> before = titles(incidentService.getAll());
 
         incidentService.find(null, null, null, IncidentSortOption.TITLE);
 

@@ -13,13 +13,13 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import com.example.emergencylink.Exceptions.InvalidUserException;
 import com.example.emergencylink.Exceptions.UserDoesNotExistException;
 import com.example.emergencylink.business.services.UserService;
-import com.example.emergencylink.business.util.FakeHasher;
+
 import com.example.emergencylink.business.util.RealPasswordHasher;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.objects.UserType;
-import com.example.emergencylink.persistence.fake.StubCredentialRepository;
+
 import com.example.emergencylink.persistence.real.AppDatabaseHelper;
 import com.example.emergencylink.persistence.real.SQLCredentialRepository;
 import com.example.emergencylink.persistence.real.SQLUserRepository;
@@ -33,7 +33,6 @@ import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.List;
 
 @RunWith(AndroidJUnit4.class)
 public class UserServiceIntegrationTest {
@@ -65,8 +64,8 @@ public class UserServiceIntegrationTest {
     }
 
     // Collecting first names, sorted, so assertions don't depend on row order.
-    private List<String> firstNames(List<User> users) {
-        List<String> names = new ArrayList<>();
+    private ArrayList<String> firstNames(ArrayList<User> users) {
+        ArrayList<String> names = new ArrayList<>();
         for (User user : users) {
             names.add(user.getFirstName());
         }
@@ -86,58 +85,58 @@ public class UserServiceIntegrationTest {
 
     @Test
     public void testNoFiltersReturnsEveryone() {
-        List<User> result = userService.findUsers(null, null, null);
+        ArrayList<User> result = (ArrayList<User>) userService.findUsers(null,null,null);
 
         assertEquals(6, result.size());
     }
 
     @Test
     public void testFilterByUserTypeFirstResponder() {
-        List<User> result = userService.findUsers(UserType.FirstResponder, null, null);
+        ArrayList<User> result = (ArrayList<User>) userService.findUsers(UserType.FirstResponder, null, null);
 
         assertEquals(Arrays.asList("Bobby", "Hank", "Lilly", "Pan", "Philip"), firstNames(result));
     }
 
     @Test
     public void testFilterByUserTypeDispatcher() {
-        List<User> result = userService.findUsers(UserType.Dispatcher, null, null);
+        ArrayList<User> result = (ArrayList<User>) userService.findUsers(UserType.Dispatcher, null, null);
 
-        assertEquals(Arrays.asList("Peggy"), firstNames(result));
+        assertEquals(Arrays.asList("Peggy"), firstNames((ArrayList<User>) result));
     }
 
     @Test
     public void testFilterByStatusExcludesDispatcher() {
-        List<User> result = userService.findUsers(null, CallStatus.Available, null);
+        ArrayList<User> result = (ArrayList<User>) userService.findUsers(null, CallStatus.Available, null);
 
-        assertEquals(Arrays.asList("Bobby", "Lilly", "Pan"), firstNames(result));
+        assertEquals(Arrays.asList("Bobby", "Lilly", "Pan"), firstNames((ArrayList<User>) result));
     }
 
     @Test
     public void testFilterByIncidentType() {
-        List<User> result = userService.findUsers(null, null, IncidentType.EMT);
+        ArrayList<User> result = (ArrayList<User>) userService.findUsers(null, null, IncidentType.EMT);
 
-        assertEquals(Arrays.asList("Hank", "Lilly", "Philip"), firstNames(result));
+        assertEquals(Arrays.asList("Hank", "Lilly", "Philip"), firstNames((ArrayList<User>) result));
     }
 
     @Test
     public void testCombinedStatusAndIncidentType() {
-        List<User> result = userService.findUsers(null, CallStatus.Responding, IncidentType.EMT);
+        ArrayList<User> result = (ArrayList<User>) userService.findUsers(null, CallStatus.Responding, IncidentType.EMT);
 
-        assertEquals(Arrays.asList("Hank", "Philip"), firstNames(result));
+        assertEquals(Arrays.asList("Hank", "Philip"), firstNames((ArrayList<User>) result));
     }
 
     @Test
     public void testAllThreeFiltersTogether() {
-        List<User> result = userService.findUsers(
+        ArrayList<User> result = (ArrayList<User>) userService.findUsers(
                 UserType.FirstResponder, CallStatus.Available, IncidentType.EMT);
 
-        assertEquals(Arrays.asList("Lilly"), firstNames(result));
+        assertEquals(Arrays.asList("Lilly"), firstNames((ArrayList<User>) result));
     }
 
     @Test
     public void testFiltersWithNoMatchReturnEmptyList() {
         // Nobody is a Fire responder who is also Responding.
-        List<User> result = userService.findUsers(null, CallStatus.Responding, IncidentType.FIRE);
+        ArrayList<User> result = (ArrayList<User>) userService.findUsers(null, CallStatus.Responding, IncidentType.FIRE);
 
         assertTrue(result.isEmpty());
     }
@@ -145,7 +144,7 @@ public class UserServiceIntegrationTest {
     @Test
     public void testDispatcherWithStatusReturnsEmptyListInsteadOfThrowing() {
         // UserQuery would throw for this combination, so findUsers has to guard against it.
-        List<User> result = userService.findUsers(UserType.Dispatcher, CallStatus.Available, null);
+        ArrayList<User> result = (ArrayList<User>) userService.findUsers(UserType.Dispatcher, CallStatus.Available, null);
 
         assertTrue(result.isEmpty());
     }
@@ -221,8 +220,8 @@ public class UserServiceIntegrationTest {
         bobby.setStatus(CallStatus.Responding);
         userService.updateUser(bobby);
 
-        List<String> responding = firstNames(userService.findUsers(null, CallStatus.Responding, null));
-        List<String> available = firstNames(userService.findUsers(null, CallStatus.Available, null));
+        ArrayList<String> responding = firstNames((ArrayList<User>) userService.findUsers(null, CallStatus.Responding, null));
+        ArrayList<String> available = firstNames((ArrayList<User>) userService.findUsers(null, CallStatus.Available, null));
 
         assertTrue(responding.contains("Bobby"));
         assertTrue(!available.contains("Bobby"));
@@ -367,7 +366,7 @@ public class UserServiceIntegrationTest {
 
     @Test
     public void testDispatcherWithIncidentTypeReturnsEmptyList() {
-        List<User> result = userService.findUsers(UserType.Dispatcher, null, IncidentType.FIRE);
+        ArrayList<User> result = (ArrayList<User>) userService.findUsers(UserType.Dispatcher, null, IncidentType.FIRE);
 
         assertTrue(result.isEmpty());
     }

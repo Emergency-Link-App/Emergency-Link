@@ -64,7 +64,7 @@ public class DispatchServiceTest {
     public void testRemovingFirstResponderUpdatesStatus(){
         Incident existing = incidentService.getById(2);
         existing.removeAssignedResponder(userService.getById(3).getId());
-        dispatchService.updateIncident(existing);
+        dispatchService.updateIncident(existing,sessionToken);
         User user = userService.getById(3);
 
 
@@ -202,7 +202,7 @@ public class DispatchServiceTest {
     @Test(expected = IncidentDoesNotExistException.class)
     public void testUpdateUnknownIncidentThrows() {
         dispatchService.updateIncident(new Incident(9999, "Ghost", "Description", "Location",
-                IncidentStatus.NEW, IncidentType.FIRE, IncidentPriority.LOW));
+                IncidentStatus.NEW, IncidentType.FIRE, IncidentPriority.LOW), sessionToken);
     }
 
     @Test
@@ -211,7 +211,7 @@ public class DispatchServiceTest {
         Incident created = dispatchService.createIncident(newIncident("Fire", responder.getId()),sessionToken);
 
         // The responder is Responding, but is already on this incident, so this must not be rejected.
-        dispatchService.updateIncident(edited(created, IncidentStatus.IN_PROGRESS, responder.getId()));
+        dispatchService.updateIncident(edited(created, IncidentStatus.IN_PROGRESS, responder.getId()), sessionToken);
 
         assertEquals(CallStatus.Responding, statusOf(responder));
     }
@@ -221,7 +221,7 @@ public class DispatchServiceTest {
         User responder = addResponder("Leaver", CallStatus.Available);
         Incident created = dispatchService.createIncident(newIncident("Fire", responder.getId()),sessionToken);
 
-        dispatchService.updateIncident(edited(created, IncidentStatus.NEW));
+        dispatchService.updateIncident(edited(created, IncidentStatus.NEW), sessionToken);
 
         assertEquals(CallStatus.Available, statusOf(responder));
     }
@@ -232,7 +232,7 @@ public class DispatchServiceTest {
         User second = addResponder("Second", CallStatus.Available);
         Incident created = dispatchService.createIncident(newIncident("Fire", first.getId()),sessionToken);
 
-        dispatchService.updateIncident(edited(created, IncidentStatus.NEW, second.getId()));
+        dispatchService.updateIncident(edited(created, IncidentStatus.NEW, second.getId()), sessionToken);
 
         assertEquals(CallStatus.Available, statusOf(first));
         assertEquals(CallStatus.Responding, statusOf(second));
@@ -243,7 +243,7 @@ public class DispatchServiceTest {
         User responder = addResponder("Finisher", CallStatus.Available);
         Incident created = dispatchService.createIncident(newIncident("Fire", responder.getId()),sessionToken);
 
-        dispatchService.updateIncident(edited(created, IncidentStatus.RESOLVED, responder.getId()));
+        dispatchService.updateIncident(edited(created, IncidentStatus.RESOLVED, responder.getId()), sessionToken);
 
         assertEquals(CallStatus.Available, statusOf(responder));
     }
@@ -254,7 +254,7 @@ public class DispatchServiceTest {
         dispatchService.createIncident(newIncident("First fire", busy.getId()),sessionToken);
         Incident second = dispatchService.createIncident(newIncident("Second fire"),sessionToken);
 
-        dispatchService.updateIncident(edited(second, IncidentStatus.NEW, busy.getId()));
+        dispatchService.updateIncident(edited(second, IncidentStatus.NEW, busy.getId()), sessionToken);
     }
 
     @Test
@@ -269,7 +269,7 @@ public class DispatchServiceTest {
         invalid.addAssignedResponder(newcomer.getId());
 
         try {
-            dispatchService.updateIncident(invalid);
+            dispatchService.updateIncident(invalid,sessionToken);
             org.junit.Assert.fail("Expected the blank title to be rejected");
         } catch (InvalidIncidentException expected) {
             // rejected
