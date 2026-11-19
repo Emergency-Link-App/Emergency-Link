@@ -16,7 +16,7 @@ import com.example.emergencylink.Exceptions.InvalidLoginException;
 import com.example.emergencylink.business.services.LoginService;
 import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.presentation.styles.ErrorMessageStyles;
-import com.example.emergencylink.objects.UserType;
+import com.example.emergencylink.presentation.util.Router;
 
 import java.util.function.Consumer;
 
@@ -68,8 +68,7 @@ public class LoginViewModel extends ViewModel {
                 onTokenIssued.accept(token);
 
                 //route to next page depending on user type
-                if(token.getUserType() == UserType.FirstResponder) curActivity.startActivity(firstResponderActivity);
-                else curActivity.startActivity(mainActivity);
+                Router.WelcomeRoute(curActivity, token.getUserType());
             }
 
         }catch(InvalidLoginException e){
