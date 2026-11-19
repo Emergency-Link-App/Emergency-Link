@@ -14,7 +14,6 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.emergencylink.R;
-import com.example.emergencylink.objects.User;
 import com.example.emergencylink.presentation.styles.ToggleVisibility;
 import com.example.emergencylink.presentation.viewModels.UserViewModel;
 
@@ -61,13 +60,5 @@ public class UserEditFragment extends Fragment {
             if(isError) errorMsg.setText(error);       //set the display text
             ToggleVisibility.Toggle(errorMsg, isError);   //set the visibility of the error dialogue
         });
-    }
-
-    private void refreshPage(UserViewModel viewModel){
-        User user = viewModel.fetchUser();
-
-//        if(user != null){
-//
-//        }
     }
 }

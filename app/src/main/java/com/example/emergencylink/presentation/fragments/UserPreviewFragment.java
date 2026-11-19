@@ -43,11 +43,8 @@ public class UserPreviewFragment extends Fragment {
         TextView errorMsg = view.findViewById(R.id.usp_error);
         Button toEditButton = view.findViewById(R.id.usp_edit_bttn);
 
-        //holds page views
-        PageViews views = new PageViews(username, fName, lName, userType, callStatus, incidentType, errorMsg);
-
         //populate page
-        refreshPage(viewModel, views);
+        refreshPage(viewModel);
 
         // observe for changes to title
         viewModel.getUsername().observe(getViewLifecycleOwner(), username::setText);
@@ -68,12 +65,12 @@ public class UserPreviewFragment extends Fragment {
         toEditButton.setOnClickListener(v -> toEditView());
     }
 
+
     /**
      * Repopulate the page data
      * @param viewModel first responder view model
-     * @param pageViews text field to be populated
      */
-    private void refreshPage(UserViewModel viewModel, PageViews pageViews){
+    private void refreshPage(UserViewModel viewModel){
 
         //fetch the latest user data
         User user = viewModel.fetchUser();
@@ -81,6 +78,7 @@ public class UserPreviewFragment extends Fragment {
         //feed incident data to view observers
         if(user != null) viewModel.inflateData(user);
     }
+
 
     /**
      * navigates to the user edit fragment
@@ -94,28 +92,5 @@ public class UserPreviewFragment extends Fragment {
 
         //commit transaction
         fragmentTransaction.commit();
-    }
-
-    /**
-     * inner class to help parse data better
-     */
-    private static class PageViews {
-        private final TextView username;
-        private final TextView fName;
-        private final TextView lName;
-        private final TextView userType;
-        private final TextView callStatus;
-        private final TextView incidentType;
-        private final TextView errorMsg;
-
-        private PageViews(TextView username, TextView fName, TextView lName, TextView userType, TextView callStatus, TextView incidentType, TextView errorMsg) {
-            this.username = username;
-            this.fName = fName;
-            this.lName = lName;
-            this.userType = userType;
-            this.callStatus = callStatus;
-            this.incidentType = incidentType;
-            this.errorMsg = errorMsg;
-        }
     }
 }
