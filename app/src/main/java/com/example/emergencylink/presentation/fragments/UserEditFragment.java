@@ -17,7 +17,7 @@ import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.presentation.styles.IncidentStyles;
 import com.example.emergencylink.presentation.viewModels.FirstResponderPrevViewModel;
 
-public class EditUserFragment extends Fragment {
+public class UserEditFragment extends Fragment {
 
     //inflate the fragment. at this stage of the life cycle you are jost attaching the host to te fragment mainly
     @Override
