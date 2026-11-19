@@ -31,6 +31,12 @@ public class SQLIncidentRepository implements IncidentRepository {
         this.dbHelper = helper;
     }
 
+    //TODO:
+    @Override
+    public boolean delete(int id) {
+        return true;
+    }
+
     /**
      * Add an incident to the SQLRepo. returns an updated incident with the correct id.
      *

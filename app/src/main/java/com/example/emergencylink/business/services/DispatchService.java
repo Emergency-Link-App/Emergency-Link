@@ -96,6 +96,31 @@ public class DispatchService {
         historyService.recordEdit(updatedIncident, oldIncident, sessionToken, toTake, toFree);
     }
 
+    /**
+     * Deletes an unresolved incident and frees the responders who were on it.
+     * @throws com.example.emergencylink.Exceptions.InvalidIdException for an invalid id
+     * @throws IncidentDoesNotExistException if there is no such incident
+     * @throws IllegalStateException if the incident is resolved
+     */
+    public void deleteIncident(int id, SessionToken sessionToken) {
+        if (sessionToken == null) {
+            throw new IllegalArgumentException("Session Token must not be null");
+        }
+
+        Incident existing = incidentService.getById(id);   // throws InvalidIdException for id < 1
+        if (existing == null) {
+            throw new IncidentDoesNotExistException(id);
+        }
+
+        // Work out who to free before the incident is gone.
+        List<Integer> toFree = heldResponders(existing);
+
+        // Throws if the incident is resolved, so nobody's status is touched on a rejection.
+        incidentService.delete(id);
+
+        setResponderStatus(toFree, CallStatus.Available);
+    }
+
     // The responders in an incident keeps busy: none if it is resolved.
     private ArrayList<Integer> heldResponders(Incident incident) {
         if (incident.getStatus() == IncidentStatus.RESOLVED) {
