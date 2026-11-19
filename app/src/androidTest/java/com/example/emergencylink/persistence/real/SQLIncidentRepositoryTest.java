@@ -3,6 +3,7 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
 
+import androidx.sqlite.db.SupportSQLiteDatabase;
 import androidx.test.core.app.ApplicationProvider;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -23,12 +24,11 @@ import org.junit.Test;
 import java.util.ArrayList;
 
 public class SQLIncidentRepositoryTest{
-    //Leave TEST_DB null and it will use an in-memory database that doesn't need to be deleted.
-    private static final String TEST_DB = null;
+    private static final String TEST_DB = DbContract.TEST_DB_NAME;
     private SQLIncidentRepository repo;
     private AppDatabaseHelper dbHelper;
     private Context context;
-    private SQLiteDatabase db;
+    private SupportSQLiteDatabase db;
 
     @Before
     public void setUp(){
@@ -167,7 +167,7 @@ public class SQLIncidentRepositoryTest{
         values.put(DbContract.Incidents.LOCATION, "Test");
         values.put(DbContract.Incidents.PRIORITY, IncidentPriority.LOW.name());
         values.put(DbContract.Incidents.TITLE, "Test");
-        return (int)db.insertOrThrow(DbContract.Incidents.TABLE, null,values);
+        return (int)db.insert(DbContract.Incidents.TABLE, SQLiteDatabase.CONFLICT_ABORT,values);
     }
 
     /**
@@ -183,6 +183,6 @@ public class SQLIncidentRepositoryTest{
         values.put(DbContract.Incidents.LOCATION, "Test");
         values.put(DbContract.Incidents.PRIORITY, IncidentPriority.LOW.name());
         values.put(DbContract.Incidents.TITLE, "Test");
-        return (int)db.insertOrThrow(DbContract.Incidents.TABLE, null,values);
+        return (int)db.insert(DbContract.Incidents.TABLE, SQLiteDatabase.CONFLICT_ABORT,values);
     }
 }
