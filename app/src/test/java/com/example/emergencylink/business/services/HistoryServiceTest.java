@@ -63,17 +63,14 @@ public class HistoryServiceTest {
     @Test
     public void historyWritesCorrectly(){
         Clock clock = mock(Clock.class);
-        Instant now = Instant.parse("2026-01-01T00:00:00Z");
-        when(clock.instant()).thenReturn(now);
+        when(clock.instant()).thenReturn(NOW);
         Incident newIncident = new Incident(1,"T","D","L", IncidentStatus.IN_PROGRESS,
                 IncidentType.EMT, IncidentPriority.LOW);
         newIncident.setCreated(clock.instant());
         newIncident.setUpdated(clock.instant());
         SessionToken test = new SessionToken(1,"Heisenberg","Walter",
                 "White", UserType.Dispatcher);
-
-        test.setCreated(clock.instant());
-        service.recordCreate(test,token);
+        service.recordCreate(newIncident,token);
 
         HistoryItem saved = captureSaved();
         assertEquals(ActionType.CREATE, saved.getType());
@@ -88,10 +85,10 @@ public class HistoryServiceTest {
         Incident original = new Incident(1,"t","d","l", IncidentStatus.NEW,
                 IncidentType.FIRE, IncidentPriority.LOW);
         original.setCreated(clock.instant());
-        original.setUpdate(clock.instant());
+        original.setUpdated(clock.instant());
         Incident edited = new Incident(1,"Title","Description","Location",
                 IncidentStatus.RESOLVED,IncidentType.EMT, IncidentPriority.HIGH);
-        edited.setUpdate(clock.instant());
+        edited.setUpdated(clock.instant());
         edited.setCreated(clock.instant());
         ArrayList<Integer> added = new ArrayList<>();
         added.add(1);

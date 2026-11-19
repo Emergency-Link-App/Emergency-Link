@@ -85,7 +85,7 @@ public class IncidentService {
 
         Incident updated = incidentRepo.update(incident);
         Instant now = Instant.now(clock);
-        updated.setUpdate(now);
+        updated.setUpdated(now);
         return updated;
     }
     /**
