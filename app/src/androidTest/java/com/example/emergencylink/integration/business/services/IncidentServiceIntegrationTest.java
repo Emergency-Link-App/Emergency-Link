@@ -30,6 +30,7 @@ import com.example.emergencylink.objects.UserType;
 import com.example.emergencylink.persistence.fake.StubCredentialRepository;
 import com.example.emergencylink.persistence.fake.StubHistoryRepo;
 import com.example.emergencylink.persistence.real.AppDatabaseHelper;
+import com.example.emergencylink.persistence.real.SQLCredentialRepository;
 import com.example.emergencylink.persistence.real.SQLIncidentRepository;
 import com.example.emergencylink.persistence.real.SQLUserRepository;
 
@@ -39,6 +40,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import java.time.Clock;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -62,7 +64,7 @@ public class IncidentServiceIntegrationTest {
         userService = new UserService(
                 new SQLUserRepository(dbHelper),
                 new FakeHasher(),
-                new StubCredentialRepository());
+                new SQLCredentialRepository(dbHelper));
         incidentService = new IncidentService(new SQLIncidentRepository(dbHelper),clock);
         HistoryService history = new HistoryService(new StubHistoryRepo());
         dispatch = new DispatchService(incidentService, userService,history);
@@ -438,25 +440,25 @@ public class IncidentServiceIntegrationTest {
     @Test(expected = IllegalArgumentException.class)
     public void testCreatingIncidentThatAlreadyHasAnIdIsRejected() {
         dispatch.createIncident(new Incident(5, "Title", "Description", "Location",
-                IncidentStatus.NEW, IncidentType.FIRE, IncidentPriority.LOW));
+                IncidentStatus.NEW, IncidentType.FIRE, IncidentPriority.LOW), token);
     }
 
     @Test(expected = InvalidIncidentException.class)
     public void testCreatingWithoutTypeIsRejected() {
         dispatch.createIncident(new Incident("Title", "Description", "Location",
-                IncidentStatus.NEW, null, IncidentPriority.LOW));
+                IncidentStatus.NEW, null, IncidentPriority.LOW), token);
     }
 
     @Test(expected = InvalidIncidentException.class)
     public void testCreatingWithoutPriorityIsRejected() {
         dispatch.createIncident(new Incident("Title", "Description", "Location",
-                IncidentStatus.NEW, IncidentType.FIRE, null));
+                IncidentStatus.NEW, IncidentType.FIRE, null), token);
     }
 
     @Test(expected = InvalidIncidentException.class)
     public void testCreatingWithNullDescriptionIsRejected() {
         dispatch.createIncident(new Incident("Title", null, "Location",
-                IncidentStatus.NEW, IncidentType.FIRE, IncidentPriority.LOW));
+                IncidentStatus.NEW, IncidentType.FIRE, IncidentPriority.LOW), token);
     }
 
     @Test(expected = InvalidIdException.class)
@@ -473,7 +475,7 @@ public class IncidentServiceIntegrationTest {
                                     IncidentStatus status, IncidentPriority priority) {
         Incident created = dispatch.createIncident(
                 new Incident(title, "Description", "Location",
-                        IncidentStatus.NEW, type, priority));
+                        IncidentStatus.NEW, type, priority), token);
         if (status != IncidentStatus.NEW) {
             dispatch.updateIncident(edited(created, title, status));
         }

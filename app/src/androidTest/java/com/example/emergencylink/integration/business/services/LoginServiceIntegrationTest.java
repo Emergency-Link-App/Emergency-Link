@@ -21,6 +21,7 @@ import com.example.emergencylink.objects.UserType;
 import com.example.emergencylink.persistence.fake.StubCredentialRepository;
 import com.example.emergencylink.persistence.interfaces.CredentialRepository;
 import com.example.emergencylink.persistence.real.AppDatabaseHelper;
+import com.example.emergencylink.persistence.real.SQLCredentialRepository;
 import com.example.emergencylink.persistence.real.SQLUserRepository;
 
 import org.junit.After;
@@ -49,7 +50,7 @@ public class LoginServiceIntegrationTest {
         userService = new UserService(userRepo, new FakeHasher(), new StubCredentialRepository());
 
         // TODO: Swap this for the SQL credential repository, and real Hasher
-        credentialRepo = new StubCredentialRepository();
+        credentialRepo = new SQLCredentialRepository(dbHelper);
         hasher = new FakeHasher();
         loginService = new LoginService(userRepo, credentialRepo, hasher);
 

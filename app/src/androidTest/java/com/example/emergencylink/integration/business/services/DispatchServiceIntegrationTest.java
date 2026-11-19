@@ -27,6 +27,7 @@ import com.example.emergencylink.objects.UserType;
 import com.example.emergencylink.persistence.fake.StubCredentialRepository;
 import com.example.emergencylink.persistence.fake.StubHistoryRepo;
 import com.example.emergencylink.persistence.real.AppDatabaseHelper;
+import com.example.emergencylink.persistence.real.SQLCredentialRepository;
 import com.example.emergencylink.persistence.real.SQLIncidentRepository;
 import com.example.emergencylink.persistence.real.SQLUserRepository;
 
@@ -57,7 +58,7 @@ public class DispatchServiceIntegrationTest {
         dbHelper = new AppDatabaseHelper(context, null);
 
         //TODO ADD REALHASHER AND SQL CREDS REPO
-        userService = new UserService(new SQLUserRepository(dbHelper), new FakeHasher(), new StubCredentialRepository());
+        userService = new UserService(new SQLUserRepository(dbHelper), new FakeHasher(), new SQLCredentialRepository(dbHelper));
         incidentService = new IncidentService(new SQLIncidentRepository(dbHelper), Clock.systemUTC());
         histService = new HistoryService(new StubHistoryRepo());
         dispatch = new DispatchService(incidentService, userService,histService);
@@ -299,7 +300,7 @@ public class DispatchServiceIntegrationTest {
     @Test
     public void testAssigningDispatcherOnUpdateIsRejected() {
         userService.add(User.Dispatcher("Peggy", "Hill", "phill"));
-        Incident created = dispatch.createIncident(newIncident("Warehouse fire"));
+        Incident created = dispatch.createIncident(newIncident("Warehouse fire"), sessionToken);
 
         try {
             dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.NEW, "Peggy"));
@@ -313,7 +314,7 @@ public class DispatchServiceIntegrationTest {
 
     @Test
     public void testAssigningUnknownUserOnUpdateIsRejected() {
-        Incident created = dispatch.createIncident(newIncident("Warehouse fire"));
+        Incident created = dispatch.createIncident(newIncident("Warehouse fire"), sessionToken);
         Incident withGhost = edited(created, "Warehouse fire", IncidentStatus.NEW);
         withGhost.addAssignedResponder(9999);
 
