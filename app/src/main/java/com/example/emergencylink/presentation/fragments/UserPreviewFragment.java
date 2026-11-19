@@ -44,17 +44,9 @@ public class UserPreviewFragment extends Fragment {
         Button toEditButton = view.findViewById(R.id.usp_edit_bttn);
 
         //populate page
-        refreshPage(viewModel);
+        refreshPage(viewModel, username, fName, lName, userType, callStatus, incidentType);
 
-        // observe for changes to title
-        viewModel.getUsername().observe(getViewLifecycleOwner(), username::setText);
-        viewModel.getFName().observe(getViewLifecycleOwner(), fName::setText);
-        viewModel.getLName().observe(getViewLifecycleOwner(), lName::setText);
-        viewModel.getUserType().observe(getViewLifecycleOwner(), (i) -> userType.setText(i.name()));
-        viewModel.getCallStatus().observe(getViewLifecycleOwner(), (i) -> callStatus.setText(i.name()));
-        viewModel.getIncidentType().observe(getViewLifecycleOwner(), (i) -> incidentType.setText(i.name()));
-
-        //set error message
+        // observer to set error message
         viewModel.getErrorMsg().observe(getViewLifecycleOwner(), error -> {
             boolean isError = errorMsg != null;
             if(isError) errorMsg.setText(error);       //set the display text
@@ -70,13 +62,34 @@ public class UserPreviewFragment extends Fragment {
      * Repopulate the page data
      * @param viewModel first responder view model
      */
-    private void refreshPage(UserViewModel viewModel){
+    private void refreshPage(UserViewModel viewModel, TextView username, TextView fName, TextView lName, TextView userType, TextView callStatus, TextView incidentType){
 
         //fetch the latest user data
         User user = viewModel.fetchUser();
 
         //feed incident data to view observers
-        if(user != null) viewModel.inflateData(user);
+        if(user != null) hydratePage(user, username, fName, lName, userType, callStatus, incidentType);
+    }
+
+    /**
+     * Display user data on the page
+     * @param user user data to put on page
+     * @param username ref to view
+     * @param fName ref to view
+     * @param lName ref to view
+     * @param userType ref to view
+     * @param callStatus ref to view
+     * @param incidentType ref to view
+     */
+    private void hydratePage(User user, TextView username, TextView fName, TextView lName, TextView userType, TextView callStatus, TextView incidentType){
+        if (user != null){
+            username.setText(user.getUserName());
+            fName.setText(user.getFirstName());
+            lName.setText(user.getLastName());
+            userType.setText(user.getUserType().name());
+            callStatus.setText(user.getCallStatus().getDisplayValue());
+            incidentType.setText(user.getIncidentType().getDisplayValue());
+        }
     }
 
 

@@ -2,6 +2,7 @@ package com.example.emergencylink.business.services;
 
 import com.example.emergencylink.Exceptions.InvalidIdException;
 import com.example.emergencylink.Exceptions.UserDoesNotExistException;
+import com.example.emergencylink.Exceptions.ValidationException;
 import com.example.emergencylink.business.util.PasswordHasher;
 import com.example.emergencylink.business.validators.UserCreationValidator;
 import com.example.emergencylink.business.validators.UserValidator;
@@ -103,7 +104,7 @@ public class UserService {
 
         return userRepo.find(builder.build());
     }
-    public void updateUser(User user){
+    public void updateUser(User user) throws ValidationException , UserDoesNotExistException {
         userValidator.validateOrThrow(user);
         if(userRepo.getById(user.getId()) == null){
             throw new UserDoesNotExistException(user.getId());
