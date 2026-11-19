@@ -4,6 +4,7 @@ import android.content.ContentValues;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import com.example.emergencylink.objects.Incident;
+import com.example.emergencylink.objects.IncidentComparators;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
@@ -156,16 +157,98 @@ public class SQLIncidentRepository implements IncidentRepository {
         return incidents;
     }
 
-    //TODO implement this
     @Override
     public List<Incident> find(IncidentQuery query) {
-        return Collections.emptyList();
+        List<String> where = new ArrayList<>();
+        List<String> args = new ArrayList<>();
+
+        if (query.getId() > Incident.NEW_ID) {
+            where.add(DbContract.Incidents.ID + " = ?");
+            args.add(String.valueOf(query.getId()));
+        }
+        if (query.getTitle() != null) {
+            where.add(DbContract.Incidents.TITLE + " = ?");
+            args.add(query.getTitle());
+        }
+        if (query.getDescription() != null) {
+            where.add(DbContract.Incidents.DESCRIPTION + " = ?");
+            args.add(query.getDescription());
+        }
+        if (query.getLocation() != null) {
+            where.add(DbContract.Incidents.LOCATION + " = ?");
+            args.add(query.getLocation());
+        }
+        if (query.getStatus() != null) {
+            where.add(DbContract.Incidents.STATUS + " = ?");
+            args.add(query.getStatus().name());
+        }
+        if (query.getType() != null) {
+            where.add(DbContract.Incidents.TYPE + " = ?");
+            args.add(query.getType().name());
+        }
+        if (query.getPriority() != null) {
+            where.add(DbContract.Incidents.PRIORITY + " = ?");
+            args.add(query.getPriority().name());
+        }
+
+        // Incident must have at least one of the listed responders.
+        List<Integer> responders = query.getAssignedResponders();
+        if (responders != null && !responders.isEmpty()) {
+            StringBuilder marks = new StringBuilder();
+            for (int i = 0; i < responders.size(); i++) {
+                marks.append(i == 0 ? "?" : ",?");
+                args.add(String.valueOf(responders.get(i)));
+            }
+            where.add(DbContract.Incidents.ID + " IN (SELECT " + DbContract.IncidentResponders.INCIDENTID
+                    + " FROM " + DbContract.IncidentResponders.TABLE
+                    + " WHERE " + DbContract.IncidentResponders.RESPONDERID + " IN (" + marks + "))");
+        }
+
+        String sql = "SELECT " + DbContract.Incidents.ID + " FROM " + DbContract.Incidents.TABLE;
+        if (!where.isEmpty()) {
+            sql += " WHERE " + String.join(" AND ", where);
+        }
+
+        List<Incident> loaded = loadByIds(sql, args.toArray(new String[0]));
+        loaded.sort(IncidentComparators.forSort(query.getSort()));
+
+        Integer limit = query.getLimit();
+        if (limit != null && loaded.size() > limit) {
+            loaded = new ArrayList<>(loaded.subList(0, limit));
+        }
+        return loaded;
     }
 
-    //TODO implement this
+
     @Override
     public List<Incident> findByUserID(int id, Integer limit) {
-        return Collections.emptyList();
+        String sql = "SELECT " + DbContract.IncidentResponders.INCIDENTID
+                + " FROM " + DbContract.IncidentResponders.TABLE
+                + " WHERE " + DbContract.IncidentResponders.RESPONDERID + " = ?"
+                + " ORDER BY " + DbContract.IncidentResponders.INCIDENTID;
+        if (limit != null) {
+            sql += " LIMIT " + limit;
+        }
+        return loadByIds(sql, new String[]{String.valueOf(id)});
+    }
+
+    // Runs a query that returns incident ids, then loads each full incident.
+    private List<Incident> loadByIds(String sql, String[] args) {
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        List<Integer> ids = new ArrayList<>();
+        try (Cursor cursor = db.rawQuery(sql, args)) {
+            while (cursor.moveToNext()) {
+                ids.add(cursor.getInt(0));
+            }
+        }
+        List<Incident> result = new ArrayList<>();
+        for (int incidentId : ids) {
+            Incident incident = getById(incidentId);
+            if (incident != null) {
+                result.add(incident);
+            }
+        }
+        return result;
     }
 
     /**
