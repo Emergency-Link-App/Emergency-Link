@@ -10,6 +10,7 @@ import com.example.emergencylink.EmergencyLink;
 import com.example.emergencylink.business.services.UserService;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.IncidentType;
+import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.objects.UserType;
 
@@ -23,9 +24,12 @@ public class UserViewModel extends ViewModel {
     private final MutableLiveData<IncidentType> incidentType = new MutableLiveData<>(null);
     private final MutableLiveData<String> errorMsg = new MutableLiveData<>(null);
     private final UserService userService;
+    private final SessionToken token;
 
-    public UserViewModel(UserService userService){
+    public UserViewModel(UserService userService, SessionToken token){
+
         this.userService = userService;
+        this.token = token;
     }
 
     //TODO handlee error
@@ -79,7 +83,7 @@ public class UserViewModel extends ViewModel {
                     throw new IllegalStateException("Application is not available");
                 }
 
-                return new UserViewModel(app.getUserService());
+                return new UserViewModel(app.getUserService(), app.getSessionToken());
             }
     );
 
@@ -91,4 +95,5 @@ public class UserViewModel extends ViewModel {
     public MutableLiveData<CallStatus> getCallStatus() { return callStatus;}
     public MutableLiveData<IncidentType> getIncidentType() { return incidentType;}
     public MutableLiveData<String> getErrorMsg() { return errorMsg;}
+    public int getUserId() { return this.token.getUserId();}
 }

@@ -18,7 +18,7 @@ public class UserActivity extends FragmentActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_user);
 
-        //set up pae fragments
+        //set up page fragments
         Fragment previewFragment = new UserPreviewFragment();
         Fragment editFragment = new UserEditFragment();
 
