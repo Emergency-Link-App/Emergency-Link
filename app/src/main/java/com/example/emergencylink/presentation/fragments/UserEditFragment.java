@@ -4,6 +4,9 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Spinner;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -11,9 +14,8 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.emergencylink.R;
-import com.example.emergencylink.objects.Incident;
-import com.example.emergencylink.presentation.styles.IncidentStyles;
-import com.example.emergencylink.presentation.viewModels.FirstResponderPrevViewModel;
+import com.example.emergencylink.objects.User;
+import com.example.emergencylink.presentation.styles.ToggleVisibility;
 import com.example.emergencylink.presentation.viewModels.UserViewModel;
 
 public class UserEditFragment extends Fragment {
@@ -33,80 +35,39 @@ public class UserEditFragment extends Fragment {
         UserViewModel viewModel = new ViewModelProvider(this, ViewModelProvider.Factory.from(UserViewModel.initializer))
                 .get(UserViewModel.class);
 
+        //reference page views
+        EditText username = view.findViewById(R.id.usc_username_field);
+        EditText password = view.findViewById(R.id.usc_password_field);
+        EditText fName = view.findViewById(R.id.usc_fname_field);
+        EditText lName = view.findViewById(R.id.usc_lname_field);
+        Spinner userType = view.findViewById(R.id.usc_user_type_field);
+        Spinner callStatus = view.findViewById(R.id.usc_responder_status);
+        Spinner incidentType = view.findViewById(R.id.usc_inc_type_field);
+        TextView errorMsg = view.findViewById(R.id.usc_errorMsg);
+        Button confirmButton = view.findViewById(R.id.usc_confirm_button);
+        Button cancelButton = view.findViewById(R.id.usc_back_button);
 
+        // observe for changes to title
+        viewModel.getUsername().observe(getViewLifecycleOwner(), username::setText);
+        viewModel.getFName().observe(getViewLifecycleOwner(), fName::setText);
+        viewModel.getLName().observe(getViewLifecycleOwner(), lName::setText);
+//        viewModel.getUserType().observe(getViewLifecycleOwner(), (i) -> userType.setText(i.name()));
+//        viewModel.getCallStatus().observe(getViewLifecycleOwner(), (i) -> callStatus.setText(i.name()));
+//        viewModel.getIncidentType().observe(getViewLifecycleOwner(), (i) -> incidentType.setText(i.name()));
+
+        //set error message
+        viewModel.getErrorMsg().observe(getViewLifecycleOwner(), error -> {
+            boolean isError = errorMsg != null;
+            if(isError) errorMsg.setText(error);       //set the display text
+            ToggleVisibility.Toggle(errorMsg, isError);   //set the visibility of the error dialogue
+        });
     }
 
-    /**
-     * Repopulate the page data
-     * @param incidentId being previewed
-     * @param viewModel first responder view model
-     * @param pageViews text field to be populated
-     */
-    private void refreshPage(int incidentId, FirstResponderPrevViewModel viewModel, PageViews pageViews){
+    private void refreshPage(UserViewModel viewModel){
+        User user = viewModel.fetchUser();
 
-        Incident incident = viewModel.fetchIncident(incidentId);
-
-        //TODO do something when there is no assigned incident
-        if(incident != null) {
-
-            //feed incident data to view observers
-            viewModel.inflateData(incident);
-
-            // observe for changes to title
-            viewModel.getTitle().observe(getViewLifecycleOwner(), pageViews.title::setText);
-
-            // observe for changes to type
-            viewModel.getType().observe(getViewLifecycleOwner(), incidentType -> pageViews.type.setText(incidentType.getDisplayValue()));
-
-            // observe for changes to location
-            viewModel.getLocation().observe(getViewLifecycleOwner(), pageViews.location::setText);
-
-            // observe for changes to status
-            viewModel.getStatus().observe(getViewLifecycleOwner(), incidentStatus -> pageViews.status.setText(incidentStatus.getDisplayValue()));
-
-            // observe for changes to priority
-            viewModel.getPriority().observe(getViewLifecycleOwner(), incidentPriority -> {
-                pageViews.priority.setText(incidentPriority.getDisplayValue());
-                IncidentStyles.StylePriority(pageViews.priority, incident.getPriority());   //style priority
-            });
-
-            // observe for changes to assignedTo
-            viewModel.getDescription().observe(getViewLifecycleOwner(), pageViews.description::setText);
-
-            //observe for changes to creates
-            viewModel.getCreated().observe(getViewLifecycleOwner(), instant -> {
-                if (instant != null) pageViews.created.setText(instant.toString());
-            });
-
-            //observe for changes to updated
-            viewModel.getUpdated().observe(getViewLifecycleOwner(), instant -> {
-                if (instant != null) pageViews.updated.setText(instant.toString());
-            });
-        }
-    }
-
-    /**
-     * inner class to help parse data better
-     */
-    private static class PageViews {
-        private final TextView title;
-        private final TextView type;
-        private final TextView location;
-        private final TextView status;
-        private final TextView priority;
-        private final TextView description;
-        private final TextView created;
-        private final TextView updated;
-
-        private PageViews(TextView title, TextView type, TextView location, TextView status, TextView priority, TextView description, TextView created, TextView updated) {
-            this.title = title;
-            this.type = type;
-            this.location = location;
-            this.status = status;
-            this.priority = priority;
-            this.description = description;
-            this.created = created;
-            this.updated = updated;
-        }
+//        if(user != null){
+//
+//        }
     }
 }
