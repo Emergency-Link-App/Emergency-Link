@@ -14,12 +14,14 @@ import com.example.emergencylink.Exceptions.InvalidUserException;
 import com.example.emergencylink.Exceptions.UserDoesNotExistException;
 import com.example.emergencylink.business.services.UserService;
 import com.example.emergencylink.business.util.FakeHasher;
+import com.example.emergencylink.business.util.RealPasswordHasher;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.objects.UserType;
 import com.example.emergencylink.persistence.fake.StubCredentialRepository;
 import com.example.emergencylink.persistence.real.AppDatabaseHelper;
+import com.example.emergencylink.persistence.real.SQLCredentialRepository;
 import com.example.emergencylink.persistence.real.SQLUserRepository;
 
 import org.junit.After;
@@ -27,6 +29,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -43,11 +46,10 @@ public class UserServiceIntegrationTest {
         Context context = ApplicationProvider.getApplicationContext();
 
         dbHelper = new AppDatabaseHelper(context, null);
-        //TODO: Change the fakeHasher and the stub for Real Hasher and SQL
         userService = new UserService(
                 new SQLUserRepository(dbHelper),
-                new FakeHasher(),
-                new StubCredentialRepository());
+                new RealPasswordHasher(new SecureRandom()),
+                new SQLCredentialRepository(dbHelper));
 
         userService.add(User.FirstResponder("Bobby", "Hill", "bhill", CallStatus.Available, IncidentType.FIRE));
         userService.add(User.FirstResponder("Pan", "Rogers", "progers", CallStatus.Available, IncidentType.POLICE));

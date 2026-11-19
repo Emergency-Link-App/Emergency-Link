@@ -16,6 +16,7 @@ import com.example.emergencylink.business.services.HistoryService;
 import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.business.services.UserService;
 import com.example.emergencylink.business.util.FakeHasher;
+import com.example.emergencylink.business.util.RealPasswordHasher;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
@@ -36,6 +37,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import java.security.SecureRandom;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -57,8 +59,7 @@ public class DispatchServiceIntegrationTest {
 
         dbHelper = new AppDatabaseHelper(context, null);
 
-        //TODO ADD REALHASHER AND SQL CREDS REPO
-        userService = new UserService(new SQLUserRepository(dbHelper), new FakeHasher(), new SQLCredentialRepository(dbHelper));
+        userService = new UserService(new SQLUserRepository(dbHelper), new RealPasswordHasher(new SecureRandom()), new SQLCredentialRepository(dbHelper));
         incidentService = new IncidentService(new SQLIncidentRepository(dbHelper), Clock.systemUTC());
         histService = new HistoryService(new StubHistoryRepo());
         dispatch = new DispatchService(incidentService, userService,histService);

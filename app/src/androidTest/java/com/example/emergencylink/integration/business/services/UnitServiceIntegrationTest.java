@@ -57,7 +57,6 @@ public class UnitServiceIntegrationTest {
 
     @Before
     public void setUp() {
-        // Swap this for the SQL unit repository once it exists.
         dbHelper = new AppDatabaseHelper(ApplicationProvider.getApplicationContext(),TEST_DB);
         service = new TestableUnitService(new SQLUnitRegistrationRepository(dbHelper));
 
@@ -284,7 +283,6 @@ public class UnitServiceIntegrationTest {
 
     // ---------- expected to FAIL against the stub ----------
 
-    @Ignore("StubUnitRepository stores the caller's object instead of a copy")
     @Test
     public void testChangingTheAddedObjectDoesNotChangeTheStoredUnit() {
         Unit original = newUnit("Engine 9", IncidentType.FIRE, "Station 9");
@@ -295,7 +293,6 @@ public class UnitServiceIntegrationTest {
         assertEquals("Engine 9", service.getById(saved.getId()).getUnitName());
     }
 
-    @Ignore("StubUnitRepository stores the caller's object instead of a copy")
     @Test
     public void testChangingTheUpdatedObjectDoesNotChangeTheStoredUnit() {
         Unit edited = service.getById(engine.getId());

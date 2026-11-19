@@ -18,6 +18,7 @@ import com.example.emergencylink.business.services.HistoryService;
 import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.business.services.UserService;
 import com.example.emergencylink.business.util.FakeHasher;
+import com.example.emergencylink.business.util.RealPasswordHasher;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
@@ -39,9 +40,13 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import java.security.SecureRandom;
 import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -63,7 +68,7 @@ public class IncidentServiceIntegrationTest {
         dbHelper = new AppDatabaseHelper(context, null);
         userService = new UserService(
                 new SQLUserRepository(dbHelper),
-                new FakeHasher(),
+               new RealPasswordHasher(new SecureRandom()),
                 new SQLCredentialRepository(dbHelper));
         incidentService = new IncidentService(new SQLIncidentRepository(dbHelper),clock);
         HistoryService history = new HistoryService(new StubHistoryRepo());
@@ -682,10 +687,10 @@ public class IncidentServiceIntegrationTest {
     @Test
     public void testFindDoesNotChangeStoredIncidents() {
         seedIncidents();
+        List<String> before = titles(incidentService.getAll());
 
         incidentService.find(null, null, null, IncidentSortOption.TITLE);
 
-        // Sorting the result must not reorder or alter what getAll() returns.
-        assertEquals(5, incidentService.getAll().size());
+        assertEquals(before, titles(incidentService.getAll()));
     }
 }

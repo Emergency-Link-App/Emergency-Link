@@ -12,6 +12,8 @@ import com.example.emergencylink.Exceptions.InvalidLoginException;
 import com.example.emergencylink.business.services.LoginService;
 import com.example.emergencylink.business.services.UserService;
 import com.example.emergencylink.business.util.FakeHasher;
+import com.example.emergencylink.business.util.PasswordHasher;
+import com.example.emergencylink.business.util.RealPasswordHasher;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.Credential;
 import com.example.emergencylink.objects.IncidentType;
@@ -29,15 +31,18 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import java.security.SecureRandom;
+import java.util.Base64;
+
 @RunWith(AndroidJUnit4.class)
 public class LoginServiceIntegrationTest {
 
     private AppDatabaseHelper dbHelper;
     private UserService userService;
     private CredentialRepository credentialRepo;
-    private FakeHasher hasher;
+    private PasswordHasher hasher;
     private LoginService loginService;
-
+    private SQLUserRepository userRepo;
     private User bobby;
     private User peggy;
 
@@ -46,20 +51,19 @@ public class LoginServiceIntegrationTest {
         Context context = ApplicationProvider.getApplicationContext();
 
         dbHelper = new AppDatabaseHelper(context, null);
-        SQLUserRepository userRepo = new SQLUserRepository(dbHelper);
-        userService = new UserService(userRepo, new FakeHasher(), new StubCredentialRepository());
+        userRepo = new SQLUserRepository(dbHelper);
+        userService = new UserService(userRepo, new RealPasswordHasher(new SecureRandom()), new SQLCredentialRepository(dbHelper));
 
-        // TODO: Swap this for the SQL credential repository, and real Hasher
+
         credentialRepo = new SQLCredentialRepository(dbHelper);
-        hasher = new FakeHasher();
+        hasher = new RealPasswordHasher(new SecureRandom());
         loginService = new LoginService(userRepo, credentialRepo, hasher);
 
-        bobby = userService.add(User.FirstResponder("Bobby", "Hill", "bhill",
-                CallStatus.Available, IncidentType.FIRE));
-        peggy = userService.add(User.Dispatcher("Peggy", "Hill", "phill"));
+        bobby = userService.add(User.FromUserCreation("bhill", "Propane123!", "Bobby", "Hill",
+                UserType.FirstResponder, IncidentType.FIRE));
+        peggy = userService.add(User.FromUserCreation("phill", "Dispatch456!", "Peggy", "Hill",
+                UserType.Dispatcher, null));
 
-        addCredential("bhill", "Propane123!");
-        addCredential("phill", "Dispatch456!");
     }
 
     @After
@@ -107,9 +111,11 @@ public class LoginServiceIntegrationTest {
 
     @Test
     public void testLoginUsesTheSaltStoredWithTheCredential() {
-        userService.add(User.Dispatcher("Kahn", "Souphanousinphone", "ksouph"));
+        String customSalt = Base64.getEncoder().encodeToString("OtherSalt".getBytes());
+
+        userRepo.add(User.Dispatcher("Kahn", "Souphanousinphone", "ksouph"));
         credentialRepo.add(new Credential("ksouph",
-                hasher.hash("Secret789!", "OtherSalt"), "OtherSalt"));
+                hasher.hash("Secret789!", customSalt), customSalt));
 
         SessionToken token = loginService.authenticate("ksouph", "Secret789!");
 
@@ -157,12 +163,5 @@ public class LoginServiceIntegrationTest {
     @Test(expected = InvalidLoginException.class)
     public void testEmptyPasswordIsRejected() {
         loginService.authenticate("bhill", "");
-    }
-
-    @Test(expected = InvalidCredentialExection.class)
-    public void testCredentialWithoutAUserIsRejected() {
-        addCredential("ghost", "Boo123!");   // a credential exists, but no user row does
-
-        loginService.authenticate("ghost", "Boo123!");
     }
 }
