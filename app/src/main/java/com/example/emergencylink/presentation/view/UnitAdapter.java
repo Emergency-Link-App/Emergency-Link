@@ -29,6 +29,7 @@ public class UnitAdapter extends RecyclerView.Adapter<UnitAdapter.UnitViewHolder
         TextView name;
         TextView id;
         TextView type;
+        TextView location;
         TextView responder;
 
         public UnitViewHolder(@NonNull View itemView) {
@@ -37,6 +38,7 @@ public class UnitAdapter extends RecyclerView.Adapter<UnitAdapter.UnitViewHolder
             name = itemView.findViewById(R.id.textUnitName);
             id = itemView.findViewById(R.id.textUnitId);
             type = itemView.findViewById(R.id.textUnitIncidentType);
+            location = itemView.findViewById(R.id.textUnitLocation);
             responder = itemView.findViewById(R.id.textUnitResponder);
         }
     }
@@ -70,6 +72,11 @@ public class UnitAdapter extends RecyclerView.Adapter<UnitAdapter.UnitViewHolder
         IncidentType type = unit.getUnitType();
         holder.type.setText("Type: "
                 + (type == null ? "Not set" : type.getDisplayValue()));
+
+        String assignedLocation = unit.getAssignedLocation();
+        holder.location.setText("Location: "
+                + (assignedLocation == null || assignedLocation.trim().isEmpty()
+                ? "Not set" : assignedLocation));
 
         holder.responder.setText(unitListItems.getResponderNames());
     }
