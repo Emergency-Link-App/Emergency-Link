@@ -38,7 +38,6 @@ public class FirstResponderPrevFragment extends Fragment {
         FirstResponderPrevViewModel viewModel = new ViewModelProvider(this, ViewModelProvider.Factory.from(FirstResponderPrevViewModel.initializer))
                 .get(FirstResponderPrevViewModel.class);
 
-        //TODO display null incident view (doesnt break anything though)
         TextView title = view.findViewById(R.id.fr_title);
         TextView type = view.findViewById(R.id.fr_type);
         TextView location = view.findViewById(R.id.fr_location);
