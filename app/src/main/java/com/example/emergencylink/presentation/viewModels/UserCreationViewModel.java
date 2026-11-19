@@ -57,12 +57,12 @@ public class UserCreationViewModel extends ViewModel {
             this.errorMsg.setValue(e.getMessage());
 
             //trigger observer, update fields based on error state
-            ErrorMessageStyles.StyleErrorMessage(e.toString(),"username", this.isValidUsername);
-            ErrorMessageStyles.StyleErrorMessage(e.toString(),"password", this.isValidPassword);
-            ErrorMessageStyles.StyleErrorMessage(e.toString(),"first", this.isValidFName);
-            ErrorMessageStyles.StyleErrorMessage(e.toString(),"last", this.isValidLname);
-            ErrorMessageStyles.StyleErrorMessage(e.toString(),"user type", this.isValidUserType);
-            ErrorMessageStyles.StyleErrorMessage(e.toString(),"incident", this.isValidIncidentType);
+            ErrorMessageStyles.StyleErrorMessageBool(e.toString(),"username", this.isValidUsername);
+            ErrorMessageStyles.StyleErrorMessageBool(e.toString(),"password", this.isValidPassword);
+            ErrorMessageStyles.StyleErrorMessageBool(e.toString(),"first", this.isValidFName);
+            ErrorMessageStyles.StyleErrorMessageBool(e.toString(),"last", this.isValidLname);
+            ErrorMessageStyles.StyleErrorMessageBool(e.toString(),"user type", this.isValidUserType);
+            ErrorMessageStyles.StyleErrorMessageBool(e.toString(),"incident", this.isValidIncidentType);
 
         }
     }

@@ -77,8 +77,8 @@ public class LoginViewModel extends ViewModel {
             setErrorMsg(e.getMessage());
 
             //set error state for invalid field
-            ErrorMessageStyles.StyleErrorMessage(e.toString(), "username", this.isValidUsername);
-            ErrorMessageStyles.StyleErrorMessage(e.toString(), "password", this.isValidPassword);
+            ErrorMessageStyles.StyleErrorMessageBool(e.toString(), "username", this.isValidUsername);
+            ErrorMessageStyles.StyleErrorMessageBool(e.toString(), "password", this.isValidPassword);
 
         } catch (InvalidCredentialException e) {
             //set error message
