@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
@@ -49,7 +50,9 @@ public class UserEditFragment extends Fragment {
         EditText lName = view.findViewById(R.id.usc_lname_field);
         Spinner userType = view.findViewById(R.id.usc_user_type_field);
         Spinner callStatus = view.findViewById(R.id.usc_responder_status);
+        TextView callStatusTitle = view.findViewById(R.id.usc_call_title);
         Spinner incidentType = view.findViewById(R.id.usc_inc_type_field);
+        TextView incidentTitle = view.findViewById(R.id.usc_inc_type_title);
         TextView errorMsg = view.findViewById(R.id.usc_errorMsg);
         Button confirmButton = view.findViewById(R.id.usc_confirm_button);
         Button cancelButton = view.findViewById(R.id.usc_back_button);
@@ -123,6 +126,27 @@ public class UserEditFragment extends Fragment {
 
         //listener to cancel
         cancelButton.setOnClickListener(i -> toPreviewView());
+
+        //set up on change action to trigger incident type when first responder is set
+        userType.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                UserType selected = (UserType) parent.getItemAtPosition(position);
+
+                boolean isFirstResponder = selected == UserType.FirstResponder;
+
+                //toggle visibility of the incident type spinner if selected item is first responder
+                ToggleVisibility.Toggle(incidentType, isFirstResponder);
+                ToggleVisibility.Toggle(incidentTitle, isFirstResponder);
+
+                //toggle call status
+                ToggleVisibility.Toggle(callStatus, isFirstResponder);
+                ToggleVisibility.Toggle(callStatusTitle, isFirstResponder);
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {}
+        });
     }
 
     /**
