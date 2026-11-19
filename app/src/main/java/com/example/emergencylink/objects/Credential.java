@@ -17,11 +17,12 @@ public class Credential {
     public String getUserName(){
         return this.userName;
     }
-
     public String getPassword(){
         return this.password;
     }
     public String getSalt(){
         return this.salt;
     }
+
+    public void setUserName(String userName){this.userName = userName;}
 }

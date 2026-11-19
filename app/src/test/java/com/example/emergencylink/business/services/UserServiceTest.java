@@ -40,10 +40,12 @@ public class UserServiceTest {
     private UserService mockUserService;
     private FakeHasher mockFakeHasher;
     private StubCredentialRepository mockStubCredentialRepository;
+    private StubCredentialRepository stubCredentialRepository;
 
     @Before
     public void setup(){
-        this.userService = new UserService(new StubUserRepository(), new FakeHasher(), new StubCredentialRepository());
+        this.stubCredentialRepository = new StubCredentialRepository();
+        this.userService = new UserService(new StubUserRepository(), new FakeHasher(), stubCredentialRepository);
         mockUserRepository = mock(UserRepository.class);
         mockFakeHasher = mock(FakeHasher.class);
         mockStubCredentialRepository = mock(StubCredentialRepository.class);
@@ -519,5 +521,142 @@ public class UserServiceTest {
         mockUserService.updateUser(user);
 
         verify(mockUserRepository).update(user);
+    }
+
+    // ---------- updatePassword ----------
+
+    @Test
+    public void updatePasswordStoresNewHashedPassword() {
+        userService.updatePassword("test", "newPass");
+
+        Credential stored = stubCredentialRepository.getCredentialByUserName("test");
+        assertNotNull(stored);
+        assertEquals("test", stored.getUserName());
+        assertEquals(FakeHasher.FAKE_SALT, stored.getSalt());
+        assertEquals(FakeHasher.FAKE_SALT + "newPass", stored.getPassword());
+    }
+
+    @Test
+    public void updatePasswordOldPasswordNoLongerVerifies() {
+        userService.updatePassword("test", "newPass");
+
+        Credential stored = stubCredentialRepository.getCredentialByUserName("test");
+        FakeHasher hasher = new FakeHasher();
+        assertFalse(hasher.verify("test", stored.getSalt(), stored.getPassword()));
+        assertTrue(hasher.verify("newPass", stored.getSalt(), stored.getPassword()));
+    }
+
+    @Test
+    public void updatePasswordCanBeChangedMoreThanOnce() {
+        userService.updatePassword("test", "first");
+        userService.updatePassword("test", "second");
+
+        Credential stored = stubCredentialRepository.getCredentialByUserName("test");
+        assertEquals(FakeHasher.FAKE_SALT + "second", stored.getPassword());
+    }
+
+    @Test
+    public void updatePasswordDoesNotAffectOtherUsers() {
+        userService.updatePassword("test", "newPass");
+
+        Credential other = stubCredentialRepository.getCredentialByUserName("test1");
+        assertEquals(FakeHasher.FAKE_SALT + "test1", other.getPassword());
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void updatePasswordForUnknownUserThrows() {
+        userService.updatePassword("nobody", "newPass");
+    }
+
+    @Test
+    public void updatePasswordForUnknownUserDoesNotCreateCredential() {
+        try {
+            userService.updatePassword("nobody", "newPass");
+            fail("Expected IllegalArgumentException");
+        } catch (IllegalArgumentException expected) {
+            assertNull(stubCredentialRepository.getCredentialByUserName("nobody"));
+        }
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void updatePasswordWithNullUserNameThrows() {
+        userService.updatePassword(null, "newPass");
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void updatePasswordWithEmptyUserNameThrows() {
+        userService.updatePassword("", "newPass");
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void updatePasswordWithBlankUserNameThrows() {
+        userService.updatePassword("   ", "newPass");
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void updatePasswordWithNullPasswordThrows() {
+        userService.updatePassword("test", null);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void updatePasswordWithEmptyPasswordThrows() {
+        userService.updatePassword("test", "");
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void updatePasswordWithBlankPasswordThrows() {
+        userService.updatePassword("test", "   ");
+    }
+
+    @Test
+    public void rejectedPasswordKeepsOldCredential() {
+        try {
+            userService.updatePassword("test", "");
+            fail("Expected IllegalArgumentException");
+        } catch (IllegalArgumentException expected) {
+            Credential stored = stubCredentialRepository.getCredentialByUserName("test");
+            assertEquals(FakeHasher.FAKE_SALT + "test", stored.getPassword());
+        }
+    }
+
+    @Test
+    public void updatePasswordHashesWithFreshSaltAndCallsRepositoryUpdate() {
+        when(mockStubCredentialRepository.getCredentialByUserName("bob"))
+                .thenReturn(new Credential("bob", "oldHash", "oldSalt"));
+        when(mockFakeHasher.getNextSalt()).thenReturn("newSalt");
+        when(mockFakeHasher.hash("newPass", "newSalt")).thenReturn("newHash");
+
+        mockUserService.updatePassword("bob", "newPass");
+
+        verify(mockFakeHasher).getNextSalt();
+        verify(mockFakeHasher).hash("newPass", "newSalt");
+        verify(mockStubCredentialRepository).update(argThat(c ->
+                c.getUserName().equals("bob")
+                        && c.getPassword().equals("newHash")
+                        && c.getSalt().equals("newSalt")));
+        verify(mockStubCredentialRepository, never()).add(any());
+        verify(mockStubCredentialRepository, never()).deleteByUserName(any());
+    }
+
+    @Test
+    public void invalidUpdatePasswordNeverReachesRepositoryOrHasher() {
+        try {
+            mockUserService.updatePassword("bob", null);
+            fail("Expected IllegalArgumentException");
+        } catch (IllegalArgumentException expected) {
+            verifyNoInteractions(mockStubCredentialRepository, mockFakeHasher);
+        }
+    }
+
+    @Test
+    public void updatePasswordForUnknownUserNeverHashesOrUpdates() {
+        when(mockStubCredentialRepository.getCredentialByUserName("ghost")).thenReturn(null);
+        try {
+            mockUserService.updatePassword("ghost", "newPass");
+            fail("Expected IllegalArgumentException");
+        } catch (IllegalArgumentException expected) {
+            verifyNoInteractions(mockFakeHasher);
+            verify(mockStubCredentialRepository, never()).update(any());
+        }
     }
 }

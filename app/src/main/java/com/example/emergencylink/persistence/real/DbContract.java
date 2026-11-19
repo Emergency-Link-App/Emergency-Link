@@ -12,7 +12,7 @@ public final class DbContract {
     public static final String TEST_DB_NAME = null;
 
     //this needs to be incremented when we make changes to a table or add a table.
-    public static final int DATABASE_VERSION = 4;
+    public static final int DATABASE_VERSION = 6;
 
     /**
      * Incidents table stores all incident created.
@@ -125,7 +125,7 @@ public final class DbContract {
                 SALT+" TEXT NOT NULL, "+
                 "FOREIGN KEY (" + USER_NAME +
                 ") REFERENCES " + Users.TABLE +
-                " ("+ Users.USERNAME +") ON DELETE CASCADE)";
+                " ("+ Users.USERNAME +") ON DELETE CASCADE ON UPDATE CASCADE)";
         public static final String DROP_TABLE = "DROP TABLE IF EXISTS "+ TABLE;
 
     }
