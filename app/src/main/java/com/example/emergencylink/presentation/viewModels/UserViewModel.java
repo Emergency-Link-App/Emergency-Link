@@ -17,6 +17,7 @@ import com.example.emergencylink.objects.UserType;
 public class UserViewModel extends ViewModel {
 
     private final MutableLiveData<String> username = new MutableLiveData<>(null);
+    private final MutableLiveData<String> password = new MutableLiveData<>(null);
     private final MutableLiveData<String> fName = new MutableLiveData<>(null);
     private final MutableLiveData<String> lName = new MutableLiveData<>(null);
     private final MutableLiveData<UserType> userType = new MutableLiveData<>(null);
@@ -64,6 +65,7 @@ public class UserViewModel extends ViewModel {
 
         if (user != null){
             username.setValue(user.getUserName());
+            password.setValue(user.getPassword());
             fName.setValue(user.getFirstName());
             lName.setValue(user.getLastName());
             userType.setValue(user.getUserType());
@@ -89,6 +91,7 @@ public class UserViewModel extends ViewModel {
 
     //getters
     public MutableLiveData<String> getUsername() { return username;}
+    public MutableLiveData<String> getPassword() { return password;}
     public MutableLiveData<String> getFName() { return fName;}
     public MutableLiveData<String> getLName() { return lName;}
     public MutableLiveData<UserType> getUserType() { return userType;}

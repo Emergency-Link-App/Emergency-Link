@@ -48,6 +48,7 @@ public class UserEditFragment extends Fragment {
 
         // observe for changes to title
         viewModel.getUsername().observe(getViewLifecycleOwner(), username::setText);
+        viewModel.getPassword().observe(getViewLifecycleOwner(), password::setText);
         viewModel.getFName().observe(getViewLifecycleOwner(), fName::setText);
         viewModel.getLName().observe(getViewLifecycleOwner(), lName::setText);
 //        viewModel.getUserType().observe(getViewLifecycleOwner(), (i) -> userType.setText(i.name()));
@@ -60,5 +61,15 @@ public class UserEditFragment extends Fragment {
             if(isError) errorMsg.setText(error);       //set the display text
             ToggleVisibility.Toggle(errorMsg, isError);   //set the visibility of the error dialogue
         });
+
+        //listener for submitting changes
+        confirmButton.setOnClickListener(i -> onSubmit());
+
+        //listener to cancel
+        cancelButton.setOnClickListener(i ->{});
+    }
+
+    private void onSubmit(){
+
     }
 }
