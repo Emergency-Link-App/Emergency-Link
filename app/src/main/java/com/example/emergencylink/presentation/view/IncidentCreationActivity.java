@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.Toast;
+import android.app.AlertDialog;
 
 import androidx.activity.ComponentActivity;
 import androidx.lifecycle.ViewModelProvider;
@@ -64,6 +65,10 @@ public class IncidentCreationActivity extends ComponentActivity {
                 return;
             }
         }
+        if (incidentId != -1) {
+            views.getDeleteButton().setVisibility(View.VISIBLE);
+            views.getDeleteButton().setOnClickListener(v -> confirmDelete());
+        }
 
         views.getIncidentTypeSpinner().setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
 
@@ -88,6 +93,22 @@ public class IncidentCreationActivity extends ComponentActivity {
             startActivity(mainActivity);
             finish();
         });
+    }
+    private void confirmDelete() {
+        new AlertDialog.Builder(this)
+                .setTitle("Delete incident?")
+                .setMessage("Are you sure you want to delete this incident? This cannot be undone.")
+                .setPositiveButton("Delete", (dialog, which) -> {
+                    String error = viewModel.deleteIncident(incidentId);
+                    if (error == null) {
+                        Toast.makeText(this, "Incident deleted.", Toast.LENGTH_LONG).show();
+                        finish(); // MainActivity.onResume() reloads the list
+                    } else {
+                        Toast.makeText(this, error, Toast.LENGTH_LONG).show();
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
     private void updateFirstRespondersSpinner(IncidentType type) {
