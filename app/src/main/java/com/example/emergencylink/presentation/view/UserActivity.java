@@ -23,7 +23,7 @@ public class UserActivity extends FragmentActivity {
         // Get fragment manager and begin fragment transaction
         FragmentTransaction fragmentTransaction = getSupportFragmentManager().beginTransaction();
 
-        // set the initial fragment to the list view
+        // set the initial fragment to the preview view
         fragmentTransaction.replace(R.id.user_fragment_container, previewFragment);
 
         //sets the fragment into view
