@@ -11,10 +11,15 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.emergencylink.R;
-import com.example.emergencylink.presentation.styles.ToggleVisibility;
+import com.example.emergencylink.objects.CallStatus;
+import com.example.emergencylink.objects.IncidentType;
+import com.example.emergencylink.objects.User;
+import com.example.emergencylink.objects.UserType;
+import com.example.emergencylink.presentation.util.SpinnerUtil;
 import com.example.emergencylink.presentation.viewModels.UserViewModel;
 
 public class UserEditFragment extends Fragment {
@@ -46,30 +51,105 @@ public class UserEditFragment extends Fragment {
         Button confirmButton = view.findViewById(R.id.usc_confirm_button);
         Button cancelButton = view.findViewById(R.id.usc_back_button);
 
+        // initialize spinners
+        SpinnerUtil.InitializeSpinner(UserType.class, userType);
+        SpinnerUtil.InitializeSpinner(CallStatus.class, callStatus);
+        SpinnerUtil.InitializeSpinner(IncidentType.class, incidentType);
+
+        //load page data
+        loadData(viewModel, username, password, fName, lName, userType, callStatus, incidentType);
+
         // observe for changes to title
-        viewModel.getUsername().observe(getViewLifecycleOwner(), username::setText);
-        viewModel.getPassword().observe(getViewLifecycleOwner(), password::setText);
-        viewModel.getFName().observe(getViewLifecycleOwner(), fName::setText);
-        viewModel.getLName().observe(getViewLifecycleOwner(), lName::setText);
-//        viewModel.getUserType().observe(getViewLifecycleOwner(), (i) -> userType.setText(i.name()));
-//        viewModel.getCallStatus().observe(getViewLifecycleOwner(), (i) -> callStatus.setText(i.name()));
-//        viewModel.getIncidentType().observe(getViewLifecycleOwner(), (i) -> incidentType.setText(i.name()));
+//        viewModel.getUsername().observe(getViewLifecycleOwner(), valid -> {
+//            InputStyles.SetInputError(valid,"username",viewModel.getErrorMsg().getValue(), username);
+//            InputStyles.StyleInputContainer(username, valid);
+//        });
+//
+//        viewModel.getPassword().observe(getViewLifecycleOwner(), valid -> {
+//            InputStyles.SetInputError(valid,"password",viewModel.getErrorMsg().getValue(), password);
+//            InputStyles.StyleInputContainer(password, valid);
+//        });
+//
+//        viewModel.getFName().observe(getViewLifecycleOwner(), valid -> {
+//            InputStyles.SetInputError(valid,"fName",viewModel.getErrorMsg().getValue(), fName);
+//            InputStyles.StyleInputContainer(fName, valid);
+//        });
+//
+//        viewModel.getLName().observe(getViewLifecycleOwner(), valid -> {
+//            InputStyles.SetInputError(valid,"lName",viewModel.getErrorMsg().getValue(), lName);
+//            InputStyles.StyleInputContainer(lName, valid);
+//        });
+//
+//        viewModel.getUserType().observe(getViewLifecycleOwner(), valid -> {
+//            SpinnerStyles.StyleSpinnerContainer(userType, valid);
+//        });
+//
+//        viewModel.getCallStatus().observe(getViewLifecycleOwner(), valid -> {
+//            SpinnerStyles.StyleSpinnerContainer(callStatus, valid);
+//        });
+//
+//        viewModel.getIncidentType().observe(getViewLifecycleOwner(), valid -> {
+//            SpinnerStyles.StyleSpinnerContainer(incidentType, valid);
+//        });
 
         //set error message
-        viewModel.getErrorMsg().observe(getViewLifecycleOwner(), error -> {
-            boolean isError = errorMsg != null;
-            if(isError) errorMsg.setText(error);       //set the display text
-            ToggleVisibility.Toggle(errorMsg, isError);   //set the visibility of the error dialogue
-        });
+//        viewModel.getErrorMsg().observe(getViewLifecycleOwner(), error -> {
+//            boolean isError = errorMsg != null;
+//            if(isError) errorMsg.setText(error);       //set the display text
+//            ToggleVisibility.Toggle(errorMsg, isError);   //set the visibility of the error dialogue
+//        });
 
         //listener for submitting changes
-        confirmButton.setOnClickListener(i -> onSubmit());
+        confirmButton.setOnClickListener(i -> viewModel.onUpdate(
+                  username.getText().toString()
+                , password.getText().toString()
+                , fName.getText().toString()
+                , lName.getText().toString()
+                , (UserType) userType.getSelectedItem()
+                , (CallStatus) callStatus.getSelectedItem()
+                , (IncidentType) incidentType.getSelectedItem()
+                , this::toPreviewView
+        ));
 
         //listener to cancel
-        cancelButton.setOnClickListener(i ->{});
+        cancelButton.setOnClickListener(i -> toPreviewView());
     }
 
-    private void onSubmit(){
+    /**
+     * load data into the input fields
+     * @param viewModel ref to this view model
+     * @param username page view ref
+     * @param password page view ref
+     * @param fName page view ref
+     * @param lName page view ref
+     * @param userType page view ref
+     * @param callStatus page view ref
+     * @param incidentType page view ref
+     */
+    private void loadData(UserViewModel viewModel, EditText username, EditText password, EditText fName, EditText lName, Spinner userType, Spinner callStatus, Spinner incidentType) {
+        User user = viewModel.fetchUser();
 
+        if(user != null){
+            username.setText(user.getUserName());
+            password.setText(user.getPassword());  //TODO
+            fName.setText(user.getFirstName());
+            lName.setText(user.getLastName());
+            userType.setSelection(user.getUserType().ordinal());
+            callStatus.setSelection(user.getCallStatus().ordinal());
+            incidentType.setSelection(user.getIncidentType().ordinal());
+        }
+    }
+
+    /**
+     * navigates to the user edit fragment
+     */
+    private void toPreviewView(){
+
+        //set up transaction manager
+        FragmentTransaction fragmentTransaction = getParentFragmentManager().beginTransaction()
+                .replace(R.id.user_fragment_container, new UserPreviewFragment());
+
+        //commit transaction
+        fragmentTransaction.commit();
     }
 }

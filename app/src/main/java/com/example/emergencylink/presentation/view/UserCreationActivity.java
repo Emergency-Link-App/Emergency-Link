@@ -21,6 +21,7 @@ import com.example.emergencylink.objects.UserType;
 import com.example.emergencylink.presentation.styles.InputStyles;
 import com.example.emergencylink.presentation.styles.SpinnerStyles;
 import com.example.emergencylink.presentation.styles.ToggleVisibility;
+import com.example.emergencylink.presentation.util.SpinnerUtil;
 import com.example.emergencylink.presentation.viewModels.UserCreationViewModel;
 
 import java.util.Objects;
@@ -84,8 +85,8 @@ public class UserCreationActivity extends ComponentActivity {
         viewModel.getErrorMsg().observe(this, (e) -> errorMsg.setText(e.split(ValidationException.DELIMITER)[0].trim()));
 
         // initialize spinners
-        initializeSpinner(UserType.class, userType);
-        initializeSpinner(IncidentType.class, incidentType);
+        SpinnerUtil.InitializeSpinner(UserType.class, userType);
+        SpinnerUtil.InitializeSpinner(IncidentType.class, incidentType);
 
         //intents to navigate back to the login page and to main activity
         Intent loginActivity = new Intent(this, LoginActivity.class);
@@ -121,26 +122,6 @@ public class UserCreationActivity extends ComponentActivity {
             @Override
             public void onNothingSelected(AdapterView<?> parent) {}
         });
-    }
-
-    /**
-     * sets up a spinner using an enum
-     * @param enumClass enum class to display
-     * @param spinner ref to spinner view
-     * @param <T> enum class to display
-     */
-    private <T extends Enum<T>> void initializeSpinner(Class<T> enumClass, Spinner spinner){
-
-        // Create an ArrayAdapter using the enum type
-        ArrayAdapter<T> adapter = new ArrayAdapter<>(this
-                , android.R.layout.simple_spinner_item
-                , Objects.requireNonNull(enumClass.getEnumConstants()));
-
-        // Specify the layout to use when the list of choices appears. (default android)
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-
-        // Apply the adapter to the spinner.
-        spinner.setAdapter(adapter);
     }
 
 
