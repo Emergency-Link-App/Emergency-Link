@@ -10,6 +10,7 @@ import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.persistence.interfaces.HistoryRepo;
 
+import java.time.Instant;
 import java.util.ArrayList;
 
 /**
@@ -31,7 +32,16 @@ public class HistoryService{
      */
     public void recordCreate(Incident incident, SessionToken sessionToken){
         HistoryItem item = new HistoryItem(ActionType.CREATE, sessionToken.getUserId(),
-                incident.getId(), incident.getCreated(),"Created incident "+incident.getId());
+                incident.getId(), incident.getCreated(),"Created incident "+incident.getId()
+                + ", title: " + incident.getTitle());
+        validator.validateOrThrow(item);
+        repo.add(item);
+    }
+
+    public void recordDelete(Incident incident, SessionToken sessionToken, Instant time){
+        HistoryItem item = new HistoryItem(ActionType.DELETE, sessionToken.getUserId(),
+                incident.getId(), time,"Deleted incident " + incident.getId()+
+                " title:" + incident.getTitle());
         validator.validateOrThrow(item);
         repo.add(item);
     }

@@ -155,7 +155,7 @@ public class IncidentService {
      * @throws IncidentDoesNotExistException if no such incident exists
      * @throws IllegalStateException if the incident is resolved
      */
-    protected void delete(int id) {
+    protected Instant delete(int id) {
         checkNegID(id);
         Incident existing = incidentRepo.getById(id);
         if (existing == null) throw new IncidentDoesNotExistException(id);
@@ -163,7 +163,12 @@ public class IncidentService {
         if (existing.getStatus() == IncidentStatus.RESOLVED) {
             throw new IllegalStateException("Resolved incidents cannot be deleted");
         }
-        incidentRepo.delete(id);
+
+        //return the time that the incident was deleted if successfull;
+        if(incidentRepo.delete(id)){
+            return Instant.now(clock);
+        }
+        return null;
     }
 
     //===============================================

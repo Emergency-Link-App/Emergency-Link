@@ -15,7 +15,6 @@ import com.example.emergencylink.persistence.interfaces.IncidentRepository;
 import com.example.emergencylink.persistence.query.IncidentQuery;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 
@@ -31,10 +30,20 @@ public class SQLIncidentRepository implements IncidentRepository {
         this.dbHelper = helper;
     }
 
-    //TODO:
     @Override
     public boolean delete(int id) {
-        return true;
+        String whereClause =  DbContract.Incidents.ID + " = ?";
+        SupportSQLiteDatabase db = dbHelper.getWritableDatabase();
+        int rowsDeleted = 0;
+        db.beginTransaction();
+        try{
+            rowsDeleted = db.delete(DbContract.Incidents.TABLE,whereClause, new String[]{Integer.toString(id)});
+
+            db.setTransactionSuccessful();
+        }finally{
+            db.endTransaction();
+        }
+        return rowsDeleted >0;
     }
 
     /**
@@ -243,9 +252,9 @@ public class SQLIncidentRepository implements IncidentRepository {
 
     // Runs a query that returns incident ids, then loads each full incident.
     private List<Incident> loadByIds(String sql, String[] args) {
-        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        SupportSQLiteDatabase db = dbHelper.getReadableDatabase();
         List<Integer> ids = new ArrayList<>();
-        try (Cursor cursor = db.rawQuery(sql, args)) {
+        try (Cursor cursor = db.query(sql, args)) {
             while (cursor.moveToNext()) {
                 ids.add(cursor.getInt(0));
             }
@@ -307,7 +316,6 @@ public class SQLIncidentRepository implements IncidentRepository {
         }
         return incident;
     }
-
     //Util Functions
 
     /**

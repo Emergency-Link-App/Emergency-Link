@@ -9,6 +9,7 @@ import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.objects.UserType;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -116,9 +117,11 @@ public class DispatchService {
         List<Integer> toFree = heldResponders(existing);
 
         // Throws if the incident is resolved, so nobody's status is touched on a rejection.
-        incidentService.delete(id);
-
+        Instant now = incidentService.delete(id);
         setResponderStatus(toFree, CallStatus.Available);
+        if(now != null){
+            historyService.recordDelete(existing, sessionToken, now);
+        }
     }
 
     // The responders in an incident keeps busy: none if it is resolved.
