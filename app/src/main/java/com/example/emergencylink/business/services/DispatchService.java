@@ -9,6 +9,7 @@ import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.objects.UserType;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -65,7 +66,7 @@ public class DispatchService {
     /*
      * This controls logic flow for Updating incidents and updates users and the incident as necessary.
      */
-    public void updateIncident(Incident updatedIncident) {
+    public void updateIncident(Incident updatedIncident, SessionToken sessionToken) {
         if (updatedIncident == null) {
             throw new IllegalArgumentException("Incident Must not be null");
         }
@@ -80,18 +81,20 @@ public class DispatchService {
         List<Integer> heldBefore = heldResponders(oldIncident);
         List<Integer> heldAfter = heldResponders(updatedIncident);
 
-        List<Integer> toFree = difference(heldBefore, heldAfter);
-        List<Integer> toTake = difference(heldAfter, heldBefore);
+        ArrayList<Integer> toFree = difference(heldBefore, heldAfter);
+        ArrayList<Integer> toTake = difference(heldAfter, heldBefore);
 
         // Checks only: nothing is written yet, so a failure here changes nothing.
         checkRespondersAvailable(toTake);
 
-        // Validating and saving the incident. If this throws, no responder is touched.
+        //Validating and saving the incident. If this throws, no responder is touched.
+
         incidentService.update(updatedIncident);
 
         // The incident is saved, so now update the responders' statuses.
         setResponderStatus(toFree, CallStatus.Available);
         setResponderStatus(toTake, CallStatus.Responding);
+        historyService.recordEdit(updatedIncident, oldIncident, sessionToken, toTake, toFree);
     }
 
     /**
@@ -114,13 +117,15 @@ public class DispatchService {
         List<Integer> toFree = heldResponders(existing);
 
         // Throws if the incident is resolved, so nobody's status is touched on a rejection.
-        incidentService.delete(id);
-
+        Instant now = incidentService.delete(id);
         setResponderStatus(toFree, CallStatus.Available);
+        if(now != null){
+            historyService.recordDelete(existing, sessionToken, now);
+        }
     }
 
     // The responders in an incident keeps busy: none if it is resolved.
-    private List<Integer> heldResponders(Incident incident) {
+    private ArrayList<Integer> heldResponders(Incident incident) {
         if (incident.getStatus() == IncidentStatus.RESOLVED) {
             return new ArrayList<>();
         }
@@ -128,8 +133,8 @@ public class DispatchService {
     }
 
     // Ids that are in "from" but not in "minus".
-    private List<Integer> difference(List<Integer> from, List<Integer> minus) {
-        List<Integer> result = new ArrayList<>(from);
+    private ArrayList<Integer> difference(List<Integer> from, List<Integer> minus) {
+        ArrayList<Integer> result = new ArrayList<>(from);
         result.removeAll(minus);
         return result;
     }

@@ -1,9 +1,13 @@
 package com.example.emergencylink.business.services;
-
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
+import com.example.emergencylink.objects.ActionType;
 import com.example.emergencylink.objects.HistoryItem;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
@@ -16,41 +20,93 @@ import com.example.emergencylink.persistence.interfaces.HistoryRepo;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.mockito.ArgumentCaptor;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 
 public class HistoryServiceTest {
-    HistoryService service;
-    HistoryRepo repo;
+    private HistoryService service;
+    private HistoryRepo repo;
+    private Clock clock;
+    private SessionToken token;
+    private static final Instant NOW = Instant.parse("2026-11-14T15:00:00Z");
 
+    /**
+     * This will run before every test and reset the above service and repos.
+     */
     @Before
     public void setup(){
-        repo = new StubHistoryRepo();
-        service = new HistoryService(repo);
+        this.repo = mock(StubHistoryRepo.class);
+        this.service =new HistoryService(repo);
+        this.token = new SessionToken(1,"test","fn","ln", UserType.Dispatcher);
+        clock = mock(Clock.class);
+        when(clock.instant()).thenReturn(NOW);
+        when(clock.getZone()).thenReturn(ZoneOffset.UTC);
     }
+
+    /**
+     * This is used to capture the item that is saved by the HistoryService into
+     *  the hsitory repo.
+     *
+     */
+    private HistoryItem captureSaved(){
+        ArgumentCaptor<HistoryItem> captor = ArgumentCaptor.forClass(HistoryItem.class);
+        verify(repo, times(1)).add(captor.capture());
+        verifyNoMoreInteractions(repo);
+        return captor.getValue();
+    }
+
 
     @Test
     public void historyWritesCorrectly(){
         Clock clock = mock(Clock.class);
-        Instant now = Instant.parse("2026-01-01T00:00:00Z");
-        when(clock.instant()).thenReturn(now);
+        when(clock.instant()).thenReturn(NOW);
         Incident newIncident = new Incident(1,"T","D","L", IncidentStatus.IN_PROGRESS,
                 IncidentType.EMT, IncidentPriority.LOW);
         newIncident.setCreated(clock.instant());
         newIncident.setUpdated(clock.instant());
         SessionToken test = new SessionToken(1,"Heisenberg","Walter",
                 "White", UserType.Dispatcher);
+        service.recordCreate(newIncident,token);
 
-        service.recordCreate(newIncident,test);
+        HistoryItem saved = captureSaved();
+        assertEquals(ActionType.CREATE, saved.getType());
+        assertEquals(1, saved.getUserId());
+        assertEquals(1, saved.getIncidentId());
+        assertEquals(NOW, saved.getDateTime());
+        assertEquals("Created incident 1", saved.getDescription());
+    }
 
-        ArrayList<HistoryItem> items = repo.getAllByIncidentId(1);
-        HistoryItem item = items.getFirst();
-        assertEquals(1,items.size());
-        assertEquals(now,item.getDateTime());
-        assertEquals("Created incident 1", item.getDescription());
-        assertEquals(1, item.getUserId());
-        assertEquals(1, item.getUserId());
+    @Test
+    public void updateHistoryWorksCorrectly(){
+        Incident original = new Incident(1,"t","d","l", IncidentStatus.NEW,
+                IncidentType.FIRE, IncidentPriority.LOW);
+        original.setCreated(clock.instant());
+        original.setUpdated(clock.instant());
+        Incident edited = new Incident(1,"Title","Description","Location",
+                IncidentStatus.RESOLVED,IncidentType.EMT, IncidentPriority.HIGH);
+        edited.setUpdated(clock.instant());
+        edited.setCreated(clock.instant());
+        ArrayList<Integer> added = new ArrayList<>();
+        added.add(1);
+        ArrayList<Integer> removed = new ArrayList<>();
+        removed.add(2);
+        service.recordEdit(edited, original, token,added,removed);
+
+        HistoryItem saved = captureSaved();
+        assertEquals(ActionType.EDIT, saved.getType());
+        assertTrue(saved.getDescription().contains("Description changed: From {d} To {Description}"));
+        assertTrue(saved.getDescription().contains("Title changed: From {t} To {Title}"));
+        assertTrue(saved.getDescription().contains("Type changed: From {"+original.getType().getDisplayValue()
+                +"} To {"+edited.getType().getDisplayValue()+"}"));
+        assertTrue(saved.getDescription().contains("Status changed: From {"+original.getStatus().getDisplayValue()
+                +"} To {"+edited.getStatus().getDisplayValue()+"}"));
+        assertTrue(saved.getDescription().contains("Priority changed: From {"+original.getPriority().getDisplayValue()
+                +"} To {"+edited.getPriority().getDisplayValue()+"}"));
+        assertTrue(saved.getDescription().contains("Responder removed: {2}"));
+        assertTrue(saved.getDescription().contains("Responder added: {1}"));
     }
 }

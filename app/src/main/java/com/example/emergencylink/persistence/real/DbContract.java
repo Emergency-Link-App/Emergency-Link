@@ -8,6 +8,9 @@ package com.example.emergencylink.persistence.real;
 public final class DbContract {
     public static final String DATABASE_NAME = "EmergencyLink.db";
 
+    //this is purposefully null. null name creates an in-memory db.
+    public static final String TEST_DB_NAME = null;
+
     //this needs to be incremented when we make changes to a table or add a table.
     public static final int DATABASE_VERSION = 4;
 
@@ -156,4 +159,25 @@ public final class DbContract {
 
         public static final String DROP_TABLE = "DROP TABLE IF EXISTS "+ TABLE;
     }
+
+    public static final class History{
+        public static final String TABLE = "history";
+        public static final String TYPE = "type";
+        public static final String OBJECT_ID = "objectID";
+        public static final String USER_ID = "userId";
+        public static final String DATE_TIME = "dateTime";
+        public static final String DESCRIPTION = "description";
+
+        public static String CREATE_TABLE = "CREATE TABLE " + TABLE+
+                "(ID INTEGER PRIMARY KEY,"+
+                TYPE + " TEXT NOT NULL, " +
+                OBJECT_ID + " INTEGER NOT NULL, "+
+                USER_ID+ " INTEGER NOT NULL, " +
+                DATE_TIME + " TEXT NOT NULL, " +
+                DESCRIPTION + " TEXT NOT NULL)";
+
+        public static String DROP_TABLE = "DROP TABLE IF EXISTS " + TABLE;
+
+    }
+
 }

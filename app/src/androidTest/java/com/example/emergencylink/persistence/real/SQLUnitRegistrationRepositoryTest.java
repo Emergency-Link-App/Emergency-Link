@@ -7,6 +7,7 @@ import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
 import android.provider.ContactsContract;
 
+import androidx.sqlite.db.SupportSQLiteDatabase;
 import androidx.test.core.app.ApplicationProvider;
 
 import com.example.emergencylink.objects.IncidentType;
@@ -21,7 +22,7 @@ public class SQLUnitRegistrationRepositoryTest {
     //Leave test DB_Null to get in-memory database.
     private static final String TEST_DB=null;
     private SQLUnitRegistrationRepository repo;
-    private SQLiteDatabase db;
+    private SupportSQLiteDatabase db;
 
     @Before
     public void setUp(){
@@ -29,10 +30,6 @@ public class SQLUnitRegistrationRepositoryTest {
         AppDatabaseHelper dbHelper = new AppDatabaseHelper(context, TEST_DB);
         db = dbHelper.getWritableDatabase();
         repo = new SQLUnitRegistrationRepository(dbHelper);
-    }
-    @After
-    public void tearDown(){
-        db.close();
     }
 
     @Test

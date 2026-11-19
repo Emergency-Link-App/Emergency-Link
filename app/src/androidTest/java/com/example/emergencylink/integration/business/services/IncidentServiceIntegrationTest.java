@@ -17,7 +17,6 @@ import com.example.emergencylink.business.services.DispatchService;
 import com.example.emergencylink.business.services.HistoryService;
 import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.business.services.UserService;
-import com.example.emergencylink.business.util.FakeHasher;
 import com.example.emergencylink.business.util.RealPasswordHasher;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.Incident;
@@ -28,7 +27,6 @@ import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.objects.UserType;
-import com.example.emergencylink.persistence.fake.StubCredentialRepository;
 import com.example.emergencylink.persistence.fake.StubHistoryRepo;
 import com.example.emergencylink.persistence.real.AppDatabaseHelper;
 import com.example.emergencylink.persistence.real.SQLCredentialRepository;
@@ -42,13 +40,10 @@ import org.junit.runner.RunWith;
 
 import java.security.SecureRandom;
 import java.time.Clock;
-import java.time.Instant;
-import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 @RunWith(AndroidJUnit4.class)
@@ -180,7 +175,7 @@ public class IncidentServiceIntegrationTest {
 
         dispatch.createIncident(newIncident("Third"),token);   // no responders
 
-        Map<String, List<Integer>> respondersByTitle = new HashMap<>();
+        Map<String, ArrayList<Integer>> respondersByTitle = new HashMap<>();
         for (Incident incident : incidentService.getAll()) {
             respondersByTitle.put(incident.getTitle(), incident.getAssignedResponders());
         }
@@ -222,7 +217,7 @@ public class IncidentServiceIntegrationTest {
     public void testUpdatedFieldsAreSaved() {
         Incident created = dispatch.createIncident(newIncident("Warehouse fire"),token);
 
-        dispatch.updateIncident(edited(created, "Warehouse fire (updated)", IncidentStatus.IN_PROGRESS));
+        dispatch.updateIncident(edited(created, "Warehouse fire (updated)", IncidentStatus.IN_PROGRESS),token);
 
         Incident loaded = incidentService.getById(created.getId());
         assertEquals("Warehouse fire (updated)", loaded.getTitle());
@@ -233,7 +228,7 @@ public class IncidentServiceIntegrationTest {
     public void testAddingResponderOnUpdateIsSavedAndMarksResponding() {
         Incident created = dispatch.createIncident(newIncident("Warehouse fire"),token);
 
-        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.NEW, idOf("Bobby")));
+        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.NEW, idOf("Bobby")),token);
 
         Incident loaded = incidentService.getById(created.getId());
         assertEquals(Arrays.asList(idOf("Bobby")), loaded.getAssignedResponders());
@@ -244,7 +239,7 @@ public class IncidentServiceIntegrationTest {
     public void testSwappingResponderUpdatesBothStatuses() {
         Incident created = createWithResponder("Warehouse fire", "Bobby");
 
-        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.NEW, idOf("Lilly")));
+        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.NEW, idOf("Lilly")),token);
 
         Incident loaded = incidentService.getById(created.getId());
         assertEquals(Arrays.asList(idOf("Lilly")), loaded.getAssignedResponders());
@@ -256,7 +251,7 @@ public class IncidentServiceIntegrationTest {
     public void testRemovingResponderFreesThem() {
         Incident created = createWithResponder("Warehouse fire", "Bobby");
 
-        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.NEW));
+        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.NEW),token);
 
         assertTrue(incidentService.getById(created.getId()).getAssignedResponders().isEmpty());
         assertEquals(CallStatus.Available, userService.getById(idOf("Bobby")).getCallStatus());
@@ -266,7 +261,7 @@ public class IncidentServiceIntegrationTest {
     public void testResolvingIncidentFreesResponder() {
         Incident created = createWithResponder("Warehouse fire", "Bobby");
 
-        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.RESOLVED, idOf("Bobby")));
+        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.RESOLVED, idOf("Bobby")),token);
 
         assertEquals(IncidentStatus.RESOLVED, incidentService.getById(created.getId()).getStatus());
         assertEquals(CallStatus.Available, userService.getById(idOf("Bobby")).getCallStatus());
@@ -275,9 +270,9 @@ public class IncidentServiceIntegrationTest {
     @Test
     public void testReopeningIncidentRetakesResponder() {
         Incident created = createWithResponder("Warehouse fire", "Bobby");
-        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.RESOLVED, idOf("Bobby")));
+        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.RESOLVED, idOf("Bobby")),token);
 
-        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.IN_PROGRESS, idOf("Bobby")));
+        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.IN_PROGRESS, idOf("Bobby")),token);
 
         assertEquals(CallStatus.Responding, userService.getById(idOf("Bobby")).getCallStatus());
     }
@@ -285,11 +280,11 @@ public class IncidentServiceIntegrationTest {
     @Test(expected = FirstResponderUnavailableException.class)
     public void testReopeningFailsWhenResponderIsBusyElsewhere() {
         Incident first = createWithResponder("First fire", "Bobby");
-        dispatch.updateIncident(edited(first, "First fire", IncidentStatus.RESOLVED, idOf("Bobby")));
+        dispatch.updateIncident(edited(first, "First fire", IncidentStatus.RESOLVED, idOf("Bobby")),token);
 
         createWithResponder("Second fire", "Bobby");   // Bobby is busy again
 
-        dispatch.updateIncident(edited(first, "First fire", IncidentStatus.IN_PROGRESS, idOf("Bobby")));
+        dispatch.updateIncident(edited(first, "First fire", IncidentStatus.IN_PROGRESS, idOf("Bobby")),token);
     }
 
     @Test
@@ -298,7 +293,7 @@ public class IncidentServiceIntegrationTest {
         Incident second = dispatch.createIncident(newIncident("Second fire"),token);
 
         try {
-            dispatch.updateIncident(edited(second, "Second fire", IncidentStatus.NEW, idOf("Bobby")));
+            dispatch.updateIncident(edited(second, "Second fire", IncidentStatus.NEW, idOf("Bobby")),token);
             fail("Expected Bobby to be rejected as unavailable");
         } catch (FirstResponderUnavailableException expected) {
             // rejected, so the second incident must not have gained a responder
@@ -312,12 +307,12 @@ public class IncidentServiceIntegrationTest {
         Incident ghost = new Incident(9999, "Ghost", "Description", "Location",
                 IncidentStatus.NEW, IncidentType.FIRE, IncidentPriority.LOW);
 
-        dispatch.updateIncident(ghost);
+        dispatch.updateIncident(ghost,token);
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void testUpdatingNullIncidentThrows() {
-        dispatch.updateIncident(null);
+        dispatch.updateIncident(null,token);
     }
 
     @Test(expected = IllegalArgumentException.class)
@@ -391,7 +386,7 @@ public class IncidentServiceIntegrationTest {
     public void testUpdatingToBlankTitleIsRejected() {
         Incident created = dispatch.createIncident(newIncident("Warehouse fire"),token);
 
-        dispatch.updateIncident(edited(created, "", IncidentStatus.NEW));
+        dispatch.updateIncident(edited(created, "", IncidentStatus.NEW),token);
     }
 
     @Test
@@ -399,7 +394,7 @@ public class IncidentServiceIntegrationTest {
         Incident created = dispatch.createIncident(newIncident("Warehouse fire"),token);
 
         try {
-            dispatch.updateIncident(edited(created, "", IncidentStatus.RESOLVED));
+            dispatch.updateIncident(edited(created, "", IncidentStatus.RESOLVED),token);
             fail("Expected the blank title to be rejected");
         } catch (InvalidIncidentException expected) {
             // rejected
@@ -415,7 +410,7 @@ public class IncidentServiceIntegrationTest {
         Incident created = dispatch.createIncident(newIncident("Warehouse fire"),token);
 
         try {
-            dispatch.updateIncident(edited(created, "", IncidentStatus.NEW, idOf("Lilly")));
+            dispatch.updateIncident(edited(created, "", IncidentStatus.NEW, idOf("Lilly")),token);
             fail("Expected the blank title to be rejected");
         } catch (InvalidIncidentException expected) {
             // rejected
@@ -430,7 +425,7 @@ public class IncidentServiceIntegrationTest {
         Incident created = createWithResponder("Warehouse fire", "Bobby");
 
         try {
-            dispatch.updateIncident(edited(created, "", IncidentStatus.NEW));   // removes Bobby, blank title
+            dispatch.updateIncident(edited(created, "", IncidentStatus.NEW),token);   // removes Bobby, blank title
             fail("Expected the blank title to be rejected");
         } catch (InvalidIncidentException expected) {
             // rejected
@@ -469,7 +464,7 @@ public class IncidentServiceIntegrationTest {
     @Test(expected = InvalidIdException.class)
     public void testUpdatingWithInvalidIdThrows() {
         dispatch.updateIncident(new Incident(0, "Title", "Description", "Location",
-                IncidentStatus.NEW, IncidentType.FIRE, IncidentPriority.LOW));
+                IncidentStatus.NEW, IncidentType.FIRE, IncidentPriority.LOW),token);
     }
 
     // ===== find(): filtering and sorting =====
@@ -482,7 +477,7 @@ public class IncidentServiceIntegrationTest {
                 new Incident(title, "Description", "Location",
                         IncidentStatus.NEW, type, priority), token);
         if (status != IncidentStatus.NEW) {
-            dispatch.updateIncident(edited(created, title, status));
+            dispatch.updateIncident(edited(created, title, status),token);
         }
         return created;
     }
@@ -497,16 +492,16 @@ public class IncidentServiceIntegrationTest {
         createIncident("Charlie", IncidentType.EMT,    IncidentStatus.IN_PROGRESS, IncidentPriority.MEDIUM);
     }
 
-    private List<String> titles(List<Incident> incidents) {
-        List<String> titles = new ArrayList<>();
+    private ArrayList<String> titles(ArrayList<Incident> incidents) {
+        ArrayList<String> titles = new ArrayList<>();
         for (Incident incident : incidents) {
             titles.add(incident.getTitle());
         }
         return titles;
     }
 
-    private List<IncidentPriority> priorities(List<Incident> incidents) {
-        List<IncidentPriority> priorities = new ArrayList<>();
+    private ArrayList<IncidentPriority> priorities(ArrayList<Incident> incidents) {
+        ArrayList<IncidentPriority> priorities = new ArrayList<>();
         for (Incident incident : incidents) {
             priorities.add(incident.getPriority());
         }
@@ -514,7 +509,7 @@ public class IncidentServiceIntegrationTest {
     }
 
     // Filters are checked with OLDEST_FIRST so the expected order is predictable.
-    private List<String> findTitles(IncidentType type, IncidentStatus status, IncidentPriority priority) {
+    private ArrayList<String> findTitles(IncidentType type, IncidentStatus status, IncidentPriority priority) {
         return titles(incidentService.find(type, status, priority, IncidentSortOption.OLDEST_FIRST));
     }
 
@@ -587,7 +582,7 @@ public class IncidentServiceIntegrationTest {
         Incident created = createIncident("Alpha", IncidentType.FIRE,
                 IncidentStatus.NEW, IncidentPriority.HIGH);
 
-        List<Incident> results = incidentService.find(IncidentType.FIRE, null, null, null);
+        ArrayList<Incident> results = incidentService.find(IncidentType.FIRE, null, null, null);
 
         assertEquals(1, results.size());
         assertEquals(created.getId(), results.get(0).getId());
@@ -687,7 +682,7 @@ public class IncidentServiceIntegrationTest {
     @Test
     public void testFindDoesNotChangeStoredIncidents() {
         seedIncidents();
-        List<String> before = titles(incidentService.getAll());
+        ArrayList<String> before = titles(incidentService.getAll());
 
         incidentService.find(null, null, null, IncidentSortOption.TITLE);
 
@@ -707,7 +702,7 @@ public class IncidentServiceIntegrationTest {
     @Test(expected = IllegalStateException.class)
     public void testDeletingResolvedIncidentIsRejected() {
         Incident created = dispatch.createIncident(newIncident("Warehouse fire"), token);
-        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.RESOLVED));
+        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.RESOLVED),token);
 
         dispatch.deleteIncident(created.getId(), token);
     }
@@ -725,7 +720,7 @@ public class IncidentServiceIntegrationTest {
     @Test
     public void testRejectedDeleteLeavesIncidentAndResponderUntouched() {
         Incident created = createWithResponder("Warehouse fire", "Bobby");
-        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.RESOLVED, idOf("Bobby")));
+        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.RESOLVED, idOf("Bobby")), token);
         createWithResponder("Second fire", "Bobby");   // Bobby is busy on the second incident
 
         try {
@@ -755,7 +750,7 @@ public class IncidentServiceIntegrationTest {
     @Test
     public void testDeletingInProgressIncidentIsAllowed() {
         Incident created = createWithResponder("Warehouse fire", "Bobby");
-        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.IN_PROGRESS, idOf("Bobby")));
+        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.IN_PROGRESS, idOf("Bobby")), token);
 
         dispatch.deleteIncident(created.getId(), token);
 
@@ -812,7 +807,7 @@ public class IncidentServiceIntegrationTest {
         dispatch.createIncident(newIncident("Unassigned"), token);
 
         assertEquals(Arrays.asList("Bobby fire"),
-                titles(incidentService.findIncidentsByUserId(idOf("Bobby"), null)));
+                titles((ArrayList<Incident>) incidentService.findIncidentsByUserId(idOf("Bobby"), null)));
     }
 
     @Test
@@ -825,10 +820,10 @@ public class IncidentServiceIntegrationTest {
     @Test
     public void testFindByUserIdIncludesResolvedIncidents() {
         Incident first = createWithResponder("First fire", "Bobby");
-        dispatch.updateIncident(edited(first, "First fire", IncidentStatus.RESOLVED, idOf("Bobby")));
+        dispatch.updateIncident(edited(first, "First fire", IncidentStatus.RESOLVED, idOf("Bobby")), token);
         createWithResponder("Second fire", "Bobby");
 
-        List<String> result = titles(incidentService.findIncidentsByUserId(idOf("Bobby"), null));
+        ArrayList<String> result = titles((ArrayList<Incident>) incidentService.findIncidentsByUserId(idOf("Bobby"), null));
         Collections.sort(result);
 
         assertEquals(Arrays.asList("First fire", "Second fire"), result);
@@ -837,7 +832,7 @@ public class IncidentServiceIntegrationTest {
     @Test
     public void testFindByUserIdRespectsLimit() {
         Incident first = createWithResponder("First fire", "Bobby");
-        dispatch.updateIncident(edited(first, "First fire", IncidentStatus.RESOLVED, idOf("Bobby")));
+        dispatch.updateIncident(edited(first, "First fire", IncidentStatus.RESOLVED, idOf("Bobby")), token);
         createWithResponder("Second fire", "Bobby");
 
         assertEquals(1, incidentService.findIncidentsByUserId(idOf("Bobby"), 1).size());
@@ -864,16 +859,16 @@ public class IncidentServiceIntegrationTest {
                 IncidentStatus.NEW, type, priority), token);
     }
 
-    private List<String> sortedTitles(List<Incident> incidents) {
-        List<String> result = titles(incidents);
+    private ArrayList<String> sortedTitles(ArrayList<Incident> incidents) {
+        ArrayList<String> result = titles(incidents);
         Collections.sort(result);
         return result;
     }
 
-    private List<Incident> search(String title, String description, String location,
+    private ArrayList<Incident> search(String title, String description, String location,
                                   IncidentStatus status, IncidentType type, IncidentPriority priority,
                                   ArrayList<Integer> responders, Integer limit, IncidentSortOption sort) {
-        return incidentService.findIncidents(Incident.NEW_ID, title, description, location,
+        return (ArrayList<Incident>) incidentService.findIncidents(Incident.NEW_ID, title, description, location,
                 status, type, priority, responders, null, null, limit, sort);
     }
 
@@ -882,7 +877,7 @@ public class IncidentServiceIntegrationTest {
         createDetailed("Car crash", "Two vehicles", "5 Oak Ave", IncidentType.POLICE, IncidentPriority.LOW);
         Incident chest = createDetailed("Chest pain", "Elderly patient", "9 Elm Rd",
                 IncidentType.EMT, IncidentPriority.HIGH);
-        dispatch.updateIncident(edited(chest, "Chest pain", IncidentStatus.IN_PROGRESS));
+        dispatch.updateIncident(edited(chest, "Chest pain", IncidentStatus.IN_PROGRESS),token);
     }
 
     @Test
@@ -899,7 +894,7 @@ public class IncidentServiceIntegrationTest {
                 IncidentType.FIRE, IncidentPriority.HIGH);
         createDetailed("Car crash", "Two vehicles", "5 Oak Ave", IncidentType.POLICE, IncidentPriority.LOW);
 
-        List<Incident> result = incidentService.findIncidents(created.getId(), null, null, null,
+        ArrayList<Incident> result = (ArrayList<Incident>) incidentService.findIncidents(created.getId(), null, null, null,
                 null, null, null, null, null, null, null, null);
 
         assertEquals(1, result.size());

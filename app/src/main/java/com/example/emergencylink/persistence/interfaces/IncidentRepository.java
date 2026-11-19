@@ -12,5 +12,5 @@ public interface IncidentRepository extends Repository<Incident>, Queryable<Inci
     List<Incident> find(IncidentQuery query);
     List<Incident> findByUserID(int id, Integer limit);
     Incident update(Incident incident);
-    boolean delete(int id);   // true if a row was deleted
+    boolean delete(int id);
 }

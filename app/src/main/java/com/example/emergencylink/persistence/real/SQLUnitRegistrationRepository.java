@@ -4,6 +4,8 @@ import android.content.ContentValues;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 
+import androidx.sqlite.db.SupportSQLiteDatabase;
+
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.Unit;
 import com.example.emergencylink.persistence.interfaces.UnitRegistrationRepository;
@@ -23,20 +25,20 @@ public class SQLUnitRegistrationRepository implements UnitRegistrationRepository
         if(unit == null){
             throw new IllegalArgumentException("Unit must not be null");
         }
-        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        SupportSQLiteDatabase db = dbHelper.getWritableDatabase();
         int unitID = 0;
         //Begin transaction so failures will roll back.
         db.beginTransaction();
         try {
             ContentValues values = getValuesFromUnit(unit,false);
 
-            unitID = (int)db.insertOrThrow(DbContract.Unit.TABLE,null, values);
+            unitID = (int)db.insert(DbContract.Unit.TABLE,SQLiteDatabase.CONFLICT_ABORT, values);
 
             for(int responder: unit.getAssignedResponders()){
                     ContentValues contentValues = new ContentValues();
                     contentValues.put(DbContract.UnitResponders.RESPONDER_ID,responder);
                     contentValues.put(DbContract.UnitResponders.UNIT_ID, unitID);
-                    db.insertOrThrow(DbContract.UnitResponders.TABLE, null,contentValues);
+                    db.insert(DbContract.UnitResponders.TABLE, SQLiteDatabase.CONFLICT_ABORT,contentValues);
             }
 
 
@@ -52,12 +54,12 @@ public class SQLUnitRegistrationRepository implements UnitRegistrationRepository
 
     @Override
     public Unit getById(int id) {
-        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        SupportSQLiteDatabase db = dbHelper.getReadableDatabase();
         Unit result = null;
         String unitQuery = "SELECT * FROM " + DbContract.Unit.TABLE
                 + " WHERE "
                 + DbContract.Unit.ID + " = ?";
-        try(Cursor cursor = db.rawQuery(unitQuery, new String[]{String.valueOf(id)})){
+        try(Cursor cursor = db.query(unitQuery, new String[]{String.valueOf(id)})){
             if(cursor.moveToFirst()){
                 result = getUnitFromCursor(cursor);
             }
@@ -66,7 +68,7 @@ public class SQLUnitRegistrationRepository implements UnitRegistrationRepository
             String respondersQuery  = "SELECT * FROM " +DbContract.UnitResponders.TABLE+
                     " WHERE " + DbContract.UnitResponders.UNIT_ID + " = ?";
             ArrayList<Integer> responders = new ArrayList<>();
-            try(Cursor cursor = db.rawQuery(respondersQuery, new String[]{String.valueOf(id)})){
+            try(Cursor cursor = db.query(respondersQuery, new String[]{String.valueOf(id)})){
                 if(cursor.moveToFirst()){
                     do{
                         int responderId = cursor.getInt(cursor.getColumnIndexOrThrow(DbContract.UnitResponders.RESPONDER_ID));
@@ -82,13 +84,13 @@ public class SQLUnitRegistrationRepository implements UnitRegistrationRepository
 
     @Override
     public ArrayList<Unit> getAll() {
-        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        SupportSQLiteDatabase db = dbHelper.getReadableDatabase();
         HashMap<Integer, ArrayList<Integer>> respondersByUnit = new HashMap<>();
         ArrayList<Unit> units = new ArrayList<>();
 
         //Get units and add the Id and a new ArrayList to the hashmap.
         String unitQuery = "SELECT * FROM " + DbContract.Unit.TABLE;
-        try(Cursor cursor = db.rawQuery(unitQuery,null)){
+        try(Cursor cursor = db.query(unitQuery)){
             if(cursor.moveToFirst()){
                 do{
                     Unit result = getUnitFromCursor(cursor);
@@ -101,7 +103,7 @@ public class SQLUnitRegistrationRepository implements UnitRegistrationRepository
         //get responders and store them in a hashmap grouping by unit id.
         if(!units.isEmpty()){
             String respondersQuery  = "SELECT * FROM " +DbContract.UnitResponders.TABLE;
-            try(Cursor cursor = db.rawQuery(respondersQuery,null)){
+            try(Cursor cursor = db.query(respondersQuery)){
                 if(cursor.moveToFirst()){
                     do{
                         int responderId = cursor.getInt(cursor.getColumnIndexOrThrow(DbContract.UnitResponders.RESPONDER_ID));
@@ -132,7 +134,7 @@ public class SQLUnitRegistrationRepository implements UnitRegistrationRepository
         if(unit == null){
             throw new IllegalArgumentException("Unit must not be null");
         }
-        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        SupportSQLiteDatabase db = dbHelper.getWritableDatabase();
 
         //Begin transaction so failures will roll back.
         db.beginTransaction();
@@ -140,7 +142,7 @@ public class SQLUnitRegistrationRepository implements UnitRegistrationRepository
             ContentValues values = getValuesFromUnit(unit,true);
             String whereClause = DbContract.Unit.ID +" = ?";
             String[] idArg = {String.valueOf(unit.getId())};
-            int rows = db.update(DbContract.Unit.TABLE, values, whereClause, idArg);
+            int rows = db.update(DbContract.Unit.TABLE, SQLiteDatabase.CONFLICT_NONE, values, whereClause, idArg);
 
             if(rows == 0){
                 throw new IllegalArgumentException("Unit could not be updated, unit does not exist in repository");
@@ -154,7 +156,7 @@ public class SQLUnitRegistrationRepository implements UnitRegistrationRepository
                 ContentValues responders = new ContentValues();
                 responders.put(DbContract.UnitResponders.UNIT_ID, unit.getId());
                 responders.put(DbContract.UnitResponders.RESPONDER_ID, responderId);
-                db.insertOrThrow(DbContract.UnitResponders.TABLE, null, responders);
+                db.insert(DbContract.UnitResponders.TABLE,  SQLiteDatabase.CONFLICT_ABORT, responders);
             }
             db.setTransactionSuccessful();
         }finally{

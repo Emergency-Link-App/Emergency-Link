@@ -1,6 +1,8 @@
 package com.example.emergencylink.business.services;
 
 
+import android.content.pm.InstrumentationInfo;
+
 import com.example.emergencylink.Exceptions.IdAlreadyExists;
 import com.example.emergencylink.Exceptions.IncidentDoesNotExistException;
 import com.example.emergencylink.Exceptions.InvalidIdException;
@@ -71,7 +73,7 @@ public class IncidentService {
         return incidentRepo.add(incident);
     }
 
-    protected void update(Incident incident) {
+    protected Incident update(Incident incident) {
         if (incident == null) {
             throw new IllegalArgumentException("Incident is required.");
         }
@@ -81,7 +83,10 @@ public class IncidentService {
 
         incidentValidator.validateOrThrow(incident);
 
-        incidentRepo.update(incident);
+        Incident updated = incidentRepo.update(incident);
+        Instant now = Instant.now(clock);
+        updated.setUpdated(now);
+        return updated;
     }
     /**
      * Returns the incidents that match the given filters, ordered by the chosen sort option.
@@ -150,7 +155,7 @@ public class IncidentService {
      * @throws IncidentDoesNotExistException if no such incident exists
      * @throws IllegalStateException if the incident is resolved
      */
-    protected void delete(int id) {
+    protected Instant delete(int id) {
         checkNegID(id);
         Incident existing = incidentRepo.getById(id);
         if (existing == null) throw new IncidentDoesNotExistException(id);
@@ -158,7 +163,12 @@ public class IncidentService {
         if (existing.getStatus() == IncidentStatus.RESOLVED) {
             throw new IllegalStateException("Resolved incidents cannot be deleted");
         }
-        incidentRepo.delete(id);
+
+        //return the time that the incident was deleted if successfull;
+        if(incidentRepo.delete(id)){
+            return Instant.now(clock);
+        }
+        return null;
     }
 
     //===============================================

@@ -3,6 +3,9 @@ package com.example.emergencylink.persistence.real;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+
+import androidx.sqlite.db.SupportSQLiteDatabase;
+
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.User;
@@ -24,18 +27,18 @@ public class SQLUserRepository implements UserRepository {
             throw new IllegalArgumentException("User must not be null");
         }
         int userId = -1;
-        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        SupportSQLiteDatabase db = dbHelper.getWritableDatabase();
         db.beginTransaction();
         try{
             ContentValues userContentValues = getUserContentValues(user);
-            userId = (int)db.insertOrThrow(DbContract.Users.TABLE,null,userContentValues);
+            userId = (int)db.insert(DbContract.Users.TABLE, SQLiteDatabase.CONFLICT_ABORT,userContentValues);
 
             //Assign ID from the database.
             user.setId(userId);
             ContentValues firstResponderDetailValues =null;
             if(user.getUserType().equals(UserType.FirstResponder)){
                 firstResponderDetailValues = getResponderDetailsContentValues(user);
-                db.insertOrThrow(DbContract.ResponderDetails.TABLE,null,firstResponderDetailValues);
+                db.insert(DbContract.ResponderDetails.TABLE,SQLiteDatabase.CONFLICT_ABORT,firstResponderDetailValues);
             }
 
             db.setTransactionSuccessful();
@@ -49,11 +52,11 @@ public class SQLUserRepository implements UserRepository {
     @Override
     public User getById(int id) {
         User result = null;
-        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        SupportSQLiteDatabase db = dbHelper.getWritableDatabase();
 
         String userQuery = DbContract.Users.BASE_QUERY +
                 " WHERE "+ DbContract.Users.ID + " = ?";
-        try(Cursor cursor = db.rawQuery(userQuery, new String[]{String.valueOf(id)})){
+        try(Cursor cursor = db.query(userQuery, new String[]{String.valueOf(id)})){
             if(cursor.moveToFirst()){
                 result = getUserFromContentValues(cursor);
             }
@@ -64,11 +67,11 @@ public class SQLUserRepository implements UserRepository {
 
     @Override
     public ArrayList<User> getAll() {
-        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        SupportSQLiteDatabase db = dbHelper.getWritableDatabase();
         String userQuery = DbContract.Users.BASE_QUERY;
         ArrayList<User> result = new ArrayList<>();
         //get users
-        try(Cursor cursor = db.rawQuery(userQuery,null)){
+        try(Cursor cursor = db.query(userQuery)){
             if(cursor.moveToFirst()){
                 do{
                     User user = getUserFromContentValues(cursor);
@@ -81,7 +84,7 @@ public class SQLUserRepository implements UserRepository {
 
     @Override
     public List<User> find(UserQuery query) {
-        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        SupportSQLiteDatabase db = dbHelper.getReadableDatabase();
         List<String> clauses = new ArrayList<>();
         List<String> args = new ArrayList<>();
         ArrayList<User> users = new ArrayList<>();
@@ -122,7 +125,7 @@ public class SQLUserRepository implements UserRepository {
             args.add(String.valueOf(query.getLimit()));
         }
 
-        try(Cursor cursor = db.rawQuery(sql.toString(), args.toArray(new String[0]))){
+        try(Cursor cursor = db.query(sql.toString(), args.toArray(new String[0]))){
             if(cursor.moveToFirst()){
                 do{
                     users.add(getUserFromContentValues(cursor));
@@ -135,14 +138,15 @@ public class SQLUserRepository implements UserRepository {
 
     @Override
     public User update(User user) {
-        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        SupportSQLiteDatabase db = dbHelper.getWritableDatabase();
 
         ContentValues values = getUserContentValues(user);
         String whereClause = DbContract.Users.ID + "= ?";
         String[] idArg = {String.valueOf(user.getId())};
         db.beginTransaction();
         try{
-            int rows = db.update(DbContract.Users.TABLE, values,whereClause,idArg);
+            int rows = db.update(DbContract.Users.TABLE, SQLiteDatabase.CONFLICT_NONE,
+                    values,whereClause,idArg);
             if(rows ==0){
                 return null;
             }
@@ -151,7 +155,8 @@ public class SQLUserRepository implements UserRepository {
                 ContentValues details = getResponderDetailsContentValues(user);
                 whereClause = DbContract.ResponderDetails.USERID+ "= ?";
                 idArg[0] = String.valueOf(user.getId());
-                rows = db.update(DbContract.ResponderDetails.TABLE, details, whereClause, idArg);
+                rows = db.update(DbContract.ResponderDetails.TABLE, SQLiteDatabase.CONFLICT_NONE,
+                        details, whereClause, idArg);
             }
             db.setTransactionSuccessful();
         }finally{

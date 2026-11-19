@@ -103,7 +103,7 @@ public class User {
     }
     public void setIncidentType(IncidentType type){this.responderDetails.setType(type);}
 
-    public void setPassword(String password) { this.password = password;}
+
 
     /**
      * format a users full name
@@ -118,7 +118,6 @@ public class User {
         return new User(id, firstName, lastName,userName, password, userType, status, type);
 
     }
-
     public static User FromLogin(String userName, String password){
 
         return new User(User.NewId, null, null, userName,password, null ,null, null );
