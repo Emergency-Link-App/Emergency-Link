@@ -13,6 +13,7 @@ import com.example.emergencylink.Exceptions.IncidentDoesNotExistException;
 import com.example.emergencylink.Exceptions.InvalidIncidentException;
 import com.example.emergencylink.Exceptions.UserTypeMismatchException;
 import com.example.emergencylink.business.services.DispatchService;
+import com.example.emergencylink.business.services.LoginService;
 import com.example.emergencylink.business.services.UserService;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.IncidentPriority;
@@ -35,14 +36,15 @@ public class IncidentCreationViewModel extends ViewModel {
     private SessionToken sessionToken;
     private final IncidentService incidentService;
     private final DispatchService dispatchService;
+    private final LoginService loginService;
     private final Supplier<SessionToken> onTokenIssued;
     public IncidentCreationViewModel(UserService userService, IncidentService incidentService,
-                                     DispatchService dispatchService, Supplier<SessionToken> onTokenIssued){
+                                     DispatchService dispatchService, LoginService loginService,
+                                     Supplier<SessionToken> onTokenIssued){
         this.userService = userService;
         this.incidentService = incidentService;
         this.dispatchService = dispatchService;
-
-        //This is used to get the sessionToken from the application class (EmergencyLink).
+        this.loginService = loginService;
         this.onTokenIssued = onTokenIssued;
     }
 
@@ -86,7 +88,7 @@ public class IncidentCreationViewModel extends ViewModel {
                 SavedStateHandle savedStateHandle = createSavedStateHandle(creationExtras);
 
                 return new IncidentCreationViewModel(app.getUserService(), app.getIncidentService(),
-                        app.getDispatchService(),app::getSessionToken);
+                        app.getDispatchService(), app.getLoginService(), app::getSessionToken);
             }
     );
 
@@ -169,15 +171,21 @@ public class IncidentCreationViewModel extends ViewModel {
         }
     }
     /**
-     * Deletes an incident.
+     * Deletes an incident after confirming the logged-in user's password.
      * @return null if deleted, otherwise a message to show the user
      */
-    public String deleteIncident(int incidentId) {
+    public String deleteIncident(int incidentId, String password) {
+        SessionToken token = onTokenIssued.get();
+        if (token == null) return "You must be logged in to delete an incident.";
+
+        if (!loginService.confirmPassword(token, password)) {
+            return "Incorrect password.";
+        }
+
         try {
-            dispatchService.deleteIncident(incidentId, onTokenIssued.get());
+            dispatchService.deleteIncident(incidentId, token);
             return null;
         } catch (RuntimeException e) {
-            // InvalidId, IncidentDoesNotExist, IllegalState (resolved), IllegalArgument (no session)
             return e.getMessage();
         }
     }

@@ -68,4 +68,22 @@ public class LoginService {
             throw new InvalidCredentialExection(authFailMsg);
         }
     }
+
+    /**
+     * Checks a password against the logged-in user's stored credentials. Used to confirm
+     * sensitive actions such as deleting an incident.
+     * @param token the current session (identifies whose password to check)
+     * @param password what the user typed
+     * @return true only if the password matches
+     * @throws IllegalArgumentException if token is null
+     */
+    public boolean confirmPassword(SessionToken token, String password) {
+        if (token == null) throw new IllegalArgumentException("Session Token must not be null");
+        if (password == null || password.isEmpty()) return false;
+
+        Credential credential = credsRepo.getCredentialByUserName(token.getUserName());
+        if (credential == null) return false;
+
+        return passwordHasher.verify(password, credential.getSalt(), credential.getPassword());
+    }
 }
