@@ -46,8 +46,8 @@ public class FirstResponderListFragment extends Fragment {
         Button refreshButton = view.findViewById(R.id.frl_refresh);
         TextView pagePrompt = view.findViewById(R.id.frl_no_incident);
 
-        //observe changes in error message
-        //display page prompt if there is none
+        //observe changes in incident list message
+        //display page prompt if there is nothing in list or error
         viewModel.getIncidents().observe(getViewLifecycleOwner() ,incidents -> {
 
             //display page prompt if there are no incidents

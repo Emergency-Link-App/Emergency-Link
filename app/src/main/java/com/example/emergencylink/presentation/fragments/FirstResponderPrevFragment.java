@@ -15,6 +15,7 @@ import com.example.emergencylink.R;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.presentation.styles.IncidentStyles;
+import com.example.emergencylink.presentation.styles.ToggleVisibility;
 import com.example.emergencylink.presentation.viewModels.FirstResponderPrevViewModel;
 
 public class FirstResponderPrevFragment extends Fragment {
@@ -47,94 +48,78 @@ public class FirstResponderPrevFragment extends Fragment {
         TextView created = view.findViewById(R.id.fr_created);
         TextView updated = view.findViewById(R.id.fr_updated);
         Button refreshButton = view.findViewById(R.id.fr_refresh_button);
+        TextView pagePrompt = view.findViewById(R.id.frp_no_incident);
 
         /*
         TODO implement this
         TextView assignedTo = findViewById(R.id.fr_assignedTo);
-        TextView errorMsg = findViewById(R.id.fr_errorMsg);
         */
 
-        //holds page views
-        PageViews views = new PageViews(title, type, location, status, priority, description, created, updated);
-
         //populate page
-        refreshPage(incidentId, viewModel, views);
+        Incident incident = refreshPage(incidentId, viewModel);
+
+        // observe for changes to title
+        viewModel.getTitle().observe(getViewLifecycleOwner(), title::setText);
+
+        // observe for changes to type
+        viewModel.getType().observe(getViewLifecycleOwner(), incidentType -> type.setText(incidentType.getDisplayValue()));
+
+        // observe for changes to location
+        viewModel.getLocation().observe(getViewLifecycleOwner(), location::setText);
+
+        // observe for changes to status
+        viewModel.getStatus().observe(getViewLifecycleOwner(), incidentStatus -> status.setText(incidentStatus.getDisplayValue()));
+
+        // observe for changes to priority
+        viewModel.getPriority().observe(getViewLifecycleOwner(), incidentPriority -> {
+            priority.setText(incidentPriority.getDisplayValue());
+            IncidentStyles.StylePriority(priority, incident.getPriority());   //style priority
+        });
+
+        // observe for changes to assignedTo
+        viewModel.getDescription().observe(getViewLifecycleOwner(), description::setText);
+
+        //observe for changes to creates
+        viewModel.getCreated().observe(getViewLifecycleOwner(), instant -> {
+            if (instant != null) created.setText(instant.toString());
+        });
+
+        //observe for changes to updated
+        viewModel.getUpdated().observe(getViewLifecycleOwner(), instant -> {
+            if (instant != null) updated.setText(instant.toString());
+        });
+
+        viewModel.getIncidentLive().observe(getViewLifecycleOwner(), incidentLive -> {
+
+            //toggle visibility of prompt if there is an error with incident fetching or none at all
+            ToggleVisibility.Toggle(pagePrompt, incidentLive == null);
+        });
+
+        //observe changes in error message
+        //change page prompt text if there is an error
+        viewModel.getErrorMsg().observe(getViewLifecycleOwner() , err -> {
+
+            //display error if there is one otherwise, default prompt
+            if(err == null) pagePrompt.setText(R.string.no_incidents);
+            else pagePrompt.setText(err);
+        });
 
         //refresh page data when you click refresh button
-        refreshButton.setOnClickListener(v -> refreshPage(incidentId, viewModel, views));
+        refreshButton.setOnClickListener(v -> refreshPage(incidentId, viewModel));
     }
 
     /**
      * Repopulate the page data
      * @param incidentId being previewed
      * @param viewModel first responder view model
-     * @param pageViews text field to be populated
      */
-    private void refreshPage(int incidentId, FirstResponderPrevViewModel viewModel, PageViews pageViews){
+    private Incident refreshPage(int incidentId, FirstResponderPrevViewModel viewModel){
 
         Incident incident = viewModel.fetchIncident(incidentId);
 
-        //TODO do something when there is no assigned incident
-        if(incident != null) {
+        //feed incident data to view observers
+        if(incident != null) viewModel.inflateData(incident);
 
-            //feed incident data to view observers
-            viewModel.inflateData(incident);
-
-            // observe for changes to title
-            viewModel.getTitle().observe(getViewLifecycleOwner(), pageViews.title::setText);
-
-            // observe for changes to type
-            viewModel.getType().observe(getViewLifecycleOwner(), incidentType -> pageViews.type.setText(incidentType.getDisplayValue()));
-
-            // observe for changes to location
-            viewModel.getLocation().observe(getViewLifecycleOwner(), pageViews.location::setText);
-
-            // observe for changes to status
-            viewModel.getStatus().observe(getViewLifecycleOwner(), incidentStatus -> pageViews.status.setText(incidentStatus.getDisplayValue()));
-
-            // observe for changes to priority
-            viewModel.getPriority().observe(getViewLifecycleOwner(), incidentPriority -> {
-                pageViews.priority.setText(incidentPriority.getDisplayValue());
-                IncidentStyles.StylePriority(pageViews.priority, incident.getPriority());   //style priority
-            });
-
-            // observe for changes to assignedTo
-            viewModel.getDescription().observe(getViewLifecycleOwner(), pageViews.description::setText);
-
-            //observe for changes to creates
-            viewModel.getCreated().observe(getViewLifecycleOwner(), instant -> {
-                if (instant != null) pageViews.created.setText(instant.toString());
-            });
-
-            //observe for changes to updated
-            viewModel.getUpdated().observe(getViewLifecycleOwner(), instant -> {
-                if (instant != null) pageViews.updated.setText(instant.toString());
-            });
-        }
-    }
-
-    /**
-     * inner class to help parse data better
-     */
-    private static class PageViews {
-        private final TextView title;
-        private final TextView type;
-        private final TextView location;
-        private final TextView status;
-        private final TextView priority;
-        private final TextView description;
-        private final TextView created;
-        private final TextView updated;
-
-        private PageViews(TextView title, TextView type, TextView location, TextView status, TextView priority, TextView description, TextView created, TextView updated) {
-            this.title = title;
-            this.type = type;
-            this.location = location;
-            this.status = status;
-            this.priority = priority;
-            this.description = description;
-            this.created = created;
-            this.updated = updated;
-        }
+        return incident;
     }
 }

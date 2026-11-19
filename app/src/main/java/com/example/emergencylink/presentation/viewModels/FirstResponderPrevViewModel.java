@@ -30,13 +30,13 @@ public class FirstResponderPrevViewModel extends ViewModel {
     private final MutableLiveData<Instant> created = new MutableLiveData<>(null);
     private final MutableLiveData<Instant> updated = new MutableLiveData<>(null);
     private final MutableLiveData<String> errorMsg = new MutableLiveData<>(null);
+    private final MutableLiveData<Incident> incidentLive = new MutableLiveData<>(null);
     private final IncidentService incidentService;
 
     public FirstResponderPrevViewModel(IncidentService incidentService){
         this.incidentService = incidentService;
     }
 
-    //TODO handlee error
     /**
      * fetch the incident that was clicked from persistence
      * @return the latest incident assigned to a first responder or null if there are none assigned
@@ -57,6 +57,10 @@ public class FirstResponderPrevViewModel extends ViewModel {
             errorMsg.setValue(e.getMessage());
         }
 
+        //set value for observer
+        incidentLive.setValue(incident);
+
+        //return
         return incident;
     }
 
@@ -110,4 +114,7 @@ public class FirstResponderPrevViewModel extends ViewModel {
     public LiveData<Instant> getCreated() {return this.created;}
 
     public LiveData<Instant> getUpdated() {return this.updated;}
+
+    public LiveData<String> getErrorMsg() {return this.errorMsg;}
+    public LiveData<Incident> getIncidentLive() {return this.incidentLive;}
 }
