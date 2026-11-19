@@ -20,6 +20,10 @@ android {
     }
 
     buildTypes {
+        debug{
+            enableAndroidTestCoverage = true   // instrumented / integration tests
+            enableUnitTestCoverage = true     // src/test unit tests (same setup, adds a Gradle report for them too)
+        }
         release {
             optimization {
                 enable = false
@@ -48,6 +52,8 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.fragment)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.sqlite)
+    implementation(libs.sqlite.framework)
     testImplementation(libs.junit)
     testImplementation("org.mockito:mockito-core:5.24.0")
     androidTestImplementation(platform(libs.androidx.compose.bom))

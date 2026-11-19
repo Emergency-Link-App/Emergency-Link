@@ -118,7 +118,7 @@ public class IncidentQuery implements Query{
 
             List<String> errors = new ArrayList<>();
 
-            if(incident.getId() <= Incident.NEW_ID) errors.add("User ID cannot be 0");
+            if(incident.getId() < Incident.NEW_ID) errors.add("Incident ID cannot be negative");
             if(incident.getTitle() != null && incident.getTitle().isEmpty()) errors.add("Title cannot be empty");
             if(incident.getLocation() != null && incident.getLocation().isEmpty()) errors.add("Location cannot be empty");
             if(limit != null && limit <= 0) errors.add("Limit must be greater than 0");
@@ -167,7 +167,9 @@ public class IncidentQuery implements Query{
         }
 
         public Builder withAssignedResponders(ArrayList<Integer> assignedResponders){
-            this.incident.replaceAssignedResponders(assignedResponders);
+            if (assignedResponders != null) {
+                this.incident.replaceAssignedResponders(assignedResponders);
+            }
             return this;
         }
 

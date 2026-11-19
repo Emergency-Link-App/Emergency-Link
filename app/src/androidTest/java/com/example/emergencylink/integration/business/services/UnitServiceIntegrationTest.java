@@ -5,7 +5,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
-import android.database.sqlite.SQLiteDatabase;
+
 
 import androidx.test.core.app.ApplicationProvider;
 
@@ -15,20 +15,20 @@ import com.example.emergencylink.Exceptions.UnitDoesNotExistException;
 import com.example.emergencylink.business.services.UnitService;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.Unit;
-import com.example.emergencylink.persistence.fake.StubUnitRepository;
+
 import com.example.emergencylink.persistence.interfaces.UnitRegistrationRepository;
 import com.example.emergencylink.persistence.real.AppDatabaseHelper;
 import com.example.emergencylink.persistence.real.SQLUnitRegistrationRepository;
 
 import org.junit.After;
 import org.junit.Before;
-import org.junit.Ignore;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.List;
+
 
 public class UnitServiceIntegrationTest {
 
@@ -57,7 +57,6 @@ public class UnitServiceIntegrationTest {
 
     @Before
     public void setUp() {
-        // Swap this for the SQL unit repository once it exists.
         dbHelper = new AppDatabaseHelper(ApplicationProvider.getApplicationContext(),TEST_DB);
         service = new TestableUnitService(new SQLUnitRegistrationRepository(dbHelper));
 
@@ -84,8 +83,8 @@ public class UnitServiceIntegrationTest {
     }
 
     // Sorted names, so assertions don't depend on storage order.
-    private List<String> unitNames() {
-        List<String> names = new ArrayList<>();
+    private ArrayList<String> unitNames() {
+        ArrayList<String> names = new ArrayList<>();
         for (Unit unit : service.getAll()) {
             names.add(unit.getUnitName());
         }
@@ -284,7 +283,6 @@ public class UnitServiceIntegrationTest {
 
     // ---------- expected to FAIL against the stub ----------
 
-    @Ignore("StubUnitRepository stores the caller's object instead of a copy")
     @Test
     public void testChangingTheAddedObjectDoesNotChangeTheStoredUnit() {
         Unit original = newUnit("Engine 9", IncidentType.FIRE, "Station 9");
@@ -295,7 +293,6 @@ public class UnitServiceIntegrationTest {
         assertEquals("Engine 9", service.getById(saved.getId()).getUnitName());
     }
 
-    @Ignore("StubUnitRepository stores the caller's object instead of a copy")
     @Test
     public void testChangingTheUpdatedObjectDoesNotChangeTheStoredUnit() {
         Unit edited = service.getById(engine.getId());

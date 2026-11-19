@@ -103,7 +103,7 @@ public class User {
     }
     public void setIncidentType(IncidentType type){this.responderDetails.setType(type);}
 
-    public void setPassword(String password) { this.password = password;}
+
 
     /**
      * format a users full name
@@ -118,7 +118,6 @@ public class User {
         return new User(id, firstName, lastName,userName, password, userType, status, type);
 
     }
-
     public static User FromLogin(String userName, String password){
 
         return new User(User.NEW_ID, null, null, userName,password, null ,null, null );
@@ -132,14 +131,14 @@ public class User {
     public static User FirstResponder(String firstName, String lastName, CallStatus status, IncidentType type){
         return new User(User.NEW_ID, firstName, lastName, "","",UserType.FirstResponder, status, type);
     }
-    //Just for tests
+
     public static User FirstResponder(String firstName, String lastName, String userName,
                                       CallStatus status, IncidentType type){
-        return new User(User.NEW_ID, firstName, lastName, userName, "", UserType.FirstResponder, status, type);
+        return new User(User.NewId, firstName, lastName, userName, "testPassword1", UserType.FirstResponder, status, type);
     }
 
     //TODO make sure the same problem above isnt here
     public static User Dispatcher(String firstName, String lastName, String userName){
-        return new User(User.NEW_ID, firstName, lastName, userName,"",UserType.Dispatcher, null, null);
+        return new User(User.NewId, firstName, lastName, userName,"testPassword1",UserType.Dispatcher, null, null);
     }
 }

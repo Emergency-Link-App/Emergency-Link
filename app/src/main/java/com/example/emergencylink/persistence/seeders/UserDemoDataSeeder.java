@@ -25,9 +25,9 @@ public class UserDemoDataSeeder {
 
     public void seedIfEmpty(){
         if(userRepo.find(UserQuery.builder().limit(1).build()).isEmpty()){
-            userRepo.add(User.FirstResponder("Pan","Rogers",CallStatus.Available,IncidentType.POLICE));
-            userRepo.add(User.FirstResponder("Lilly","Smith",CallStatus.Available,IncidentType.EMT));
-            userRepo.add(User.FirstResponder("Bobby","Hill",CallStatus.Available,IncidentType.FIRE));
+            userRepo.add(User.FirstResponder("Pan","Rogers","PRogers",CallStatus.Available,IncidentType.POLICE));
+            userRepo.add(User.FirstResponder("Lilly","Smith","LSMITH",CallStatus.Available,IncidentType.EMT));
+            userRepo.add(User.FirstResponder("Bobby","Hill","BHill",CallStatus.Available,IncidentType.FIRE));
             userRepo.add(User.Dispatcher("Hank","Hill","test"));
             String salt = hasher.getNextSalt();
             String passwordHash = hasher.hash("test",salt);

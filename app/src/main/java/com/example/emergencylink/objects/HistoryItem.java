@@ -1,5 +1,4 @@
 package com.example.emergencylink.objects;
-import com.example.emergencylink.business.services.HistoryService;
 
 import java.time.Instant;
 

@@ -2,7 +2,9 @@ package com.example.emergencylink.business.services;
 
 
 import com.example.emergencylink.Exceptions.InvalidUserException;
+import com.example.emergencylink.Exceptions.UserDoesNotExistException;
 import com.example.emergencylink.business.util.FakeHasher;
+import com.example.emergencylink.objects.Credential;
 import com.example.emergencylink.objects.UserType;
 import com.example.emergencylink.persistence.fake.StubCredentialRepository;
 import com.example.emergencylink.persistence.fake.StubUserRepository;
@@ -10,9 +12,12 @@ import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.persistence.interfaces.UserRepository;
+import com.example.emergencylink.persistence.query.UserQuery;
 import com.example.emergencylink.testutil.TestUser;
 
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Before;
@@ -22,6 +27,8 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 
 import org.junit.Before;
+
+import static org.junit.Assert.fail;
 import static org.mockito.Mockito.*;
 
 import java.util.ArrayList;
@@ -323,4 +330,194 @@ public class UserServiceTest {
         }
     }
 
+
+    // ---------- add ----------
+
+    @Test
+    public void addStoresCredentialAndUser() {
+        when(mockFakeHasher.getNextSalt()).thenReturn("salt");
+        when(mockFakeHasher.hash(any(), eq("salt"))).thenReturn("hashed");
+        User user = TestUser.aFirstResponder().build();
+        when(mockUserRepository.add(user)).thenReturn(user);
+
+        User result = mockUserService.add(user);
+
+        assertSame(user, result);
+        verify(mockStubCredentialRepository).add(any(Credential.class));
+        verify(mockUserRepository).add(user);
+    }
+
+    @Test
+    public void rejectedAddTouchesNeitherRepository() {
+        User bad = TestUser.aUser().withFirstName("").build();
+
+        try {
+            mockUserService.add(bad);
+            fail("Expected the blank first name to be rejected");
+        } catch (InvalidUserException expected) {
+            // rejected
+        }
+
+        verifyNoInteractions(mockUserRepository, mockStubCredentialRepository);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void addUserThatAlreadyHasAnIdIsRejected() {
+        User existing = userService.add(TestUser.aFirstResponder().build());   // now has an id
+
+        userService.add(existing);
+    }
+
+    @Test(expected = InvalidUserException.class)
+    public void addUserWithNullUserNameIsRejected() {
+        userService.add(User.Dispatcher("No", "Username", null));
+    }
+
+    @Test(expected = InvalidUserException.class)
+    public void addUserWithBlankUserNameIsRejected() {
+        userService.add(User.Dispatcher("No", "Username", "   "));
+    }
+
+// ---------- getById / getAll ----------
+
+    @Test
+    public void getByIdReturnsTheAddedUser() {
+        User added = userService.add(TestUser.aFirstResponder().build());
+
+        assertEquals(added.getId(), userService.getById(added.getId()).getId());
+    }
+
+    @Test
+    public void getAllIncludesAddedUser() {
+        User added = userService.add(TestUser.aFirstResponder().build());
+
+        boolean found = false;
+        for (User user : userService.getAll()) {
+            if (user.getId() == added.getId()) found = true;
+        }
+        assertTrue(found);
+    }
+
+// ---------- findUsers ----------
+
+    private List<Integer> idsOf(List<User> users) {
+        List<Integer> ids = new ArrayList<>();
+        for (User user : users) ids.add(user.getId());
+        return ids;
+    }
+
+    @Test
+    public void findUsersFiltersByTypeStatusAndIncidentType() {
+        User match = userService.add(User.FirstResponder("Match", "One", "match_one",
+                CallStatus.Available, IncidentType.POLICE));
+        User busy = userService.add(User.FirstResponder("Busy", "One", "busy_one",
+                CallStatus.Responding, IncidentType.POLICE));
+        User fire = userService.add(User.FirstResponder("Fire", "One", "fire_one",
+                CallStatus.Available, IncidentType.FIRE));
+
+        List<Integer> ids = idsOf(userService.findUsers(
+                UserType.FirstResponder, CallStatus.Available, IncidentType.POLICE));
+
+        assertTrue(ids.contains(match.getId()));
+        assertFalse(ids.contains(busy.getId()));   // wrong status
+        assertFalse(ids.contains(fire.getId()));   // wrong incident type
+    }
+
+    @Test
+    public void findUsersByStatusOnlyIgnoresOtherFields() {
+        User busy = userService.add(User.FirstResponder("Busy", "Two", "busy_two",
+                CallStatus.Responding, IncidentType.EMT));
+
+        List<Integer> responding = idsOf(userService.findUsers(null, CallStatus.Responding, null));
+        List<Integer> available = idsOf(userService.findUsers(null, CallStatus.Available, null));
+
+        assertTrue(responding.contains(busy.getId()));
+        assertFalse(available.contains(busy.getId()));
+    }
+
+    @Test
+    public void findUsersWithNoMatchReturnsEmptyList() {
+        // No incident-type value could match a user type that has none, so use a status/type
+        // combination nobody holds: a unique responder is added, then filtered out.
+        userService.add(User.FirstResponder("Only", "One", "only_one",
+                CallStatus.Available, IncidentType.EMT));
+
+        List<User> result = userService.findUsers(UserType.FirstResponder,
+                CallStatus.Unavailable, IncidentType.EMT);
+
+        for (User user : result) {
+            assertEquals(CallStatus.Unavailable, user.getCallStatus());   // nothing slips through
+        }
+    }
+
+    @Test
+    public void findUsersWithInvalidCombinationDoesNotQueryRepository() {
+        List<User> result = mockUserService.findUsers(
+                UserType.Dispatcher, CallStatus.Available, null);
+
+        assertTrue(result.isEmpty());
+        verify(mockUserRepository, never()).find(any(UserQuery.class));
+    }
+
+    @Test
+    public void findUsersReturnsWhatTheRepositoryFinds() {
+        ArrayList<User> found = new ArrayList<>();
+        found.add(TestUser.aFirstResponder().build());
+        when(mockUserRepository.find(any(UserQuery.class))).thenReturn(found);
+
+        assertEquals(found, mockUserService.findUsers(UserType.FirstResponder, null, null));
+    }
+
+// ---------- updateUser ----------
+
+    @Test
+    public void updateUserSavesChanges() {
+        User added = userService.add(TestUser.aFirstResponder().build());
+        added.setStatus(CallStatus.Responding);
+
+        userService.updateUser(added);
+
+        assertEquals(CallStatus.Responding, userService.getById(added.getId()).getCallStatus());
+    }
+
+    @Test(expected = InvalidUserException.class)
+    public void updateUserWithInvalidStateIsRejected() {
+        User added = userService.add(TestUser.aFirstResponder().build());
+        added.setStatus(null);
+
+        userService.updateUser(added);
+    }
+
+    @Test
+    public void rejectedUpdateDoesNotReachTheRepository() {
+        User bad = TestUser.aFirstResponder().build();
+        bad.setStatus(null);
+
+        try {
+            mockUserService.updateUser(bad);
+            fail("Expected the missing status to be rejected");
+        } catch (InvalidUserException expected) {
+            // rejected
+        }
+
+        verifyNoInteractions(mockUserRepository);
+    }
+
+    @Test(expected = UserDoesNotExistException.class)
+    public void updateUnknownUserThrows() {
+        User ghost = User.FromRecord(9999, "Ghost", "User", "ghost", "pass1",
+                UserType.FirstResponder, CallStatus.Available, IncidentType.FIRE);
+
+        userService.updateUser(ghost);
+    }
+
+    @Test
+    public void updateCallsRepositoryOnlyWhenUserExists() {
+        User user = TestUser.aFirstResponder().build();
+        when(mockUserRepository.getById(user.getId())).thenReturn(user);
+
+        mockUserService.updateUser(user);
+
+        verify(mockUserRepository).update(user);
+    }
 }
