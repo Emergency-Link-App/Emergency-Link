@@ -61,19 +61,6 @@ public class UserPreviewFragment extends Fragment {
     /**
      * Repopulate the page data
      * @param viewModel first responder view model
-     */
-    private void refreshPage(UserViewModel viewModel, TextView username, TextView fName, TextView lName, TextView userType, TextView callStatus, TextView incidentType){
-
-        //fetch the latest user data
-        User user = viewModel.fetchUser();
-
-        //feed incident data to view observers
-        if(user != null) hydratePage(user, username, fName, lName, userType, callStatus, incidentType);
-    }
-
-    /**
-     * Display user data on the page
-     * @param user user data to put on page
      * @param username ref to view
      * @param fName ref to view
      * @param lName ref to view
@@ -81,7 +68,12 @@ public class UserPreviewFragment extends Fragment {
      * @param callStatus ref to view
      * @param incidentType ref to view
      */
-    private void hydratePage(User user, TextView username, TextView fName, TextView lName, TextView userType, TextView callStatus, TextView incidentType){
+    private void refreshPage(UserViewModel viewModel, TextView username, TextView fName, TextView lName, TextView userType, TextView callStatus, TextView incidentType){
+
+        //fetch the latest user data
+        User user = viewModel.fetchUser();
+
+        //feed incident data to view observers
         if (user != null){
             username.setText(user.getUserName());
             fName.setText(user.getFirstName());

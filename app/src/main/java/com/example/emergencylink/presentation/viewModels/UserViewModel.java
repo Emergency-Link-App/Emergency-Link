@@ -17,6 +17,9 @@ import com.example.emergencylink.objects.User;
 import com.example.emergencylink.objects.UserType;
 import com.example.emergencylink.presentation.styles.ErrorMessageStyles;
 
+/**
+ * view model for the user preview and user edit fragment (user activity)
+ */
 public class UserViewModel extends ViewModel {
 
     private final MutableLiveData<Boolean> username = new MutableLiveData<>(null);
@@ -59,7 +62,18 @@ public class UserViewModel extends ViewModel {
         return user;
     }
 
-    public void onSubmit(String username, String password, String fName, String lName, UserType userType, CallStatus callStatus, IncidentType respType, Runnable callback){
+    /**
+     * handles the submitting of a user edit form
+     * @param username of user
+     * @param password of user
+     * @param fName of user
+     * @param lName of user
+     * @param userType of user
+     * @param callStatus of user
+     * @param respType of user
+     * @param callback of user
+     */
+    public void onUpdate(String username, String password, String fName, String lName, UserType userType, CallStatus callStatus, IncidentType respType, Runnable callback){
 
         try{
             User user = User.FromRecord(token.getUserId(), fName, lName, username, password, userType, callStatus, respType);
@@ -74,13 +88,13 @@ public class UserViewModel extends ViewModel {
             this.errorMsg.setValue(e.getMessage());
 
             //trigger observers
-            ErrorMessageStyles.StyleErrorMessageBool(e.toString(),"username", this.username);
-            ErrorMessageStyles.StyleErrorMessageBool(e.toString(),"password", this.password);
-            ErrorMessageStyles.StyleErrorMessageBool(e.toString(),"first", this.fName);
-            ErrorMessageStyles.StyleErrorMessageBool(e.toString(),"last", this.lName);
-            ErrorMessageStyles.StyleErrorMessageBool(e.toString(),"user type", this.userType);
-            ErrorMessageStyles.StyleErrorMessageBool(e.toString(),"call", this.callStatus);
-            ErrorMessageStyles.StyleErrorMessageBool(e.toString(),"incident", this.incidentType);
+            ErrorMessageStyles.StyleErrorMessage(e.toString(),"username", this.username);
+            ErrorMessageStyles.StyleErrorMessage(e.toString(),"password", this.password);
+            ErrorMessageStyles.StyleErrorMessage(e.toString(),"first", this.fName);
+            ErrorMessageStyles.StyleErrorMessage(e.toString(),"last", this.lName);
+            ErrorMessageStyles.StyleErrorMessage(e.toString(),"user type", this.userType);
+            ErrorMessageStyles.StyleErrorMessage(e.toString(),"call", this.callStatus);
+            ErrorMessageStyles.StyleErrorMessage(e.toString(),"incident", this.incidentType);
 
         }
     }
