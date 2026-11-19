@@ -8,22 +8,25 @@ import androidx.fragment.app.FragmentTransaction;
 
 
 import com.example.emergencylink.R;
-import com.example.emergencylink.presentation.fragments.FirstResponderListFragment;
+import com.example.emergencylink.presentation.fragments.UserEditFragment;
+import com.example.emergencylink.presentation.fragments.UserPreviewFragment;
 
 public class UserActivity extends FragmentActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_first_responder);
+        setContentView(R.layout.activity_user);
 
-        Fragment listFragment = new FirstResponderListFragment();      //list fragment
+        //set up pae fragments
+        Fragment previewFragment = new UserPreviewFragment();
+        Fragment editFragment = new UserEditFragment();
 
         // Get fragment manager and begin fragment transaction
         FragmentTransaction fragmentTransaction = getSupportFragmentManager().beginTransaction();
 
         // set the initial fragment to the list view
-        fragmentTransaction.replace(R.id.fr_fragment_container, listFragment);
+        fragmentTransaction.replace(R.id.user_fragment_container, previewFragment);
 
         //sets the fragment into view
         fragmentTransaction.commit();
