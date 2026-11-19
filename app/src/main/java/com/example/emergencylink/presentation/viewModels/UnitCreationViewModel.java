@@ -38,7 +38,10 @@ public class UnitCreationViewModel extends ViewModel {
 
     public List<User> getFirstResponders(IncidentType type, Unit unit) {
         // Getting available first responders
-        List<User> users = new ArrayList<>(userService.findUsers(UserType.FirstResponder, CallStatus.Available, type));
+        List<User> users = new ArrayList<>();
+        users.addAll(userService.findUsers(UserType.FirstResponder, CallStatus.Available, type));
+        users.addAll(userService.findUsers(UserType.FirstResponder, CallStatus.Responding, type));
+
 
         // When editing with the unit's original type, keep its current responder(s) selectable.
         if (unit != null && unit.getUnitType() == type) {
@@ -55,6 +58,37 @@ public class UnitCreationViewModel extends ViewModel {
             }
         }
         return users;
+    }
+
+    public String getResponderNames(Unit unit) {
+        if (unit == null) {
+            return "Unassigned";
+        }
+        List<Integer> responderIds = unit.getAssignedResponders();
+
+        if (responderIds.isEmpty()) {
+            return "Unassigned";
+        }
+
+        StringBuilder names = new StringBuilder("");
+
+        for (Integer responderId : responderIds) {
+            User user = userService.getById(responderId);
+
+            if (user != null && user.getUserType() == UserType.FirstResponder) {
+                if (names.length() > "".length()) {
+                    names.append(", ");
+                }
+
+                names.append(user.getFullName());
+            }
+        }
+
+        if (names.length() == "".length()) {
+            names.append("No responder details available");
+        }
+
+        return names.toString();
     }
     private boolean containsUser(List<User> users, int id) {
         for (User u : users) {

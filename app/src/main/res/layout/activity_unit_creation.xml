@@ -85,7 +85,21 @@
         android:layout_height="48dp"
         android:layout_marginBottom="12dp" />
 
+    <!-- Assigned Responders -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Assigned Responders"
+        android:textColor="@color/text_primary"
+        android:textStyle="bold" />
 
+    <TextView
+        android:id="@+id/textAssignedResponders"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Unassigned"
+        android:textColor="@color/text_primary"
+        android:layout_marginBottom="12dp" />
 
     <!-- Submit -->
 
@@ -116,6 +130,8 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0.5"
             app:layout_constraintStart_toEndOf="@+id/btnSubmitUnit" />
+
+
     </androidx.constraintlayout.widget.ConstraintLayout>
 
 </LinearLayout>
