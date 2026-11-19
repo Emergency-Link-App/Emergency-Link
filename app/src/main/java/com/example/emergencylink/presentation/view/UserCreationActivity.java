@@ -53,18 +53,22 @@ public class UserCreationActivity extends ComponentActivity {
 
         // 2. Observe the LiveData for automatic UI updates
         viewModel.getIsValidUsername().observe(this, valid -> {
+            InputStyles.SetInputError(valid, "username", viewModel.getErrorMsg().getValue(),username);
             InputStyles.StyleInputContainer(username, valid);
         });
 
         viewModel.getIsValidPassword().observe(this, valid -> {
+            InputStyles.SetInputError(valid, "password", viewModel.getErrorMsg().getValue(),password);
             InputStyles.StyleInputContainer(password, valid);
         });
 
         viewModel.getIsValidFName().observe(this, valid -> {
+            InputStyles.SetInputError(valid, "first", viewModel.getErrorMsg().getValue(),fname);
             InputStyles.StyleInputContainer(fname, valid);
         });
 
         viewModel.getIsValidLname().observe(this, valid -> {
+            InputStyles.SetInputError(valid, "last", viewModel.getErrorMsg().getValue(),lname);
             InputStyles.StyleInputContainer(lname, valid);
         });
 
