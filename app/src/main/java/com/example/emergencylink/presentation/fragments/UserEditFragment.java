@@ -44,18 +44,18 @@ public class UserEditFragment extends Fragment {
                 .get(UserViewModel.class);
 
         //reference page views
-        EditText username = view.findViewById(R.id.usc_username_field);
-        EditText password = view.findViewById(R.id.usc_password_field);
-        EditText fName = view.findViewById(R.id.usc_fname_field);
-        EditText lName = view.findViewById(R.id.usc_lname_field);
-        Spinner userType = view.findViewById(R.id.usc_user_type_field);
-        Spinner callStatus = view.findViewById(R.id.usc_responder_status);
-        TextView callStatusTitle = view.findViewById(R.id.usc_call_title);
-        Spinner incidentType = view.findViewById(R.id.usc_inc_type_field);
-        TextView incidentTitle = view.findViewById(R.id.usc_inc_type_title);
-        TextView errorMsg = view.findViewById(R.id.usc_errorMsg);
-        Button confirmButton = view.findViewById(R.id.usc_confirm_button);
-        Button cancelButton = view.findViewById(R.id.usc_back_button);
+        EditText username = view.findViewById(R.id.use_username_field);
+        EditText password = view.findViewById(R.id.use_password_field);
+        EditText fName = view.findViewById(R.id.use_fname_field);
+        EditText lName = view.findViewById(R.id.use_lname_field);
+        Spinner userType = view.findViewById(R.id.use_user_type_field);
+        Spinner callStatus = view.findViewById(R.id.use_responder_status);
+        TextView callStatusTitle = view.findViewById(R.id.use_call_title);
+        Spinner incidentType = view.findViewById(R.id.use_inc_type_field);
+        TextView incidentTitle = view.findViewById(R.id.use_inc_type_title);
+        TextView errorMsg = view.findViewById(R.id.use_errorMsg);
+        Button confirmButton = view.findViewById(R.id.use_confirm_button);
+        Button cancelButton = view.findViewById(R.id.use_back_button);
 
         // initialize spinners
         SpinnerUtil.InitializeSpinner(UserType.class, userType);
@@ -80,13 +80,13 @@ public class UserEditFragment extends Fragment {
 
         viewModel.getFName().observe(getViewLifecycleOwner(), valid -> {
             if (valid == null) return;
-            InputStyles.SetInputError(valid,"fName",viewModel.getErrorMsg().getValue(), fName);
+            InputStyles.SetInputError(valid,"first",viewModel.getErrorMsg().getValue(), fName);
             InputStyles.StyleInputContainer(fName, valid);
         });
 
         viewModel.getLName().observe(getViewLifecycleOwner(), valid -> {
             if (valid == null) return;
-            InputStyles.SetInputError(valid,"lName",viewModel.getErrorMsg().getValue(), lName);
+            InputStyles.SetInputError(valid,"last",viewModel.getErrorMsg().getValue(), lName);
             InputStyles.StyleInputContainer(lName, valid);
         });
 
