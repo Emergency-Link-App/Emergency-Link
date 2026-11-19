@@ -19,7 +19,7 @@ import com.example.emergencylink.presentation.viewModels.UserViewModel;
 
 public class UserPreviewFragment extends Fragment {
 
-    //inflate the fragment. at this stage of the life cycle you are jost attaching the host to te fragment mainly
+    //inflate the fragment. at this stage of the life cycle you are just attaching the host to te fragment mainly
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         return inflater.inflate(R.layout.activity_user_preview, container, false);
@@ -44,7 +44,7 @@ public class UserPreviewFragment extends Fragment {
         Button toEditButton = view.findViewById(R.id.usp_edit_bttn);
 
         //populate page
-        refreshPage(viewModel, username, fName, lName, userType, callStatus, incidentType);
+        loadPageData(viewModel, username, fName, lName, userType, callStatus, incidentType);
 
         // observer to set error message
         viewModel.getErrorMsg().observe(getViewLifecycleOwner(), error -> {
@@ -68,7 +68,13 @@ public class UserPreviewFragment extends Fragment {
      * @param callStatus ref to view
      * @param incidentType ref to view
      */
-    private void refreshPage(UserViewModel viewModel, TextView username, TextView fName, TextView lName, TextView userType, TextView callStatus, TextView incidentType){
+    private void loadPageData(UserViewModel viewModel
+            , TextView username
+            , TextView fName
+            , TextView lName
+            , TextView userType
+            , TextView callStatus
+            , TextView incidentType){
 
         //fetch the latest user data
         User user = viewModel.fetchUser();
