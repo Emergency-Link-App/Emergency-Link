@@ -33,18 +33,19 @@ public class Router {
         }
 
         //perform route
-        ActivityRoute(activity, intent);
+        ActivityRoute(activity, intent, EmergencyLink.CAN_RETURN_TO_LOGIN);
     }
 
     /**
      * Route with intents
      * @param activity current activity
      * @param intent of the next page
+     * @param addToStack true if you wan tto enable back navigation with device back button
      */
-    public static void ActivityRoute(Activity activity, Intent intent){
+    public static void ActivityRoute(Activity activity, Intent intent, boolean addToStack){
         if(intent != null){
             activity.startActivity(intent);
-            if (!EmergencyLink.CAN_RETURN_TO_LOGIN) activity.finish();
+            if (!addToStack) activity.finish();
         }
     }
 }

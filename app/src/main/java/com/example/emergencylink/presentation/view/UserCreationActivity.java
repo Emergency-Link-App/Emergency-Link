@@ -105,7 +105,7 @@ public class UserCreationActivity extends ComponentActivity {
         });
 
         //set up click listener for back button (nav back to login page)
-        backBttn.setOnClickListener(view -> Router.ActivityRoute(this, new Intent(this, LoginActivity.class)));
+        backBttn.setOnClickListener(view -> Router.ActivityRoute(this, new Intent(this, LoginActivity.class), false));
 
         //set up on change action to trigger incident type when first responder is set
         userType.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
