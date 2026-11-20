@@ -10,6 +10,7 @@ import com.example.emergencylink.EmergencyLink;
 import com.example.emergencylink.Exceptions.UserDoesNotExistException;
 import com.example.emergencylink.Exceptions.ValidationException;
 import com.example.emergencylink.business.services.UserService;
+import com.example.emergencylink.business.util.Strings;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.SessionToken;
@@ -87,6 +88,9 @@ public class UserViewModel extends ViewModel {
 
             //edit the user
             userService.updateUser(user);
+
+            //update password
+            if(!Strings.isBlank(password)) userService.updatePassword(username, password);
 
             //run call back
             callback.run();
