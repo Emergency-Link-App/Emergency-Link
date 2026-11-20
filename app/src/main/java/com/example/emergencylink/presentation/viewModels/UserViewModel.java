@@ -84,14 +84,28 @@ public class UserViewModel extends ViewModel {
             , IncidentType respType
             , Runnable callback){
 
+        //set call status depending on edit mode
+        CallStatus defCallStatus = CallStatus.Available;
+        if(hasToken()) defCallStatus = callStatus;
+
         try{
-            User user = User.FromRecord(token.getUserId(), fName, lName, username, password, userType, callStatus, respType);
 
-            //edit the user
-            userService.updateUser(user);
+            User user;
+            if(hasToken()){
+                user = User.FromRecord(token.getUserId(), fName, lName, username, password, userType, defCallStatus, respType);
 
-            //update password
-            if(!Strings.isBlank(password)) userService.updatePassword(username, password);
+                //update user
+                userService.updateUser(user);
+
+                //update password
+                if(!Strings.isBlank(password)) userService.updatePassword(username, password);
+            }else{
+                user = User.FromUserCreation(username, password, fName, lName, userType, respType);
+
+                //add to persistence
+                userService.add(user);
+            }
+
 
             //run call back
             callback.run();
@@ -105,7 +119,7 @@ public class UserViewModel extends ViewModel {
             ErrorMessageStyles.StyleErrorMessage(e.toString(),"first", this.fName);
             ErrorMessageStyles.StyleErrorMessage(e.toString(),"last", this.lName);
             ErrorMessageStyles.StyleErrorMessage(e.toString(),"user type", this.userType);
-            ErrorMessageStyles.StyleErrorMessage(e.toString(),"call", this.callStatus);
+            if(hasToken()) ErrorMessageStyles.StyleErrorMessage(e.toString(),"call", this.callStatus);
             ErrorMessageStyles.StyleErrorMessage(e.toString(),"incident", this.incidentType);
 
         }
@@ -125,6 +139,12 @@ public class UserViewModel extends ViewModel {
                 return new UserViewModel(app.getUserService(), app.getSessionToken());
             }
     );
+
+    /**
+     * Check whether page is in edit mode
+     * @return true if page is in edit mode
+     */
+    public boolean hasToken(){ return token != null;}
 
     //getters
     public MutableLiveData<Boolean> getUsername() { return username;}
