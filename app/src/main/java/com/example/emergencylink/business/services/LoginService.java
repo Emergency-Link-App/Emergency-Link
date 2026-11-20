@@ -31,7 +31,7 @@ public class LoginService {
 
     /**
      * Authenticates a set of username and passwords. Returns a SessionToken if the credentials were
-     * validated. Returns null if the credentials could not be validated.
+     * validated. Throws if the credentials could not be validated.
      * @param username to check
      * @param password to check
      * @return SessionToken for valid usernames and password
@@ -74,16 +74,18 @@ public class LoginService {
      * sensitive actions such as deleting an incident.
      * @param token the current session (identifies whose password to check)
      * @param password what the user typed
-     * @return true only if the password matches
+     * @return true only if the password is correct for the session's user
      * @throws IllegalArgumentException if token is null
      */
     public boolean confirmPassword(SessionToken token, String password) {
         if (token == null) throw new IllegalArgumentException("Session Token must not be null");
-        if (password == null || password.isEmpty()) return false;
 
-        Credential credential = credsRepo.getCredentialByUserName(token.getUserName());
-        if (credential == null) return false;
-
-        return passwordHasher.verify(password, credential.getSalt(), credential.getPassword());
+        try {
+            authenticate(token.getUserName(), password);
+            return true;
+        } catch (InvalidLoginException | InvalidCredentialExection e) {
+            // empty/null input or wrong credentials: the password is not confirmed
+            return false;
+        }
     }
 }
