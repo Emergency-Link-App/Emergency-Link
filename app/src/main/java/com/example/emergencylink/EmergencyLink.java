@@ -35,6 +35,9 @@ public class EmergencyLink extends Application {
     private LoginService loginService;
     private CredentialRepository credentialRepository;
 
+    // DEV CONFIGS (for testing)
+    public static final boolean CAN_RETURN_TO_LOGIN = true;    //true - can return to login page after login with device back button
+
     @Override
     public void onCreate() {
         super.onCreate();
