@@ -134,11 +134,11 @@ public class User {
 
     public static User FirstResponder(String firstName, String lastName, String userName,
                                       CallStatus status, IncidentType type){
-        return new User(User.NewId, firstName, lastName, userName, "testPassword1", UserType.FirstResponder, status, type);
+        return new User(User.NEW_ID, firstName, lastName, userName, "testPassword1", UserType.FirstResponder, status, type);
     }
 
     //TODO make sure the same problem above isnt here
     public static User Dispatcher(String firstName, String lastName, String userName){
-        return new User(User.NewId, firstName, lastName, userName,"testPassword1",UserType.Dispatcher, null, null);
+        return new User(User.NEW_ID, firstName, lastName, userName,"testPassword1",UserType.Dispatcher, null, null);
     }
 }
