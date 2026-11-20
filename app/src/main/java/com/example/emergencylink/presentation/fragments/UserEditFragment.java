@@ -106,11 +106,15 @@ public class UserEditFragment extends Fragment {
             SpinnerStyles.StyleSpinnerContainer(incidentType, valid);
         });
 
+        //observe page data to display page prompt
+        viewModel.getUser().observe(getViewLifecycleOwner(), i -> {
+            ToggleVisibility.Toggle(errorMsg, i == null);
+        });
+
         //set error message
         viewModel.getErrorMsg().observe(getViewLifecycleOwner(), error -> {
-            boolean isError = error != null;
-            if(isError) errorMsg.setText(getError(error));       //set the display text
-            ToggleVisibility.Toggle(errorMsg, isError);   //set the visibility of the error dialogue
+            if(error != null) errorMsg.setText(error);
+            else errorMsg.setText(R.string.no_user);
         });
 
         //listener for submitting changes

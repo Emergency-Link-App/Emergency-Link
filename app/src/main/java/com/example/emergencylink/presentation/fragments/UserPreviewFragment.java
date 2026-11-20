@@ -46,11 +46,15 @@ public class UserPreviewFragment extends Fragment {
         //populate page
         loadPageData(viewModel, username, fName, lName, userType, callStatus, incidentType);
 
+        //observe page data to display page prompt
+        viewModel.getUser().observe(getViewLifecycleOwner(), i -> {
+            ToggleVisibility.Toggle(errorMsg, i == null);
+        });
+
         // observer to set error message
         viewModel.getErrorMsg().observe(getViewLifecycleOwner(), error -> {
-            boolean isError = error != null;
-            if(isError) errorMsg.setText(error);       //set the display text
-            ToggleVisibility.Toggle(errorMsg, isError);   //set the visibility of the error dialogue
+            if(error != null) errorMsg.setText(error);
+            else errorMsg.setText(R.string.no_user);//set the display text
         });
 
         //refresh page data when you click refresh button

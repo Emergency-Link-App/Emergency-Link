@@ -31,6 +31,7 @@ public class UserViewModel extends ViewModel {
     private final MutableLiveData<Boolean> callStatus = new MutableLiveData<>(null);
     private final MutableLiveData<Boolean> incidentType = new MutableLiveData<>(null);
     private final MutableLiveData<String> errorMsg = new MutableLiveData<>(null);
+    private final MutableLiveData<User> user = new MutableLiveData<>(null);
     private final UserService userService;
     private final SessionToken token;
 
@@ -134,4 +135,5 @@ public class UserViewModel extends ViewModel {
     public MutableLiveData<Boolean> getCallStatus() { return callStatus;}
     public MutableLiveData<Boolean> getIncidentType() { return incidentType;}
     public MutableLiveData<String> getErrorMsg() { return errorMsg;}
+    public MutableLiveData<User> getUser() { return user;}
 }
