@@ -11,7 +11,7 @@ import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.viewmodel.ViewModelInitializer;
 
 import com.example.emergencylink.EmergencyLink;
-import com.example.emergencylink.Exceptions.InvalidCredentialExection;
+import com.example.emergencylink.Exceptions.InvalidCredentialException;
 import com.example.emergencylink.Exceptions.InvalidLoginException;
 import com.example.emergencylink.business.services.LoginService;
 import com.example.emergencylink.objects.SessionToken;
@@ -80,7 +80,7 @@ public class LoginViewModel extends ViewModel {
             ErrorMessageStyles.StyleErrorMessage(e.toString(), "username", this.isValidUsername);
             ErrorMessageStyles.StyleErrorMessage(e.toString(), "password", this.isValidPassword);
 
-        } catch (InvalidCredentialExection e) {
+        } catch (InvalidCredentialException e) {
             //set error message
             setErrorMsg(e.getMessage());
         }

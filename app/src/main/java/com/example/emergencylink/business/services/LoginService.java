@@ -1,6 +1,6 @@
 package com.example.emergencylink.business.services;
 
-import com.example.emergencylink.Exceptions.InvalidCredentialExection;
+import com.example.emergencylink.Exceptions.InvalidCredentialException;
 import com.example.emergencylink.business.util.PasswordHasher;
 import com.example.emergencylink.business.validators.LoginValidator;
 import com.example.emergencylink.objects.Credential;
@@ -36,9 +36,9 @@ public class LoginService {
      * @param password to check
      * @return SessionToken for valid usernames and password
      * @throws InvalidLoginException for empty username or password
-     * @throws InvalidCredentialExection for all other non-successful queries
+     * @throws InvalidCredentialException for all other non-successful queries
      */
-    public SessionToken authenticate(String username, String password) throws InvalidLoginException, InvalidCredentialExection {
+    public SessionToken authenticate(String username, String password) throws InvalidLoginException, InvalidCredentialException {
 
         String authFailMsg = "The Username or Password you entered is Incorrect";
 
@@ -47,7 +47,7 @@ public class LoginService {
 
         Credential credential = credsRepo.getCredentialByUserName(username);
         if(credential ==null){
-            throw new InvalidCredentialExection(authFailMsg);
+            throw new InvalidCredentialException(authFailMsg);
 
         }
 
@@ -59,13 +59,13 @@ public class LoginService {
 
             // A credential with no matching user is treated like any other failed login.
             if (matches.isEmpty()) {
-                throw new InvalidCredentialExection(authFailMsg);
+                throw new InvalidCredentialException(authFailMsg);
             }
             User user = matches.get(0);
             return new SessionToken(user.getId(),user.getUserName(),user.getFirstName(), user.getLastName(),
                     user.getUserType());
         }else{
-            throw new InvalidCredentialExection(authFailMsg);
+            throw new InvalidCredentialException(authFailMsg);
         }
     }
 }

@@ -1,12 +1,15 @@
 package com.example.emergencylink.business.services;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.fail;
 import static org.mockito.Mockito.mock;
 
-import com.example.emergencylink.Exceptions.InvalidCredentialExection;
+import com.example.emergencylink.Exceptions.InvalidCredentialException;
 import com.example.emergencylink.business.util.FakeHasher;
 import com.example.emergencylink.persistence.fake.StubCredentialRepository;
 import com.example.emergencylink.Exceptions.InvalidLoginException;
 import com.example.emergencylink.persistence.fake.StubUserRepository;
+import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.persistence.interfaces.CredentialRepository;
 import com.example.emergencylink.persistence.interfaces.UserRepository;
 
@@ -42,12 +45,12 @@ public class LoginServiceTest {
         assertNotNull(loginService.authenticate("test","test"));
     }
 
-    @Test(expected = InvalidCredentialExection.class)
+    @Test(expected = InvalidCredentialException.class)
     public void testAuthenticationWithInvalidUserFails(){
         loginService.authenticate("timmyJo","123");
     }
 
-    @Test(expected = InvalidCredentialExection.class)
+    @Test(expected = InvalidCredentialException.class)
     public void testAuthenticationWithInvalidPasswordFails(){
         loginService.authenticate("HankHill","123");
     }
@@ -70,5 +73,44 @@ public class LoginServiceTest {
     @Test(expected = InvalidLoginException.class)
     public void testAuthenticationWithEmptyUsernameFails(){
         mockLoginService.authenticate("", "HankHill");
+    }
+
+    // ---------- password change ----------
+
+    private UserService userServiceSharingCredentials() {
+        return new UserService(userRepo, new FakeHasher(), credentialRepository);
+    }
+
+    @Test
+    public void testLoginSucceedsWithNewPasswordAfterChange() {
+        userServiceSharingCredentials().updatePassword("test", "newPass");
+
+        SessionToken token = loginService.authenticate("test", "newPass");
+        assertNotNull(token);
+        assertEquals("test", token.getUserName());
+    }
+
+    @Test(expected = InvalidCredentialException.class)
+    public void testLoginFailsWithOldPasswordAfterChange() {
+        userServiceSharingCredentials().updatePassword("test", "newPass");
+
+        loginService.authenticate("test", "test");
+    }
+
+    @Test
+    public void testPasswordChangeDoesNotAffectOtherUsersLogin() {
+        userServiceSharingCredentials().updatePassword("test", "newPass");
+
+        assertNotNull(loginService.authenticate("test1", "test1"));
+    }
+
+    @Test
+    public void testRejectedPasswordChangeKeepsOldLogin() {
+        try {
+            userServiceSharingCredentials().updatePassword("test", "  ");
+            fail("Expected IllegalArgumentException");
+        } catch (IllegalArgumentException expected) {
+            assertNotNull(loginService.authenticate("test", "test"));
+        }
     }
 }

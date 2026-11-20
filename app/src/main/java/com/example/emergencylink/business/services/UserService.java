@@ -3,6 +3,7 @@ package com.example.emergencylink.business.services;
 import com.example.emergencylink.Exceptions.InvalidIdException;
 import com.example.emergencylink.Exceptions.UserDoesNotExistException;
 import com.example.emergencylink.business.util.PasswordHasher;
+import com.example.emergencylink.business.util.Strings;
 import com.example.emergencylink.business.validators.UserCreationValidator;
 import com.example.emergencylink.business.validators.UserValidator;
 import com.example.emergencylink.objects.Credential;
@@ -104,14 +105,41 @@ public class UserService {
 
         return userRepo.find(builder.build());
     }
+
     public void updateUser(User user){
         userValidator.validateOrThrow(user);
-        if(userRepo.getById(user.getId()) == null){
+        User found = userRepo.getById(user.getId());
+        if(found == null){
             throw new UserDoesNotExistException(user.getId());
         }
-        userRepo.update(user);
-    }
 
+        userRepo.update(user);
+
+        //Checking that the user name has changed and updating it. This has to be done after user is updated in the repo.
+        if(!user.getUserName().equals(found.getUserName())){
+
+            //SQL Repo should handle this but Stub doesn't.
+            credsRepo.renameCredential(found.getUserName(), user.getUserName());
+        }
+    }
+    //update the password for an existing username and password.
+    public void updatePassword(String userName, String password){
+        if(Strings.isBlank(userName)){
+            throw new IllegalArgumentException("User name must not be empty or null");
+        }
+        if(Strings.isBlank(password)){
+            throw new IllegalArgumentException("Password must not be empty or null");
+        }
+        if(credsRepo.getCredentialByUserName(userName) == null){
+            throw new IllegalArgumentException("No credential exists for user name: " + userName);
+        }
+
+        String salt = passwordHasher.getNextSalt();
+        String hashedPassword = passwordHasher.hash(password, salt);
+        Credential newCredential = new Credential(userName, hashedPassword, salt);
+
+        credsRepo.update(newCredential);
+    }
 
     /**Helper method to throw the Illegal argument exception.
      * Cuts back on reps
@@ -121,5 +149,7 @@ public class UserService {
     private IllegalArgumentException argErrorHelper(String msg){
         return new IllegalArgumentException(msg);
     }
+
+
 
 }
