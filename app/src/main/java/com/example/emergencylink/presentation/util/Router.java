@@ -1,8 +1,11 @@
 package com.example.emergencylink.presentation.util;
 
+import static androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY;
+
 import android.app.Activity;
 import android.content.Intent;
 
+import com.example.emergencylink.EmergencyLink;
 import com.example.emergencylink.objects.UserType;
 import com.example.emergencylink.presentation.view.FirstResponderActivity;
 import com.example.emergencylink.presentation.view.MainActivity;
@@ -19,12 +22,15 @@ public class Router {
      * @param userType of the created user
      */
     public static void WelcomeRoute(Activity activity, UserType userType){
-        Intent intent = null;
+        Intent intent;
 
-        //set up intent based on user type
-        if(userType == UserType.FirstResponder) intent = new Intent(activity, FirstResponderActivity.class);
-        if(userType == UserType.Dispatcher) intent = new Intent(activity, MainActivity.class);
-        if(userType != null) intent = new Intent(activity, UserType.class);
+        switch (userType){
+            case FirstResponder: intent = new Intent(activity, FirstResponderActivity.class);
+                break;
+            case Dispatcher: intent = new Intent(activity, MainActivity.class);
+                break;
+            default:  intent = new Intent(activity, UserType.class);
+        }
 
         //perform route
         ActivityRoute(activity, intent);
@@ -38,7 +44,7 @@ public class Router {
     public static void ActivityRoute(Activity activity, Intent intent){
         if(intent != null){
             activity.startActivity(intent);
-            activity.finish();
+            if (!EmergencyLink.CAN_RETURN_TO_LOGIN) activity.finish();
         }
     }
 }
