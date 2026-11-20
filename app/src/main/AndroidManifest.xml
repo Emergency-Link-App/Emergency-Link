@@ -30,9 +30,6 @@
             android:name=".presentation.view.UserListActivity"
             android:exported="false" />
         <activity
-            android:name=".presentation.view.UserCreationActivity"
-            android:exported="false" />
-        <activity
             android:name=".presentation.view.FirstResponderActivity"
             android:exported="false"
             android:theme="@style/Theme.EmergencyLink"

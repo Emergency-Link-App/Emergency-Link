@@ -1,5 +1,6 @@
 package com.example.emergencylink.presentation.fragments;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -24,7 +25,9 @@ import com.example.emergencylink.objects.UserType;
 import com.example.emergencylink.presentation.styles.InputStyles;
 import com.example.emergencylink.presentation.styles.SpinnerStyles;
 import com.example.emergencylink.presentation.styles.ToggleVisibility;
+import com.example.emergencylink.presentation.util.Router;
 import com.example.emergencylink.presentation.util.SpinnerUtil;
+import com.example.emergencylink.presentation.view.LoginActivity;
 import com.example.emergencylink.presentation.viewModels.UserViewModel;
 
 public class UserEditFragment extends Fragment {
@@ -43,6 +46,8 @@ public class UserEditFragment extends Fragment {
         //set up view model
         UserViewModel viewModel = new ViewModelProvider(this, ViewModelProvider.Factory.from(UserViewModel.initializer))
                 .get(UserViewModel.class);
+
+        final boolean IS_EDIT_MODE = viewModel.hasToken();    //true if page is in edit mode
 
         //reference page views
         EditText username = view.findViewById(R.id.use_username_field);
@@ -64,7 +69,7 @@ public class UserEditFragment extends Fragment {
         SpinnerUtil.InitializeSpinner(IncidentType.class, incidentType);
 
         //load page data
-        loadData(viewModel, username, password, fName, lName, userType, callStatus, incidentType);
+        if(IS_EDIT_MODE) loadData(viewModel, username, password, fName, lName, userType, callStatus, incidentType);
 
         // observe for changes to title
         viewModel.getUsername().observe(getViewLifecycleOwner(), valid -> {
@@ -96,10 +101,16 @@ public class UserEditFragment extends Fragment {
             SpinnerStyles.StyleSpinnerContainer(userType, valid);
         });
 
-        viewModel.getCallStatus().observe(getViewLifecycleOwner(), valid -> {
-            if (valid == null) return;
-            SpinnerStyles.StyleSpinnerContainer(callStatus, valid);
-        });
+        //only in edit mode
+        if(IS_EDIT_MODE) {
+            viewModel.getCallStatus().observe(getViewLifecycleOwner(), valid -> {
+                if (valid == null) return;
+                SpinnerStyles.StyleSpinnerContainer(callStatus, valid);
+            });
+        }else {
+            ToggleVisibility.Toggle(callStatus, false);
+            ToggleVisibility.Toggle(callStatusTitle, false);
+        }
 
         viewModel.getIncidentType().observe(getViewLifecycleOwner(), valid -> {
             if (valid == null) return;
@@ -107,14 +118,12 @@ public class UserEditFragment extends Fragment {
         });
 
         //observe page data to display page prompt
-        viewModel.getUser().observe(getViewLifecycleOwner(), i -> {
-            ToggleVisibility.Toggle(errorMsg, i == null);
-        });
+        viewModel.getUser().observe(getViewLifecycleOwner(), user -> ToggleVisibility.Toggle(errorMsg, user == null));
 
         //set error message
         viewModel.getErrorMsg().observe(getViewLifecycleOwner(), error -> {
-            if(error != null) errorMsg.setText(error);
-            else errorMsg.setText(R.string.no_user);
+            if(error != null) errorMsg.setText(getError(error));
+            else if(IS_EDIT_MODE) errorMsg.setText(R.string.no_user);
         });
 
         //listener for submitting changes
@@ -126,11 +135,11 @@ public class UserEditFragment extends Fragment {
                 , (UserType) userType.getSelectedItem()
                 , (CallStatus) callStatus.getSelectedItem()
                 , (IncidentType) incidentType.getSelectedItem()
-                , this::toPreviewView
+                , () -> onConfirmClick(IS_EDIT_MODE, (UserType) userType.getSelectedItem())
         ));
 
         //listener to cancel
-        cancelButton.setOnClickListener(i -> toPreviewView());
+        cancelButton.setOnClickListener(i -> onCancelClick(IS_EDIT_MODE));
 
         //set up on change action to trigger incident type when first responder is set
         userType.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
@@ -145,8 +154,10 @@ public class UserEditFragment extends Fragment {
                 ToggleVisibility.Toggle(incidentTitle, isFirstResponder);
 
                 //toggle call status
-                ToggleVisibility.Toggle(callStatus, isFirstResponder);
-                ToggleVisibility.Toggle(callStatusTitle, isFirstResponder);
+                if(IS_EDIT_MODE){
+                    ToggleVisibility.Toggle(callStatus, isFirstResponder);
+                    ToggleVisibility.Toggle(callStatusTitle, isFirstResponder);
+                }
             }
 
             @Override
@@ -197,15 +208,42 @@ public class UserEditFragment extends Fragment {
     }
 
     /**
-     * navigates to the user edit fragment
+     * confirmation button click listener
      */
-    private void toPreviewView(){
+    private void onConfirmClick(boolean isEditMode, UserType userType){
 
-        //set up transaction manager
-        FragmentTransaction fragmentTransaction = getParentFragmentManager().beginTransaction()
-                .replace(R.id.user_fragment_container, new UserPreviewFragment());
+        //route to profile if edit | route to main if create
+        if(isEditMode){
+            //set up transaction manager
+            FragmentTransaction fragmentTransaction = getParentFragmentManager().beginTransaction()
+                    .replace(R.id.user_fragment_container, new UserPreviewFragment());
 
-        //commit transaction
-        fragmentTransaction.commit();
+            //commit transaction
+            fragmentTransaction.commit();
+        }else{
+            //route to main activity
+            Router.WelcomeRoute(this.getActivity(), userType);
+        }
+    }
+
+    /**
+     * cancel button click listener
+     */
+    private void onCancelClick(boolean isEditMode){
+
+        //route to profile if edit | route to main if create
+        if(isEditMode){
+            //set up transaction manager
+            FragmentTransaction fragmentTransaction = getParentFragmentManager().beginTransaction()
+                    .replace(R.id.user_fragment_container, new UserPreviewFragment());
+
+            //commit transaction
+            fragmentTransaction.commit();
+        }else{
+            Intent loginActivity = new Intent(this.getActivity(), LoginActivity.class);
+
+            //route to Log in activity
+            Router.ActivityRoute(this.getActivity(), loginActivity, false);
+        }
     }
 }
