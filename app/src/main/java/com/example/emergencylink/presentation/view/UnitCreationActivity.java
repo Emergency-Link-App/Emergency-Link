@@ -1,4 +1,3 @@
-
 package com.example.emergencylink.presentation.view;
 
 import android.content.Intent;
@@ -16,7 +15,6 @@ import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.Unit;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.presentation.MainActivity;
-import com.example.emergencylink.presentation.components.ResponderOption;
 import com.example.emergencylink.presentation.viewModels.UnitCreationResult;
 import com.example.emergencylink.presentation.viewModels.UnitCreationViewModel;
 
@@ -33,11 +31,9 @@ public class UnitCreationActivity extends ComponentActivity {
     private Unit editingUnit;
 
     @Override
-    // Creates the add unit page
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Check whether a unit ID was passed from MainActivity.
         unitId = getIntent().getIntExtra("UNIT_ID", -1);
         viewModel = getViewModel();
 
@@ -48,7 +44,6 @@ public class UnitCreationActivity extends ComponentActivity {
             setTitle("Create Unit");
             views.getSubmitButton().setText("Create Unit");
 
-            // No responders are assigned to a newly created unit.
             displayAssignedResponders(null);
 
         } else {
@@ -61,7 +56,6 @@ public class UnitCreationActivity extends ComponentActivity {
                 views.populateTextFields(editingUnit);
                 views.populateDropdowns(editingUnit);
 
-                // Display all currently assigned responders.
                 displayAssignedResponders(editingUnit);
 
             } else {
@@ -87,9 +81,12 @@ public class UnitCreationActivity extends ComponentActivity {
                             long id) {
 
                         if (position > 0) {
-                            updateFirstRespondersSpinner(
+                            updateFirstRespondersList(
                                     IncidentType.values()[position - 1]
                             );
+                        } else {
+                            views.setResponderOptions(new ArrayList<>());
+                            views.setSelectedResponders(new ArrayList<>());
                         }
                     }
 
@@ -101,47 +98,40 @@ public class UnitCreationActivity extends ComponentActivity {
         views.getSubmitButton().setOnClickListener(view -> submitUnit());
 
         // Route back to main activity.
-        views.getCancelButton().setOnClickListener(view -> {
-            Intent mainActivity = new Intent(this, MainActivity.class);
-            startActivity(mainActivity);
-            finish();
-        });
+        if(unitId == -1){
+            views.getCancelButton().setOnClickListener(view -> {
+                Intent mainActivity = new Intent(this, MainActivity.class);
+                startActivity(mainActivity);
+                finish();
+            });
+        }else{
+            views.getCancelButton().setOnClickListener(view -> {
+                Intent mainActivity = new Intent(this, UnitListActivity.class);
+                startActivity(mainActivity);
+                finish();
+            });
+        }
     }
 
-    private void updateFirstRespondersSpinner(IncidentType type) {
+    private void updateFirstRespondersList(IncidentType type) {
 
-        // editingUnit is null in create mode, so this works for both.
+        // Retrieve eligible responders for the selected unit type.
         List<User> users = viewModel.getFirstResponders(type, editingUnit);
 
-        List<ResponderOption> options = new ArrayList<>();
+        views.setResponderOptions(users);
 
-        for (User user : users) {
-            options.add(new ResponderOption(user));
-        }
-
-        views.setResponderOptions(options);
-
-        // Restore the assigned responder only when the type matches the original.
+        // Restore all existing assignments when editing with the original type.
         if (editingUnit != null && type == editingUnit.getUnitType()) {
 
-            List<Integer> assignedIds = editingUnit.getAssignedResponders();
+            List<User> assignedResponders =
+                    viewModel.getAssignedResponderUsers(editingUnit);
 
-            if (!assignedIds.isEmpty()) {
+            views.setSelectedResponders(assignedResponders);
 
-                int assignedResponderId = assignedIds.get(0);
+        } else {
 
-                for (int i = 0; i < options.size(); i++) {
-
-                    User responder = options.get(i).getResponder();
-
-                    if (responder != null
-                            && responder.getId() == assignedResponderId) {
-
-                        views.getRespondersSpinner().setSelection(i + 1);
-                        break;
-                    }
-                }
-            }
+            // Different unit type: start with no responders selected.
+            views.setSelectedResponders(new ArrayList<>());
         }
     }
 
@@ -166,32 +156,24 @@ public class UnitCreationActivity extends ComponentActivity {
 
     private void submitUnit() {
 
-        // 1. Reading the text fields.
+        // 1. Read the text fields.
         String name = views.getNameInput()
                 .getText().toString().trim();
 
         String location = views.getLocationInput()
                 .getText().toString().trim();
 
-        // 2. Reading the dropdown selections.
-        int typePosition =
-                views.getUnitTypeSpinner().getSelectedItemPosition();
+        // 2. Read the unit type selection.
+        int typePosition = views.getUnitTypeSpinner().getSelectedItemPosition();
 
-        // Mapping back to enums.
         IncidentType type = typePosition == 0
                 ? null
                 : IncidentType.values()[typePosition - 1];
 
-        // Getting assigned responder.
-        ResponderOption selectedOption =
-                (ResponderOption) views.getRespondersSpinner()
-                        .getSelectedItem();
+        // 3. Retrieve all checked first responders.
+        List<User> selectedResponders = views.getSelectedResponders();
 
-        User selectedResponder = selectedOption == null
-                ? null
-                : selectedOption.getResponder();
-
-        // 3. Asking the ViewModel to create or update the unit.
+        // 4. Create or update the unit.
         UnitCreationResult result;
 
         if (unitId == -1) {
@@ -200,7 +182,7 @@ public class UnitCreationActivity extends ComponentActivity {
                     name,
                     type,
                     location,
-                    selectedResponder
+                    selectedResponders
             );
 
         } else {
@@ -210,10 +192,11 @@ public class UnitCreationActivity extends ComponentActivity {
                     name,
                     type,
                     location,
-                    selectedResponder
+                    selectedResponders
             );
         }
 
+        // 5. Display the result.
         if (result.isSuccessful()) {
 
             Unit savedUnit = result.getUnit();

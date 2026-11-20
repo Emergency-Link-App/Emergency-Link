@@ -74,15 +74,15 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="First Responder"
+        android:text="First Responders"
         android:textColor="@color/text_primary"
         android:textStyle="bold" />
 
-    <Spinner
-        android:id="@+id/spinnerUnitFirstResponder"
-        style="@style/spinners"
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerViewFirstResponders"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
+        android:layout_height="wrap_content"
+        android:nestedScrollingEnabled="false"
         android:layout_marginBottom="12dp" />
 
     <!-- Assigned Responders -->

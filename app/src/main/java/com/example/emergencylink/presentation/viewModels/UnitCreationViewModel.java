@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class UnitCreationViewModel extends ViewModel {
+
     private final UserService userService;
     private final UnitService unitService;
 
@@ -37,46 +38,86 @@ public class UnitCreationViewModel extends ViewModel {
     }
 
     public List<User> getFirstResponders(IncidentType type, Unit unit) {
-        // Getting available first responders
+
         List<User> users = new ArrayList<>();
-        users.addAll(userService.findUsers(UserType.FirstResponder, CallStatus.Available, type));
-        users.addAll(userService.findUsers(UserType.FirstResponder, CallStatus.Responding, type));
 
+        // Get available first responders.
+        addUniqueUsers(users, userService.findUsers(
+                UserType.FirstResponder,
+                CallStatus.Available,
+                type
+        ));
 
-        // When editing with the unit's original type, keep its current responder(s) selectable.
+        // Get responders who are currently responding.
+        addUniqueUsers(users, userService.findUsers(
+                UserType.FirstResponder,
+                CallStatus.Responding,
+                type
+        ));
+
+        // Keep the unit's existing responders selectable when editing.
         if (unit != null && unit.getUnitType() == type) {
             for (Integer assignedId : unit.getAssignedResponders()) {
+
                 User assigned = userService.getById(assignedId);
 
-                // Only first responders belong in this list, and avoid adding duplicates.
-                // Since firstResponder.java got removed had to  change it to use the current implementation
                 if (assigned != null
                         && assigned.getUserType() == UserType.FirstResponder
                         && !containsUser(users, assigned.getId())) {
+
                     users.add(0, assigned);
                 }
             }
         }
+
         return users;
     }
 
-    public String getResponderNames(Unit unit) {
+    // Add users without adding duplicate IDs.
+    private void addUniqueUsers(List<User> users, List<User> newUsers) {
+        for (User user : newUsers) {
+            if (user != null && !containsUser(users, user.getId())) {
+                users.add(user);
+            }
+        }
+    }
+
+    public List<User> getAssignedResponderUsers(Unit unit) {
+
+        List<User> responders = new ArrayList<>();
+
         if (unit == null) {
-            return "Unassigned";
-        }
-        List<Integer> responderIds = unit.getAssignedResponders();
-
-        if (responderIds.isEmpty()) {
-            return "Unassigned";
+            return responders;
         }
 
-        StringBuilder names = new StringBuilder("");
+        for (Integer responderId : unit.getAssignedResponders()) {
 
-        for (Integer responderId : responderIds) {
+            User user = userService.getById(responderId);
+
+            if (user != null
+                    && user.getUserType() == UserType.FirstResponder) {
+                responders.add(user);
+            }
+        }
+
+        return responders;
+    }
+
+    public String getResponderNames(Unit unit) {
+
+        if (unit == null || unit.getAssignedResponders().isEmpty()) {
+            return "Unassigned";
+        }
+
+        StringBuilder names = new StringBuilder();
+
+        for (Integer responderId : unit.getAssignedResponders()) {
+
             User user = userService.getById(responderId);
 
             if (user != null && user.getUserType() == UserType.FirstResponder) {
-                if (names.length() > "".length()) {
+
+                if (names.length() > 0) {
                     names.append(", ");
                 }
 
@@ -84,70 +125,90 @@ public class UnitCreationViewModel extends ViewModel {
             }
         }
 
-        if (names.length() == "".length()) {
-            names.append("No responder details available");
+        if (names.length() == 0) {
+            return "No responder details available";
         }
 
         return names.toString();
     }
+
     private boolean containsUser(List<User> users, int id) {
-        for (User u : users) {
-            if (u.getId() == id) return true;
+
+        for (User user : users) {
+            if (user.getId() == id) {
+                return true;
+            }
         }
+
         return false;
     }
 
-    public static final ViewModelInitializer<UnitCreationViewModel> initializer = new ViewModelInitializer<>(
-            UnitCreationViewModel.class,
-            creationExtras -> {
-                EmergencyLink app = (EmergencyLink) creationExtras.get(APPLICATION_KEY);
-                assert app != null;
-                SavedStateHandle savedStateHandle = createSavedStateHandle(creationExtras);
+    public static final ViewModelInitializer<UnitCreationViewModel> initializer =
+            new ViewModelInitializer<>(
+                    UnitCreationViewModel.class,
+                    creationExtras -> {
 
-                return new UnitCreationViewModel(app.getUserService(), app.getUnitService());
-            }
-    );
+                        EmergencyLink app =
+                                (EmergencyLink) creationExtras.get(APPLICATION_KEY);
 
+                        assert app != null;
+
+                        SavedStateHandle savedStateHandle =
+                                createSavedStateHandle(creationExtras);
+
+                        return new UnitCreationViewModel(
+                                app.getUserService(),
+                                app.getUnitService()
+                        );
+                    }
+            );
+
+    // CREATE UNIT
     public UnitCreationResult createUnit(
             String unitName,
             IncidentType type,
             String assignedLocation,
-            User selectedResponder) {
+            List<User> selectedResponders) {
 
-        // Construct the unit.
         Unit unit = new Unit(
                 0,
                 unitName,
                 type,
                 assignedLocation
         );
-        // 2. Assign the responder if one was selected;
-        if(selectedResponder !=null){
-            unit.addAssignedResponder(selectedResponder.getId());
+
+        // Assign every selected responder.
+        if (selectedResponders != null) {
+            for (User responder : selectedResponders) {
+                if (responder != null) {
+                    unit.addAssignedResponder(responder.getId());
+                }
+            }
         }
-        // 3. Save the unit.
+
         try {
             Unit createdUnit = unitService.add(unit);
 
-
-            return UnitCreationResult.success(unit);
+            return UnitCreationResult.success(createdUnit);
 
         } catch (InvalidUnitException
                  | IdAlreadyExists
                  | IllegalArgumentException e) {
+
             return UnitCreationResult.failure(e.getMessage());
         }
     }
 
-
+    // UPDATE UNIT
     public UnitCreationResult updateUnit(
             int unitId,
             String unitName,
             IncidentType type,
             String assignedLocation,
-            User selectedResponder) {
+            List<User> selectedResponders) {
 
         try {
+
             // Retrieve the existing unit.
             Unit unit = unitService.getById(unitId);
 
@@ -155,15 +216,20 @@ public class UnitCreationViewModel extends ViewModel {
                 return UnitCreationResult.failure("Unit not found.");
             }
 
-            // Update the editable fields while preserving existing responders.
+            // Update the unit's basic information.
             unit.setUnitName(unitName);
             unit.setUnitType(type);
             unit.setAssignedLocation(assignedLocation);
 
-            // Add the selected responder without removing existing assignments.
-            if (selectedResponder != null
-                    && !unit.getAssignedResponders().contains(selectedResponder.getId())) {
-                unit.addAssignedResponder(selectedResponder.getId());
+            // Replace the old assignments with the selected responders.
+            unit.clearAssignedResponders();
+
+            if (selectedResponders != null) {
+                for (User responder : selectedResponders) {
+                    if (responder != null) {
+                        unit.addAssignedResponder(responder.getId());
+                    }
+                }
             }
 
             // Save the updated unit.
@@ -179,5 +245,4 @@ public class UnitCreationViewModel extends ViewModel {
             return UnitCreationResult.failure(e.getMessage());
         }
     }
-
 }
