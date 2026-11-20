@@ -27,6 +27,8 @@ public final class DbContract {
         public static final String TYPE = "type";
         public static final String PRIORITY = "priority";
         public static final String STATUS = "status";
+        public static final String UPDATED = "updated";
+        public static final String CREATED = "created";
 
         public static final String CREATE_TABLE = "CREATE TABLE " + TABLE+
                 "(" +
@@ -36,8 +38,9 @@ public final class DbContract {
                 LOCATION + " TEXT NOT NULL," +
                 TYPE + " TEXT NOT NULL,"+
                 PRIORITY + " TEXT NOT NULL,"+
-                STATUS + " TEXT NOT NULL"+
-                ")";
+                STATUS + " TEXT NOT NULL, "+
+                UPDATED + " TEXT, " +
+                CREATED + " TEXT)";
         public static final String DROP_TABLE = "DROP TABLE IF EXISTS "+TABLE;
     }
 
