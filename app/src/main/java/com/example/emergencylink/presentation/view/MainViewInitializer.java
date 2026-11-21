@@ -22,10 +22,12 @@ public class MainViewInitializer {
 
     // The Create Incident button on the main screen.
     private final Button createButton;
+    private final Button createUnitButton;
     // The View First Responders button on the main screen.
     private final Button viewUsersButton;
     // The History button on the main screen.
     private final Button viewHistoryButton;
+    private final Button viewUnitButton;
     private final Spinner typeFilterSpinner, statusFilterSpinner, priorityFilterSpinner, sortSpinner;
     private final Button clearFiltersButton;
     private final TextView noIncidentsText;
@@ -36,6 +38,7 @@ public class MainViewInitializer {
     public MainViewInitializer(Activity activity) {
         // Find the Create Incident button in the main screen layout.
         createButton = activity.findViewById(R.id.btnCreateIncident);
+        createUnitButton = activity.findViewById(R.id.btnCreateUnit);
         viewUsersButton = activity.findViewById(R.id.btnViewUsers);
         viewHistoryButton = activity.findViewById(R.id.btnViewHistory);
         typeFilterSpinner = activity.findViewById(R.id.spinnerFilterType);
@@ -46,6 +49,7 @@ public class MainViewInitializer {
         noIncidentsText = activity.findViewById(R.id.textNoIncidents);
         toggleFiltersButton = activity.findViewById(R.id.btnToggleFilters);
         filtersPanel = activity.findViewById(R.id.layoutFilters);
+        viewUnitButton = activity.findViewById(R.id.btnViewUnits);
 
         setupSpinner(activity, typeFilterSpinner, IncidentType.values(), "All Types");
         setupSpinner(activity, statusFilterSpinner, IncidentStatus.values(), "All Statuses");
@@ -57,11 +61,17 @@ public class MainViewInitializer {
     public Button getCreateButton() {
         return createButton;
     }
+    public Button getUnitCreateButton() {
+        return createUnitButton;
+    }
     public Button getViewUsersButton() {
         return viewUsersButton;
     }
     public Button getViewHistoryButton() {
         return viewHistoryButton;
+    }
+    public Button getViewUnitButton() {
+        return viewUnitButton;
     }
     public Spinner getTypeFilterSpinner(){return typeFilterSpinner;}
     public Spinner getStatusFilterSpinner(){return statusFilterSpinner;}

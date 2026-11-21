@@ -18,6 +18,9 @@
             android:name=".presentation.view.IncidentCreationActivity"
             android:exported="false" />
         <activity
+            android:name=".presentation.view.UnitCreationActivity"
+            android:exported="false" />
+        <activity
             android:name=".presentation.view.LoginActivity"
             android:exported="true">
             <intent-filter>
@@ -42,6 +45,9 @@
             android:exported="false"
             android:theme="@style/Theme.EmergencyLink"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".presentation.view.UnitListActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

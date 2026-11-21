@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Container for displaying one unit in the list. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/cards"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <!-- Unit full name. -->
+    <TextView
+        android:id="@+id/textUnitName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/text_secondary"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <!-- Unit id. -->
+    <TextView
+        android:id="@+id/textUnitId"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/text_secondary" />
+
+    <!-- Unit Location. -->
+    <TextView
+        android:id="@+id/textUnitLocation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/text_secondary" />
+
+    <!-- Incident type the unit handles. -->
+    <TextView
+        android:id="@+id/textUnitIncidentType"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/text_secondary" />
+    <TextView
+        android:id="@+id/textUnitResponder"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="4dp"
+        android:textSize="14sp" />
+
+</LinearLayout>

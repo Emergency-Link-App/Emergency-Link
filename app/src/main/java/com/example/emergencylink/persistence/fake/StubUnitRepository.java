@@ -1,5 +1,6 @@
 package com.example.emergencylink.persistence.fake;
 
+import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.Unit;
 import com.example.emergencylink.persistence.interfaces.UnitRegistrationRepository;
 
@@ -11,6 +12,7 @@ public class StubUnitRepository implements UnitRegistrationRepository {
     public StubUnitRepository() {
         this.units = new ArrayList<>();
         this.lastId = 0;
+        setupFakeData();
     }
 
     @Override
@@ -73,5 +75,18 @@ public class StubUnitRepository implements UnitRegistrationRepository {
             newList.add(new Unit(unit));
         }
         return newList;
+    }
+
+    private void setupFakeData(){
+        Unit testUnit = new Unit( 0,"Test name", IncidentType.FIRE, "Location");
+
+        testUnit.addAssignedResponder(1);
+        testUnit.addAssignedResponder(7);
+
+        Unit testUnit2= new Unit( 2,"Test name", IncidentType.EMT, "Location");
+
+        testUnit2.addAssignedResponder(3);
+        this.add(testUnit);
+        this.add(testUnit2);
     }
 }
