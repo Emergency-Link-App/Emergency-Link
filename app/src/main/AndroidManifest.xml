@@ -30,10 +30,15 @@
             android:name=".presentation.view.UserListActivity"
             android:exported="false" />
         <activity
-            android:name=".presentation.view.UserCreationActivity"
+            android:name=".presentation.view.FirstResponderActivity"
+            android:exported="false"
+            android:theme="@style/Theme.EmergencyLink"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".presentation.view.HistoryListActivity"
             android:exported="false" />
         <activity
-            android:name=".presentation.view.FirstResponderActivity"
+            android:name=".presentation.view.UserActivity"
             android:exported="false"
             android:theme="@style/Theme.EmergencyLink"
             android:windowSoftInputMode="adjustResize" />

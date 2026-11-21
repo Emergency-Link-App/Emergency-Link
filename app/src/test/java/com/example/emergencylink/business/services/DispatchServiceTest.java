@@ -1,6 +1,7 @@
 package com.example.emergencylink.business.services;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -277,5 +278,46 @@ public class DispatchServiceTest {
 
         assertEquals(CallStatus.Responding, statusOf(assigned));   // not freed
         assertEquals(CallStatus.Available, statusOf(newcomer));    // not taken
+    }
+    @Test
+    public void testDeleteFreesTheResponder() {
+        User responder = addResponder("Deleter", CallStatus.Available);
+        Incident created = dispatchService.createIncident(newIncident("Fire", responder.getId()), sessionToken);
+
+        dispatchService.deleteIncident(created.getId(), sessionToken);
+
+        assertNull(incidentService.getById(created.getId()));
+        assertEquals(CallStatus.Available, statusOf(responder));
+    }
+
+    @Test
+    public void testDeleteResolvedIncidentIsRejectedAndChangesNothing() {
+        User responder = addResponder("Resolver", CallStatus.Available);
+        Incident created = dispatchService.createIncident(newIncident("Fire", responder.getId()), sessionToken);
+        dispatchService.updateIncident(edited(created, IncidentStatus.RESOLVED, responder.getId()), sessionToken);
+
+        try {
+            dispatchService.deleteIncident(created.getId(), sessionToken);
+            org.junit.Assert.fail("Expected IllegalStateException");
+        } catch (IllegalStateException expected) {
+            // rejected
+        }
+
+        assertEquals(IncidentStatus.RESOLVED, incidentService.getById(created.getId()).getStatus());
+    }
+
+    @Test(expected = IncidentDoesNotExistException.class)
+    public void testDeleteUnknownIncidentThrows() {
+        dispatchService.deleteIncident(9999, sessionToken);
+    }
+
+    @Test(expected = InvalidIdException.class)
+    public void testDeleteWithInvalidIdThrows() {
+        dispatchService.deleteIncident(0, sessionToken);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testDeleteWithNullTokenThrows() {
+        dispatchService.deleteIncident(1, null);
     }
 }

@@ -1,5 +1,6 @@
 package com.example.emergencylink.presentation.fragments;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -20,6 +21,7 @@ import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.presentation.styles.ToggleVisibility;
 import com.example.emergencylink.presentation.view.IncidentAdapter;
+import com.example.emergencylink.presentation.view.UserActivity;
 import com.example.emergencylink.presentation.viewModels.FirstResponderListViewModel;
 
 import java.util.List;
@@ -44,10 +46,14 @@ public class FirstResponderListFragment extends Fragment {
                                                                      .get(FirstResponderListViewModel.class);
 
         Button refreshButton = view.findViewById(R.id.frl_refresh);
+        Button profileButton = view.findViewById(R.id.frl_profile);
         TextView pagePrompt = view.findViewById(R.id.frl_no_incident);
 
-        //observe changes in incident list message
-        //display page prompt if there is nothing in list or error
+        //set up intent for routing to user profile
+        Intent userProfile = new Intent(view.getContext(), UserActivity.class);
+
+        //observe changes in error message
+        //display page prompt if there is none
         viewModel.getIncidents().observe(getViewLifecycleOwner() ,incidents -> {
 
             //display page prompt if there are no incidents
@@ -74,6 +80,9 @@ public class FirstResponderListFragment extends Fragment {
 
         //set on click listener for refresh button to refetch UI data
         refreshButton.setOnClickListener(v -> refreshPage(viewModel, adapter, view));
+
+        //set on click for profile button
+        profileButton.setOnClickListener(v -> startActivity(userProfile));
     }
 
 

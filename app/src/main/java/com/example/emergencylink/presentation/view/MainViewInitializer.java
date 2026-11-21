@@ -24,6 +24,8 @@ public class MainViewInitializer {
     private final Button createButton;
     // The View First Responders button on the main screen.
     private final Button viewUsersButton;
+    // The History button on the main screen.
+    private final Button viewHistoryButton;
     private final Spinner typeFilterSpinner, statusFilterSpinner, priorityFilterSpinner, sortSpinner;
     private final Button clearFiltersButton;
     private final TextView noIncidentsText;
@@ -35,6 +37,7 @@ public class MainViewInitializer {
         // Find the Create Incident button in the main screen layout.
         createButton = activity.findViewById(R.id.btnCreateIncident);
         viewUsersButton = activity.findViewById(R.id.btnViewUsers);
+        viewHistoryButton = activity.findViewById(R.id.btnViewHistory);
         typeFilterSpinner = activity.findViewById(R.id.spinnerFilterType);
         statusFilterSpinner = activity.findViewById(R.id.spinnerFilterStatus);
         priorityFilterSpinner = activity.findViewById(R.id.spinnerFilterPriority);
@@ -56,6 +59,9 @@ public class MainViewInitializer {
     }
     public Button getViewUsersButton() {
         return viewUsersButton;
+    }
+    public Button getViewHistoryButton() {
+        return viewHistoryButton;
     }
     public Spinner getTypeFilterSpinner(){return typeFilterSpinner;}
     public Spinner getStatusFilterSpinner(){return statusFilterSpinner;}

@@ -5,7 +5,6 @@ import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.ComponentActivity;
 import androidx.lifecycle.ViewModelProvider;
@@ -50,16 +49,14 @@ public class LoginActivity extends ComponentActivity {
         });
 
         // observe for changes in the error message
-        viewModel.getErrorMsg().observe(this, (errors) ->{
-            errorMsg.setText(printErrorMsg(errors));
-        });
+        viewModel.getErrorMsg().observe(this, (errors) -> errorMsg.setText(printErrorMsg(errors)));
 
         //intent to navigate to incidents page
         Intent mainActivity = new Intent(this, MainActivity.class);
         Intent firstResponderActivity = new Intent(this, FirstResponderActivity.class);
 
         //intent to navigate to user creation page
-        Intent userCreationActivity = new Intent(this, UserCreationActivity.class);
+        Intent userCreationActivity = new Intent(this, UserActivity.class);
 
         //sets up click listener for the login button
         //pass username, password and a callback function to the onclick handler
@@ -82,16 +79,6 @@ public class LoginActivity extends ComponentActivity {
 
         if(!errorMsg.isEmpty())return errorMsg.split(ValidationException.DELIMITER)[0].trim();
         else return null;
-    }
-
-    /**
-     * callback for a successful login.
-     * displays a toast then navigates to the next page
-     * @param activity to navigate to
-     */
-    private void onSuccessCallBack(Intent activity){
-        Toast.makeText(this, "Login Successful", Toast.LENGTH_SHORT).show();
-        startActivity(activity);
     }
 }
 

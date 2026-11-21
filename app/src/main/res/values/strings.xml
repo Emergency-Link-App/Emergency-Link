@@ -12,7 +12,7 @@
     <string name="user_type_input_header">User Type</string>
     <string name="login_button">Login</string>
     <string name="login_create_button">Sign up</string>
-    <string name="sign_up_button">Sign Up</string>
+    <string name="sign_up_button">CONFIRM</string>
     <string name="cancel_button">Cancel</string>
     <string name="status_display">Status: </string>
     <string name="priority_display">Priority: </string>
@@ -25,5 +25,9 @@
     <string name="view_users_button">VIEW USERS</string>
     <string name="frl_title">Your Incidents</string>
     <string name="no_incidents">No incidents yet…</string>
+    <string name="no_user">No User Found…</string>
     <string name="call_status_header">Call Status</string>
+    <string name="responder_type_header">Responder Type</string>
+    <string name="profile_button">Profile</string>
+    <string name="view_history_button">History</string>
 </resources>

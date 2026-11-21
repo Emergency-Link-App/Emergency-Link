@@ -10,9 +10,12 @@ import androidx.lifecycle.viewmodel.ViewModelInitializer;
 import com.example.emergencylink.EmergencyLink;
 import com.example.emergencylink.Exceptions.FirstResponderUnavailableException;
 import com.example.emergencylink.Exceptions.IncidentDoesNotExistException;
+import com.example.emergencylink.Exceptions.InvalidCredentialException;
 import com.example.emergencylink.Exceptions.InvalidIncidentException;
+import com.example.emergencylink.Exceptions.InvalidLoginException;
 import com.example.emergencylink.Exceptions.UserTypeMismatchException;
 import com.example.emergencylink.business.services.DispatchService;
+import com.example.emergencylink.business.services.LoginService;
 import com.example.emergencylink.business.services.UserService;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.IncidentPriority;
@@ -25,6 +28,7 @@ import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.UserType;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
@@ -35,14 +39,15 @@ public class IncidentCreationViewModel extends ViewModel {
     private SessionToken sessionToken;
     private final IncidentService incidentService;
     private final DispatchService dispatchService;
+    private final LoginService loginService;
     private final Supplier<SessionToken> onTokenIssued;
     public IncidentCreationViewModel(UserService userService, IncidentService incidentService,
-                                     DispatchService dispatchService, Supplier<SessionToken> onTokenIssued){
+                                     DispatchService dispatchService, LoginService loginService,
+                                     Supplier<SessionToken> onTokenIssued){
         this.userService = userService;
         this.incidentService = incidentService;
         this.dispatchService = dispatchService;
-
-        //This is used to get the sessionToken from the application class (EmergencyLink).
+        this.loginService = loginService;
         this.onTokenIssued = onTokenIssued;
     }
 
@@ -86,7 +91,7 @@ public class IncidentCreationViewModel extends ViewModel {
                 SavedStateHandle savedStateHandle = createSavedStateHandle(creationExtras);
 
                 return new IncidentCreationViewModel(app.getUserService(), app.getIncidentService(),
-                        app.getDispatchService(),app::getSessionToken);
+                        app.getDispatchService(), app.getLoginService(), app::getSessionToken);
             }
     );
 
@@ -150,14 +155,9 @@ public class IncidentCreationViewModel extends ViewModel {
             }
 
             // Update the editable fields while preserving the ID.
-            Incident newIncident = new Incident(incidentId, title,description,location,status,type,priority);
+            Incident newIncident = new Incident(incidentId, title,description,location,status,type,priority,null);
             if (selectedResponder != null) {
                 // The user chose a responder: use only that one.
-                newIncident.addAssignedResponder(selectedResponder.getId());
-            }
-            // A responder is assigned only if one was selected.
-            // "Select..." (null) leaves the incident unassigned.
-            if (selectedResponder != null) {
                 newIncident.addAssignedResponder(selectedResponder.getId());
             }
             // Validate and persist through the business layer.
@@ -171,6 +171,28 @@ public class IncidentCreationViewModel extends ViewModel {
                  | IncidentDoesNotExistException
                  | IllegalArgumentException e) {
             return IncidentCreationResult.failure(e.getMessage());
+        }
+    }
+    /**
+     * Deletes an incident after confirming the logged-in user's password.
+     * @return null if deleted, otherwise a message to show the user
+     */
+    public String deleteIncident(int incidentId, String password) {
+        SessionToken token = onTokenIssued.get();
+        if (token == null) return "You must be logged in to delete an incident.";
+
+        try {
+            // Always use the logged-in user's name from the session, never a typed one.
+            loginService.authenticate(token.getUserName(), password);
+        } catch (InvalidLoginException | InvalidCredentialException e) {
+            return "Incorrect password.";
+        }
+
+        try {
+            dispatchService.deleteIncident(incidentId, token);
+            return null;
+        } catch (RuntimeException e) {
+            return e.getMessage();
         }
     }
 }

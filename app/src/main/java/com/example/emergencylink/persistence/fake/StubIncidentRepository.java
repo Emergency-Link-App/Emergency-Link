@@ -1,4 +1,5 @@
 package com.example.emergencylink.persistence.fake;
+import com.example.emergencylink.objects.IncidentComparators;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
@@ -27,6 +28,11 @@ public class StubIncidentRepository implements IncidentRepository {
         this.incidents.add(incident);
         incident.setId(++lastId);
         return incident;
+    }
+
+    @Override
+    public boolean delete(int id) {
+        return incidents.removeIf(i -> i.getId() == id);
     }
 
 
@@ -83,21 +89,24 @@ public class StubIncidentRepository implements IncidentRepository {
         if(query.getPriority() != null){
             p = p.and(incident-> query.getPriority() == incident.getPriority());
         }
-        if(query.getAssignedResponders() != null){
-            p = p.and(incident-> query.getAssignedResponders() == incident.getAssignedResponders());
+        if(!query.getAssignedResponders().isEmpty()){
+            p = p.and(incident -> incident.getAssignedResponders().stream()
+                    .anyMatch(query.getAssignedResponders()::contains));
         }
         if(query.getCreated() != null){
-            p = p.and(incident-> query.getCreated() == incident.getCreated());
+            p = p.and(incident -> query.getCreated().equals(incident.getCreated()));
         }
         if(query.getUpdated() != null){
-            p = p.and(incident-> query.getUpdated() == incident.getUpdated());
+            p = p.and(incident -> query.getUpdated().equals(incident.getUpdated()));
         }
 
-        Stream<Incident> result = incidents.stream().filter(p);
-        if(query.getLimit()!=null){
+        Stream<Incident> result = incidents.stream()
+                .filter(p)
+                .map(Incident::new)
+                .sorted(IncidentComparators.forSort(query.getSort()));
+        if (query.getLimit() != null) {
             result = result.limit(query.getLimit());
         }
-
         return result.collect(Collectors.toList());
     }
 

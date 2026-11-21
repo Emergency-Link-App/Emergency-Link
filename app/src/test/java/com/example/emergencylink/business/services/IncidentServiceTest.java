@@ -1,22 +1,40 @@
 package com.example.emergencylink.business.services;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNotSame;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.times;
 
 import com.example.emergencylink.Exceptions.*;
+import com.example.emergencylink.objects.IncidentSortOption;
 import com.example.emergencylink.persistence.fake.StubIncidentRepository;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.persistence.interfaces.IncidentRepository;
-import com.example.emergencylink.persistence.interfaces.UnitRegistrationRepository;
+import com.example.emergencylink.persistence.query.IncidentQuery;
+
 
 import org.junit.Before;
 import org.junit.Test;
+import org.mockito.ArgumentCaptor;
+
 import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.Arrays;
 
 public class IncidentServiceTest {
     IncidentService service;
@@ -327,5 +345,228 @@ public class IncidentServiceTest {
         //Act
 
         service.update(invalid);
+    }
+
+    @Test(expected = InvalidIdException.class)
+    public void testDeleteWithInvalidIdThrows() {
+        service.delete(0);
+    }
+
+    @Test
+    public void testDeleteUnknownIncidentNeverCallsRepoDelete() {
+        when(mockIncidentRepository.getById(7)).thenReturn(null);
+        try {
+            mockIncidentService.delete(7);
+            throw new AssertionError("Expected IncidentDoesNotExistException");
+        } catch (IncidentDoesNotExistException expected) {
+            verify(mockIncidentRepository, never()).delete(anyInt());
+        }
+    }
+
+    @Test
+    public void testDeleteResolvedIncidentIsRejectedAndNeverDeleted() {
+        Incident resolved = new Incident(3, "Title", "Description", "Location",
+                IncidentStatus.RESOLVED, IncidentType.FIRE, IncidentPriority.LOW);
+        when(mockIncidentRepository.getById(3)).thenReturn(resolved);
+        try {
+            mockIncidentService.delete(3);
+            throw new AssertionError("Expected IllegalStateException");
+        } catch (IllegalStateException expected) {
+            verify(mockIncidentRepository, never()).delete(anyInt());
+        }
+    }
+
+    @Test
+    public void testDeleteUnresolvedIncidentCallsRepoOnce() {
+        Incident open = new Incident(4, "Title", "Description", "Location",
+                IncidentStatus.NEW, IncidentType.FIRE, IncidentPriority.LOW);
+        when(mockIncidentRepository.getById(4)).thenReturn(open);
+
+        mockIncidentService.delete(4);
+
+        verify(mockIncidentRepository, times(1)).delete(4);
+    }
+
+    //=================================
+    //FIND tests (find / findIncidents)
+    //=================================
+
+    private Incident sampleIncident(int id, String title) {
+        return new Incident(id, title, "Description", "Location",
+                IncidentStatus.NEW, IncidentType.FIRE, IncidentPriority.LOW);
+    }
+
+    @Test
+    public void testFindReturnsRepositoryResults() {
+        ArrayList<Incident> stored = new ArrayList<>();
+        stored.add(sampleIncident(1, "One"));
+        stored.add(sampleIncident(2, "Two"));
+        when(mockIncidentRepository.find(any(IncidentQuery.class))).thenReturn(stored);
+
+        ArrayList<Incident> result = mockIncidentService.find(
+                IncidentType.FIRE, IncidentStatus.NEW, IncidentPriority.LOW,
+                IncidentSortOption.PRIORITY_HIGH_FIRST);
+
+        assertEquals(2, result.size());
+        assertEquals("One", result.get(0).getTitle());
+        assertEquals("Two", result.get(1).getTitle());
+        verify(mockIncidentRepository, times(1)).find(any(IncidentQuery.class));
+    }
+
+    @Test
+    public void testFindReturnsACopyNotTheRepositoryList() {
+        ArrayList<Incident> stored = new ArrayList<>();
+        stored.add(sampleIncident(1, "One"));
+        when(mockIncidentRepository.find(any(IncidentQuery.class))).thenReturn(stored);
+
+        ArrayList<Incident> result = mockIncidentService.find(null, null, null, null);
+
+        assertNotSame(stored, result);
+        result.clear();
+        assertEquals(1, stored.size()); // changing the result must not touch the repository's list
+    }
+
+    @Test
+    public void testFindWithNoMatchesReturnsEmptyList() {
+        when(mockIncidentRepository.find(any(IncidentQuery.class))).thenReturn(new ArrayList<>());
+
+        ArrayList<Incident> result = mockIncidentService.find(
+                IncidentType.EMT, IncidentStatus.RESOLVED, IncidentPriority.HIGH, null);
+
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    public void testFindWithNullFiltersAndSortStillQueriesRepository() {
+        when(mockIncidentRepository.find(any(IncidentQuery.class))).thenReturn(new ArrayList<>());
+
+        mockIncidentService.find(null, null, null, null);
+
+        ArgumentCaptor<IncidentQuery> captor = ArgumentCaptor.forClass(IncidentQuery.class);
+        verify(mockIncidentRepository, times(1)).find(captor.capture());
+        assertNotNull(captor.getValue());
+    }
+
+    @Test
+    public void testFindIncidentsReturnsRepositoryResults() {
+        ArrayList<Incident> stored = new ArrayList<>();
+        stored.add(sampleIncident(5, "Warehouse fire"));
+        when(mockIncidentRepository.find(any(IncidentQuery.class))).thenReturn(stored);
+
+        ArrayList<Incident> result = (ArrayList<Incident>) mockIncidentService.findIncidents(
+                5, "Warehouse fire", "Description", "Location",
+                IncidentStatus.NEW, IncidentType.FIRE, IncidentPriority.LOW,
+                new ArrayList<>(Arrays.asList(1)), Instant.parse("2026-01-15T10:30:00Z"),
+                Instant.parse("2026-01-16T10:30:00Z"), 10,
+                IncidentSortOption.PRIORITY_HIGH_FIRST);
+
+        assertEquals(1, result.size());
+        assertEquals("Warehouse fire", result.get(0).getTitle());
+        verify(mockIncidentRepository, times(1)).find(any(IncidentQuery.class));
+    }
+
+    @Test
+    public void testFindIncidentsWithNoMatchesReturnsEmptyList() {
+        when(mockIncidentRepository.find(any(IncidentQuery.class))).thenReturn(new ArrayList<>());
+
+        ArrayList<Incident> result = (ArrayList<Incident>) mockIncidentService.findIncidents(
+                Incident.NEW_ID, null, null, null, null, null, null, null, null, null, null, null);
+
+        assertTrue(result.isEmpty());
+    }
+
+    //=================================
+    //FIND BY USER ID tests
+    //=================================
+
+    @Test
+    public void testFindByUserIdReturnsRepositoryResults() {
+        ArrayList<Incident> stored = new ArrayList<>();
+        stored.add(sampleIncident(1, "Mine"));
+        when(mockIncidentRepository.findByUserID(3, 10)).thenReturn(stored);
+
+        ArrayList<Incident> result = (ArrayList<Incident>) mockIncidentService.findIncidentsByUserId(3, 10);
+
+        assertEquals(1, result.size());
+        assertEquals("Mine", result.get(0).getTitle());
+        verify(mockIncidentRepository, times(1)).findByUserID(3, 10);
+    }
+
+    @Test
+    public void testFindByUserIdWithNullLimitIsAllowed() {
+        when(mockIncidentRepository.findByUserID(3, null)).thenReturn(new ArrayList<>());
+
+        ArrayList<Incident> result = (ArrayList<Incident>) mockIncidentService.findIncidentsByUserId(3, null);
+
+        assertTrue(result.isEmpty());
+        verify(mockIncidentRepository, times(1)).findByUserID(3, null);
+    }
+
+    @Test
+    public void testFindByUserIdWithZeroIdThrowsAndNeverQueries() {
+        try {
+            mockIncidentService.findIncidentsByUserId(0, 5);
+            fail("Expected IllegalArgumentException");
+        } catch (IllegalArgumentException expected) {
+            verifyNoInteractions(mockIncidentRepository);
+        }
+    }
+
+    @Test
+    public void testFindByUserIdWithNegativeIdThrowsAndNeverQueries() {
+        try {
+            mockIncidentService.findIncidentsByUserId(-4, 5);
+            fail("Expected IllegalArgumentException");
+        } catch (IllegalArgumentException expected) {
+            verifyNoInteractions(mockIncidentRepository);
+        }
+    }
+
+    @Test
+    public void testFindByUserIdWithZeroLimitThrowsAndNeverQueries() {
+        try {
+            mockIncidentService.findIncidentsByUserId(3, 0);
+            fail("Expected IllegalArgumentException");
+        } catch (IllegalArgumentException expected) {
+            verifyNoInteractions(mockIncidentRepository);
+        }
+    }
+
+    @Test
+    public void testFindByUserIdWithNegativeLimitThrowsAndNeverQueries() {
+        try {
+            mockIncidentService.findIncidentsByUserId(3, -1);
+            fail("Expected IllegalArgumentException");
+        } catch (IllegalArgumentException expected) {
+            verifyNoInteractions(mockIncidentRepository);
+        }
+    }
+
+    //=================================
+    //DELETE return value tests
+    //=================================
+
+    @Test
+    public void testDeleteReturnsTimeFromTheClockWhenRepoDeletes() {
+        Instant fixed = Instant.parse("2026-01-15T10:30:00Z");
+        IncidentService fixedService = new IncidentService(
+                mockIncidentRepository, java.time.Clock.fixed(fixed, ZoneOffset.UTC));
+        Incident open = sampleIncident(4, "Open");
+        when(mockIncidentRepository.getById(4)).thenReturn(open);
+        when(mockIncidentRepository.delete(4)).thenReturn(true);
+
+        Instant result = fixedService.delete(4);
+
+        assertEquals(fixed, result);
+    }
+
+    @Test
+    public void testDeleteReturnsNullWhenRepoFailsToDelete() {
+        Incident open = sampleIncident(4, "Open");
+        when(mockIncidentRepository.getById(4)).thenReturn(open);
+        when(mockIncidentRepository.delete(4)).thenReturn(false);
+
+        assertNull(mockIncidentService.delete(4));
     }
 }

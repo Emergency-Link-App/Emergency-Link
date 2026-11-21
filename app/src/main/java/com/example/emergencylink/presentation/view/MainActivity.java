@@ -10,13 +10,19 @@ import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentSortOption;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
+import com.example.emergencylink.presentation.view.IncidentCreationActivity;
+import com.example.emergencylink.presentation.view.MainViewInitializer;
 
 import androidx.activity.ComponentActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.emergencylink.presentation.view.IncidentAdapter;
 import com.example.emergencylink.presentation.viewModels.IncidentListViewModel;
+
+import com.example.emergencylink.presentation.view.UserListActivity;
+import com.example.emergencylink.presentation.view.HistoryListActivity;
 
 //Android calls onCreate() automatically when it launches MainActivity
 public class MainActivity extends ComponentActivity {
@@ -64,6 +70,7 @@ public class MainActivity extends ComponentActivity {
         //Setting Listeners
         views.getCreateButton().setOnClickListener(view -> showIncidentCreation());
         views.getViewUsersButton().setOnClickListener(view -> showUsers());
+        views.getViewHistoryButton().setOnClickListener(view -> showHistory());
 
         // Re-apply the filters whenever any spinner selection changes.
         AdapterView.OnItemSelectedListener filterListener = new AdapterView.OnItemSelectedListener() {
@@ -135,6 +142,11 @@ public class MainActivity extends ComponentActivity {
     // Navigates from the main screen to the users list screen.
     private void showUsers() {
         startActivity(new Intent(this, UserListActivity.class));
+    }
+
+    // Navigates from the main screen to the incident history screen.
+    private void showHistory() {
+        startActivity(new Intent(this, HistoryListActivity.class));
     }
 
     // Called whenever the Activity returns to the mainScreen.

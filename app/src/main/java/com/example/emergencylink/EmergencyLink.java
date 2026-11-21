@@ -35,6 +35,9 @@ public class EmergencyLink extends Application {
     private LoginService loginService;
     private CredentialRepository credentialRepository;
 
+    // DEV CONFIGS (for testing)
+    public static final boolean CAN_RETURN_TO_LOGIN = true;    //true - can return to login page after login with device back button
+
     @Override
     public void onCreate() {
         super.onCreate();
@@ -50,12 +53,13 @@ public class EmergencyLink extends Application {
         }else{
             this.incidentRepo = new StubIncidentRepository();
             this.userRepo = new StubUserRepository();
-            historyService = new HistoryService(new StubHistoryRepo());
+            this.historyService = new HistoryService(new StubHistoryRepo());
             this.incidentService = new IncidentService(incidentRepo, Clock.systemUTC());
             this.credentialRepository = new StubCredentialRepository();
             this.loginService = new LoginService(userRepo, credentialRepository, new FakeHasher());
             this.userService = new UserService(userRepo, new FakeHasher(),credentialRepository);
             this.dispatchService = new DispatchService(incidentService, userService, historyService);
+
         }
 
     }
@@ -69,6 +73,7 @@ public class EmergencyLink extends Application {
     }
     public DispatchService getDispatchService(){return this.dispatchService;}
     public LoginService getLoginService(){return this.loginService;}
+    public HistoryService getHistoryService(){return this.historyService;}
 
     public void setSessionToken(SessionToken sessionToken) {
         this.sessionToken = sessionToken;

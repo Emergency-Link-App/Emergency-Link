@@ -6,6 +6,7 @@ import android.app.Activity;
 
 // ArrayAdapter connects an array of Strings to a Spinner dropdown.
 import android.widget.ArrayAdapter;
+import android.widget.ImageButton;
 
 // Spinner is Android's dropdown UI component.
 
@@ -37,13 +38,13 @@ public class IncidentCreationViewInitializer {
     private final Spinner incidentPrioritySpinner;
     private final Button submitButton;
     private final Button cancelButton;
+    private final ImageButton deleteButton;
 
     // Receives the Activity whose dropdowns need to be initialized.
     public IncidentCreationViewInitializer(Activity activity) {
         this.activity = activity;
 
-        // Configure the dropdowns when this initializer is created.
-        setupDropdowns();
+
         incidentTypeSpinner = activity.findViewById(R.id.spinnerIncidentType);
         respondersSpinner = activity.findViewById(R.id.spinnerFirstResponder);
 
@@ -56,6 +57,9 @@ public class IncidentCreationViewInitializer {
 
         submitButton = activity.findViewById(R.id.btnSubmitIncident);
         cancelButton = activity.findViewById(R.id.btnIncidentBack);
+        deleteButton = activity.findViewById(R.id.btnDeleteIncident);
+        // Configure the dropdowns when this initializer is created.
+        setupDropdowns();
     }
 
     //========================================
@@ -70,6 +74,7 @@ public class IncidentCreationViewInitializer {
     public Spinner getIncidentPrioritySpinner() {return incidentPrioritySpinner;}
     public Button getSubmitButton() {return submitButton;}
     public Button getCancelButton() {return this.cancelButton;}
+    public ImageButton getDeleteButton() {return deleteButton;}
 
     public void populateTextFields(Incident incident) {
         titleInput.setText(incident.getTitle());

@@ -16,6 +16,14 @@
         android:textSize="18sp"
         android:textStyle="bold" />
 
+    <!-- Incident ID, used to look up the incident's history. -->
+    <TextView
+        android:id="@+id/textIncidentId"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Incident ID"
+        android:textColor="@color/text_secondary" />
+
     <!-- Location where the incident occurred. -->
     <TextView
         android:id="@+id/textIncidentLocation"
@@ -38,6 +46,22 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Status"
+        android:textColor="@color/text_secondary" />
+
+    <!-- When the incident was created. -->
+    <TextView
+        android:id="@+id/textIncidentCreated"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Created"
+        android:textColor="@color/text_secondary" />
+
+    <!-- When the incident was last updated. -->
+    <TextView
+        android:id="@+id/textIncidentUpdated"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Updated"
         android:textColor="@color/text_secondary" />
 
 

@@ -9,6 +9,7 @@ import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.objects.UserType;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -94,6 +95,33 @@ public class DispatchService {
         setResponderStatus(toFree, CallStatus.Available);
         setResponderStatus(toTake, CallStatus.Responding);
         historyService.recordEdit(updatedIncident, oldIncident, sessionToken, toTake, toFree);
+    }
+
+    /**
+     * Deletes an unresolved incident and frees the responders who were on it.
+     * @throws com.example.emergencylink.Exceptions.InvalidIdException for an invalid id
+     * @throws IncidentDoesNotExistException if there is no such incident
+     * @throws IllegalStateException if the incident is resolved
+     */
+    public void deleteIncident(int id, SessionToken sessionToken) {
+        if (sessionToken == null) {
+            throw new IllegalArgumentException("Session Token must not be null");
+        }
+
+        Incident existing = incidentService.getById(id);   // throws InvalidIdException for id < 1
+        if (existing == null) {
+            throw new IncidentDoesNotExistException(id);
+        }
+
+        // Work out who to free before the incident is gone.
+        List<Integer> toFree = heldResponders(existing);
+
+        // Throws if the incident is resolved, so nobody's status is touched on a rejection.
+        Instant now = incidentService.delete(id);
+        setResponderStatus(toFree, CallStatus.Available);
+        if(now != null){
+            historyService.recordDelete(existing, sessionToken, now);
+        }
     }
 
     // The responders in an incident keeps busy: none if it is resolved.
