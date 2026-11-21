@@ -48,46 +48,53 @@ public class HistoryService{
 
     @SuppressLint("DefaultLocale")
     public void recordEdit(Incident edited, Incident old, SessionToken sessionToken,
-                           ArrayList<Integer> addedResponders, ArrayList<Integer> removedResponders){
+                           ArrayList<Integer> addedResponders, ArrayList<Integer> removedResponders) {
         ArrayList<String> changes = new ArrayList<>();
-        if(!edited.getDescription().equals(old.getDescription())){
-            changes.add(String.format("Description changed: From {%s} To {%s}",old.getDescription(),edited.getDescription()));
+        changes.add("Incident " + edited.getId() +" edited: ");
+        if (!edited.getDescription().equals(old.getDescription())) {
+            changes.add(String.format("Description changed: From {%s} To {%s}", old.getDescription(), edited.getDescription()));
         }
-        if(!edited.getTitle().equals(old.getTitle())){
+        if (!edited.getTitle().equals(old.getTitle())) {
             changes.add(String.format("Title changed: From {%s} To {%s}", old.getTitle(), edited.getTitle()));
         }
-        if(!edited.getType().equals(old.getType())){
+        if (!edited.getType().equals(old.getType())) {
             changes.add(String.format("Type changed: From {%s} To {%s}", old.getType().getDisplayValue(), edited.getType().getDisplayValue()));
         }
-        if(!edited.getPriority().equals(old.getPriority())){
+        if (!edited.getPriority().equals(old.getPriority())) {
             changes.add(String.format("Priority changed: From {%s} To {%s}", old.getPriority().getDisplayValue(), edited.getPriority().getDisplayValue()));
         }
-        if(!edited.getStatus().equals(old.getStatus())){
+        if (!edited.getStatus().equals(old.getStatus())) {
             changes.add(String.format("Status changed: From {%s} To {%s}", old.getStatus().getDisplayValue(), edited.getStatus().getDisplayValue()));
         }
-        if(!edited.getLocation().equals(old.getLocation())){
+        if (!edited.getLocation().equals(old.getLocation())) {
             changes.add(String.format("Location changed: From {%s} To {%s}", old.getLocation(), edited.getLocation()));
         }
-        if(addedResponders != null && !addedResponders.isEmpty()){
-            for(int added: addedResponders){
-                changes.add(String.format("Responder added: {%d}",added));
+        if (addedResponders != null && !addedResponders.isEmpty()) {
+            for (int added : addedResponders) {
+                changes.add(String.format("Responder added: {%d}", added));
             }
         }
-        if(removedResponders != null && !removedResponders.isEmpty()){
-            for(int removed: removedResponders){
-                changes.add(String.format("Responder removed: {%d}",removed));
+        if (removedResponders != null && !removedResponders.isEmpty()) {
+            for (int removed : removedResponders) {
+                changes.add(String.format("Responder removed: {%d}", removed));
             }
         }
-        String description = String.join(";\n",changes);
+        String description = String.join(";\n", changes);
 
         //Check that anything actually changed. If it did add to the repo.
-        if(!Strings.isBlank(description)){
-            HistoryItem item = new HistoryItem(ActionType.EDIT,sessionToken.getUserId(),
-                    edited.getId(),edited.getUpdated(),description);
+        if (!Strings.isBlank(description)) {
+            HistoryItem item = new HistoryItem(ActionType.EDIT, sessionToken.getUserId(),
+                    edited.getId(), edited.getUpdated(), description);
             validator.validateOrThrow(item);
             repo.add(item);
         }
-
     }
 
+    public ArrayList<HistoryItem> getAllByID(int id){
+        if(id<1){
+            throw new IllegalArgumentException("ID must be greater than 0");
+        }
+
+        return repo.getAllByIncidentId(id);
+    }
 }

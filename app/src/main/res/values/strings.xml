@@ -26,4 +26,5 @@
     <string name="frl_title">Your Incidents</string>
     <string name="no_incidents">No incidents yet…</string>
     <string name="call_status_header">Call Status</string>
+    <string name="view_history_button">History</string>
 </resources>

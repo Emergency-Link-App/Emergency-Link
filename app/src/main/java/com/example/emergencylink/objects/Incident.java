@@ -78,6 +78,8 @@ public class Incident {
         this.type = other.getType();
         this.priority = other.getPriority();
         this.assignedResponders = new ArrayList<>(other.assignedResponders);
+        this.updated = other.getUpdated();
+        this.created = other.getCreated();
     }
 
 

@@ -25,6 +25,7 @@ import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.UserType;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
@@ -150,7 +151,7 @@ public class IncidentCreationViewModel extends ViewModel {
             }
 
             // Update the editable fields while preserving the ID.
-            Incident newIncident = new Incident(incidentId, title,description,location,status,type,priority);
+            Incident newIncident = new Incident(incidentId, title,description,location,status,type,priority,null);
             if (selectedResponder != null) {
                 // The user chose a responder: use only that one.
                 newIncident.addAssignedResponder(selectedResponder.getId());
