@@ -26,7 +26,6 @@ public class UserService {
 
     private final UserRepository userRepo;
     private final UserValidator userValidator;
-    private final UserCreationValidator creationValidator;
     private final PasswordHasher passwordHasher;
     private final CredentialRepository credsRepo;
 
@@ -34,7 +33,6 @@ public class UserService {
     public UserService(UserRepository repo, PasswordHasher hasher, CredentialRepository credsRepo){
         this.userRepo = repo;
         this.userValidator = new UserValidator();
-        this.creationValidator = new UserCreationValidator();
         this.passwordHasher = hasher;
         this.credsRepo = credsRepo;
     }
@@ -76,18 +74,18 @@ public class UserService {
         if(user ==null){
             throw new IllegalArgumentException("User must not be null");
         }
-        //TODO do not throw illegal arg exception.
         //user validation
         userValidator.validateOrThrow(user);
         if(user.getId()!=0){
             throw new IllegalArgumentException("User already has been assigned an id, use update");
         }
-
-        String salt = passwordHasher.getNextSalt();
-        String hashedPassword = passwordHasher.hash(user.getPassword(),salt);
-        Credential credential = new Credential(user.getUserName(), hashedPassword, salt);
         User added = userRepo.add(user);
-        credsRepo.add(credential);
+        if(!Strings.isBlank(user.getPassword())){
+            String salt = passwordHasher.getNextSalt();
+            String hashedPassword = passwordHasher.hash(user.getPassword(),salt);
+            Credential credential = new Credential(user.getUserName(), hashedPassword, salt);
+            credsRepo.add(credential);
+        }
 
         //add to repo and return the object that was added
         return added;
