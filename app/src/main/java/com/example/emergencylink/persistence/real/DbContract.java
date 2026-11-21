@@ -12,7 +12,7 @@ public final class DbContract {
     public static final String TEST_DB_NAME = null;
 
     //this needs to be incremented when we make changes to a table or add a table.
-    public static final int DATABASE_VERSION = 6;
+    public static final int DATABASE_VERSION = 8;
 
     /**
      * Incidents table stores all incident created.

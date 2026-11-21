@@ -113,8 +113,8 @@ public class User {
         return firstName + " " + lastName;
     }
 
-    public static User FromRecord(int id, String firstName, String lastName,String userName, String password, UserType userType,
-                                  CallStatus status, IncidentType type){
+    public static User FromRecord(int id, String firstName, String lastName,String userName, String password,
+                                  UserType userType, CallStatus status, IncidentType type){
         return new User(id, firstName, lastName,userName, password, userType, status, type);
 
     }

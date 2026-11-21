@@ -6,12 +6,12 @@ import android.database.sqlite.SQLiteDatabase;
 
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
-import com.example.emergencylink.objects.CallStatus;
-import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.objects.UserType;
 import com.example.emergencylink.persistence.interfaces.UserRepository;
 import com.example.emergencylink.persistence.query.UserQuery;
+import com.example.emergencylink.persistence.real.Converters.UserConverter;
+
 import java.util.ArrayList;
 import java.util.List;
 public class SQLUserRepository implements UserRepository {
@@ -30,14 +30,14 @@ public class SQLUserRepository implements UserRepository {
         SupportSQLiteDatabase db = dbHelper.getWritableDatabase();
         db.beginTransaction();
         try{
-            ContentValues userContentValues = getUserContentValues(user);
+            ContentValues userContentValues = UserConverter.contentValuesFromUser(user);
             userId = (int)db.insert(DbContract.Users.TABLE, SQLiteDatabase.CONFLICT_ABORT,userContentValues);
 
             //Assign ID from the database.
             user.setId(userId);
             ContentValues firstResponderDetailValues =null;
             if(user.getUserType().equals(UserType.FirstResponder)){
-                firstResponderDetailValues = getResponderDetailsContentValues(user);
+                firstResponderDetailValues = UserConverter.getResponderDetailsContentValues(user);
                 db.insert(DbContract.ResponderDetails.TABLE,SQLiteDatabase.CONFLICT_ABORT,firstResponderDetailValues);
             }
 
@@ -58,7 +58,7 @@ public class SQLUserRepository implements UserRepository {
                 " WHERE "+ DbContract.Users.ID + " = ?";
         try(Cursor cursor = db.query(userQuery, new String[]{String.valueOf(id)})){
             if(cursor.moveToFirst()){
-                result = getUserFromContentValues(cursor);
+                result = UserConverter.getUserFromCursor(cursor);
             }
         }
         return result;
@@ -74,7 +74,7 @@ public class SQLUserRepository implements UserRepository {
         try(Cursor cursor = db.query(userQuery)){
             if(cursor.moveToFirst()){
                 do{
-                    User user = getUserFromContentValues(cursor);
+                    User user = UserConverter.getUserFromCursor(cursor);
                     result.add(user);
                 }while(cursor.moveToNext());
             }
@@ -128,7 +128,7 @@ public class SQLUserRepository implements UserRepository {
         try(Cursor cursor = db.query(sql.toString(), args.toArray(new String[0]))){
             if(cursor.moveToFirst()){
                 do{
-                    users.add(getUserFromContentValues(cursor));
+                    users.add(UserConverter.getUserFromCursor(cursor));
                 }while(cursor.moveToNext());
 
             }
@@ -140,19 +140,22 @@ public class SQLUserRepository implements UserRepository {
     public User update(User user) {
         SupportSQLiteDatabase db = dbHelper.getWritableDatabase();
 
-        ContentValues values = getUserContentValues(user);
+        ContentValues values = UserConverter.contentValuesFromUser(user);
         String whereClause = DbContract.Users.ID + "= ?";
         String[] idArg = {String.valueOf(user.getId())};
         db.beginTransaction();
         try{
+
+            //get users;
             int rows = db.update(DbContract.Users.TABLE, SQLiteDatabase.CONFLICT_NONE,
                     values,whereClause,idArg);
             if(rows ==0){
                 return null;
             }
 
+            //Get responderDetails if the users is a first Responder.
             if(user.getUserType().equals(UserType.FirstResponder)){
-                ContentValues details = getResponderDetailsContentValues(user);
+                ContentValues details = UserConverter.getResponderDetailsContentValues(user);
                 whereClause = DbContract.ResponderDetails.USERID+ "= ?";
                 idArg[0] = String.valueOf(user.getId());
                 rows = db.update(DbContract.ResponderDetails.TABLE, SQLiteDatabase.CONFLICT_NONE,
@@ -165,41 +168,7 @@ public class SQLUserRepository implements UserRepository {
         return user;
 
     }
-    //TODO Make sure we don't insert the USERID when creating a new User. Copy unit version of htis method.
-    private ContentValues getUserContentValues(User user){
-        ContentValues values = new ContentValues();
-        values.put(DbContract.Users.FIRSTNAME, user.getFirstName());
-        values.put(DbContract.Users.LASTNAME, user.getLastName());
-        values.put(DbContract.Users.USERNAME, user.getUserName());
-        values.put(DbContract.Users.USERTYPE, user.getUserType().name());
-        return values;
-    }
 
-    private ContentValues getResponderDetailsContentValues(User user){
-        ContentValues values = new ContentValues();
-        values.put(DbContract.ResponderDetails.USERID,user.getId());
-        values.put(DbContract.ResponderDetails.CALL_STATUS, user.getCallStatus().name());
-        values.put(DbContract.ResponderDetails.INCIDENT_TYPE, user.getIncidentType().name());
-        return values;
-    }
 
-    private User getUserFromContentValues(Cursor cursor) {
-        UserType userType = UserType.valueOf(cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Users.USERTYPE)));
-        CallStatus status = null;
-        IncidentType incidentType = null;
-        if(userType.equals(UserType.FirstResponder)){
-            status =CallStatus.valueOf(cursor.getString(cursor.getColumnIndexOrThrow(DbContract.ResponderDetails.CALL_STATUS)));
-            incidentType = IncidentType.valueOf(cursor.getString(cursor.getColumnIndexOrThrow(DbContract.ResponderDetails.INCIDENT_TYPE)));
-        }
-        return User.FromRecord(
-                cursor.getInt(cursor.getColumnIndexOrThrow(DbContract.Users.ID)),
-                cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Users.FIRSTNAME)),
-                cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Users.LASTNAME)),
-                cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Users.USERNAME)),
-                "",
-                userType,
-                status,
-                incidentType
-        );
-    }
+
 }

@@ -4,11 +4,15 @@ import android.app.Application;
 
 import com.example.emergencylink.business.services.DispatchService;
 import com.example.emergencylink.business.services.HistoryService;
+import com.example.emergencylink.business.services.UnitService;
+import com.example.emergencylink.business.util.IncidentDataSeeder;
 import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.business.services.LoginService;
 import com.example.emergencylink.business.services.UnitService;
 import com.example.emergencylink.business.util.FakeHasher;
-import com.example.emergencylink.objects.SessionToken;
+import com.example.emergencylink.business.util.RealPasswordHasher;
+import com.example.emergencylink.business.util.UnitDataSeeder;
+import com.example.emergencylink.business.util.UserDataSeeder;
 import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.persistence.fake.StubCredentialRepository;
 import com.example.emergencylink.persistence.fake.StubHistoryRepo;
@@ -22,7 +26,11 @@ import com.example.emergencylink.persistence.fake.StubUserRepository;
 import com.example.emergencylink.persistence.interfaces.UserRepository;
 import com.example.emergencylink.persistence.real.AppDatabaseHelper;
 import com.example.emergencylink.persistence.real.DbContract;
+import com.example.emergencylink.persistence.real.SQLCredentialRepository;
+import com.example.emergencylink.persistence.real.SQLHistoryRepo;
 import com.example.emergencylink.persistence.real.SQLIncidentRepository;
+import com.example.emergencylink.persistence.real.SQLUnitRegistrationRepository;
+import com.example.emergencylink.persistence.real.SQLUserRepository;
 
 import java.security.SecureRandom;
 import java.time.Clock;
@@ -48,13 +56,26 @@ public class EmergencyLink extends Application {
         super.onCreate();
 
         //Update this to true when deploying to production
-        boolean production = false;
+        boolean production = true;
 
 
         //Instantiate Repositories
         if(production){
             AppDatabaseHelper dbHelper = AppDatabaseHelper.getInstance(this, DbContract.DATABASE_NAME);
+
             this.incidentRepo = new SQLIncidentRepository(dbHelper);
+            this.userRepo = new SQLUserRepository(dbHelper);
+            this.historyService = new HistoryService(new SQLHistoryRepo(dbHelper));
+            this.incidentService = new IncidentService(incidentRepo, Clock.systemUTC());
+            RealPasswordHasher passwordHasher = new RealPasswordHasher(new SecureRandom());
+            this.credentialRepository = new SQLCredentialRepository(dbHelper);
+            this.loginService = new LoginService(userRepo, credentialRepository,passwordHasher);
+            this.userService = new UserService(userRepo, passwordHasher, credentialRepository);
+            this.dispatchService = new DispatchService(incidentService, userService, historyService);
+            this.unitService = new UnitService(new SQLUnitRegistrationRepository(dbHelper));
+            UserDataSeeder.seedIfEmpty(userService);
+            IncidentDataSeeder.seedIfEmpty(incidentService,dispatchService,userService);
+            UnitDataSeeder.seedIfEmpty(unitService, userService);
         }else{
             this.incidentRepo = new StubIncidentRepository();
             this.userRepo = new StubUserRepository();
