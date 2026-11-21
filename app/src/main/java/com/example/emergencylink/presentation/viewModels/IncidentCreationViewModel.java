@@ -129,6 +129,7 @@ public class IncidentCreationViewModel extends ViewModel {
                  | FirstResponderUnavailableException
                  | UserTypeMismatchException
                  | IncidentDoesNotExistException
+                 | IllegalStateException
                  | IllegalArgumentException e) {
             return IncidentCreationResult.failure(e.getMessage());
         }
@@ -169,6 +170,7 @@ public class IncidentCreationViewModel extends ViewModel {
                  | FirstResponderUnavailableException
                  | UserTypeMismatchException
                  | IncidentDoesNotExistException
+                 | IllegalStateException
                  | IllegalArgumentException e) {
             return IncidentCreationResult.failure(e.getMessage());
         }
