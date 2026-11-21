@@ -28,6 +28,7 @@ import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.objects.UserType;
 import com.example.emergencylink.persistence.fake.StubHistoryRepo;
+import com.example.emergencylink.persistence.query.IncidentQuery;
 import com.example.emergencylink.persistence.real.AppDatabaseHelper;
 import com.example.emergencylink.persistence.real.SQLCredentialRepository;
 import com.example.emergencylink.persistence.real.SQLIncidentRepository;
@@ -866,10 +867,16 @@ public class IncidentServiceIntegrationTest {
     }
 
     private ArrayList<Incident> search(String title, String description, String location,
-                                  IncidentStatus status, IncidentType type, IncidentPriority priority,
-                                  ArrayList<Integer> responders, Integer limit, IncidentSortOption sort) {
-        return (ArrayList<Incident>) incidentService.findIncidents(Incident.NEW_ID, title, description, location,
-                status, type, priority, responders, null, null, limit, sort);
+                                       IncidentStatus status, IncidentType type, IncidentPriority priority,
+                                       ArrayList<Integer> responders, Integer limit, IncidentSortOption sort) {
+        IncidentQuery query = IncidentQuery.BuilderFactory()
+                .withId(Incident.NEW_ID)
+                .withTitle(title).withDescription(description).withLocation(location)
+                .withStatus(status).withType(type).withPriority(priority)
+                .withAssignedResponders(responders)
+                .withLimit(limit).withSort(sort)
+                .build();
+        return new ArrayList<>(incidentService.findIncidents(query));
     }
 
     private void seedDetailedIncidents() {
@@ -894,8 +901,8 @@ public class IncidentServiceIntegrationTest {
                 IncidentType.FIRE, IncidentPriority.HIGH);
         createDetailed("Car crash", "Two vehicles", "5 Oak Ave", IncidentType.POLICE, IncidentPriority.LOW);
 
-        ArrayList<Incident> result = (ArrayList<Incident>) incidentService.findIncidents(created.getId(), null, null, null,
-                null, null, null, null, null, null, null, null);
+        ArrayList<Incident> result = new ArrayList<>(incidentService.findIncidents(
+                IncidentQuery.BuilderFactory().withId(created.getId()).build()));
 
         assertEquals(1, result.size());
         assertEquals(created.getId(), result.get(0).getId());
@@ -980,6 +987,6 @@ public class IncidentServiceIntegrationTest {
 
     @Test(expected = InvalidIncidentException.class)
     public void testFindIncidentsWithNegativeIdIsRejected() {
-        incidentService.findIncidents(-1, null, null, null, null, null, null, null, null, null, null, null);
+        incidentService.findIncidents(IncidentQuery.BuilderFactory().withId(-1).build());
     }
 }

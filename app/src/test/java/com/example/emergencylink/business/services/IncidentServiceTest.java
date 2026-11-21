@@ -454,16 +454,23 @@ public class IncidentServiceTest {
         stored.add(sampleIncident(5, "Warehouse fire"));
         when(mockIncidentRepository.find(any(IncidentQuery.class))).thenReturn(stored);
 
-        ArrayList<Incident> result = (ArrayList<Incident>) mockIncidentService.findIncidents(
-                5, "Warehouse fire", "Description", "Location",
-                IncidentStatus.NEW, IncidentType.FIRE, IncidentPriority.LOW,
-                new ArrayList<>(Arrays.asList(1)), Instant.parse("2026-01-15T10:30:00Z"),
-                Instant.parse("2026-01-16T10:30:00Z"), 10,
-                IncidentSortOption.PRIORITY_HIGH_FIRST);
+        ArrayList<Integer> responders = new ArrayList<>();
+        responders.add(1);
+        IncidentQuery query = IncidentQuery.BuilderFactory()
+                .withId(5).withTitle("Warehouse fire").withDescription("Description")
+                .withLocation("Location").withStatus(IncidentStatus.NEW)
+                .withType(IncidentType.FIRE).withPriority(IncidentPriority.LOW)
+                .withAssignedResponders(responders)
+                .withCreated(Instant.parse("2026-01-15T10:30:00Z"))
+                .withUpdated(Instant.parse("2026-01-16T10:30:00Z"))
+                .withLimit(10).withSort(IncidentSortOption.PRIORITY_HIGH_FIRST)
+                .build();
+
+        ArrayList<Incident> result = (ArrayList<Incident>) mockIncidentService.findIncidents(query);
 
         assertEquals(1, result.size());
         assertEquals("Warehouse fire", result.get(0).getTitle());
-        verify(mockIncidentRepository, times(1)).find(any(IncidentQuery.class));
+        verify(mockIncidentRepository, times(1)).find(query);
     }
 
     @Test
@@ -471,9 +478,13 @@ public class IncidentServiceTest {
         when(mockIncidentRepository.find(any(IncidentQuery.class))).thenReturn(new ArrayList<>());
 
         ArrayList<Incident> result = (ArrayList<Incident>) mockIncidentService.findIncidents(
-                Incident.NEW_ID, null, null, null, null, null, null, null, null, null, null, null);
+                IncidentQuery.BuilderFactory().build());
 
         assertTrue(result.isEmpty());
+    }
+    @Test(expected = IllegalArgumentException.class)
+    public void testFindIncidentsWithNullQueryThrows() {
+        mockIncidentService.findIncidents(null);
     }
 
     //=================================
