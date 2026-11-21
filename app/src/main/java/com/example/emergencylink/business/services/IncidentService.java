@@ -1,7 +1,6 @@
 package com.example.emergencylink.business.services;
 
 
-import android.content.pm.InstrumentationInfo;
 
 import com.example.emergencylink.Exceptions.IdAlreadyExists;
 import com.example.emergencylink.Exceptions.IncidentDoesNotExistException;
@@ -19,7 +18,7 @@ import com.example.emergencylink.persistence.query.IncidentQuery;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Comparator;
+
 import java.util.List;
 
 /**
@@ -80,12 +79,13 @@ public class IncidentService {
         }
 
         checkNegID(incident.getId());
-        checkIncidentDoesNotExist(incident.getId());
+        Incident existing = incidentRepo.getById(incident.getId());
+        if (existing == null) throw new IncidentDoesNotExistException(incident.getId());
 
         incidentValidator.validateOrThrow(incident);
 
         // The created time is owned by the stored record; callers (e.g. the edit form) don't carry it.
-        incident.setCreated(incidentRepo.getById(incident.getId()).getCreated());
+        incident.setCreated(existing.getCreated());
         Instant old = incident.getUpdated();
         incident.setUpdated(Instant.now(clock));
         Incident updated = incidentRepo.update(incident);
@@ -103,40 +103,27 @@ public class IncidentService {
      * @param priority only include this priority, or null for any priority
      * @param sort     how to order the results; null uses the default (highest priority first)
      * @return a new list of matching incidents, empty if none match
+     * @throws InvalidIncidentException if the query is invalid
      */
     public ArrayList<Incident> find(IncidentType type, IncidentStatus status,
                                     IncidentPriority priority, IncidentSortOption sort) {
-        return new ArrayList<>(findIncidents(Incident.NEW_ID, null, null, null,
-                status, type, priority, null, null, null, null, sort));
+        IncidentQuery query = IncidentQuery.BuilderFactory()
+                .withId(Incident.NEW_ID)
+                .withStatus(status).withType(type).withPriority(priority)
+                .withSort(sort)
+                .build();
+        return new ArrayList<>(findIncidents(query));
     }
 
     /**
-     * find incidents based o passed parameters
-     * @param id of incident
-     * @param title of incidemt
-     * @param description of incident
-     * @param location of incident
-     * @param status of incident
-     * @param type of incident
-     * @param priority of incident
-     * @param assignedResponders of incident
-     * @param created of incident
-     * @param updated of incident
-     * @param limit of incident
-     * @return list of incidents matching query params
-     * @throws InvalidIncidentException for invalid query params
+     * Finds incidents matching a prepared query.
+     * @param query the search criteria; build it with IncidentQuery.BuilderFactory()
+     * @return list of incidents matching the query, empty if none match
+     * @throws IllegalArgumentException if query is null
+     * @throws InvalidIncidentException if the query is invalid
      */
-    public List<Incident> findIncidents(int id, String title, String description, String location,
-                                        IncidentStatus status, IncidentType type, IncidentPriority priority,
-                                        ArrayList<Integer> assignedResponders, Instant created,
-                                        Instant updated, Integer limit, IncidentSortOption sort) {
-        IncidentQuery query = IncidentQuery.BuilderFactory()
-                .withId(id).withTitle(title).withDescription(description).withLocation(location)
-                .withStatus(status).withType(type).withPriority(priority)
-                .withAssignedResponders(assignedResponders)
-                .withCreated(created).withUpdated(updated)
-                .withLimit(limit).withSort(sort)
-                .build();
+    public List<Incident> findIncidents(IncidentQuery query) {
+        if (query == null) throw new IllegalArgumentException("Query is required");
         return incidentRepo.find(query);
     }
 
@@ -182,10 +169,6 @@ public class IncidentService {
     //===============================================
     //HELPERS
     //===============================================
-    private void checkIncidentDoesNotExist(int id){
-        if(incidentRepo.getById(id)==null){throw new IncidentDoesNotExistException(id);}
-    }
-
     private void checkNegID(int id){
         if(id<1){throw new InvalidIdException();}
     }

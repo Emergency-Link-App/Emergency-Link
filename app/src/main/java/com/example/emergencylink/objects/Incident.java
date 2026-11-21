@@ -61,7 +61,7 @@ public class Incident {
         this.type = type;
         this.status = status;
         this.priority = priority;
-        this.assignedResponders = responders;
+        this.assignedResponders = responders == null ? new ArrayList<>() : new ArrayList<>(responders);
     }
 
 
@@ -149,7 +149,7 @@ public class Incident {
     }
 
     public void replaceAssignedResponders(ArrayList<Integer> responders){
-        this.assignedResponders = responders;
+        this.assignedResponders = responders == null ? new ArrayList<>() : new ArrayList<>(responders);
     }
 
     public void setTitle(String title) { this.title = title;}

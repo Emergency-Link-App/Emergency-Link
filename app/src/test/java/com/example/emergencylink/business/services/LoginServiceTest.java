@@ -1,7 +1,9 @@
 package com.example.emergencylink.business.services;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 
@@ -48,12 +50,12 @@ public class LoginServiceTest {
         assertNotNull(loginService.authenticate("test", "test"));
     }
 
-    @Test(expected = InvalidCredentialExection.class)
+    @Test(expected = InvalidCredentialException.class)
     public void testAuthenticationWithInvalidUserFails() {
         loginService.authenticate("timmyJo", "123");
     }
 
-    @Test(expected = InvalidCredentialExection.class)
+    @Test(expected = InvalidCredentialException.class)
     public void testAuthenticationWithInvalidPasswordFails() {
         loginService.authenticate("HankHill", "123");
     }
