@@ -10,7 +10,7 @@ import androidx.lifecycle.viewmodel.ViewModelInitializer;
 import com.example.emergencylink.EmergencyLink;
 import com.example.emergencylink.Exceptions.FirstResponderUnavailableException;
 import com.example.emergencylink.Exceptions.IncidentDoesNotExistException;
-import com.example.emergencylink.Exceptions.InvalidCredentialExection;
+import com.example.emergencylink.Exceptions.InvalidCredentialException;
 import com.example.emergencylink.Exceptions.InvalidIncidentException;
 import com.example.emergencylink.Exceptions.InvalidLoginException;
 import com.example.emergencylink.Exceptions.UserTypeMismatchException;
@@ -184,7 +184,7 @@ public class IncidentCreationViewModel extends ViewModel {
         try {
             // Always use the logged-in user's name from the session, never a typed one.
             loginService.authenticate(token.getUserName(), password);
-        } catch (InvalidLoginException | InvalidCredentialExection e) {
+        } catch (InvalidLoginException | InvalidCredentialException e) {
             return "Incorrect password.";
         }
 
