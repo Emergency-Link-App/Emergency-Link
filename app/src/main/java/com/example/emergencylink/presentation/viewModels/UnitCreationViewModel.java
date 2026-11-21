@@ -133,14 +133,8 @@ public class UnitCreationViewModel extends ViewModel {
     }
 
     private boolean containsUser(List<User> users, int id) {
-
-        for (User user : users) {
-            if (user.getId() == id) {
-                return true;
-            }
-        }
-
-        return false;
+        return users.stream()
+                .anyMatch(user -> user.getId() == id);
     }
 
     public static final ViewModelInitializer<UnitCreationViewModel> initializer =
