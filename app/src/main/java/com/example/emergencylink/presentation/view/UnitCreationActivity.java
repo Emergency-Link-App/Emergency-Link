@@ -14,7 +14,6 @@ import com.example.emergencylink.R;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.Unit;
 import com.example.emergencylink.objects.User;
-import com.example.emergencylink.presentation.MainActivity;
 import com.example.emergencylink.presentation.viewModels.UnitCreationResult;
 import com.example.emergencylink.presentation.viewModels.UnitCreationViewModel;
 
