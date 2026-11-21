@@ -7,9 +7,9 @@ import android.view.View;
  */
 public class ToggleVisibility {
     /**
-     * display the no incident prompt if there are no incidents assigned
-     * @param view ref to prompt to display
-     * @param isVisible true if there are no incidents
+     * toggle the visibility of a view depending on condition
+     * @param view ref to view to display
+     * @param isVisible condition to display or hide view
      */
     public static void Toggle(View view, boolean isVisible){
         if(isVisible) view.setVisibility(View.VISIBLE);

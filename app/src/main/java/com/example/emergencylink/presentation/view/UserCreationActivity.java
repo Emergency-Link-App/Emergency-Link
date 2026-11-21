@@ -4,7 +4,6 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
@@ -21,9 +20,9 @@ import com.example.emergencylink.objects.UserType;
 import com.example.emergencylink.presentation.styles.InputStyles;
 import com.example.emergencylink.presentation.styles.SpinnerStyles;
 import com.example.emergencylink.presentation.styles.ToggleVisibility;
+import com.example.emergencylink.presentation.util.Router;
+import com.example.emergencylink.presentation.util.SpinnerUtil;
 import com.example.emergencylink.presentation.viewModels.UserCreationViewModel;
-
-import java.util.Objects;
 
 
 public class UserCreationActivity extends ComponentActivity {
@@ -84,28 +83,29 @@ public class UserCreationActivity extends ComponentActivity {
         viewModel.getErrorMsg().observe(this, (e) -> errorMsg.setText(e.split(ValidationException.DELIMITER)[0].trim()));
 
         // initialize spinners
-        initializeSpinner(UserType.class, userType);
-        initializeSpinner(IncidentType.class, incidentType);
-
-        //intents to navigate back to the login page and to main activity
-        Intent loginActivity = new Intent(this, LoginActivity.class);
-        Intent mainActivity = new Intent(this, MainActivity.class);
+        SpinnerUtil.InitializeSpinner(UserType.class, userType);
+        SpinnerUtil.InitializeSpinner(IncidentType.class, incidentType);
 
         //set up click listener for the confirm button
-        confirmBttn.setOnClickListener(view -> viewModel.onSignUpClick(username.getText().toString()
-                ,password.getText().toString()
-                ,fname.getText().toString()
-                ,lname.getText().toString()
-                ,(UserType) userType.getSelectedItem()
-                ,(IncidentType) incidentType.getSelectedItem()
-                ,() -> {
-                    Toast.makeText(this,"User creation Successful", Toast.LENGTH_SHORT).show();
-                    pageNavCallBack(mainActivity);
-                }));
+        confirmBttn.setOnClickListener(view -> {
 
-        //set up click listener for back button
-        backBttn.setOnClickListener(view -> pageNavCallBack(loginActivity));
+            UserType newUserType = (UserType) userType.getSelectedItem();
 
+            // listener
+            viewModel.onSignUpClick(username.getText().toString()
+                    , password.getText().toString()
+                    , fname.getText().toString()
+                    , lname.getText().toString()
+                    , newUserType
+                    , (IncidentType) incidentType.getSelectedItem()
+                    , () -> {
+                        Toast.makeText(this, "User creation Successful", Toast.LENGTH_SHORT).show();
+                        Router.WelcomeRoute(this, newUserType);
+                    });
+        });
+
+        //set up click listener for back button (nav back to login page)
+        backBttn.setOnClickListener(view -> Router.ActivityRoute(this, new Intent(this, LoginActivity.class), false));
 
         //set up on change action to trigger incident type when first responder is set
         userType.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
@@ -121,36 +121,5 @@ public class UserCreationActivity extends ComponentActivity {
             @Override
             public void onNothingSelected(AdapterView<?> parent) {}
         });
-    }
-
-    /**
-     * sets up a spinner using an enum
-     * @param enumClass enum class to display
-     * @param spinner ref to spinner view
-     * @param <T> enum class to display
-     */
-    private <T extends Enum<T>> void initializeSpinner(Class<T> enumClass, Spinner spinner){
-
-        // Create an ArrayAdapter using the enum type
-        ArrayAdapter<T> adapter = new ArrayAdapter<>(this
-                , android.R.layout.simple_spinner_item
-                , Objects.requireNonNull(enumClass.getEnumConstants()));
-
-        // Specify the layout to use when the list of choices appears. (default android)
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-
-        // Apply the adapter to the spinner.
-        spinner.setAdapter(adapter);
-    }
-
-
-    /**
-     * call back function for successful user login
-     * navigates to main activity without adding this one to the stack
-     * @param activity page to navigate to
-     */
-    private void pageNavCallBack(Intent activity){
-        startActivity(activity);
-        finish();
     }
 }
