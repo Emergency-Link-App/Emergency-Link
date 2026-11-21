@@ -31,7 +31,7 @@ public class LoginService {
 
     /**
      * Authenticates a set of username and passwords. Returns a SessionToken if the credentials were
-     * validated. Returns null if the credentials could not be validated.
+     * validated. Throws if the credentials could not be validated.
      * @param username to check
      * @param password to check
      * @return SessionToken for valid usernames and password
