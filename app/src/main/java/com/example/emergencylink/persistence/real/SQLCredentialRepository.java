@@ -31,6 +31,56 @@ public class SQLCredentialRepository implements CredentialRepository {
     }
 
     @Override
+    public void update(Credential credential){
+        SupportSQLiteDatabase db = dbHelper.getWritableDatabase();
+
+        String whereClause = DbContract.Credentials.USER_NAME + " = ?";
+
+        db.beginTransaction();
+        try{
+            ContentValues values = getContentValuesFromCredential(credential);
+            db.update(DbContract.Credentials.TABLE,SQLiteDatabase.CONFLICT_NONE, values,whereClause,new String[]{credential.getUserName()});
+            db.setTransactionSuccessful();
+        }finally {
+            db.endTransaction();
+        }
+    }
+
+    @Override
+    public void deleteByUserName(String userName){
+        SupportSQLiteDatabase db = dbHelper.getWritableDatabase();
+        String whereClause = DbContract.Credentials.USER_NAME + " = ?";
+        db.beginTransaction();
+        try{
+            db.delete(DbContract.Credentials.TABLE,whereClause, new String[]{userName});
+            db.setTransactionSuccessful();
+        }finally {
+            db.endTransaction();
+        }
+    }
+
+    /*
+    * This only here because we need it for the StubCredentialRepository for this. The foreign key and update on cascade
+    * should handle this for us. Anyway, we implement it in case someone accidentally removes the cascade.
+     */
+    @Override
+    public void renameCredential(String oldUsername, String newUserName) {
+        SupportSQLiteDatabase db = dbHelper.getWritableDatabase();
+        String whereClause = DbContract.Credentials.USER_NAME + " = ?";
+        ContentValues values = new ContentValues();
+        values.put(DbContract.Credentials.USER_NAME, newUserName);
+
+        db.beginTransaction();
+        try{
+            db.update(DbContract.Credentials.TABLE, SQLiteDatabase.CONFLICT_NONE,values,whereClause,new String[]{oldUsername});
+
+            db.setTransactionSuccessful();
+        }finally {
+            db.endTransaction();
+        }
+    }
+
+    @Override
     public void add(Credential credential) {
         SupportSQLiteDatabase db = dbHelper.getWritableDatabase();
 

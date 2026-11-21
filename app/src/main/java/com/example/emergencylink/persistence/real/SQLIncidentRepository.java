@@ -14,6 +14,7 @@ import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.persistence.interfaces.IncidentRepository;
 import com.example.emergencylink.persistence.query.IncidentQuery;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -322,7 +323,7 @@ public class SQLIncidentRepository implements IncidentRepository {
      * util function used for getting an incident from a cursor during a db transaction.
      */
     private Incident getIncidentFromCursor(Cursor cursor){
-         return new Incident(
+         Incident result = new Incident(
                 cursor.getInt(cursor.getColumnIndexOrThrow(DbContract.Incidents.ID)),
                 cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Incidents.TITLE)),
                 cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Incidents.DESCRIPTION)),
@@ -331,6 +332,12 @@ public class SQLIncidentRepository implements IncidentRepository {
                 IncidentType.valueOf(cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Incidents.TYPE))),
                 IncidentPriority.valueOf(cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Incidents.PRIORITY)))
         );
+         String created = cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Incidents.CREATED));
+         String updated = cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Incidents.UPDATED));
+         if (created != null) result.setCreated(Instant.parse(created));
+         if (updated != null) result.setUpdated(Instant.parse(updated));
+
+         return result;
     }
     /**
     * Provide an incident to get the content values for sql queries.
@@ -343,6 +350,8 @@ public class SQLIncidentRepository implements IncidentRepository {
         values.put(DbContract.Incidents.TYPE, incident.getType().name());
         values.put(DbContract.Incidents.PRIORITY, incident.getPriority().name());
         values.put(DbContract.Incidents.STATUS, incident.getStatus().name());
+        if (incident.getCreated() != null) values.put(DbContract.Incidents.CREATED, incident.getCreated().toString());
+        if (incident.getUpdated() != null) values.put(DbContract.Incidents.UPDATED, incident.getUpdated().toString());
         return values;
     }
 }

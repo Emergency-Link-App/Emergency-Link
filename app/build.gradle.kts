@@ -54,6 +54,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.sqlite)
     implementation(libs.sqlite.framework)
+    implementation(libs.material)
     testImplementation(libs.junit)
     testImplementation("org.mockito:mockito-core:5.24.0")
     androidTestImplementation(platform(libs.androidx.compose.bom))

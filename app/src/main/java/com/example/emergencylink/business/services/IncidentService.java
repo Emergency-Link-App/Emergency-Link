@@ -70,6 +70,7 @@ public class IncidentService {
         //set the current created time to now.
         Instant now = Instant.now(clock);
         incident.setCreated(now);
+        incident.setUpdated(now);
         return incidentRepo.add(incident);
     }
 
@@ -83,9 +84,16 @@ public class IncidentService {
 
         incidentValidator.validateOrThrow(incident);
 
+        // The created time is owned by the stored record; callers (e.g. the edit form) don't carry it.
+        incident.setCreated(incidentRepo.getById(incident.getId()).getCreated());
+        Instant old = incident.getUpdated();
+        incident.setUpdated(Instant.now(clock));
         Incident updated = incidentRepo.update(incident);
-        Instant now = Instant.now(clock);
-        updated.setUpdated(now);
+
+        //If the incident fails to updated reset the updated time.
+        if(updated ==null){
+            incident.setUpdated(old);
+        }
         return updated;
     }
     /**

@@ -1,11 +1,14 @@
 package com.example.emergencylink.integration.business.services;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import android.content.Context;
+import android.database.Cursor;
 
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -16,11 +19,14 @@ import com.example.emergencylink.business.services.UserService;
 
 import com.example.emergencylink.business.util.RealPasswordHasher;
 import com.example.emergencylink.objects.CallStatus;
+import com.example.emergencylink.objects.Credential;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.objects.UserType;
 
+import com.example.emergencylink.persistence.interfaces.CredentialRepository;
 import com.example.emergencylink.persistence.real.AppDatabaseHelper;
+import com.example.emergencylink.persistence.real.DbContract;
 import com.example.emergencylink.persistence.real.SQLCredentialRepository;
 import com.example.emergencylink.persistence.real.SQLUserRepository;
 
@@ -39,16 +45,16 @@ public class UserServiceIntegrationTest {
 
     private AppDatabaseHelper dbHelper;
     private UserService userService;
+    private CredentialRepository credsRepo;
 
     @Before
     public void setUp() {
         Context context = ApplicationProvider.getApplicationContext();
-
         dbHelper = new AppDatabaseHelper(context, null);
+        this.credsRepo = new SQLCredentialRepository(dbHelper);
         userService = new UserService(
                 new SQLUserRepository(dbHelper),
-                new RealPasswordHasher(new SecureRandom()),
-                new SQLCredentialRepository(dbHelper));
+                new RealPasswordHasher(new SecureRandom()),credsRepo);
 
         userService.add(User.FirstResponder("Bobby", "Hill", "bhill", CallStatus.Available, IncidentType.FIRE));
         userService.add(User.FirstResponder("Pan", "Rogers", "progers", CallStatus.Available, IncidentType.POLICE));
@@ -369,6 +375,87 @@ public class UserServiceIntegrationTest {
         ArrayList<User> result = (ArrayList<User>) userService.findUsers(UserType.Dispatcher, null, IncidentType.FIRE);
 
         assertTrue(result.isEmpty());
+    }
+    @Test
+    public void testUserNameChangeReplacesStoredCredential(){
+        Credential before = credsRepo.getCredentialByUserName("phill");
+        User peggy = userService.findUsers(UserType.Dispatcher, null, null).get(0);
+        peggy.setUserName("peggyHill");
+
+        userService.updateUser(peggy);
+
+        Credential after = credsRepo.getCredentialByUserName("peggyHill");
+        assertNotNull(after);
+        assertEquals(before.getPassword(), after.getPassword());
+        assertEquals(before.getSalt(), after.getSalt());
+        assertNull(credsRepo.getCredentialByUserName("phill"));
+    }
+
+    // ---------- password changes ----------
+
+    // Counts the credential rows stored for a user name, so duplicates would be caught.
+    private int credentialRowCount(String userName) {
+        try (Cursor cursor = dbHelper.getReadableDatabase().query(
+                "SELECT COUNT(*) FROM " + DbContract.Credentials.TABLE
+                        + " WHERE " + DbContract.Credentials.USER_NAME + " = ?",
+                new String[]{userName})) {
+            cursor.moveToFirst();
+            return cursor.getInt(0);
+        }
+    }
+
+    @Test
+    public void testUpdatePasswordReplacesStoredCredentialRow() {
+        Credential before = credsRepo.getCredentialByUserName("bhill");
+
+        userService.updatePassword("bhill", "BrandNew123!");
+
+        Credential after = credsRepo.getCredentialByUserName("bhill");
+        assertNotNull(after);
+        assertEquals(1, credentialRowCount("bhill"));
+        assertNotEquals(before.getPassword(), after.getPassword());
+        assertNotEquals(before.getSalt(), after.getSalt());
+        assertTrue(new RealPasswordHasher(new SecureRandom())
+                .verify("BrandNew123!", after.getSalt(), after.getPassword()));
+    }
+
+    @Test
+    public void testUpdatePasswordDoesNotChangeOtherUsersCredential() {
+        Credential before = credsRepo.getCredentialByUserName("progers");
+
+        userService.updatePassword("bhill", "BrandNew123!");
+
+        Credential after = credsRepo.getCredentialByUserName("progers");
+        assertEquals(before.getPassword(), after.getPassword());
+        assertEquals(before.getSalt(), after.getSalt());
+    }
+
+    @Test
+    public void testUpdatePasswordForUnknownUserThrowsAndStoresNothing() {
+        try {
+            userService.updatePassword("nobody", "BrandNew123!");
+            fail("Expected IllegalArgumentException");
+        } catch (IllegalArgumentException expected) {
+            assertNull(credsRepo.getCredentialByUserName("nobody"));
+        }
+    }
+
+    @Test
+    public void testUpdatePasswordWithBlankInputThrows() {
+        String[][] badInputs = {{null, "pw"}, {"", "pw"}, {"bhill", null}, {"bhill", ""}, {"bhill", "   "}};
+        Credential before = credsRepo.getCredentialByUserName("bhill");
+
+        for (String[] input : badInputs) {
+            try {
+                userService.updatePassword(input[0], input[1]);
+                fail("Expected IllegalArgumentException for " + Arrays.toString(input));
+            } catch (IllegalArgumentException expected) {
+                // expected
+            }
+        }
+
+        Credential after = credsRepo.getCredentialByUserName("bhill");
+        assertEquals(before.getPassword(), after.getPassword());
     }
 
 }

@@ -13,6 +13,9 @@ import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.presentation.styles.IncidentStyles;
 import com.example.emergencylink.presentation.viewModels.IncidentListItem;
 
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -20,6 +23,9 @@ import java.util.stream.Stream;
 
 // Adapter connects incident data to the RecyclerView.
 public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.IncidentViewHolder> {
+    private static final DateTimeFormatter TIME_FORMATTER =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(ZoneId.systemDefault());
+
     // Stores the incidents to display.
     private List<IncidentListItem> incidents;
 
@@ -33,22 +39,28 @@ public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.Incide
     // Holds references to the inputs in one row.
     public static class IncidentViewHolder extends RecyclerView.ViewHolder {
         TextView title;
+        TextView incidentId;
         TextView location;
         TextView type;
         TextView status;
         TextView priority;
         TextView responder;
+        TextView created;
+        TextView updated;
 
         public IncidentViewHolder(@NonNull View itemView) {
             super(itemView);
 
             // Connect each TextView to its XML view ID.
             title = itemView.findViewById(R.id.textIncidentTitle);
+            incidentId = itemView.findViewById(R.id.textIncidentId);
             location = itemView.findViewById(R.id.textIncidentLocation);
             type = itemView.findViewById(R.id.textIncidentType);
             status = itemView.findViewById(R.id.textIncidentStatus);
             priority = itemView.findViewById(R.id.textIncidentPriority);
             responder = itemView.findViewById(R.id.textIncidentResponder);
+            created = itemView.findViewById(R.id.textIncidentCreated);
+            updated = itemView.findViewById(R.id.textIncidentUpdated);
         }
     }
 
@@ -78,9 +90,12 @@ public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.Incide
         // Set the text for each incident field.
         holder.responder.setText(item.getResponderNames());
         holder.title.setText(incident.getTitle());
+        holder.incidentId.setText("Incident ID: " + incident.getId());
         holder.location.setText(incident.getLocation());
         holder.type.setText(incident.getType().getDisplayValue());
         holder.status.setText(incident.getStatus().getDisplayValue());
+        holder.created.setText(holder.itemView.getContext().getString(R.string.created_display) + formatTime(incident.getCreated()));
+        holder.updated.setText(holder.itemView.getContext().getString(R.string.updated_display) + formatTime(incident.getUpdated()));
         String priority = incident.getPriority().getDisplayValue();
 
         //Setting priority and setting colors
@@ -90,6 +105,11 @@ public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.Incide
 
         //set priority style depending on context
         IncidentStyles.StylePriority(holder.priority, incident.getPriority());
+    }
+
+    // Formats a timestamp for display, or "-" if it isn't set.
+    private static String formatTime(Instant time) {
+        return time == null ? "-" : TIME_FORMATTER.format(time);
     }
 
     // Returns the total number of incidents.
