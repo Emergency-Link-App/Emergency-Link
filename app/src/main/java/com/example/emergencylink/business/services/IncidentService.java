@@ -72,7 +72,20 @@ public class IncidentService {
         incident.setUpdated(now);
         return incidentRepo.add(incident);
     }
-
+    /**
+     * Saves changes to an existing incident.
+     * <p>
+     * The incident must already exist and pass validation. The created time is taken from
+     * the stored record (the edit form doesn't carry it) and the updated time is set to now.
+     * Note that this changes the incident object that was passed in.
+     *
+     * @param incident the edited incident; its id must match a stored incident
+     * @return the saved incident, or null if the repository could not save it
+     * @throws IllegalArgumentException if incident is null
+     * @throws InvalidIdException if the id is less than 1
+     * @throws IncidentDoesNotExistException if no incident has that id
+     * @throws InvalidIncidentException if the incident's data is invalid
+     */
     protected Incident update(Incident incident) {
         if (incident == null) {
             throw new IllegalArgumentException("Incident is required.");
