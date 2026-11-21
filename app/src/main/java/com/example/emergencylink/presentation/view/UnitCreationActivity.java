@@ -25,9 +25,9 @@ public class UnitCreationActivity extends ComponentActivity {
 
     private UnitCreationViewModel viewModel;
     private UnitCreationViewInitializer views;
-
+    private final int defaultUnit = -1;
     // -1 means create mode; any valid unit ID means edit mode.
-    private int unitId = -1;
+    private int unitId = defaultUnit;
     private Unit editingUnit;
 
     @Override
@@ -40,7 +40,7 @@ public class UnitCreationActivity extends ComponentActivity {
         setContentView(R.layout.activity_unit_creation);
         views = new UnitCreationViewInitializer(this);
 
-        if (unitId == -1) {
+        if (unitId == defaultUnit) {
             setTitle("Create Unit");
             views.getSubmitButton().setText("Create Unit");
 
@@ -98,7 +98,7 @@ public class UnitCreationActivity extends ComponentActivity {
         views.getSubmitButton().setOnClickListener(view -> submitUnit());
 
         // Route back to main activity.
-        if(unitId == -1){
+        if(unitId == defaultUnit){
             views.getCancelButton().setOnClickListener(view -> {
                 Intent mainActivity = new Intent(this, MainActivity.class);
                 startActivity(mainActivity);
@@ -176,7 +176,7 @@ public class UnitCreationActivity extends ComponentActivity {
         // 4. Create or update the unit.
         UnitCreationResult result;
 
-        if (unitId == -1) {
+        if (unitId == defaultUnit) {
 
             result = viewModel.createUnit(
                     name,
@@ -201,7 +201,7 @@ public class UnitCreationActivity extends ComponentActivity {
 
             Unit savedUnit = result.getUnit();
 
-            String message = (unitId == -1)
+            String message = (unitId == defaultUnit)
                     ? "Unit created successfully. ID: " + savedUnit.getId()
                     : "Unit updated successfully. ID: " + savedUnit.getId();
 
