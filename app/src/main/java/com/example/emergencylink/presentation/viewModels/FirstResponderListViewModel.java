@@ -39,9 +39,6 @@ public class FirstResponderListViewModel extends ViewModel {
             //fetch all incidents related to the user
             result = incidentService.findIncidentsByUserId(userId, limit);
 
-            //trigger observer
-            incidents.setValue(result);
-
             //reset error message
             errorMsg.setValue(null);
 
@@ -50,6 +47,9 @@ public class FirstResponderListViewModel extends ViewModel {
             //set the error message
             errorMsg.setValue(e.getMessage());
         }
+
+        //trigger observer
+        incidents.setValue(result);
 
         return result;
     }
