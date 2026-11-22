@@ -10,11 +10,25 @@ import com.example.emergencylink.objects.Credential;
 import com.example.emergencylink.persistence.interfaces.CredentialRepository;
 import com.example.emergencylink.persistence.real.Converters.CredentialConverter;
 
+/**
+ * Implements credential storage and retrieval using an SQLite database.
+ */
 public class SQLCredentialRepository implements CredentialRepository {
     private AppDatabaseHelper dbHelper;
 
+    /**
+     * Creates the repository using the provided database helper.
+     *
+     * @param helper the helper used to access the database
+     */
     public SQLCredentialRepository(AppDatabaseHelper helper){this.dbHelper = helper;}
 
+    /**
+     * Retrieves a credential associated with the given username.
+     *
+     * @param userName the username to search for
+     * @return the matching credential, or null if none is found
+     */
     @Override
     public Credential getCredentialByUserName(String userName) {
         SupportSQLiteDatabase db = dbHelper.getReadableDatabase();
@@ -31,11 +45,16 @@ public class SQLCredentialRepository implements CredentialRepository {
 
     }
 
+    /**
+     * Updates the stored credential matching the supplied username.
+     *
+     * @param credential the credential containing the updated information
+     */
     @Override
     public void update(Credential credential){
         SupportSQLiteDatabase db = dbHelper.getWritableDatabase();
 
-        String whereClause = DbContract.Credentials.USER_NAME + " = ?";
+        String whereClause = DbContract.Credentials.USER_NAME+ " = ?";
 
         db.beginTransaction();
         try{
@@ -47,10 +66,15 @@ public class SQLCredentialRepository implements CredentialRepository {
         }
     }
 
+    /**
+     * Deletes the credential associated with the given username.
+     *
+     * @param userName the username whose credential should be deleted
+     */
     @Override
     public void deleteByUserName(String userName){
         SupportSQLiteDatabase db = dbHelper.getWritableDatabase();
-        String whereClause = DbContract.Credentials.USER_NAME + " = ?";
+        String whereClause = DbContract.Credentials.USER_NAME+ " = ?";
         db.beginTransaction();
         try{
             db.delete(DbContract.Credentials.TABLE,whereClause, new String[]{userName});
@@ -61,13 +85,19 @@ public class SQLCredentialRepository implements CredentialRepository {
     }
 
     /*
-    * This only here because we need it for the StubCredentialRepository for this. The foreign key and update on cascade
-    * should handle this for us. Anyway, we implement it in case someone accidentally removes the cascade.
+     * This only here because we need it for the StubCredentialRepository for this. The foreign key and update on cascade
+     * should handle this for us. Anyway, we implement it in case someone accidentally removes the cascade.
+     */
+    /**
+     * Changes the username associated with an existing credential.
+     *
+     * @param oldUsername the current username
+     * @param newUserName the replacement username
      */
     @Override
     public void renameCredential(String oldUsername, String newUserName) {
         SupportSQLiteDatabase db = dbHelper.getWritableDatabase();
-        String whereClause = DbContract.Credentials.USER_NAME + " = ?";
+        String whereClause = DbContract.Credentials.USER_NAME+ " = ?";
         ContentValues values = new ContentValues();
         values.put(DbContract.Credentials.USER_NAME, newUserName);
 
@@ -81,6 +111,11 @@ public class SQLCredentialRepository implements CredentialRepository {
         }
     }
 
+    /**
+     * Inserts a new credential into the database.
+     *
+     * @param credential the credential to insert
+     */
     @Override
     public void add(Credential credential) {
         SupportSQLiteDatabase db = dbHelper.getWritableDatabase();

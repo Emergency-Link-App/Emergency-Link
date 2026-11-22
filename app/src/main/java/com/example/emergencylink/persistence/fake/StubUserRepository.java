@@ -12,10 +12,17 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 
+/**
+ * Stub implementation of UserRepository.
+ * Stores users in memory and provides sample data for testing and development.
+ */
 public class StubUserRepository implements UserRepository {
     private final ArrayList<User> users;
     private int lastId;
 
+    /**
+     * Initializes the repository and populates it with sample users.
+     */
     public StubUserRepository(){
         this.lastId=0;
         this.users = new ArrayList<>();
@@ -25,9 +32,11 @@ public class StubUserRepository implements UserRepository {
     }
 
 
-    /**Adds user to persistence (arraylist)
-     * @param user user to add to persistence
-     * @return user that was added
+    /**
+     * Adds a user to the repository and assigns the next available ID.
+     *
+     * @param user the user to add
+     * @return the user after assigning its ID
      */
     public User add(User user){
         user.setId(++lastId);
@@ -35,10 +44,11 @@ public class StubUserRepository implements UserRepository {
         return user;
     }
 
-    /**Retrieves a user by the provided id.
-     * returns null if no users exists with the id.
-     * @param id id of user to fetch
-     * @return user or null if user does not exist
+    /**
+     * Retrieves a user using their ID.
+     *
+     * @param id the ID of the user to retrieve
+     * @return a copy of the user, or null if no matching user exists
      */
     @Override
     public User getById(int id) {
@@ -50,15 +60,17 @@ public class StubUserRepository implements UserRepository {
         return null;
     }
 
-    /**Fetch a list of all users in the system
-     * @return a list of all users
+    /**
+     * Retrieves all users stored in the repository.
+     *
+     * @return a list containing copies of all users
      */
     @Override
     public ArrayList<User> getAll(){
-        //arraylist to copy current users in persistence to
+        // ArrayList to copy current users in persistence to
         ArrayList<User> copyRepo = new ArrayList<>();
 
-        //loop through all users, cloning each one
+        // Loop through all users, cloning each one
         for(User User : this.users){
             copyRepo.add(User.clone());
         }
@@ -66,6 +78,13 @@ public class StubUserRepository implements UserRepository {
         return copyRepo;
     }
 
+    /**
+     * Finds users matching the criteria provided in a UserQuery.
+     * Only query fields that are not null are used as filters.
+     *
+     * @param query the query containing the user search criteria
+     * @return a list of users matching the query
+     */
     @Override
     public List<User> find(UserQuery query) {
         Predicate<User> p = user -> true;
@@ -99,13 +118,15 @@ public class StubUserRepository implements UserRepository {
         return result.collect(Collectors.toList());
     }
 
-    /**Update user in persistence
-     * @param user user to be updated
-     * @return the user that was updated
+    /**
+     * Updates an existing user in the repository by replacing the matching ID.
+     *
+     * @param user the user containing the updated information
+     * @return the user that was provided for the update
      */
     public User update(User user) {
 
-        //loop through all users, swap instance when found
+        // Loop through all users and replace the matching instance
         for(int i = 0; i < this.users.size(); i++){
             if(this.users.get(i).getId() == user.getId()){
                 this.users.remove(i);
@@ -117,19 +138,20 @@ public class StubUserRepository implements UserRepository {
         return user;
     }
 
+    // Adds sample first responders and dispatchers for testing.
     private void setupFakeData(){
         this.add(User.FirstResponder("Bobby","Hill", "Bhill",CallStatus.Available,IncidentType.FIRE));
         this.add(User.FirstResponder("Pan","Rogers", "Progers",CallStatus.Available,IncidentType.POLICE));
         this.add(User.FirstResponder("Lilly","Smith", "LSmith", CallStatus.Available,IncidentType.EMT));
 
-        //setting up a user that is being used in an incident.
+        // Setting up users that are already assigned to an incident.
         this.add(User.FirstResponder("Philip","Fry","Pfry",CallStatus.Responding,IncidentType.EMT));
         User hank = User.FirstResponder("Hank", "Hill", "Hhill",CallStatus.Responding, IncidentType.EMT);
         hank.setUserName("ThePropaneMan");
         this.add(hank);
         this.add(User.Dispatcher("Peggy", "Hill", "ImDispatch")); //testing user list
 
-        //use these to swap between roles
+        // Test accounts for switching between user roles.
         this.add(User.FirstResponder("test","test", "test", CallStatus.Available,IncidentType.FIRE));
         this.add(User.Dispatcher("test1", "test1","test1"));
     }

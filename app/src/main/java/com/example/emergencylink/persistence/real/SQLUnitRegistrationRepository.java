@@ -13,13 +13,29 @@ import com.example.emergencylink.persistence.interfaces.UnitRegistrationReposito
 import java.util.ArrayList;
 import java.util.HashMap;
 
+/**
+ * Implements unit registration storage and retrieval using an SQL database.
+ */
 public class SQLUnitRegistrationRepository implements UnitRegistrationRepository {
     private AppDatabaseHelper dbHelper;
 
+    /**
+     * Creates the repository using the provided database helper.
+     *
+     * @param dbHelper the helper used to access the database
+     */
     public SQLUnitRegistrationRepository(AppDatabaseHelper dbHelper){
         this.dbHelper = dbHelper;
     }
 
+    /**
+     * Adds a unit to the database and assigns its generated ID.
+     * Also stores the IDs of its assigned responders.
+     *
+     * @param unit the unit to add
+     * @return the unit with its assigned database ID
+     * @throws IllegalArgumentException if the unit is null
+     */
     @Override
     public Unit add(Unit unit) {
         if(unit == null){
@@ -34,11 +50,12 @@ public class SQLUnitRegistrationRepository implements UnitRegistrationRepository
 
             unitID = (int)db.insert(DbContract.Unit.TABLE,SQLiteDatabase.CONFLICT_ABORT, values);
 
+            //Insert the assigned responders into the unit-responder relationship table.
             for(int responder: unit.getAssignedResponders()){
-                    ContentValues contentValues = new ContentValues();
-                    contentValues.put(DbContract.UnitResponders.RESPONDER_ID,responder);
-                    contentValues.put(DbContract.UnitResponders.UNIT_ID, unitID);
-                    db.insert(DbContract.UnitResponders.TABLE, SQLiteDatabase.CONFLICT_ABORT,contentValues);
+                ContentValues contentValues = new ContentValues();
+                contentValues.put(DbContract.UnitResponders.RESPONDER_ID,responder);
+                contentValues.put(DbContract.UnitResponders.UNIT_ID, unitID);
+                db.insert(DbContract.UnitResponders.TABLE, SQLiteDatabase.CONFLICT_ABORT,contentValues);
             }
 
 
@@ -52,6 +69,12 @@ public class SQLUnitRegistrationRepository implements UnitRegistrationRepository
         return unit;
     }
 
+    /**
+     * Retrieves a unit by its ID, including its assigned responders.
+     *
+     * @param id the ID of the unit to retrieve
+     * @return the matching unit, or null if it is not found
+     */
     @Override
     public Unit getById(int id) {
         SupportSQLiteDatabase db = dbHelper.getReadableDatabase();
@@ -65,6 +88,7 @@ public class SQLUnitRegistrationRepository implements UnitRegistrationRepository
             }
         }
         if(result != null){
+            //Retrieve all responder IDs associated with this unit.
             String respondersQuery  = "SELECT * FROM " +DbContract.UnitResponders.TABLE+
                     " WHERE " + DbContract.UnitResponders.UNIT_ID + " = ?";
             ArrayList<Integer> responders = new ArrayList<>();
@@ -82,6 +106,11 @@ public class SQLUnitRegistrationRepository implements UnitRegistrationRepository
         return result;
     }
 
+    /**
+     * Retrieves all units from the database, including their assigned responders.
+     *
+     * @return an ArrayList containing all stored units
+     */
     @Override
     public ArrayList<Unit> getAll() {
         SupportSQLiteDatabase db = dbHelper.getReadableDatabase();
@@ -129,6 +158,13 @@ public class SQLUnitRegistrationRepository implements UnitRegistrationRepository
         return units;
     }
 
+    /**
+     * Updates an existing unit and replaces its assigned responders.
+     *
+     * @param unit the unit containing the updated information
+     * @return the updated unit
+     * @throws IllegalArgumentException if the unit is null or does not exist in the repository
+     */
     @Override
     public Unit update(Unit unit) {
         if(unit == null){
@@ -148,10 +184,12 @@ public class SQLUnitRegistrationRepository implements UnitRegistrationRepository
                 throw new IllegalArgumentException("Unit could not be updated, unit does not exist in repository");
             }
 
+            //Delete existing responder assignments before inserting the updated assignments.
             whereClause = DbContract.UnitResponders.UNIT_ID + " = ?";
 
             db.delete(DbContract.UnitResponders.TABLE, whereClause, idArg);
 
+            //Insert the updated list of assigned responders.
             for(int responderId : unit.getAssignedResponders()){
                 ContentValues responders = new ContentValues();
                 responders.put(DbContract.UnitResponders.UNIT_ID, unit.getId());
@@ -166,27 +204,34 @@ public class SQLUnitRegistrationRepository implements UnitRegistrationRepository
         return unit;
     }
 
+    /**
+     * Creates a Unit object using the values in the current database cursor row.
+     *
+     * @param cursor the cursor positioned at a unit record
+     * @return the Unit represented by the current row
+     */
     private Unit getUnitFromCursor(Cursor cursor){
-            int id = cursor.getInt(cursor.getColumnIndexOrThrow(DbContract.Unit.ID));
-            String unitName = cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Unit.UNIT_NAME));
-            IncidentType type = IncidentType.valueOf(cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Unit.UNIT_TYPE)));
-            String location = cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Unit.ASSIGNED_LOCATION));
-            return new Unit(id,unitName,type,location);
+        int id = cursor.getInt(cursor.getColumnIndexOrThrow(DbContract.Unit.ID));
+        String unitName = cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Unit.UNIT_NAME));
+        IncidentType type = IncidentType.valueOf(cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Unit.UNIT_TYPE)));
+        String location = cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Unit.ASSIGNED_LOCATION));
+        return new Unit(id,unitName,type,location);
 
     }
 
     /**
+     * Converts a Unit object into ContentValues for database insertion or updating.
      *
-     * @param unit the unit that we need to get values for
-     * @param isUpdated True if updating an existing unit, false for new units.
-     * @return
+     * @param unit the unit whose values will be converted
+     * @param isUpdated true if updating an existing unit, false if adding a new unit
+     * @return ContentValues containing the unit's database fields
      */
     private ContentValues getValuesFromUnit(Unit unit, boolean isUpdated){
         ContentValues values = new ContentValues();
 
         /*
-        * InSQL we don't want to set the ID in the content values for new Incidents. Leaving it null
-        * will give us the auto-incremented row numbers.
+         * InSQL we don't want to set the ID in the content values for new Incidents. Leaving it null
+         * will give us the auto-incremented row numbers.
          */
 
         if(isUpdated){

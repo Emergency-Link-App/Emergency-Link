@@ -14,13 +14,31 @@ import com.example.emergencylink.persistence.real.Converters.UserConverter;
 
 import java.util.ArrayList;
 import java.util.List;
+
+/**
+ * Implements user storage and retrieval using an SQL database.
+ * Handles additional responder details for users with the FirstResponder type.
+ */
 public class SQLUserRepository implements UserRepository {
 
     private final AppDatabaseHelper dbHelper;
 
+    /**
+     * Creates the repository using the provided database helper.
+     *
+     * @param helper the helper used to access the database
+     */
     public SQLUserRepository(AppDatabaseHelper helper){this.dbHelper = helper;}
 
 
+    /**
+     * Adds a user to the database and assigns the generated database ID.
+     * If the user is a first responder, their responder details are also stored.
+     *
+     * @param user the user to add
+     * @return the user with its assigned database ID
+     * @throws IllegalArgumentException if the user is null
+     */
     @Override
     public User add(User user) {
         if(user ==null){
@@ -37,6 +55,7 @@ public class SQLUserRepository implements UserRepository {
             user.setId(userId);
             ContentValues firstResponderDetailValues =null;
             if(user.getUserType().equals(UserType.FirstResponder)){
+                //Store additional details when the user is a first responder.
                 firstResponderDetailValues = UserConverter.getResponderDetailsContentValues(user);
                 db.insert(DbContract.ResponderDetails.TABLE,SQLiteDatabase.CONFLICT_ABORT,firstResponderDetailValues);
             }
@@ -49,11 +68,18 @@ public class SQLUserRepository implements UserRepository {
         return user;
     }
 
+    /**
+     * Retrieves a user by ID, including responder details when applicable.
+     *
+     * @param id the ID of the user to retrieve
+     * @return the matching user, or null if no user is found
+     */
     @Override
     public User getById(int id) {
         User result = null;
         SupportSQLiteDatabase db = dbHelper.getWritableDatabase();
 
+        //Use the base query to retrieve user information and any associated responder details.
         String userQuery = DbContract.Users.BASE_QUERY +
                 " WHERE "+ DbContract.Users.ID + " = ?";
         try(Cursor cursor = db.query(userQuery, new String[]{String.valueOf(id)})){
@@ -65,6 +91,11 @@ public class SQLUserRepository implements UserRepository {
     }
 
 
+    /**
+     * Retrieves all users from the database.
+     *
+     * @return an ArrayList containing all stored users
+     */
     @Override
     public ArrayList<User> getAll() {
         SupportSQLiteDatabase db = dbHelper.getWritableDatabase();
@@ -82,12 +113,21 @@ public class SQLUserRepository implements UserRepository {
         return result;
     }
 
+    /**
+     * Finds users matching the non-null criteria in the supplied query.
+     * Multiple criteria are combined using AND, and the optional limit restricts the results.
+     *
+     * @param query the criteria used to search for users
+     * @return a list of users matching the query
+     */
     @Override
     public List<User> find(UserQuery query) {
         SupportSQLiteDatabase db = dbHelper.getReadableDatabase();
         List<String> clauses = new ArrayList<>();
         List<String> args = new ArrayList<>();
         ArrayList<User> users = new ArrayList<>();
+
+        //Add a filter and its corresponding argument for each specified query field.
         if(query.getId() !=null){
             clauses.add(DbContract.Users.ID + "= ?");
             args.add(Integer.toString(query.getId()));
@@ -116,15 +156,20 @@ public class SQLUserRepository implements UserRepository {
             clauses.add(DbContract.ResponderDetails.CALL_STATUS+ " = ?");
             args.add(query.getStatus().name());
         }
+
+        //Build the SQL query using only the filters provided.
         StringBuilder sql = new StringBuilder(DbContract.Users.BASE_QUERY);
         if(!clauses.isEmpty()){
             sql.append(" WHERE ").append(String.join(" AND ", clauses));
         }
+
+        //Apply the optional result limit.
         if(query.getLimit() !=null){
             sql.append(" LIMIT ?");
             args.add(String.valueOf(query.getLimit()));
         }
 
+        //Execute the query and convert each matching row into a User object.
         try(Cursor cursor = db.query(sql.toString(), args.toArray(new String[0]))){
             if(cursor.moveToFirst()){
                 do{
@@ -136,12 +181,19 @@ public class SQLUserRepository implements UserRepository {
         return users;
     }
 
+    /**
+     * Updates an existing user's information.
+     * If the user is a first responder, their responder details are updated as well.
+     *
+     * @param user the user containing the updated information
+     * @return the updated user, or null if no matching user exists
+     */
     @Override
     public User update(User user) {
         SupportSQLiteDatabase db = dbHelper.getWritableDatabase();
 
         ContentValues values = UserConverter.contentValuesFromUser(user);
-        String whereClause = DbContract.Users.ID + "= ?";
+        String whereClause = DbContract.Users.ID+ "= ?";
         String[] idArg = {String.valueOf(user.getId())};
         db.beginTransaction();
         try{
