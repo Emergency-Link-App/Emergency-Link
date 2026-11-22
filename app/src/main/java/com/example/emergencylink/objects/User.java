@@ -128,7 +128,7 @@ public class User {
         return new User(User.NEW_ID, fname, lname, username, password, userType, CallStatus.Available, incidentType);
     }
 
-    //TODO fix the username
+
     public static User FirstResponder(String firstName, String lastName, CallStatus status, IncidentType type){
         return new User(User.NEW_ID, firstName, lastName, "","",UserType.FirstResponder, status, type);
     }
@@ -138,7 +138,7 @@ public class User {
         return new User(User.NEW_ID, firstName, lastName, userName, "testPassword1", UserType.FirstResponder, status, type);
     }
 
-    //TODO make sure the same problem above isnt here
+
     public static User Dispatcher(String firstName, String lastName, String userName){
         return new User(User.NEW_ID, firstName, lastName, userName,"testPassword1",UserType.Dispatcher, null, null);
     }
