@@ -13,6 +13,10 @@ import com.example.emergencylink.presentation.fragments.UserEditFragment;
 import com.example.emergencylink.presentation.fragments.UserPreviewFragment;
 import com.example.emergencylink.presentation.viewModels.UserViewModel;
 
+/**
+ * Base activity for all user centered pages
+ * user creation, profile and edit
+ */
 public class UserActivity extends FragmentActivity {
 
     @Override

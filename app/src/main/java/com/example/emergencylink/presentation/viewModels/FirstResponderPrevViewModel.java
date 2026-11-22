@@ -18,6 +18,10 @@ import com.example.emergencylink.objects.SessionToken;
 import java.time.Instant;
 import java.util.List;
 
+/**
+ * View model for the first responder preview incident page
+ * helps with previewing an assigned first responder incident
+ */
 public class FirstResponderPrevViewModel extends ViewModel {
 
     private final MutableLiveData<String> title = new MutableLiveData<>(null);

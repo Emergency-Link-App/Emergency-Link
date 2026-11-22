@@ -26,6 +26,11 @@ import com.example.emergencylink.presentation.viewModels.FirstResponderListViewM
 
 import java.util.List;
 
+/**
+ * Class represents a fragment for the first responder page
+ * this is the first page first responders see on login
+ * contains information about all their pending and completed incidents
+ */
 public class FirstResponderListFragment extends Fragment {
 
     private static final int MAX_DISPLAY = 20;

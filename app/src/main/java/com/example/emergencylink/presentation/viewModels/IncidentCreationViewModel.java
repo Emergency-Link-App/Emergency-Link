@@ -33,10 +33,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
+/**
+ * View model for the incident creation activity
+ */
 public class IncidentCreationViewModel extends ViewModel {
 
     private final UserService userService;
-    private SessionToken sessionToken;
     private final IncidentService incidentService;
     private final DispatchService dispatchService;
     private final LoginService loginService;

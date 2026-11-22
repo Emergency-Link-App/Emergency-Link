@@ -26,6 +26,9 @@ import com.example.emergencylink.presentation.viewModels.IncidentCreationViewMod
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * activity represents the page for incident creation
+ */
 public class IncidentCreationActivity extends ComponentActivity {
     private IncidentCreationViewModel viewModel;
     private IncidentCreationViewInitializer views;
@@ -127,6 +130,10 @@ public class IncidentCreationActivity extends ComponentActivity {
                 .show();
     }
 
+    /**
+     * Update the first responders spinner
+     * @param type responder incident type
+     */
     private void updateFirstRespondersSpinner(IncidentType type) {
         // editingIncident is null in create mode, so this works for both.
         List<User> users = viewModel.getFirstResponders(type, editingIncident);
@@ -157,6 +164,7 @@ public class IncidentCreationActivity extends ComponentActivity {
         }
     }
 
+    //getter for view model
     private IncidentCreationViewModel getViewModel(){
         return new ViewModelProvider(
                 this,
@@ -165,6 +173,9 @@ public class IncidentCreationActivity extends ComponentActivity {
 
     }
 
+    /**
+     * submit the incident to persistence
+     */
     private void submitIncident() {
         // 1. Reading the text fields.
         String title = views.getTitleInput()
