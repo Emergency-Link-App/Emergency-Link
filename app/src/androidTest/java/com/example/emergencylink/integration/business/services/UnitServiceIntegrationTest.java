@@ -189,7 +189,6 @@ public class UnitServiceIntegrationTest {
 
     @Test
     public void testUnitWithoutALocationIsCurrentlyAccepted() {
-        //TODO:The validator doesn't require a location. If it's a bug change this please.
         Unit saved = service.addUnit(newUnit("Engine 9", IncidentType.FIRE, ""));
 
         assertEquals("", service.getById(saved.getId()).getAssignedLocation());
@@ -281,7 +280,6 @@ public class UnitServiceIntegrationTest {
         assertEquals(Arrays.asList(11), loaded.getAssignedResponders());
     }
 
-    // ---------- expected to FAIL against the stub ----------
 
     @Test
     public void testChangingTheAddedObjectDoesNotChangeTheStoredUnit() {

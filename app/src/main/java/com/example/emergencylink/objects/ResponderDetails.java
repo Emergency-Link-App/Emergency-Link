@@ -1,7 +1,8 @@
 package com.example.emergencylink.objects;
 
 /**
- * This class represents the responder details for a first responder.
+ * This class represents the responder details for a first responder: the type of incident they
+ * handle and their current call status.
  */
 
 public class ResponderDetails {

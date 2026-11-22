@@ -2,6 +2,10 @@ package com.example.emergencylink.objects;
 
 import java.time.Instant;
 
+/**
+ * One entry in an incident's history: which action was taken, who took it, which incident it
+ * affected, when it happened, and a description of the change.
+ */
 public class HistoryItem {
     private ActionType type;
     private int userId;

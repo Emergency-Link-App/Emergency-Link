@@ -2,8 +2,14 @@ package com.example.emergencylink.objects;
 import java.time.Instant;
 import java.util.ArrayList;
 
+/**
+ * Represents an emergency incident that is reported and dispatched. An incident has descriptive
+ * details, a status, a type, a priority, and the ids of the first responders assigned to it.
+ * Two incidents are considered equal when they have the same id.
+ */
 public class Incident {
 
+    /** Id given to an incident that has not been saved yet. */
     public static final int NEW_ID = 0;
     private int id; //Id for Incident auto increment from db
     private String title;
@@ -32,7 +38,6 @@ public class Incident {
         this.title = title;
         this.description = description; //can be empty
         this.location = location;
-        this.description = description;
         this.type = type;
         this.status = status;
         this.priority = priority;
@@ -130,6 +135,14 @@ public class Incident {
     }
     public void setDescription(String description){this.description = description;}
     public void setLocation(String location){this.location = location;}
+
+    /**
+     * Assigns a first responder to this incident. A responder that is already assigned is
+     * not added a second time.
+     *
+     * @param responder id of the first responder to assign
+     * @throws IllegalArgumentException if the id is less than 1
+     */
     public void addAssignedResponder(int responder) {
         if (responder < 1 ) {throw new IllegalArgumentException("First responder id is not valid");}
 
@@ -138,6 +151,12 @@ public class Incident {
     public void setType(IncidentType type){
         this.type= type;
     }
+
+    /**
+     * Removes a first responder from this incident. Does nothing if the responder is not assigned.
+     *
+     * @param responder id of the first responder to remove
+     */
     public void removeAssignedResponder(int responder) {
         assignedResponders.removeIf( i -> i == responder);
     }
@@ -148,6 +167,12 @@ public class Incident {
         this.updated = now;
     }
 
+    /**
+     * Replaces every assigned responder with the given list. The list is copied, so later changes
+     * to it do not affect this incident.
+     *
+     * @param responders ids of the new responders; null is treated as an empty list
+     */
     public void replaceAssignedResponders(ArrayList<Integer> responders){
         this.assignedResponders = responders == null ? new ArrayList<>() : new ArrayList<>(responders);
     }
@@ -156,6 +181,12 @@ public class Incident {
 
     public void setPriority(IncidentPriority priority) { this.priority = priority;}
 
+    /**
+     * Compares this incident to another by id only.
+     *
+     * @param other the object to compare with, expected to be an Incident
+     * @return true if both incidents have the same id
+     */
     @Override
     public boolean equals(Object other){
         return ((Incident)other).getId() == this.id;
