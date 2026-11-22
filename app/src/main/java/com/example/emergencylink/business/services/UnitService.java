@@ -9,7 +9,9 @@ import com.example.emergencylink.objects.Unit;
 import com.example.emergencylink.persistence.interfaces.UnitRegistrationRepository;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Handles the rules for units (the response units, such as a fire or police unit, that can be
@@ -56,7 +58,7 @@ public class UnitService {
      * @param unit unit to add; must not have an id yet
      * @return the added unit
      * @throws IllegalArgumentException if the unit is null or already has an id (use update)
-     * @throws InvalidUnitException when information about the unit is invalid; it carries every problem found
+     * @throws InvalidUnitException when information about the unit is invalid; it carries every problem found or in another unit
      */
     public Unit add(Unit unit){
         if(unit == null) {throw new IllegalArgumentException("Unit is required");}
@@ -66,6 +68,7 @@ public class UnitService {
         if(!errors.isEmpty()) {
             throw new InvalidUnitException(errors);
         }
+        checkRespondersNotInAnotherUnit(unit);
         return unitRepo.add(unit);
     }
 
@@ -75,7 +78,7 @@ public class UnitService {
      * @throws IllegalArgumentException if the unit is null
      * @throws InvalidIdException if the id is less than 1
      * @throws UnitDoesNotExistException if no unit has that id
-     * @throws InvalidUnitException when information about the unit is invalid; it carries every problem found
+     * @throws InvalidUnitException when information about the unit is invalid; it carries every problem found, or  in another unit
      */
     public void update(Unit unit) {
         if (unit == null) {
@@ -89,7 +92,7 @@ public class UnitService {
         if (!errors.isEmpty()) {
             throw new InvalidUnitException(errors);
         }
-
+        checkRespondersNotInAnotherUnit(unit);
         unitRepo.update(unit);
     }
 
@@ -106,6 +109,23 @@ public class UnitService {
             results.add(unit);
         }
         return results;
+    }
+
+    /**
+     * Finds the responders who belong to a unit other than the given one. A responder can be in
+     * only one unit, so these responders are not free to be added to this unit.
+     * @param unitId the unit being added or edited (use NEW_ID for a unit that is not saved yet)
+     * @return responder id mapped to the name of the unit they are in
+     */
+    public Map<Integer, String> getRespondersInOtherUnits(int unitId) {
+        Map<Integer, String> taken = new HashMap<>();
+        for (Unit other : getAll()) {
+            if (other.getId() == unitId) continue;   // a unit may keep its own members
+            for (int responderId : other.getAssignedResponders()) {
+                taken.put(responderId, other.getUnitName());
+            }
+        }
+        return taken;
     }
     //===============================================
     //HELPERS
@@ -128,5 +148,23 @@ public class UnitService {
      */
     private void checkNegID(int id){
         if(id <= Unit.NEW_ID){throw new InvalidIdException("Unit ID must be greater than 0");}
+    }
+
+    /**
+     * Rejects a unit that contains a responder who already belongs to a different unit.
+     * @param unit the unit about to be saved
+     * @throws InvalidUnitException listing each responder that is already in another unit
+     */
+    private void checkRespondersNotInAnotherUnit(Unit unit) {
+        Map<Integer, String> taken = getRespondersInOtherUnits(unit.getId());
+        List<String> errors = new ArrayList<>();
+        for (int responderId : unit.getAssignedResponders()) {
+            if (taken.containsKey(responderId)) {
+                errors.add("Responder " + responderId + " is already in unit \"" + taken.get(responderId) + "\"");
+            }
+        }
+        if (!errors.isEmpty()) {
+            throw new InvalidUnitException(errors);
+        }
     }
 }

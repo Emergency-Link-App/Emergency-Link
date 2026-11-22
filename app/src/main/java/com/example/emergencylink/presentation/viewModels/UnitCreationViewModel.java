@@ -22,6 +22,7 @@ import com.example.emergencylink.objects.UserType;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 public class UnitCreationViewModel extends ViewModel {
 
@@ -54,6 +55,10 @@ public class UnitCreationViewModel extends ViewModel {
                 CallStatus.Responding,
                 type
         ));
+        // A responder can be in only one unit: leave out anyone who belongs to a different unit.
+        Set<Integer> inOtherUnits = unitService.getRespondersInOtherUnits(
+                unit == null ? Unit.NEW_ID : unit.getId()).keySet();
+        users.removeIf(user -> inOtherUnits.contains(user.getId()));
 
         // Keep the unit's existing responders selectable when editing.
         if (unit != null && unit.getUnitType() == type) {
