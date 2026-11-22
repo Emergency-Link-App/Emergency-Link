@@ -8,7 +8,12 @@ import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.objects.UserType;
 
+import java.util.concurrent.atomic.AtomicInteger;
+
 public class TestUser {
+    // Gives every built user a different default username, so tests never collide with each
+    // other or with the stub repository's seeded users (usernames must be unique).
+    private static final AtomicInteger NEXT_NUMBER = new AtomicInteger(1);
     public static Builder aUser()           { return new Builder(); }
     public static Builder aFirstResponder() {
         return new Builder().withCallStatus(CallStatus.Available).withIncidentType(IncidentType.FIRE);
@@ -21,7 +26,7 @@ public class TestUser {
         private int id = 0;
         private String firstName = "Test";
         private String lastName = "Test";
-        private String userName = "test";
+        private String userName = "testuser" + NEXT_NUMBER.getAndIncrement();
         private String password = "test";
         private UserType userType = UserType.FirstResponder;
         private CallStatus callStatus = CallStatus.Available;
