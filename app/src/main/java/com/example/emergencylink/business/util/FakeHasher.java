@@ -18,7 +18,7 @@ public class FakeHasher implements PasswordHasher{
     }
 
     /**
-     * "Hashes" a password by putting the salt in front of it. This is not secure.
+     * Hashes a password by putting the salt in front of it. This is not secure.
      *
      * @param password the password to hash
      * @param salt the salt to prepend

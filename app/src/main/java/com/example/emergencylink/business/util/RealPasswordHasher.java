@@ -37,7 +37,6 @@ public class RealPasswordHasher implements PasswordHasher{
 
     /**
      * Hashes a password with the given salt. The same password and salt always give the same hash.
-     * The password characters are cleared from memory once the hash is made.
      *
      * @param password the password to hash
      * @param salt a Base64 salt, normally from {@link #getNextSalt()}
