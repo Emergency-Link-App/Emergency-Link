@@ -13,9 +13,17 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+/**
+ * Stub implementation of IncidentRepository that stores incidents in memory.
+ * Used for testing and development without requiring a permanent data source.
+ */
 public class StubIncidentRepository implements IncidentRepository {
     private final ArrayList<Incident> incidents;
     private int lastId;
+
+    /**
+     * Initializes the repository and loads sample incidents.
+     */
     public StubIncidentRepository(){
         this.incidents = new ArrayList<>();
         this.lastId = 0;
@@ -23,6 +31,12 @@ public class StubIncidentRepository implements IncidentRepository {
         setupFakeData();
     }
 
+    /**
+     * Adds an incident and assigns it the next available ID.
+     *
+     * @param incident the incident to add
+     * @return the incident with its assigned ID
+     */
     @Override
     public Incident add(Incident incident){
         this.incidents.add(incident);
@@ -30,6 +44,12 @@ public class StubIncidentRepository implements IncidentRepository {
         return incident;
     }
 
+    /**
+     * Deletes an incident using its ID.
+     *
+     * @param id the ID of the incident to delete
+     * @return true if an incident was removed, false otherwise
+     */
     @Override
     public boolean delete(int id) {
         return incidents.removeIf(i -> i.getId() == id);
@@ -37,9 +57,10 @@ public class StubIncidentRepository implements IncidentRepository {
 
 
     /**
-     * retreives an incident by
-     * @param id
-     * @return
+     * Retrieves an incident by its ID.
+     *
+     * @param id the ID of the incident to retrieve
+     * @return a copy of the incident, or null if it does not exist
      */
     @Override
     public Incident getById(int id) {
@@ -52,7 +73,9 @@ public class StubIncidentRepository implements IncidentRepository {
     }
 
     /**
-     * returns an interable object of lists.
+     * Retrieves all incidents stored in the repository.
+     *
+     * @return a list containing copies of all incidents
      */
     @Override
     public ArrayList<Incident> getAll() {
@@ -60,9 +83,11 @@ public class StubIncidentRepository implements IncidentRepository {
     }
 
     /**
-     * fetch a list of incidents based on a passed query
-     * @param query to investigate
-     * @return list of incidents that match the query
+     * Finds incidents matching the provided query criteria.
+     * Applies the requested sorting and result limit when specified.
+     *
+     * @param query the query containing the search criteria
+     * @return a list of incidents matching the query
      */
     @Override
     public List<Incident> find(IncidentQuery query) {
@@ -111,10 +136,11 @@ public class StubIncidentRepository implements IncidentRepository {
     }
 
     /**
-     * fetch all incidents assigned to a first responder (user)
-     * @param id of first responder (user)
-     * @param limit max number of entries, can be null
-     * @return list containing incidents assigned to a first responder
+     * Finds incidents assigned to a specific first responder.
+     *
+     * @param id the ID of the first responder
+     * @param limit the maximum number of incidents to return, or null for no limit
+     * @return a list of incidents assigned to that responder
      */
     public List<Incident> findByUserID(int id, Integer limit){
         Predicate<Incident> p = incident -> true;
@@ -130,9 +156,10 @@ public class StubIncidentRepository implements IncidentRepository {
 
 
     /**
-     * Replaces the updated incident with the outdated incident
-     * @param incident the incident with the updated attributes
-     * @return incident the updated correct incident
+     * Replaces an existing incident with its updated version.
+     *
+     * @param incident the incident containing the updated information
+     * @return the updated incident, or null if no matching incident exists
      */
     @Override
     public Incident update(Incident incident) {
@@ -146,8 +173,9 @@ public class StubIncidentRepository implements IncidentRepository {
     }
 
     /**
-     * Creates a deep copy of the arrayList.
-     * @return
+     * Creates a deep copy of the incident list.
+     *
+     * @return a new ArrayList containing copies of the stored incidents
      */
     private ArrayList<Incident> cloneList(){
         ArrayList<Incident> newList = new ArrayList<>();
@@ -157,12 +185,13 @@ public class StubIncidentRepository implements IncidentRepository {
         return newList;
     }
 
+    // Adds sample incidents for testing and development.
     private void setupFakeData(){
-        //Incident with no first responders.
+        // Incident with no first responders.
         this.add(new Incident( "Test Title", "Test description", "Location",
                 IncidentStatus.IN_PROGRESS, IncidentType.FIRE,IncidentPriority.HIGH));
 
-        //Incident with first responders.
+        // Incident with first responders.
         Incident test = new Incident("Test 2", "Test Incident with first responders","Location", IncidentStatus.IN_PROGRESS
                 ,IncidentType.EMT, IncidentPriority.HIGH);
         test.addAssignedResponder(4);

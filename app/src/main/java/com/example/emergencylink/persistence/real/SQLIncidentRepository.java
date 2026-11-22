@@ -20,7 +20,7 @@ import java.util.HashMap;
 import java.util.List;
 
 /**
- * This is the IncidentRepository that makes use of SQL, used for production releases.
+ * Implements incident storage, retrieval, searching, and updating using an SQL database.
  */
 public class SQLIncidentRepository implements IncidentRepository {
 
@@ -31,6 +31,12 @@ public class SQLIncidentRepository implements IncidentRepository {
         this.dbHelper = helper;
     }
 
+    /**
+     * Deletes an incident with the specified ID.
+     *
+     * @param id the ID of the incident to delete
+     * @return true if an incident was deleted, false otherwise
+     */
     @Override
     public boolean delete(int id) {
         String whereClause =  DbContract.Incidents.ID + " = ?";
@@ -48,8 +54,11 @@ public class SQLIncidentRepository implements IncidentRepository {
     }
 
     /**
-     * Add an incident to the SQLRepo. returns an updated incident with the correct id.
+     * Adds an incident to the database and assigns it the generated database ID.
      *
+     * @param incident the incident to add
+     * @return the incident with its assigned database ID
+     * @throws IllegalArgumentException if the incident is null
      */
     @Override
     public Incident add(Incident incident) {
@@ -82,8 +91,10 @@ public class SQLIncidentRepository implements IncidentRepository {
     }
 
     /**
+     * Retrieves an incident by its ID, including its assigned responders.
      *
-     * Retrieves an incident by ID from the SQL repo. ID must be greater than 0.
+     * @param id the ID of the incident to retrieve
+     * @return the matching incident, or null if it is not found
      */
     @Override
     public Incident getById(int id) {
@@ -125,8 +136,9 @@ public class SQLIncidentRepository implements IncidentRepository {
     }
 
     /**
-     * Returns all incidents from the repository as an arraylist.
+     * Retrieves all incidents from the database, including their assigned responders.
      *
+     * @return an ArrayList containing all stored incidents
      */
     @Override
     public ArrayList<Incident> getAll() {
@@ -176,6 +188,13 @@ public class SQLIncidentRepository implements IncidentRepository {
         return incidents;
     }
 
+    /**
+     * Finds incidents matching the supplied query criteria.
+     * Results are sorted according to the query's sort option and limited if requested.
+     *
+     * @param query the criteria used to filter incidents
+     * @return a list of matching incidents
+     */
     @Override
     public List<Incident> find(IncidentQuery query) {
         List<String> where = new ArrayList<>();
@@ -239,6 +258,13 @@ public class SQLIncidentRepository implements IncidentRepository {
     }
 
 
+    /**
+     * Retrieves incidents assigned to a specific first responder.
+     *
+     * @param id the ID of the first responder
+     * @param limit the maximum number of incidents to return, or null for no limit
+     * @return a list of incidents assigned to the specified responder
+     */
     @Override
     public List<Incident> findByUserID(int id, Integer limit) {
         String sql = "SELECT " + DbContract.IncidentResponders.INCIDENTID
@@ -251,7 +277,13 @@ public class SQLIncidentRepository implements IncidentRepository {
         return loadByIds(sql, new String[]{String.valueOf(id)});
     }
 
-    // Runs a query that returns incident ids, then loads each full incident.
+    /**
+     * Executes a query that returns incident IDs, then loads each complete incident.
+     *
+     * @param sql the SQL query that selects incident IDs
+     * @param args the arguments supplied to the SQL query
+     * @return a list of incidents corresponding to the returned IDs
+     */
     private List<Incident> loadByIds(String sql, String[] args) {
         SupportSQLiteDatabase db = dbHelper.getReadableDatabase();
         List<Integer> ids = new ArrayList<>();
@@ -271,8 +303,11 @@ public class SQLIncidentRepository implements IncidentRepository {
     }
 
     /**
-     * Update an existing Incident in the DB. Must pass an incident object that has a matching ID.
+     * Updates an existing incident and its assigned responders.
      *
+     * @param incident the incident containing the updated information
+     * @return the updated incident, or null if no incident with its ID exists
+     * @throws IllegalArgumentException if the incident is null
      */
     @Override
     public Incident update(Incident incident) {
@@ -320,10 +355,13 @@ public class SQLIncidentRepository implements IncidentRepository {
     //Util Functions
 
     /**
-     * util function used for getting an incident from a cursor during a db transaction.
+     * Creates an Incident object using the values in the current database cursor row.
+     *
+     * @param cursor the cursor positioned at an incident record
+     * @return the Incident represented by the current row
      */
     private Incident getIncidentFromCursor(Cursor cursor){
-         Incident result = new Incident(
+        Incident result = new Incident(
                 cursor.getInt(cursor.getColumnIndexOrThrow(DbContract.Incidents.ID)),
                 cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Incidents.TITLE)),
                 cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Incidents.DESCRIPTION)),
@@ -332,15 +370,19 @@ public class SQLIncidentRepository implements IncidentRepository {
                 IncidentType.valueOf(cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Incidents.TYPE))),
                 IncidentPriority.valueOf(cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Incidents.PRIORITY)))
         );
-         String created = cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Incidents.CREATED));
-         String updated = cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Incidents.UPDATED));
-         if (created != null) result.setCreated(Instant.parse(created));
-         if (updated != null) result.setUpdated(Instant.parse(updated));
+        String created = cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Incidents.CREATED));
+        String updated = cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Incidents.UPDATED));
+        if (created != null) result.setCreated(Instant.parse(created));
+        if (updated != null) result.setUpdated(Instant.parse(updated));
 
-         return result;
+        return result;
     }
+
     /**
-    * Provide an incident to get the content values for sql queries.
+     * Converts an Incident object into ContentValues for database operations.
+     *
+     * @param incident the incident to convert
+     * @return ContentValues containing the incident's database fields
      */
     ContentValues getIncidentContentValues(Incident incident){
         ContentValues values = new ContentValues();

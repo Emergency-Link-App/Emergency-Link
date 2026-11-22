@@ -12,8 +12,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Immutable description of an incident search. A null field (or id 0, or an empty
- * responder list) means "don't filter on this".
+ * Immutable description of an incident search.
+ * Null fields, an ID of 0, or an empty responder list mean that the field is not used as a filter.
  */
 public class IncidentQuery implements Query {
 
@@ -30,6 +30,11 @@ public class IncidentQuery implements Query {
     private final Integer limit;
     private final IncidentSortOption sort;
 
+    /**
+     * Creates an incident query using the values provided by the builder.
+     *
+     * @param b the builder containing the query criteria
+     */
     private IncidentQuery(Builder b) {
         this.id = b.id;
         this.title = b.title;
@@ -45,6 +50,11 @@ public class IncidentQuery implements Query {
         this.sort = b.sort == null ? IncidentSortOption.PRIORITY_HIGH_FIRST : b.sort;
     }
 
+    /**
+     * Creates a new builder for configuring an incident query.
+     *
+     * @return a new query builder
+     */
     public static Builder BuilderFactory() { return new Builder(); }
 
     public int getId() { return id; }
@@ -54,11 +64,21 @@ public class IncidentQuery implements Query {
     public IncidentStatus getStatus() { return status; }
     public IncidentType getType() { return type; }
     public IncidentPriority getPriority() { return priority; }
+
+    /**
+     * Returns a copy of the assigned responder IDs.
+     *
+     * @return a new list containing the responder IDs
+     */
     public ArrayList<Integer> getAssignedResponders() { return new ArrayList<>(assignedResponders); }
+
     public Instant getCreated() { return created; }
     public Instant getUpdated() { return updated; }
     public Integer getLimit() { return limit; }
 
+    /**
+     * Builder used to configure and validate an incident query before creating it.
+     */
     public static final class Builder {
 
         private int id = Incident.NEW_ID;   // 0 = any id
@@ -75,8 +95,10 @@ public class IncidentQuery implements Query {
         private IncidentSortOption sort;
 
         /**
-         * Validates and builds the incident query
-         * @throws InvalidIncidentException for an invalid query
+         * Validates the query criteria and creates an IncidentQuery.
+         *
+         * @return the constructed incident query
+         * @throws InvalidIncidentException if the query contains invalid values
          */
         public IncidentQuery build() throws InvalidIncidentException {
             List<String> errors = validate();
@@ -84,6 +106,11 @@ public class IncidentQuery implements Query {
             return new IncidentQuery(this);
         }
 
+        /**
+         * Checks the query criteria for invalid values.
+         *
+         * @return a list of validation error messages; empty if the criteria are valid
+         */
         private List<String> validate() {
             List<String> errors = new ArrayList<>();
 
@@ -109,6 +136,12 @@ public class IncidentQuery implements Query {
         public Builder withType(IncidentType type) { this.type = type; return this; }
         public Builder withPriority(IncidentPriority priority) { this.priority = priority; return this; }
 
+        /**
+         * Sets the responder IDs used to filter incidents.
+         *
+         * @param responders the responder IDs to include in the query
+         * @return this builder
+         */
         public Builder withAssignedResponders(List<Integer> responders) {
             this.assignedResponders.clear();
             if (responders != null) this.assignedResponders.addAll(responders);
@@ -120,5 +153,6 @@ public class IncidentQuery implements Query {
         public Builder withLimit(Integer limit) { this.limit = limit; return this; }
 
     }
+
     public IncidentSortOption getSort() { return sort; }
 }

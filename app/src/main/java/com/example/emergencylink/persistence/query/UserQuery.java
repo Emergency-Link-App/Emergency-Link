@@ -7,6 +7,10 @@ import com.example.emergencylink.Exceptions.InvalidQueryException;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Stores the criteria used to search for users.
+ * Only fields with values are used as filters.
+ */
 public class UserQuery implements Query {
     private final Integer id;
     private final String firstName;
@@ -17,6 +21,11 @@ public class UserQuery implements Query {
     private final CallStatus status;
     private final Integer limit;
 
+    /**
+     * Creates a query using the values provided by the builder.
+     *
+     * @param b the builder containing the query criteria
+     */
     private UserQuery(Builder b){
         this.id = b.id;
         this.firstName = b.firstName;
@@ -28,6 +37,7 @@ public class UserQuery implements Query {
         this.userName = b.userName;
     }
 
+    // Getters for the user search criteria.
     public Integer getId(){return this.id;}
     public String getFirstName(){return this.firstName;}
     public String getLastName(){return this.lastName;}
@@ -38,9 +48,18 @@ public class UserQuery implements Query {
     public Integer getLimit(){return this.limit;}
 
 
+    /**
+     * Creates a new builder for configuring a user query.
+     *
+     * @return a new UserQuery builder
+     */
     public static Builder builder(){
         return new Builder();
     }
+
+    /**
+     * Builds a UserQuery by collecting and validating search criteria.
+     */
     public static final class Builder{
         private Integer id;
         private String firstName;
@@ -50,11 +69,14 @@ public class UserQuery implements Query {
         private CallStatus status;
         private Integer limit;
         private String userName;
+
         private Builder(){}
+
         public Builder id(Integer id){
             this.id = id;
             return this;
         }
+
         public Builder firstName(String firstName){
             this.firstName = firstName;
             return this;
@@ -64,6 +86,7 @@ public class UserQuery implements Query {
             this.lastName = lastName;
             return this;
         }
+
         public Builder userName(String userName){
             this.userName = userName;
             return this;
@@ -78,14 +101,23 @@ public class UserQuery implements Query {
             this.status =  status;
             return this;
         }
+
         public Builder incidentType(IncidentType incidentType){
             this.incidentType = incidentType;
             return this;
         }
+
         public Builder limit(Integer limit){
             this.limit = limit;
             return this;
         }
+
+        /**
+         * Validates the configured criteria and creates the user query.
+         *
+         * @return the constructed UserQuery
+         * @throws InvalidQueryException if any query criteria are invalid
+         */
         public UserQuery build(){
             List<String> errors = validate();
             if(!errors.isEmpty()){
@@ -94,6 +126,11 @@ public class UserQuery implements Query {
             return new UserQuery(this);
         }
 
+        /**
+         * Checks the query criteria for invalid values or combinations.
+         *
+         * @return a list of validation error messages; empty if valid
+         */
         public List<String> validate(){
             List<String> errors = new ArrayList<>();
             if(this.id !=null && this.id<1){
@@ -111,7 +148,6 @@ public class UserQuery implements Query {
             }
             return errors;
         }
-
 
 
     }
