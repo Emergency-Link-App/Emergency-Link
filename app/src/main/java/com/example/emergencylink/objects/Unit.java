@@ -3,6 +3,7 @@ package com.example.emergencylink.objects;
 import java.util.ArrayList;
 
 public class Unit {
+    public static final int NEW_ID = 0;
     private int id; //Id for Unit auto increment from db
     private String unitName;
     private IncidentType unitType;

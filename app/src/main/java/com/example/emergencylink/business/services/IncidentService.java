@@ -1,8 +1,6 @@
 package com.example.emergencylink.business.services;
 
 
-
-import com.example.emergencylink.Exceptions.IdAlreadyExists;
 import com.example.emergencylink.Exceptions.IncidentDoesNotExistException;
 import com.example.emergencylink.Exceptions.InvalidIdException;
 import com.example.emergencylink.Exceptions.InvalidIncidentException;
@@ -23,11 +21,19 @@ import java.util.List;
 
 /**
  * This class handles the logic of how an incident can be manipulated and validates the state.
+ * It sits between the repository and {@link DispatchService}: it checks ids and data, sets the
+ * created and updated times, and runs searches. Responder statuses and history are not its job.
  */
 public class IncidentService {
     private final IncidentRepository incidentRepo;
     private final IncidentValidator incidentValidator;
     private final Clock clock;
+
+    /**
+     * Creates the service.
+     * @param incidentRepo where incidents are stored
+     * @param clock the source of "now" for created, updated and deleted times (a fixed clock can be used in tests)
+     */
     public IncidentService(IncidentRepository incidentRepo, Clock clock){
         this.incidentRepo = incidentRepo;
         this.incidentValidator = new IncidentValidator();
@@ -38,6 +44,7 @@ public class IncidentService {
      * Returns an incident based on the provided id.
      * @param id - Unique identifier for incidents
      * @return Incident - the found incident or null
+     * @throws InvalidIdException if the id is less than 1
      */
     public Incident getById(int id){
         checkNegID(id);
@@ -53,16 +60,21 @@ public class IncidentService {
     }
 
 
-    /**Add Incident to persistence
-     * @param incident incident to add
-     * @return added incident if successful
-     * @throws IllegalArgumentException with invalid objects
+    /**
+     * Adds a new incident to persistence.
+     * <p>
+     * The incident is validated, then its created and updated times are both set to now before
+     * it is saved. Note that this changes the incident object that was passed in. The id is
+     * assigned by the repository.
+     *
+     * @param incident incident to add; must not have an id yet
+     * @return the added incident, or null if the repository could not save it
+     * @throws IllegalArgumentException if the incident is null or already has an id (use update)
      * @throws InvalidIncidentException when Information about Incident is invalidated
-     * @throws IdAlreadyExists when IncidentId already exist in the system
      */
     protected Incident add(Incident incident){
         if(incident == null) {throw new IllegalArgumentException("Incident is required");}
-        if(incident.getId()!=0){throw new IllegalArgumentException("Incident already has been assigned an id, use update");}
+        if(incident.getId()!=Incident.NEW_ID){throw new IllegalArgumentException("Incident already has been assigned an id, use update");}
 
         incidentValidator.validateOrThrow(incident);
 
@@ -182,8 +194,15 @@ public class IncidentService {
     //===============================================
     //HELPERS
     //===============================================
+    /**
+     * Rejects ids that cannot belong to a stored incident. Ids start at 1, so zero and
+     * negative values are both invalid.
+     * @param id the id to check
+     * @throws InvalidIdException if the id is less than 1
+     */
+
     private void checkNegID(int id){
-        if(id<1){throw new InvalidIdException();}
+        if(id<= Incident.NEW_ID){throw new InvalidIdException();}
     }
 
 }
