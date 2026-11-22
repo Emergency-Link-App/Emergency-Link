@@ -6,14 +6,29 @@ import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.objects.UserType;
 
+/**
+ * Adds sample users (four first responders and one dispatcher) to an empty database so the app
+ * can be logged into during development. Every seeded user has the password "test".
+ * This should run before the other seeders, which depend on these users.
+ */
 public class UserDataSeeder {
 
+    /**
+     * Seeds the sample users only if no users are stored yet.
+     *
+     * @param userService used to check for existing users and to add the new ones
+     */
     public static void seedIfEmpty(UserService userService){
         if(userService.getAll().isEmpty()){
             seedUsers(userService);
         }
     }
 
+    /**
+     * Adds the sample users. All first responders start out Available.
+     *
+     * @param userService used to add the users
+     */
     private static void seedUsers(UserService userService){
         userService.add(User.FromRecord(0,"Pan","Rogers","PRogers", "test",UserType.FirstResponder
                 ,CallStatus.Available, IncidentType.POLICE));

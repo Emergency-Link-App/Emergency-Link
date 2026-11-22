@@ -2,7 +2,13 @@ package com.example.emergencylink.objects;
 
 import java.util.ArrayList;
 
+/**
+ * Represents a response unit, such as a fire engine or police patrol, that is registered at a
+ * location and has first responders assigned to it. A unit has a type that matches the kind of
+ * incident it handles.
+ */
 public class Unit {
+    /** Id given to a unit that has not been saved yet. */
     public static final int NEW_ID = 0;
     private int id; //Id for Unit auto increment from db
     private String unitName;
@@ -27,8 +33,8 @@ public class Unit {
     }
 
     /**
-     * Copy constructor for incident class.
-     * @param other incident to be copied
+     * Copy constructor for unit class.
+     * @param other unit to be copied
      */
     public Unit(Unit other){
         this.id = other.getId();
@@ -56,22 +62,44 @@ public class Unit {
     public void setUnitName(String unitName){this.unitName = unitName;}
     public void setUnitType(IncidentType unitType){this.unitType = unitType;}
     public void setAssignedLocation(String assignedLocation){this.assignedLocation = assignedLocation;}
+
+    /**
+     * Assigns a first responder to this unit. A responder that is already assigned is not
+     * added a second time.
+     *
+     * @param responder id of the first responder to assign
+     * @throws IllegalArgumentException if the id is less than 1
+     */
     public void addAssignedResponder(int responder) {
         if (responder < 1 ) {throw new IllegalArgumentException("First responder id is not valid");}
 
         if (!assignedResponders.contains(responder)) {assignedResponders.add(responder);}
     }
 
+    /**
+     * Assigns several first responders to this unit, skipping any already assigned.
+     *
+     * @param responders ids of the first responders to assign
+     * @throws IllegalArgumentException if any id is less than 1
+     */
     public void addAssignedResponders(ArrayList<Integer> responders) {
         for (Integer responder : responders) {
             addAssignedResponder(responder);
         }
     }
 
+    /**
+     * Removes a first responder from this unit. Does nothing if the responder is not assigned.
+     *
+     * @param responder id of the first responder to remove
+     */
     public void removeAssignedResponder(int responder) {
         assignedResponders.removeIf( i -> i == responder);
     }
 
+    /**
+     * Removes every first responder from this unit.
+     */
     public void clearAssignedResponders() {
         assignedResponders.clear();
     }

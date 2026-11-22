@@ -1,7 +1,8 @@
 package com.example.emergencylink.objects;
 
 /**
- * This class represents a set of credentials and user passwords.
+ * This class represents a set of credentials and user passwords. The password is stored as a
+ * hash along with the salt that was used to produce it.
  */
 public class Credential {
     private String userName;
