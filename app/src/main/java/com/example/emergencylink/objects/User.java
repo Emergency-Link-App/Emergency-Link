@@ -29,8 +29,6 @@ public class User {
 
     }
 
-
-    //TODO what are we overiding
     /**Clone the current instance of user
      * @return a cloned instance of the current instance
      */
