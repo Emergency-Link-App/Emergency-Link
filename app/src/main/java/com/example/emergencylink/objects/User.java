@@ -33,7 +33,6 @@ public class User {
 
     }
 
-
     /**Clone the current instance of user
      * @return a cloned instance of the current instance
      */
