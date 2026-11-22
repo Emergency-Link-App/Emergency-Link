@@ -1,11 +1,10 @@
 package com.example.emergencylink.business.services;
 
-import com.example.emergencylink.Exceptions.InvalidIdException;
+import com.example.emergencylink.Exceptions.UserAlreadyExistsException;
 import com.example.emergencylink.Exceptions.UserDoesNotExistException;
 import com.example.emergencylink.Exceptions.ValidationException;
 import com.example.emergencylink.business.util.PasswordHasher;
 import com.example.emergencylink.business.util.Strings;
-import com.example.emergencylink.business.validators.UserCreationValidator;
 import com.example.emergencylink.business.validators.UserValidator;
 import com.example.emergencylink.objects.Credential;
 import com.example.emergencylink.objects.IncidentType;
@@ -20,16 +19,23 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Service class bridged the user object class and the persistence layer
+ * Handles the rules for users: validating a user's data, saving users, and keeping each user's
+ * login credentials (salt and hashed password) in step with the user record.
+ * It sits between the user object and the persistence layer.
  */
 public class UserService {
 
-    private final UserRepository userRepo;
-    private final UserValidator userValidator;
-    private final PasswordHasher passwordHasher;
-    private final CredentialRepository credsRepo;
+    private final UserRepository userRepo;          // stores users
+    private final UserValidator userValidator;      // checks a user's data
+    private final PasswordHasher passwordHasher;    // creates salts and hashes passwords
+    private final CredentialRepository credsRepo;   // stores salts and hashed passwords
 
-    //constructor
+    /**
+     * Creates the service.
+     * @param repo where users are stored
+     * @param hasher used to create a salt and hash a password when credentials are saved
+     * @param credsRepo where credentials are stored
+     */
     public UserService(UserRepository repo, PasswordHasher hasher, CredentialRepository credsRepo){
         this.userRepo = repo;
         this.userValidator = new UserValidator();
@@ -38,11 +44,11 @@ public class UserService {
     }
 
     /**
-     * fetch an object with a given id from persistence
+     * Fetch a user with a given id from persistence.
      *
-     * @param id id of object
-     * @return object with the given id, otherwise null
-     * @throws IllegalArgumentException with invalid id
+     * @param id id of the user
+     * @return the user with the given id, otherwise null
+     * @throws IllegalArgumentException if the id is invalid (-1 or lower)
      */
     public User getById(int id) {
 
@@ -54,21 +60,25 @@ public class UserService {
     }
 
     /**
-     * fetch all created objects from persistence
+     * Fetch all users from persistence.
      *
-     * @return list containing all objects
+     * @return list containing all users
      */
     public ArrayList<User> getAll() {
         return userRepo.getAll();
     }
 
     /**
-     * Add object to persistence
+     * Adds a user to persistence after validating it, and saves a credential (a new salt and the
+     * hashed password) for the user if a password was given. A user with a blank password is
+     * saved without a credential and cannot log in.
+     * <p>
+     * Note that this does not check whether the username is already taken.
      *
-     * @param user object to add
-     * @return added object if successful
-     * @throws IllegalArgumentException with invalid id
-     * @throws InvalidIdException with invalid id
+     * @param user the user to add; must not have an id yet
+     * @return the added user
+     * @throws IllegalArgumentException if the user is null or already has an id (use update)
+     * @throws ValidationException if the user's data is invalid
      */
     public User add(User user) {
         if(user ==null){
@@ -76,8 +86,12 @@ public class UserService {
         }
         //user validation
         userValidator.validateOrThrow(user);
-        if(user.getId()!=0){
+        if(user.getId()!=User.NEW_ID){
             throw new IllegalArgumentException("User already has been assigned an id, use update");
+        }
+        // Usernames are unique: reject a taken name before saving the user or its credential.
+        if (userNameTaken(user.getUserName())) {
+            throw new UserAlreadyExistsException(user.getUserName());
         }
         User added = userRepo.add(user);
         if(!Strings.isBlank(user.getPassword())){
@@ -91,7 +105,13 @@ public class UserService {
         return added;
     }
 
-    // Finds users matching the given filters. A null filter means "don't filter on this".
+    /**
+     * Finds users matching the given filters. A null filter means "don't filter on this".
+     * @param userType only include this type of user, or null for any
+     * @param status only include responders with this call status, or null for any
+     * @param incidentType only include responders for this incident type, or null for any
+     * @return the matching users; also an empty list if the combination of filters is invalid
+     */
     public List<User> findUsers(UserType userType, CallStatus status, IncidentType incidentType) {
         UserQuery.Builder builder = UserQuery.builder()
                 .userType(userType)
@@ -104,23 +124,55 @@ public class UserService {
 
         return userRepo.find(builder.build());
     }
+
+    /**
+     * Saves changes to an existing user. If the username changed, the user's credential is
+     * renamed to match so the user can still log in. Does not check whether the new username is
+     * already taken.
+     * @param user the edited user; its id must match a stored user
+     * @throws ValidationException if the user's data is invalid
+     * @throws UserDoesNotExistException if no user has that id
+     * @throws IllegalArgumentException if the user is null
+     * @throws UserAlreadyExistsException if the username changed to one that is already taken
+     * @throws IllegalStateException if the repository could not save the user
+     */
     public void updateUser(User user) throws ValidationException , UserDoesNotExistException {
+        if (user == null) {
+            throw new IllegalArgumentException("User must not be null");
+        }
         userValidator.validateOrThrow(user);
         User found = userRepo.getById(user.getId());
         if(found == null){
             throw new UserDoesNotExistException(user.getId());
         }
 
-        userRepo.update(user);
+        boolean renamed = !user.getUserName().equals(found.getUserName());
 
-        //Checking that the user name has changed and updating it. This has to be done after user is updated in the repo.
-        if(!user.getUserName().equals(found.getUserName())){
+        // A rename must not take a username that already belongs to someone else.
+        // Checked before anything is saved, so a rejection changes nothing.
+        if (renamed && userNameTaken(user.getUserName())) {
+            throw new UserAlreadyExistsException(user.getUserName());
+        }
 
-            //SQL Repo should handle this but Stub doesn't.
+        // The repository returns null if nothing was updated; don't carry on as if it worked.
+        if (userRepo.update(user) == null) {
+            throw new IllegalStateException("User could not be saved");
+        }
+
+        if (renamed) {
             credsRepo.renameCredential(found.getUserName(), user.getUserName());
         }
     }
-    //update the password for an existing username and password.
+
+    /**
+     * Sets a new password for an existing username by saving a fresh salt and hash.
+     * It does not check the old password or who is asking; the caller has to make sure the
+     * person is allowed to change this password.
+     * @param userName the user whose password changes
+     * @param password the new password
+     * @throws IllegalArgumentException if the username or password is blank, or no credential
+     *         exists for the username
+     */
     public void updatePassword(String userName, String password){
         if(Strings.isBlank(userName)){
             throw new IllegalArgumentException("User name must not be empty or null");
@@ -139,13 +191,27 @@ public class UserService {
         credsRepo.update(newCredential);
     }
 
-    /**Helper method to throw the Illegal argument exception.
+    /**
+     * Helper method to throw the Illegal argument exception.
      * Cuts back on reps
      * @param msg logging message for the exception
      * @return an exception instance with the given message
      */
     private IllegalArgumentException argErrorHelper(String msg){
         return new IllegalArgumentException(msg);
+    }
+
+    /**
+     * Checks whether a user with exactly this username already exists (case-sensitive, like login).
+     * @param userName the name to look for
+     * @return true if taken; false if free (or if the name is blank, which validation rejects anyway)
+     */
+    private boolean userNameTaken(String userName) {
+        // A null or blank name would mean "no filter" in a query and match every user.
+        if (Strings.isBlank(userName)) return false;
+
+        UserQuery query = UserQuery.builder().userName(userName).limit(1).build();
+        return !userRepo.find(query).isEmpty();
     }
 
 }

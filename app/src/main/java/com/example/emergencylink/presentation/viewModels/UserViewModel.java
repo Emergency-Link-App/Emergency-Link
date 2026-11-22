@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.viewmodel.ViewModelInitializer;
 
 import com.example.emergencylink.EmergencyLink;
+import com.example.emergencylink.Exceptions.UserAlreadyExistsException;
 import com.example.emergencylink.Exceptions.UserDoesNotExistException;
 import com.example.emergencylink.Exceptions.ValidationException;
 import com.example.emergencylink.business.services.UserService;
@@ -109,7 +110,7 @@ public class UserViewModel extends ViewModel {
 
             //run call back
             callback.run();
-        }catch (ValidationException | UserDoesNotExistException e){
+        }catch (ValidationException | UserDoesNotExistException | UserAlreadyExistsException e){
             //set the error message
             this.errorMsg.setValue(e.getMessage());
 
@@ -122,6 +123,9 @@ public class UserViewModel extends ViewModel {
             if(hasToken()) ErrorMessageStyles.StyleErrorMessage(e.toString(),"call", this.callStatus);
             ErrorMessageStyles.StyleErrorMessage(e.toString(),"incident", this.incidentType);
 
+        } catch (IllegalStateException | IllegalArgumentException e) {
+            // e.g. the user could not be saved, or no credential exists to change the password of
+            this.errorMsg.setValue(e.getMessage());
         }
     }
 
