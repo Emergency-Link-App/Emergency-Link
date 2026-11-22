@@ -44,7 +44,6 @@ public class LoginViewModel extends ViewModel {
         this.onTokenIssued = onTokenIssued;
     }
 
-
     /**
      * on click handler for the login button
      * signs a user in with the correct information
