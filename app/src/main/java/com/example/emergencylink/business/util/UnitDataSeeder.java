@@ -1,5 +1,6 @@
 package com.example.emergencylink.business.util;
 
+import com.example.emergencylink.Exceptions.InvalidUnitException;
 import com.example.emergencylink.business.services.UnitService;
 import com.example.emergencylink.business.services.UserService;
 import com.example.emergencylink.objects.CallStatus;
@@ -34,7 +35,7 @@ public class UnitDataSeeder {
             emt = emts.get(0);
         }
         if(!leos.isEmpty()){
-            leo = emts.get(0);
+            leo = leos.get(0);
         }
 
         //Create units and assign a responder if they exist.
@@ -53,10 +54,13 @@ public class UnitDataSeeder {
         }
 
 
-        //add units via service.
-        unitService.add(fireUnit);
-        unitService.add(emtUnit);
-        unitService.add(leoUnit);
+        try {
+            unitService.add(fireUnit);
+            unitService.add(emtUnit);
+            unitService.add(leoUnit);
+        } catch (InvalidUnitException e) {
+            throw new IllegalStateException("Unit seed data is invalid: " + e.getMessage(), e);
+        }
 
     }
 

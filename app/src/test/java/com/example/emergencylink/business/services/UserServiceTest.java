@@ -517,6 +517,7 @@ public class UserServiceTest {
     public void updateCallsRepositoryOnlyWhenUserExists() {
         User user = TestUser.aFirstResponder().build();
         when(mockUserRepository.getById(user.getId())).thenReturn(user);
+        when(mockUserRepository.update(user)).thenReturn(user);   // a successful save returns the user
 
         mockUserService.updateUser(user);
 
