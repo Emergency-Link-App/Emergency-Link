@@ -2,6 +2,9 @@ package com.example.emergencylink.presentation.components;
 
 import com.example.emergencylink.objects.User;
 
+/**
+ * Helper class for selecting a irst responder for the list of first responders in a recycler view
+ */
 public class ResponderOption {
     private final User responder;
     private final String label;

@@ -2,6 +2,9 @@ package com.example.emergencylink.presentation.viewModels;
 
 import com.example.emergencylink.objects.HistoryItem;
 
+/**
+ * class represent a history list item
+ */
 public class HistoryListItem {
 
     private final HistoryItem historyItem;

@@ -14,6 +14,10 @@ import com.example.emergencylink.objects.SessionToken;
 
 import java.util.List;
 
+/**
+ * View model for the first responder list activity fragment
+ * helps with managing the list of assigned incidents
+ */
 public class FirstResponderListViewModel extends ViewModel {
 
     private final MutableLiveData<String> errorMsg = new MutableLiveData<>(null);

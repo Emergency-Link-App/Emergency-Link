@@ -15,12 +15,19 @@ import com.example.emergencylink.objects.User;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Adapter class for a first responder recycle views
+ * this displays responders in a list for the user
+ */
 public class FirstResponderAdapter
         extends RecyclerView.Adapter<FirstResponderAdapter.ResponderViewHolder> {
 
-    private final List<User> responders = new ArrayList<>();
-    private final List<User> selectedResponders = new ArrayList<>();
+    private final List<User> responders = new ArrayList<>();        //array of all available responders
+    private final List<User> selectedResponders = new ArrayList<>();        // array of those selected
 
+    /**
+     * inner class to help with dependency injection
+     */
     public static class ResponderViewHolder extends RecyclerView.ViewHolder {
 
         CheckBox checkBox;
@@ -31,6 +38,13 @@ public class FirstResponderAdapter
         }
     }
 
+    /**
+     * required android method for recycle views
+     * @param parent   The ViewGroup into which the new View will be added after it is bound to
+     *                 an adapter position.
+     * @param viewType The view type of the new View.
+     * @return view holder for the adapter
+     */
     @NonNull
     @Override
     public ResponderViewHolder onCreateViewHolder(
@@ -69,6 +83,10 @@ public class FirstResponderAdapter
         });
     }
 
+    /**
+     * gets the number of items in the list for the recycle view
+     * @return number of items in the list
+     */
     @Override
     public int getItemCount() {
         return responders.size();
@@ -80,6 +98,10 @@ public class FirstResponderAdapter
         notifyDataSetChanged();
     }
 
+    /**
+     * Add selected users to a list and refresh the adapter
+     * @param selected list of selected responders
+     */
     public void setSelectedResponders(List<User> selected) {
         selectedResponders.clear();
         selectedResponders.addAll(selected);

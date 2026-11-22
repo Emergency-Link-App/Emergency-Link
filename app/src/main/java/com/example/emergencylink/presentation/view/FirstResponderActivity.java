@@ -10,6 +10,10 @@ import androidx.fragment.app.FragmentTransaction;
 import com.example.emergencylink.R;
 import com.example.emergencylink.presentation.fragments.FirstResponderListFragment;
 
+/**
+ * class represents the base activity fragment for all things related to first responder user UI
+ * first responders can view their assigned incidents with this activity
+ */
 public class FirstResponderActivity extends FragmentActivity {
 
     @Override
