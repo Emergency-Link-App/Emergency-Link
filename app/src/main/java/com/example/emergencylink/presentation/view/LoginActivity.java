@@ -9,6 +9,7 @@ import android.widget.TextView;
 import androidx.activity.ComponentActivity;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.example.emergencylink.EmergencyLink;
 import com.example.emergencylink.Exceptions.ValidationException;
 import com.example.emergencylink.R;
 import com.example.emergencylink.presentation.styles.InputStyles;
@@ -21,8 +22,15 @@ public class LoginActivity extends ComponentActivity {
 
     private LoginViewModel viewModel;       //view model for the activity
 
+    //Need this to reset sessionToken when you go back to the login screen
+    protected void onResume(){
+        super.onResume();
+        ((EmergencyLink) getApplication()).setSessionToken(null);
+    }
+
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        ((EmergencyLink) getApplication()).setSessionToken(null);
         setContentView(R.layout.activity_login_view);
 
         //page elements (views)
