@@ -75,6 +75,7 @@ public class MainActivity extends ComponentActivity {
         views.getViewHistoryButton().setOnClickListener(view -> showHistory());
         views.getViewUnitButton().setOnClickListener(view -> showUnits());
         views.getUnitCreateButton().setOnClickListener(view -> showUnitCreation());
+        views.getViewMapButton().setOnClickListener(view -> showMap());
 
         // Re-apply the filters whenever any spinner selection changes.
         AdapterView.OnItemSelectedListener filterListener = new AdapterView.OnItemSelectedListener() {
@@ -160,7 +161,7 @@ public class MainActivity extends ComponentActivity {
     private void showUnits() {
         startActivity(new Intent(this, UnitListActivity.class));
     }
-
+    private void showMap(){startActivity(new Intent(this, MapActivity.class));}
     // Called whenever the Activity returns to the mainScreen.
     @Override
     protected void onResume() {

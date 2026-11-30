@@ -37,6 +37,7 @@ android {
     buildFeatures {
         compose = true
     }
+    androidResources { noCompress += listOf("map") }
 }
 
 dependencies {
@@ -63,4 +64,10 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+    implementation(libs.mapsforge.core)
+    implementation(libs.mapsforge.map)
+    implementation(libs.mapsforge.map.reader)
+    implementation(libs.mapsforge.themes)
+    implementation(libs.mapsforge.map.android)
+    implementation("com.caverock:androidsvg:1.4")
 }
