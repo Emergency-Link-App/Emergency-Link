@@ -57,7 +57,10 @@ public class MainActivity extends ComponentActivity {
                 new LinearLayoutManager(this));
 
         // Creates the adapter to connect incident data to the views.
-        incidentAdapter = new IncidentAdapter(incident -> showIncidentEdit(incident.getId()));
+        // Tapping a row edits the incident; its map button shows it on the map.
+        incidentAdapter = new IncidentAdapter(
+                incident -> showIncidentEdit(incident.getId()),
+                incident -> showMap(incident.getId()));
 
         // Attaches the adapter to the RecyclerView.
         recyclerView.setAdapter(incidentAdapter);
@@ -75,7 +78,7 @@ public class MainActivity extends ComponentActivity {
         views.getViewHistoryButton().setOnClickListener(view -> showHistory());
         views.getViewUnitButton().setOnClickListener(view -> showUnits());
         views.getUnitCreateButton().setOnClickListener(view -> showUnitCreation());
-        views.getViewMapButton().setOnClickListener(view -> showMap());
+        views.getViewMapButton().setOnClickListener(view -> showMap(viewModel.getVisibleIncidentIds()));
 
         // Re-apply the filters whenever any spinner selection changes.
         AdapterView.OnItemSelectedListener filterListener = new AdapterView.OnItemSelectedListener() {
@@ -161,7 +164,9 @@ public class MainActivity extends ComponentActivity {
     private void showUnits() {
         startActivity(new Intent(this, UnitListActivity.class));
     }
-    private void showMap(){startActivity(new Intent(this, MapActivity.class));}
+    // Opens the map with a pin for each of the given incidents.
+    private void showMap(int... incidentIds){startActivity(MapActivity.newIntent(this, incidentIds));}
+
     // Called whenever the Activity returns to the mainScreen.
     @Override
     protected void onResume() {

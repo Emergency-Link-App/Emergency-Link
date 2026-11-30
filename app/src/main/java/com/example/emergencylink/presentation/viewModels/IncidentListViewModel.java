@@ -54,10 +54,6 @@ public class IncidentListViewModel extends ViewModel {
         loadIncidents();
     }
 
-    //TODO why is this here? (ill keep it here until this code is used)
-    public UserService getUserService(){
-        return this.userService;
-    }
     // Retrieve all incidents from the service.
     public LiveData<List<IncidentListItem>> getIncidents() {
         return incidents;
@@ -121,4 +117,15 @@ public class IncidentListViewModel extends ViewModel {
                         app.getIncidentService(), app.getUserService());
             }
     );
+
+    /**
+     * @return ids of the incidents currently shown in the list (after filters)
+     */
+    public int[] getVisibleIncidentIds() {
+        List<IncidentListItem> items = incidents.getValue();
+        if (items == null) return new int[0];
+        int[] ids = new int[items.size()];
+        for (int i = 0; i < items.size(); i++) ids[i] = items.get(i).getIncident().getId();
+        return ids;
+    }
 }

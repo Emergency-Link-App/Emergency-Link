@@ -47,13 +47,13 @@ public class IncidentDataSeeder {
         SessionToken token = new SessionToken(dispatcher.getId(), dispatcher.getUserName(),dispatcher.getFirstName(),
                 dispatcher.getLastName(), dispatcher.getUserType());
         service.createIncident(new Incident(0,"Fire at Home","Small house fire started in Kitchen",
-                        "123 Faux Lane", IncidentStatus.NEW, IncidentType.FIRE,IncidentPriority.CRITICAL),
+                        "151 GREENWAY CRES E Unit 58", IncidentStatus.NEW, IncidentType.FIRE,IncidentPriority.CRITICAL),
                 token);
         service.createIncident(new Incident(0,"Heart Attack","Man 60s suffering potential heart attack",
-                        "Sesame Street", IncidentStatus.NEW, IncidentType.EMT,IncidentPriority.HIGH),
+                        "917 ABERDEEN AVE", IncidentStatus.NEW, IncidentType.EMT,IncidentPriority.HIGH),
                 token);
         service.createIncident(new Incident(0,"Man With Knife","Man seen wandering knife",
-                        "Exchange District", IncidentStatus.NEW, IncidentType.POLICE,IncidentPriority.HIGH),
+                        "22 PINTAIL PT", IncidentStatus.NEW, IncidentType.POLICE,IncidentPriority.HIGH),
                 token);
     }
 }

@@ -2,6 +2,7 @@ package com.example.emergencylink;
 
 import android.app.Application;
 
+import com.example.emergencylink.business.services.AddressService;
 import com.example.emergencylink.business.services.DispatchService;
 import com.example.emergencylink.business.services.HistoryService;
 import com.example.emergencylink.business.services.IncidentQueueService;
@@ -15,6 +16,7 @@ import com.example.emergencylink.business.util.ResponseTimeEstimator;
 import com.example.emergencylink.business.util.UnitDataSeeder;
 import com.example.emergencylink.business.util.UserDataSeeder;
 import com.example.emergencylink.objects.SessionToken;
+import com.example.emergencylink.persistence.fake.StubAddressRepository;
 import com.example.emergencylink.persistence.fake.StubCredentialRepository;
 import com.example.emergencylink.persistence.fake.StubHistoryRepo;
 import com.example.emergencylink.persistence.fake.StubUnitRepository;
@@ -48,6 +50,7 @@ public class EmergencyLink extends Application {
     private LoginService loginService;
     private UnitService unitService;
     private CredentialRepository credentialRepository;
+    private AddressService addressService;
     private IncidentQueueService incidentQueueService;
 
     // DEV CONFIGS (for testing)
@@ -75,6 +78,7 @@ public class EmergencyLink extends Application {
             this.userService = new UserService(userRepo, passwordHasher, credentialRepository);
             this.dispatchService = new DispatchService(incidentService, userService, historyService);
             this.unitService = new UnitService(new SQLUnitRegistrationRepository(dbHelper));
+            this.addressService = new AddressService(new StubAddressRepository());
             UserDataSeeder.seedIfEmpty(userService);
             IncidentDataSeeder.seedIfEmpty(incidentService,dispatchService,userService);
             UnitDataSeeder.seedIfEmpty(unitService, userService);
@@ -89,6 +93,7 @@ public class EmergencyLink extends Application {
             this.userService = new UserService(userRepo, new FakeHasher(),credentialRepository);
             this.dispatchService = new DispatchService(incidentService, userService, historyService);
             this.unitService = new UnitService(unitRepo);
+            this.addressService = new AddressService(new StubAddressRepository());
         }
         this.incidentQueueService = new IncidentQueueService(incidentService, userService, new ResponseTimeEstimator());
         this.incidentQueueService.start();
@@ -112,4 +117,6 @@ public class EmergencyLink extends Application {
         return this.sessionToken;
     }
     public IncidentQueueService getIncidentQueueService(){return this.incidentQueueService;}
+    public AddressService getAddressService() {return this.addressService;}
+
 }

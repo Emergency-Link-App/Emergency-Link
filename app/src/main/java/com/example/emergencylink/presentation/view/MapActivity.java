@@ -1,18 +1,30 @@
 package com.example.emergencylink.presentation.view;
 
+import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.activity.ComponentActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.example.emergencylink.R;
+import com.example.emergencylink.objects.Coordinate;
+import com.example.emergencylink.presentation.components.MapMarker;
+import com.example.emergencylink.presentation.viewModels.MapViewModel;
 
 import org.mapsforge.map.android.graphics.AndroidGraphicFactory;
 
+/**
+ * Shows a map with a pin for each incident whose id was passed in the launching Intent.
+ * Build the Intent with {@link #newIntent(Context, int...)}.
+ */
 public class MapActivity extends ComponentActivity {
+    public static final String EXTRA_INCIDENT_IDS = "INCIDENT_IDS";
     private MapViewInitializer map;
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         AndroidGraphicFactory.createInstance(getApplication());   // MUST be before setContentView
@@ -27,6 +39,45 @@ public class MapActivity extends ComponentActivity {
         });
 
         map = new MapViewInitializer(this, findViewById(R.id.mapView));
+
+        int[] incidentIds = getIntent().getIntArrayExtra(EXTRA_INCIDENT_IDS);
+        if (incidentIds == null) incidentIds = new int[0];
+
+
+        //Setup view model
+        MapViewModel viewModel = new ViewModelProvider(this,
+                ViewModelProvider.Factory.from(MapViewModel.initializer)).get(MapViewModel.class);
+
+        //setup observer for map markers
+        viewModel.getMarkers().observe(this, markers -> {
+            for (MapMarker m : markers) addMarker(m.getCoordinate(), m.getIncidentId());
+        });
+        viewModel.loadMarkers(incidentIds);
     }
-    @Override protected void onDestroy() { map.destroy(); super.onDestroy(); }
+
+    /**
+     * Places a pin for one incident. Null coordinates are ignored.
+     * @param coordinate location of the incident
+     * @param incidentId id of the incident, used as the marker key
+     */
+    public void addMarker(Coordinate coordinate, int incidentId) {
+        if (coordinate != null) map.addMarker(coordinate, incidentId);
+    }
+
+    @Override protected void onDestroy() {
+        if (map != null) map.destroy();
+        super.onDestroy();
+    }
+
+    /**
+     * Builds an Intent that opens the map showing the given incidents.
+     * @param context the calling activity or fragment context
+     * @param incidentIds ids of the incidents to place markers for
+     * @return Intent ready to pass to startActivity
+     */
+    public static Intent newIntent(Context context, int... incidentIds) {
+        Intent intent = new Intent(context, MapActivity.class);
+        intent.putExtra(EXTRA_INCIDENT_IDS, incidentIds);
+        return intent;
+    }
 }
