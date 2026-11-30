@@ -2,18 +2,19 @@ package com.example.emergencylink;
 
 import android.app.Application;
 
+import com.example.emergencylink.business.services.AddressService;
 import com.example.emergencylink.business.services.DispatchService;
 import com.example.emergencylink.business.services.HistoryService;
 import com.example.emergencylink.business.services.UnitService;
 import com.example.emergencylink.business.util.IncidentDataSeeder;
 import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.business.services.LoginService;
-import com.example.emergencylink.business.services.UnitService;
 import com.example.emergencylink.business.util.FakeHasher;
 import com.example.emergencylink.business.util.RealPasswordHasher;
 import com.example.emergencylink.business.util.UnitDataSeeder;
 import com.example.emergencylink.business.util.UserDataSeeder;
 import com.example.emergencylink.objects.SessionToken;
+import com.example.emergencylink.persistence.fake.StubAddressRepository;
 import com.example.emergencylink.persistence.fake.StubCredentialRepository;
 import com.example.emergencylink.persistence.fake.StubHistoryRepo;
 import com.example.emergencylink.persistence.fake.StubUnitRepository;
@@ -47,6 +48,7 @@ public class EmergencyLink extends Application {
     private LoginService loginService;
     private UnitService unitService;
     private CredentialRepository credentialRepository;
+    private AddressService addressService;
 
     // DEV CONFIGS (for testing)
     public static final boolean CAN_RETURN_TO_LOGIN = true;    //true - can return to login page after login with device back button
@@ -73,6 +75,7 @@ public class EmergencyLink extends Application {
             this.userService = new UserService(userRepo, passwordHasher, credentialRepository);
             this.dispatchService = new DispatchService(incidentService, userService, historyService);
             this.unitService = new UnitService(new SQLUnitRegistrationRepository(dbHelper));
+            this.addressService = new AddressService(new StubAddressRepository());
             UserDataSeeder.seedIfEmpty(userService);
             IncidentDataSeeder.seedIfEmpty(incidentService,dispatchService,userService);
             UnitDataSeeder.seedIfEmpty(unitService, userService);
@@ -88,6 +91,7 @@ public class EmergencyLink extends Application {
             this.userService = new UserService(userRepo, new FakeHasher(),credentialRepository);
             this.dispatchService = new DispatchService(incidentService, userService, historyService);
             this.unitService = new UnitService(unitRepo);
+            this.addressService = new AddressService(new StubAddressRepository());
         }
 
     }
@@ -109,4 +113,6 @@ public class EmergencyLink extends Application {
     public SessionToken getSessionToken(){
         return this.sessionToken;
     }
+    public AddressService getAddressService() {return this.addressService;}
+
 }

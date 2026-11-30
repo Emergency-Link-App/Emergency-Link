@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.text.InputType;
 import android.view.View;
 import android.widget.AdapterView;
+import android.widget.AutoCompleteTextView;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.Toast;
@@ -14,11 +15,13 @@ import androidx.activity.ComponentActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.emergencylink.R;
+import com.example.emergencylink.business.services.AddressService;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.User;
+import com.example.emergencylink.presentation.components.AutoCompleteAdapter;
 import com.example.emergencylink.presentation.components.ResponderOption;
 import com.example.emergencylink.presentation.viewModels.IncidentCreationResult;
 import com.example.emergencylink.presentation.viewModels.IncidentCreationViewModel;
@@ -99,6 +102,11 @@ public class IncidentCreationActivity extends ComponentActivity {
             startActivity(mainActivity);
             finish();
         });
+
+        //setup autocomplete
+        AutoCompleteTextView autoCompleteTextView = findViewById(R.id.editTextIncidentLocation);
+        autoCompleteTextView.setAdapter(new AutoCompleteAdapter(this, android.R.layout.simple_dropdown_item_1line,
+                getViewModel().getAddressService()));
     }
     private void confirmDelete() {
         EditText passwordInput = new EditText(this);
