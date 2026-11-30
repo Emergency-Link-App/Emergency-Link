@@ -1,5 +1,7 @@
 # Emergency Link
 
+# Dependencies
+Uses maps forge library for maps: https://github.com/mapsforge/mapsforge
 
 
 **Available Features**:

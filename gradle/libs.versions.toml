@@ -14,6 +14,7 @@ sqliteVersion = "2.7.1"
 sqliteFramework = "2.7.1"
 fragment = "1.9.1"
 material = "1.14.0"
+mapsforge = "0.25.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -34,9 +35,13 @@ androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version
 androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
 androidx-fragment = { group = "androidx.fragment", name = "fragment", version.ref = "fragment" }
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
-
 sqlite = { group = "androidx.sqlite", name = "sqlite", version.ref = "sqliteVersion" }
 sqlite-framework = { group = "androidx.sqlite", name = "sqlite-framework", version.ref = "sqliteFramework" }
+mapsforge-core        = { group = "org.mapsforge", name = "mapsforge-core",        version.ref = "mapsforge" }
+mapsforge-map         = { group = "org.mapsforge", name = "mapsforge-map",         version.ref = "mapsforge" }
+mapsforge-map-reader  = { group = "org.mapsforge", name = "mapsforge-map-reader",  version.ref = "mapsforge" }
+mapsforge-themes      = { group = "org.mapsforge", name = "mapsforge-themes",      version.ref = "mapsforge" }
+mapsforge-map-android = { group = "org.mapsforge", name = "mapsforge-map-android", version.ref = "mapsforge" }
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
