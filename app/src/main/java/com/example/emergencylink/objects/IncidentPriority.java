@@ -1,12 +1,12 @@
 package com.example.emergencylink.objects;
 
 public enum IncidentPriority implements DisplayableEnum{
-    LOW("Low"),
-    MEDIUM("Medium"),
-    HIGH("High"),
-    CRITICAL("Critical");
-
+    LOW("Low", 1),
+    MEDIUM("Medium", 2),
+    HIGH("High", 3),
+    CRITICAL("Critical", 4);
     private final String displayValue;
+    private final int level;
 
     public String getColor(){
         String color;
@@ -27,10 +27,15 @@ public enum IncidentPriority implements DisplayableEnum{
         return color;
     }
 
-    private IncidentPriority(String displayValue) {
+    private IncidentPriority(String displayValue, int level) {
         this.displayValue = displayValue;
+        this.level = level;
     }
+
     public String getDisplayValue() {
         return displayValue;
+    }
+    public int getLevel() {
+        return level;
     }
 }

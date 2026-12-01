@@ -4,13 +4,14 @@ import android.app.Application;
 
 import com.example.emergencylink.business.services.DispatchService;
 import com.example.emergencylink.business.services.HistoryService;
+import com.example.emergencylink.business.services.IncidentQueueService;
 import com.example.emergencylink.business.services.UnitService;
 import com.example.emergencylink.business.util.IncidentDataSeeder;
 import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.business.services.LoginService;
-import com.example.emergencylink.business.services.UnitService;
 import com.example.emergencylink.business.util.FakeHasher;
 import com.example.emergencylink.business.util.RealPasswordHasher;
+import com.example.emergencylink.business.util.ResponseTimeEstimator;
 import com.example.emergencylink.business.util.UnitDataSeeder;
 import com.example.emergencylink.business.util.UserDataSeeder;
 import com.example.emergencylink.objects.SessionToken;
@@ -47,6 +48,7 @@ public class EmergencyLink extends Application {
     private LoginService loginService;
     private UnitService unitService;
     private CredentialRepository credentialRepository;
+    private IncidentQueueService incidentQueueService;
 
     // DEV CONFIGS (for testing)
     public static final boolean CAN_RETURN_TO_LOGIN = true;    //true - can return to login page after login with device back button
@@ -81,7 +83,6 @@ public class EmergencyLink extends Application {
             this.userRepo = new StubUserRepository();
             this.historyService = new HistoryService(new StubHistoryRepo());
             this.unitRepo = new StubUnitRepository();
-            historyService = new HistoryService(new StubHistoryRepo());
             this.incidentService = new IncidentService(incidentRepo, Clock.systemUTC());
             this.credentialRepository = new StubCredentialRepository();
             this.loginService = new LoginService(userRepo, credentialRepository, new FakeHasher());
@@ -89,7 +90,8 @@ public class EmergencyLink extends Application {
             this.dispatchService = new DispatchService(incidentService, userService, historyService);
             this.unitService = new UnitService(unitRepo);
         }
-
+        this.incidentQueueService = new IncidentQueueService(incidentService, userService, new ResponseTimeEstimator());
+        this.incidentQueueService.start();
     }
 
     public UserService getUserService(){
@@ -109,4 +111,5 @@ public class EmergencyLink extends Application {
     public SessionToken getSessionToken(){
         return this.sessionToken;
     }
+    public IncidentQueueService getIncidentQueueService(){return this.incidentQueueService;}
 }
