@@ -21,6 +21,7 @@ import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.presentation.styles.ToggleVisibility;
 import com.example.emergencylink.presentation.view.IncidentAdapter;
+import com.example.emergencylink.presentation.view.MapActivity;
 import com.example.emergencylink.presentation.view.UserActivity;
 import com.example.emergencylink.presentation.viewModels.FirstResponderListViewModel;
 
@@ -80,7 +81,7 @@ public class FirstResponderListFragment extends Fragment {
         //set up recycle view
         RecyclerView recyclerView = view.findViewById(R.id.fr_list);
         recyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
-        IncidentAdapter adapter = IncidentAdapter.CreateAdapter(incidents, this::onIncidentClick);
+        IncidentAdapter adapter = IncidentAdapter.CreateAdapter(incidents, this::onIncidentClick, this::onMapClick);
         recyclerView.setAdapter(adapter);
 
         //set on click listener for refresh button to refetch UI data
@@ -111,6 +112,15 @@ public class FirstResponderListFragment extends Fragment {
                 .addToBackStack(null);
 
         fragmentTransaction.commit();
+    }
+
+    /**
+     * on click listener for an incident's map button.
+     * opens the map showing that incident
+     * @param incident whose map button was clicked
+     */
+    private void onMapClick(Incident incident){
+        startActivity(MapActivity.newIntent(requireContext(), incident.getId()));
     }
 
     /**
