@@ -4,6 +4,7 @@ package com.example.emergencylink.business.services;
 import com.example.emergencylink.Exceptions.IncidentDoesNotExistException;
 import com.example.emergencylink.Exceptions.InvalidIdException;
 import com.example.emergencylink.Exceptions.InvalidIncidentException;
+import com.example.emergencylink.business.util.IncidentObserver;
 import com.example.emergencylink.business.validators.IncidentValidator;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
@@ -18,6 +19,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * This class handles the logic of how an incident can be manipulated and validates the state.
@@ -28,6 +30,7 @@ public class IncidentService {
     private final IncidentRepository incidentRepo;
     private final IncidentValidator incidentValidator;
     private final Clock clock;
+    private final List<IncidentObserver> observers = new CopyOnWriteArrayList<>(); //CopyOnWriteArray as a safetyNet.
 
     /**
      * Creates the service.
@@ -62,10 +65,9 @@ public class IncidentService {
 
     /**
      * Adds a new incident to persistence.
-     * <p>
+     * Observers are notified only if the add succeeded.
      * The incident is validated, then its created and updated times are both set to now before
-     * it is saved. Note that this changes the incident object that was passed in. The id is
-     * assigned by the repository.
+     * it is saved. The id is assigned by the repository.
      *
      * @param incident incident to add; must not have an id yet
      * @return the added incident, or null if the repository could not save it
@@ -82,14 +84,21 @@ public class IncidentService {
         Instant now = Instant.now(clock);
         incident.setCreated(now);
         incident.setUpdated(now);
-        return incidentRepo.add(incident);
+        Incident added = incidentRepo.add(incident);
+        if (added != null) {
+            // Only announce a save that really happened.
+            // A copy is used so the observer can never change the stored incident.
+            for (IncidentObserver o : observers) {
+                o.onIncidentAdded(new Incident(added));
+            }
+        }
+        return added;
     }
     /**
      * Saves changes to an existing incident.
-     * <p>
+     * Observers are notified only if the update succeeded.
      * The incident must already exist and pass validation. The created time is taken from
-     * the stored record (the edit form doesn't carry it) and the updated time is set to now.
-     * Note that this changes the incident object that was passed in.
+     * the stored record and the updated time is set to now.
      *
      * @param incident the edited incident; its id must match a stored incident
      * @return the saved incident, or null if the repository could not save it
@@ -115,9 +124,14 @@ public class IncidentService {
         incident.setUpdated(Instant.now(clock));
         Incident updated = incidentRepo.update(incident);
 
-        //If the incident fails to updated reset the updated time.
+        //If the incident fails to update, reset the updated time.
         if(updated ==null){
             incident.setUpdated(old);
+        }else {
+            //The update was successful, notify (sending a copy so Observer cannot change it)
+            for (IncidentObserver o : observers) {
+                o.onIncidentUpdated(new Incident(updated));
+            }
         }
         return updated;
     }
@@ -171,6 +185,7 @@ public class IncidentService {
 
     /**
      * Deletes an incident that has not been resolved.
+     * Observers are notified only if the delete succeeded.
      * @throws InvalidIdException if the id is invalid
      * @throws IncidentDoesNotExistException if no such incident exists
      * @throws IllegalStateException if the incident is resolved
@@ -186,9 +201,32 @@ public class IncidentService {
 
         //return the time that the incident was deleted if successfull;
         if(incidentRepo.delete(id)){
-            return Instant.now(clock);
+            Instant deletedAt = Instant.now(clock);
+            // Observers only get the id, because the incident no longer exists.
+            for (IncidentObserver o : observers) {
+                o.onIncidentDeleted(id);
+            }
+            return deletedAt;
         }
         return null;
+    }
+
+    /**
+     * Registers an observer that will be told about every successful add, update and delete.
+     * @param observer the observer to register; null is ignored
+     */
+    public void addObserver(IncidentObserver observer) {
+        if (observer != null && !observers.contains(observer)) {
+            observers.add(observer);
+        }
+    }
+
+    /**
+     * Stops an observer from receiving notifications.
+     * @param observer the observer to remove
+     */
+    public void removeObserver(IncidentObserver observer) {
+        observers.remove(observer);
     }
 
     //===============================================

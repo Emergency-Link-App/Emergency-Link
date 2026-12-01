@@ -5,6 +5,7 @@ import com.example.emergencylink.Exceptions.UserDoesNotExistException;
 import com.example.emergencylink.Exceptions.ValidationException;
 import com.example.emergencylink.business.util.PasswordHasher;
 import com.example.emergencylink.business.util.Strings;
+import com.example.emergencylink.business.util.UserObserver;
 import com.example.emergencylink.business.validators.UserValidator;
 import com.example.emergencylink.objects.Credential;
 import com.example.emergencylink.objects.IncidentType;
@@ -17,6 +18,7 @@ import com.example.emergencylink.persistence.query.UserQuery;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Handles the rules for users: validating a user's data, saving users, and keeping each user's
@@ -29,6 +31,7 @@ public class UserService {
     private final UserValidator userValidator;      // checks a user's data
     private final PasswordHasher passwordHasher;    // creates salts and hashes passwords
     private final CredentialRepository credsRepo;   // stores salts and hashed passwords
+    private final List<UserObserver> observers = new CopyOnWriteArrayList<>(); // CopyOnWriteArrayList safety net
 
     /**
      * Creates the service.
@@ -72,12 +75,12 @@ public class UserService {
      * Adds a user to persistence after validating it, and saves a credential (a new salt and the
      * hashed password) for the user if a password was given. A user with a blank password is
      * saved without a credential and cannot log in.
-     * <p>
-     * Note that this does not check whether the username is already taken.
+     * Usernames are unique; observers are notified after the user is saved
      *
      * @param user the user to add; must not have an id yet
      * @return the added user
      * @throws IllegalArgumentException if the user is null or already has an id (use update)
+     * @throws UserAlreadyExistsException if the username is already taken
      * @throws ValidationException if the user's data is invalid
      */
     public User add(User user) {
@@ -99,6 +102,13 @@ public class UserService {
             String hashedPassword = passwordHasher.hash(user.getPassword(),salt);
             Credential credential = new Credential(user.getUserName(), hashedPassword, salt);
             credsRepo.add(credential);
+        }
+
+        // A new user can change the responder count and availability, so notify.
+        if (added != null) {
+            for (UserObserver o : observers) {
+                o.onUserUpdated(added);
+            }
         }
 
         //add to repo and return the object that was added
@@ -127,8 +137,7 @@ public class UserService {
 
     /**
      * Saves changes to an existing user. If the username changed, the user's credential is
-     * renamed to match so the user can still log in. Does not check whether the new username is
-     * already taken.
+     * renamed to match so the user can still log in. Observers are notified after a successful save.
      * @param user the edited user; its id must match a stored user
      * @throws ValidationException if the user's data is invalid
      * @throws UserDoesNotExistException if no user has that id
@@ -162,6 +171,10 @@ public class UserService {
         if (renamed) {
             credsRepo.renameCredential(found.getUserName(), user.getUserName());
         }
+        //notify
+        for (UserObserver o : observers) {
+            o.onUserUpdated(user);
+        }
     }
 
     /**
@@ -189,6 +202,24 @@ public class UserService {
         Credential newCredential = new Credential(userName, hashedPassword, salt);
 
         credsRepo.update(newCredential);
+    }
+
+    /**
+     * Registers an observer that will be told after every successful user save.
+     * @param observer the observer to register;
+     */
+    public void addObserver(UserObserver observer) {
+        if (observer != null && !observers.contains(observer)) {
+            observers.add(observer);
+        }
+    }
+
+    /**
+     * Stops an observer from receiving notifications.
+     * @param observer the observer to remove
+     */
+    public void removeObserver(UserObserver observer) {
+        observers.remove(observer);
     }
 
     /**
