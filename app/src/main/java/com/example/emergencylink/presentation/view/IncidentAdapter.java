@@ -160,15 +160,17 @@ public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.Incide
     }
 
     /**
-     * Factory method to create adapter instances for incident recycle view
+     * Factory method to create adapter instances for incident recycle view with a map button
      * @param incidents list of incident to hold
      * @param listener function for on item click
+     * @param mapListener function for the row's map button; null hides the button
      * @return adapter ready to set
      */
-    public static IncidentAdapter CreateAdapter(List<Incident> incidents, OnIncidentClickListener listener){
+    public static IncidentAdapter CreateAdapter(List<Incident> incidents, OnIncidentClickListener listener,
+                                                OnIncidentClickListener mapListener){
 
         //set up adapter
-        IncidentAdapter adapter = new IncidentAdapter(listener);
+        IncidentAdapter adapter = new IncidentAdapter(listener, mapListener);
 
         //convert stream to list
         if(incidents != null) adapter.incidents = toIncidentList(incidents);
