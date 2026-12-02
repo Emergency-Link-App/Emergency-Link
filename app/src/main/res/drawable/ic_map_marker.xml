@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Red map pin used for markers on the map view. The tip sits at the bottom centre. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="40dp"
+    android:viewportWidth="32"
+    android:viewportHeight="40">
+    <path
+        android:fillColor="#C0232B"
+        android:pathData="M16,0C7.16,0 0,7.16 0,16C0,26 16,40 16,40C16,40 32,26 32,16C32,7.16 24.84,0 16,0Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M10,16a6,6 0,1 0,12 0a6,6 0,1 0,-12 0Z" />
+</vector>

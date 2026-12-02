@@ -3,6 +3,7 @@ package com.example.emergencylink.presentation.view;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -31,8 +32,16 @@ public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.Incide
 
     private final OnIncidentClickListener listener;
 
+    // Optional: when set, each row shows a map button that calls this listener.
+    private final OnIncidentClickListener mapListener;
+
     public IncidentAdapter(OnIncidentClickListener listener) {
+        this(listener, null);
+    }
+
+    public IncidentAdapter(OnIncidentClickListener listener, OnIncidentClickListener mapListener) {
         this.listener = listener;
+        this.mapListener = mapListener;
         this.incidents = new ArrayList<>();
     }
 
@@ -47,6 +56,7 @@ public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.Incide
         TextView responder;
         TextView created;
         TextView updated;
+        Button mapButton;
 
         public IncidentViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -61,6 +71,7 @@ public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.Incide
             responder = itemView.findViewById(R.id.textIncidentResponder);
             created = itemView.findViewById(R.id.textIncidentCreated);
             updated = itemView.findViewById(R.id.textIncidentUpdated);
+            mapButton = itemView.findViewById(R.id.buttonIncidentMap);
         }
     }
 
@@ -86,6 +97,14 @@ public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.Incide
         holder.itemView.setOnClickListener(
                 view -> listener.onIncidentClick(incident)
         );
+
+        // Only show the map button when this list was given a map listener.
+        if (mapListener != null) {
+            holder.mapButton.setVisibility(View.VISIBLE);
+            holder.mapButton.setOnClickListener(v -> mapListener.onIncidentClick(incident));
+        } else {
+            holder.mapButton.setVisibility(View.GONE);
+        }
 
         // Set the text for each incident field.
         holder.responder.setText(item.getResponderNames());

@@ -14,6 +14,7 @@ import com.example.emergencylink.Exceptions.InvalidCredentialException;
 import com.example.emergencylink.Exceptions.InvalidIncidentException;
 import com.example.emergencylink.Exceptions.InvalidLoginException;
 import com.example.emergencylink.Exceptions.UserTypeMismatchException;
+import com.example.emergencylink.business.services.AddressService;
 import com.example.emergencylink.business.services.DispatchService;
 import com.example.emergencylink.business.services.LoginService;
 import com.example.emergencylink.business.services.UserService;
@@ -42,15 +43,18 @@ public class IncidentCreationViewModel extends ViewModel {
     private final IncidentService incidentService;
     private final DispatchService dispatchService;
     private final LoginService loginService;
+    private final AddressService addressService;
     private final Supplier<SessionToken> onTokenIssued;
     public IncidentCreationViewModel(UserService userService, IncidentService incidentService,
                                      DispatchService dispatchService, LoginService loginService,
-                                     Supplier<SessionToken> onTokenIssued){
+                                     Supplier<SessionToken> onTokenIssued,
+                                     AddressService addressService){
         this.userService = userService;
         this.incidentService = incidentService;
         this.dispatchService = dispatchService;
         this.loginService = loginService;
         this.onTokenIssued = onTokenIssued;
+        this.addressService = addressService;
     }
 
     public Incident getIncidentById(int incidentId) {
@@ -93,7 +97,8 @@ public class IncidentCreationViewModel extends ViewModel {
                 SavedStateHandle savedStateHandle = createSavedStateHandle(creationExtras);
 
                 return new IncidentCreationViewModel(app.getUserService(), app.getIncidentService(),
-                        app.getDispatchService(), app.getLoginService(), app::getSessionToken);
+                        app.getDispatchService(), app.getLoginService(), app::getSessionToken,
+                        app.getAddressService());
             }
     );
 
@@ -199,4 +204,6 @@ public class IncidentCreationViewModel extends ViewModel {
             return e.getMessage();
         }
     }
+
+    public AddressService getAddressService(){return this.addressService;}
 }

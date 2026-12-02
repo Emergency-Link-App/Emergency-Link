@@ -22,6 +22,7 @@
     <string name="refresh_button">REFRESH</string>
     <string name="home">HOME</string>
     <string name="create_incident_button">CREATE INCIDENT</string>
+    <string name="view_map_button">VIEW MAP</string>
     <string name="view_users_button">VIEW USERS</string>
     <string name="frl_title">Your Incidents</string>
     <string name="no_incidents">No incidents yet…</string>
@@ -32,4 +33,5 @@
     <string name="view_history_button">History</string>
     <string name="create_units_button">Create Unit</string>
     <string name="view_units_button">View Units</string>
+    <string name="view_on_map_button">View on map</string>
 </resources>

@@ -48,6 +48,8 @@
         <activity
             android:name=".presentation.view.UnitListActivity"
             android:exported="false" />
+
+        <activity android:name=".presentation.view.MapActivity" android:exported="false" />
     </application>
 
 </manifest>

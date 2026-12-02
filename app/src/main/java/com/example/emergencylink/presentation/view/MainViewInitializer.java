@@ -33,6 +33,7 @@ public class MainViewInitializer {
     private final TextView noIncidentsText;
     private final Button toggleFiltersButton;
     private final View filtersPanel;
+    private final Button viewMapButton;
 
     // Receives the Activity whose views need to be initialized.
     public MainViewInitializer(Activity activity) {
@@ -50,6 +51,7 @@ public class MainViewInitializer {
         toggleFiltersButton = activity.findViewById(R.id.btnToggleFilters);
         filtersPanel = activity.findViewById(R.id.layoutFilters);
         viewUnitButton = activity.findViewById(R.id.btnViewUnits);
+        viewMapButton = activity.findViewById(R.id.btnViewMap);
 
         setupSpinner(activity, typeFilterSpinner, IncidentType.values(), "All Types");
         setupSpinner(activity, statusFilterSpinner, IncidentStatus.values(), "All Statuses");
@@ -81,7 +83,7 @@ public class MainViewInitializer {
     public TextView getNoIncidentsText(){return noIncidentsText;}
     public Button getToggleFiltersButton() { return toggleFiltersButton; }
     public View getFiltersPanel() { return filtersPanel; }
-
+    public Button getViewMapButton(){return viewMapButton;}
     // Fills a spinner with the display names of an enum's values.
     // If allLabel is given (e.g. "All Types"), it is added as the first option
     // so the user can clear that filter; pass null for spinners without one (sort).

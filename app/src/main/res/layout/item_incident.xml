@@ -80,4 +80,14 @@
         android:text="Priority: HIGH"
         android:textSize="20sp"
         android:textStyle="bold" />
+
+    <!-- Opens the map for this incident; hidden unless the list supplies a map listener. -->
+    <Button
+        android:id="@+id/buttonIncidentMap"
+        style="@style/button.secondary"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/view_on_map_button"
+        android:visibility="gone" />
 </LinearLayout>
