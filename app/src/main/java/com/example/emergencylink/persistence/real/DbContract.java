@@ -222,4 +222,17 @@ public final class DbContract {
 
     }
 
+    public static final class Addresses{
+        public static final String TABLE = "addresses";
+        public static final String ADDRESS = "address";
+        public static final String LATITUDE = "latitude";
+        public static final String LONGITUDE = "longitude";
+
+        public static final String CREATE_TABLE = "CREATE TABLE "+ TABLE+
+                "(" + ADDRESS + " TEXT PRIMARY KEY, "+
+                LATITUDE + " DECIMAL NOT NULL, "+
+                LONGITUDE + " DECIMAL NOT NULL)";
+        public static String DROP_TABLE = "DROP TABLE IF EXISTS " + TABLE;
+    }
+
 }

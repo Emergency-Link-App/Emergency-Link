@@ -88,6 +88,7 @@ public class AppDatabaseHelper{
             db.execSQL(DbContract.History.CREATE_TABLE);
             db.execSQL(DbContract.Unit.CREATE_TABLE);
             db.execSQL(DbContract.UnitResponders.CREATE_TABLE);
+            db.execSQL(DbContract.Addresses.CREATE_TABLE);
             db.execSQL(DbContract.IncidentUnits.CREATE_TABLE);
         }
 
@@ -112,6 +113,7 @@ public class AppDatabaseHelper{
                 db.execSQL(DbContract.UnitResponders.DROP_TABLE);
                 db.execSQL(DbContract.Unit.DROP_TABLE);
                 db.execSQL(DbContract.Users.DROP_TABLE);
+                db.execSQL(DbContract.Addresses.DROP_TABLE);
                 onCreate(db);
             }
         }

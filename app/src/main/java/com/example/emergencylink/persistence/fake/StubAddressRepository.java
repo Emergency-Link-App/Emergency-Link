@@ -7,9 +7,12 @@ import java.util.stream.Collectors;
 
 
 public class StubAddressRepository implements AddressRepository {
-    private static final String ADDRESSES = "addresses.csv";
-    private ArrayList<Coordinate> addressList;
+    private final ArrayList<Coordinate> addressList;
 
+    public void addAll(ArrayList<Coordinate> coordinates){
+        ArrayList<Coordinate> copies = new ArrayList<>(coordinates);
+        addressList.addAll(copies);
+    }
 
     public StubAddressRepository(){
         addressList = new ArrayList<>();
@@ -17,10 +20,13 @@ public class StubAddressRepository implements AddressRepository {
     }
     @Override
     public Coordinate getByFullAddress(String address) {
-        return addressList.stream()
+        Coordinate result = addressList.stream()
                 .filter(e->e.getAddress().equalsIgnoreCase(address))
                 .findFirst()
+                .map(Coordinate::clone)
                 .orElse(null);
+        if(result !=null){result = result.clone();}
+        return result;
     }
 
     /**
@@ -35,11 +41,25 @@ public class StubAddressRepository implements AddressRepository {
         return addressList.stream()
                 .filter(e->e.getAddress().toUpperCase().contains(name.toUpperCase()))
                 .limit(limit)
+                .map(Coordinate::clone) //this maps to a new Coordinate so no leaking actual object.
                 .collect(Collectors.toList());
+
     }
 
     /**
-     * Setup fake data but it's actually real locations and addresses in the city.
+     * Returns size of address list. Used to check if repo is empty before seeding. Implementation required
+     * by AddressRepo interface.
+     * @return
+     */
+    public int countAll(){
+        return addressList.size();
+    }
+
+    /**
+     * Setup fake data, but it's actually real locations and addresses in the city.
+     *
+     * Tests rely on number of these update test testCountAllReturnsAmountOfAddresses after adding/removing
+     * addresses
      */
     private void setupFakeData(){
         this.addressList.add(new Coordinate("49.872781685651844",

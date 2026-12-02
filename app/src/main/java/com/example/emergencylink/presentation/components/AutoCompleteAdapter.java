@@ -50,10 +50,6 @@ public class AutoCompleteAdapter extends ArrayAdapter<String> implements Filtera
                 filterResults.values = list;
                 filterResults.count = list.size();
 
-
-
-
-
                 return filterResults;
             }
 
