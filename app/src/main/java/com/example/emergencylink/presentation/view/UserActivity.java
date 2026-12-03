@@ -9,7 +9,6 @@ import androidx.lifecycle.ViewModelProvider;
 
 
 import com.example.emergencylink.R;
-import com.example.emergencylink.presentation.components.SystemBarInsets;
 import com.example.emergencylink.presentation.fragments.UserEditFragment;
 import com.example.emergencylink.presentation.fragments.UserPreviewFragment;
 import com.example.emergencylink.presentation.viewModels.UserViewModel;
@@ -24,7 +23,6 @@ public class UserActivity extends FragmentActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_user);
-        SystemBarInsets.applyTo(findViewById(R.id.userRoot));
 
         //set up view model
         UserViewModel viewModel = new ViewModelProvider(this, ViewModelProvider.Factory.from(UserViewModel.initializer))

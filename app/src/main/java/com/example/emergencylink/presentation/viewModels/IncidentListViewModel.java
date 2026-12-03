@@ -32,8 +32,6 @@ public class IncidentListViewModel extends ViewModel {
     private IncidentStatus statusFilter = null;
     private IncidentPriority priorityFilter = null;
     private IncidentSortOption sortOption = IncidentSortOption.PRIORITY_HIGH_FIRST;
-    // Hides incidents with no unit assigned. On by default; unassigned incidents show on the queue screen.
-    private boolean assignedOnly = true;
 
     /**
      * Creates the view model.
@@ -57,22 +55,6 @@ public class IncidentListViewModel extends ViewModel {
         loadIncidents();
     }
 
-    /**
-     * Turns the "assigned incidents only" filter on or off and reloads the list.
-     * @param assignedOnly true to hide incidents that have no unit assigned
-     */
-    public void setAssignedOnly(boolean assignedOnly) {
-        this.assignedOnly = assignedOnly;
-        loadIncidents();
-    }
-
-    /**
-     * @return true if incidents without a unit are currently hidden
-     */
-    public boolean isAssignedOnly() {
-        return assignedOnly;
-    }
-
     // Retrieve all incidents from the service.
     public LiveData<List<IncidentListItem>> getIncidents() {
         return incidents;
@@ -84,7 +66,6 @@ public class IncidentListViewModel extends ViewModel {
         List<IncidentListItem> items = new ArrayList<>();
 
         for (Incident incident : filtered) {
-            if (assignedOnly && incident.getAssignedUnitId() == Incident.NO_UNIT) continue;
             items.add(new IncidentListItem(incident, getUnitLabel(incident)));
         }
         incidents.setValue(items);

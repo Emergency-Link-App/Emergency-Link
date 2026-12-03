@@ -35,10 +35,4 @@
     <string name="view_units_button">View Units</string>
     <string name="view_on_map_button">View on map</string>
     <string name="select_unit">Select unit</string>
-    <string name="assigned_only_filter">Only show incidents with an assigned unit</string>
-    <string name="view_queue">Queue</string>
-    <string name="queue_title">Incident Queue</string>
-    <string name="queue_subtitle">Waiting for a unit, most urgent first. Estimates are approximate.</string>
-    <string name="queue_empty">No incidents are waiting for a unit.</string>
-    <string name="queue_back">Back</string>
 </resources>

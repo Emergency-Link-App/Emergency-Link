@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
-import android.widget.CheckBox;
 import android.widget.Spinner;
 import android.widget.TextView;
 
@@ -35,10 +34,7 @@ public class MainViewInitializer {
     private final Button toggleFiltersButton;
     private final View filtersPanel;
     private final Button viewMapButton;
-    // The "assigned only" checkbox inside the filter panel.
-    private final CheckBox assignedOnlyCheckBox;
-    // The View Queue button on the main screen.
-    private final Button viewQueueButton;
+
     // Receives the Activity whose views need to be initialized.
     public MainViewInitializer(Activity activity) {
         // Find the Create Incident button in the main screen layout.
@@ -56,9 +52,6 @@ public class MainViewInitializer {
         filtersPanel = activity.findViewById(R.id.layoutFilters);
         viewUnitButton = activity.findViewById(R.id.btnViewUnits);
         viewMapButton = activity.findViewById(R.id.btnViewMap);
-        assignedOnlyCheckBox = activity.findViewById(R.id.checkAssignedOnly);
-        viewQueueButton = activity.findViewById(R.id.btnViewQueue);
-
 
         setupSpinner(activity, typeFilterSpinner, IncidentType.values(), "All Types");
         setupSpinner(activity, statusFilterSpinner, IncidentStatus.values(), "All Statuses");
@@ -91,9 +84,6 @@ public class MainViewInitializer {
     public Button getToggleFiltersButton() { return toggleFiltersButton; }
     public View getFiltersPanel() { return filtersPanel; }
     public Button getViewMapButton(){return viewMapButton;}
-    public CheckBox getAssignedOnlyCheckBox() { return assignedOnlyCheckBox; }
-    public Button getViewQueueButton() { return viewQueueButton; }
-
     // Fills a spinner with the display names of an enum's values.
     // If allLabel is given (e.g. "All Types"), it is added as the first option
     // so the user can clear that filter; pass null for spinners without one (sort).
@@ -111,12 +101,13 @@ public class MainViewInitializer {
 
     // Puts every spinner back to its first option: "All" for the filters and the
     // default sort (Priority, highest first). Each selection change triggers the
-    // spinner listener, which reloads the list. Also resets the assignedOnly.
+    // spinner listener, which reloads the list.
     public void resetFilters() {
         typeFilterSpinner.setSelection(0);
         statusFilterSpinner.setSelection(0);
         priorityFilterSpinner.setSelection(0);
         sortSpinner.setSelection(0);
-        assignedOnlyCheckBox.setChecked(true);
     }
+
+
 }

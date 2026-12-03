@@ -12,7 +12,6 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.emergencylink.R;
-import com.example.emergencylink.presentation.components.SystemBarInsets;
 import com.example.emergencylink.presentation.viewModels.HistoryListViewModel;
 
 // Screen that shows the history of an incident.
@@ -26,7 +25,6 @@ public class HistoryListActivity extends ComponentActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_history_list);
         setTitle("History");
-        SystemBarInsets.applyTo(findViewById(R.id.listItems));
 
         viewModel = new ViewModelProvider(
                 this,

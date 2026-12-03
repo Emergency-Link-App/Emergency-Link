@@ -50,7 +50,6 @@
             android:exported="false" />
 
         <activity android:name=".presentation.view.MapActivity" android:exported="false" />
-        <activity android:name=".presentation.view.QueueActivity" android:exported="false" />
     </application>
 
 </manifest>
