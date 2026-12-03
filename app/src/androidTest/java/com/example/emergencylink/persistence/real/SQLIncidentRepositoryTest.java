@@ -6,7 +6,6 @@ import android.database.sqlite.SQLiteDatabase;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 import androidx.test.core.app.ApplicationProvider;
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -15,6 +14,7 @@ import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
+import com.example.emergencylink.persistence.query.IncidentQuery;
 import com.example.emergencylink.persistence.testutil.TestIncident;
 
 import org.junit.After;
@@ -22,6 +22,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class SQLIncidentRepositoryTest{
     private static final String TEST_DB = DbContract.TEST_DB_NAME;
@@ -62,18 +63,31 @@ public class SQLIncidentRepositoryTest{
     }
 
     @Test
-    public void testAddIncidentWithRespondersPasses(){
-        Incident original = TestIncident.anIncident().build();
-        original.addAssignedResponder(1);
-        original.addAssignedResponder(2);
+    public void testAddIncidentWithUnitIsSaved(){
+        int unitId = addTestUnit();
+        Incident original = TestIncident.anIncident().withAssignedUnit(unitId).build();
+
         Incident result = repo.add(original);
+
         assertNotNull(result);
-        assertNotNull(result.getAssignedResponders());
-        assertFalse(result.getAssignedResponders().isEmpty());
-        for (int userId:result.getAssignedResponders()) {
-            assertTrue(original.getAssignedResponders().contains(userId));
-        }
+        assertEquals(unitId, repo.getById(result.getId()).getAssignedUnitId());
     }
+
+    @Test
+    public void testAddIncidentWithoutUnitStoresNoUnit(){
+        Incident result = repo.add(TestIncident.anIncident().build());
+
+        assertEquals(Incident.NO_UNIT, repo.getById(result.getId()).getAssignedUnitId());
+    }
+
+    @Test
+    public void testAddIncidentWithUnknownUnitReturnsNull(){
+        Incident original = TestIncident.anIncident().withAssignedUnit(9999).build();
+
+        assertNull(repo.add(original));
+        assertTrue(repo.getAll().isEmpty());
+    }
+
     @Test
     public void testAddMultipleIncidentsGetDifferentIds(){
         Incident orig1 = TestIncident.anIncident().build();
@@ -125,20 +139,44 @@ public class SQLIncidentRepositoryTest{
     @Test
     public void updateFunctions(){
         int id = addTestIncident();
+        int unitId = addTestUnit();
         Incident incident = repo.getById(id);
         incident.setType(IncidentType.FIRE);
         incident.setStatus(IncidentStatus.RESOLVED);
         incident.setDescription("Updated");
-        incident.addAssignedResponder(1);
+        incident.setAssignedUnitId(unitId);
         incident.setLocation("Updated");
         Incident updated = repo.update(incident);
 
         assertEquals(IncidentType.FIRE, updated.getType());
         assertEquals(IncidentStatus.RESOLVED, updated.getStatus());
         assertEquals("Updated", updated.getDescription());
-        assertEquals(1,updated.getAssignedResponders().size());
+        assertEquals(unitId, updated.getAssignedUnitId());
         assertEquals("Updated", updated.getLocation());
 
+        // and it really reached the database
+        assertEquals(unitId, repo.getById(id).getAssignedUnitId());
+    }
+
+    @Test
+    public void updateCanRemoveTheUnit(){
+        int unitId = addTestUnit();
+        Incident saved = repo.add(TestIncident.anIncident().withAssignedUnit(unitId).build());
+
+        saved.setAssignedUnitId(Incident.NO_UNIT);
+        repo.update(saved);
+
+        assertEquals(Incident.NO_UNIT, repo.getById(saved.getId()).getAssignedUnitId());
+    }
+
+    @Test
+    public void updateWithUnknownUnitReturnsNull(){
+        Incident saved = repo.add(TestIncident.anIncident().build());
+
+        saved.setAssignedUnitId(9999);
+
+        assertNull(repo.update(saved));
+        assertEquals(Incident.NO_UNIT, repo.getById(saved.getId()).getAssignedUnitId());
     }
 
     @Test(expected = IllegalArgumentException.class)
@@ -151,6 +189,32 @@ public class SQLIncidentRepositoryTest{
         Incident test = TestIncident.anIncident().withId(-1).build();
         Incident result = repo.update(test);
         assertNull(result);
+    }
+
+    @Test
+    public void findByAssignedUnitReturnsOnlyThatUnitsIncidents(){
+        int unitA = addTestUnit();
+        int unitB = addTestUnit();
+        Incident onA = repo.add(TestIncident.anIncident().withAssignedUnit(unitA).build());
+        repo.add(TestIncident.anIncident().withAssignedUnit(unitB).build());
+        repo.add(TestIncident.anIncident().build());
+
+        List<Incident> found = repo.find(
+                IncidentQuery.BuilderFactory().withAssignedUnit(unitA).build());
+
+        assertEquals(1, found.size());
+        assertEquals(onA.getId(), found.get(0).getId());
+    }
+
+    @Test
+    public void findWithNoUnitFilterReturnsEveryIncident(){
+        int unitId = addTestUnit();
+        repo.add(TestIncident.anIncident().withAssignedUnit(unitId).build());
+        repo.add(TestIncident.anIncident().build());
+
+        List<Incident> found = repo.find(IncidentQuery.BuilderFactory().build());
+
+        assertEquals(2, found.size());
     }
 
     //Util functions
@@ -184,5 +248,19 @@ public class SQLIncidentRepositoryTest{
         values.put(DbContract.Incidents.PRIORITY, IncidentPriority.LOW.name());
         values.put(DbContract.Incidents.TITLE, "Test");
         return (int)db.insert(DbContract.Incidents.TABLE, SQLiteDatabase.CONFLICT_ABORT,values);
+    }
+
+    /**
+     * Inserts a unit row directly (not through the unit repository) so incidents can point at
+     * a real unit, because incidents.unitId is a foreign key.
+     *
+     * @return the id of the inserted unit
+     */
+    private int addTestUnit(){
+        ContentValues values = new ContentValues();
+        values.put(DbContract.Unit.UNIT_NAME, "Test Unit");
+        values.put(DbContract.Unit.UNIT_TYPE, IncidentType.FIRE.name());
+        values.put(DbContract.Unit.ASSIGNED_LOCATION, "Test");
+        return (int)db.insert(DbContract.Unit.TABLE, SQLiteDatabase.CONFLICT_ABORT, values);
     }
 }

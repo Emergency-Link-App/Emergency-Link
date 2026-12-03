@@ -13,7 +13,7 @@ public final class DbContract {
     public static final String TEST_DB_NAME = null;
 
     // this needs to be incremented when we make changes to a table or add a table.
-    public static final int DATABASE_VERSION = 8;
+    public static final int DATABASE_VERSION = 10;
 
     /**
      * Defines the incidents table, which stores information about emergency incidents.
@@ -30,49 +30,30 @@ public final class DbContract {
         public static final String STATUS = "status";
         public static final String UPDATED = "updated";
         public static final String CREATED = "created";
+        public static final String UNIT_ID = "unitId";
 
         /** SQL statement used to create the incidents table. */
-        public static final String CREATE_TABLE = "CREATE TABLE " + TABLE+
+        public static final String CREATE_TABLE = "CREATE TABLE " + TABLE +
                 "(" +
                 ID + " INTEGER PRIMARY KEY," +
                 TITLE + " TEXT NOT NULL, " +
-                DESCRIPTION + " TEXT NOT NULL, "+
+                DESCRIPTION + " TEXT NOT NULL, " +
                 LOCATION + " TEXT NOT NULL," +
-                TYPE + " TEXT NOT NULL,"+
-                PRIORITY + " TEXT NOT NULL,"+
-                STATUS + " TEXT NOT NULL, "+
+                TYPE + " TEXT NOT NULL," +
+                PRIORITY + " TEXT NOT NULL," +
+                STATUS + " TEXT NOT NULL, " +
+                UNIT_ID + " INTEGER, " +
                 UPDATED + " TEXT, " +
-                CREATED + " TEXT)";
+                CREATED + " TEXT, " +
+                "FOREIGN KEY (" + UNIT_ID + ") REFERENCES " + Unit.TABLE + "(" + Unit.ID + "))";
 
         /** SQL statement used to drop the incidents table. */
         public static final String DROP_TABLE = "DROP TABLE IF EXISTS "+TABLE;
     }
 
-    /**
-     * Defines the relationship between incidents and their assigned responders.
-     */
+    /** Legacy table, replaced by Incidents.UNIT_ID. Only kept so upgrades can drop it. */
     public static final class IncidentResponders{
         public static final String TABLE = "incidentResponders";
-        public static final String RESPONDERID = "responderId";
-        public static final String INCIDENTID = "incidentId";
-
-        /** SQL statement used to create the incident responders table. */
-        public static final String CREATE_TABLE = "CREATE TABLE " + TABLE+
-                "("+
-                RESPONDERID + " INTEGER NOT NULL,"+
-                INCIDENTID + " INTEGER NOT NULL, "+
-                "PRIMARY KEY("+
-                RESPONDERID+
-                ", "+
-                INCIDENTID+
-                ")," +
-                "FOREIGN KEY (" + IncidentResponders.INCIDENTID +
-                ") REFERENCES " + Incidents.TABLE +
-                "(" + Incidents.ID +") "+
-                "ON DELETE CASCADE " +
-                ")";
-
-        /** SQL statement used to drop the incident responders table. */
         public static final String DROP_TABLE = "DROP TABLE IF EXISTS "+TABLE;
     }
 

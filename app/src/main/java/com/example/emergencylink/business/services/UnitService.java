@@ -4,12 +4,15 @@ import com.example.emergencylink.Exceptions.InvalidIdException;
 import com.example.emergencylink.Exceptions.InvalidUnitException;
 import com.example.emergencylink.Exceptions.UnitDoesNotExistException;
 import com.example.emergencylink.business.validators.UnitValidator;
+import com.example.emergencylink.objects.Incident;
+import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.Unit;
 import com.example.emergencylink.persistence.interfaces.UnitRegistrationRepository;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
@@ -20,14 +23,24 @@ import java.util.Map;
 public class UnitService {
     private final UnitRegistrationRepository unitRepo;
     private final UnitValidator unitValidator;
+    private final IncidentService incidentService;
 
     /**
-     * Creates the service.
+     * Creates the service with the ability to see which units are on open incidents.
+     * @param repo where units are stored
+     * @param incidentService used to find out whether a unit is on an unresolved incident
+     */
+    public UnitService(UnitRegistrationRepository repo, IncidentService incidentService){
+        this.unitRepo = repo;
+        this.unitValidator = new UnitValidator();
+        this.incidentService = incidentService;
+    }
+    /**
+     * Creates the service without the busy-unit rule (for tests that don't need incidents).
      * @param repo where units are stored
      */
     public UnitService(UnitRegistrationRepository repo){
-        this.unitRepo = repo;
-        unitValidator = new UnitValidator();
+        this(repo, null);
     }
 
     /**
@@ -79,6 +92,7 @@ public class UnitService {
      * @throws InvalidIdException if the id is less than 1
      * @throws UnitDoesNotExistException if no unit has that id
      * @throws InvalidUnitException when information about the unit is invalid; it carries every problem found, or  in another unit
+     * @throws InvalidUnitException responders changed while the unit is on an open incident
      */
     public void update(Unit unit) {
         if (unit == null) {
@@ -93,6 +107,7 @@ public class UnitService {
             throw new InvalidUnitException(errors);
         }
         checkRespondersNotInAnotherUnit(unit);
+        checkResponderChangeNotWhileBusy(unit);
         unitRepo.update(unit);
     }
 
@@ -126,6 +141,20 @@ public class UnitService {
             }
         }
         return taken;
+    }
+
+    /**
+     * Finds the unit a first responder belongs to. A responder is in at most one unit.
+     * @param responderId id of the first responder
+     * @return the unit, or null if the responder is not in any unit
+     */
+    public Unit findByResponder(int responderId) {
+        for (Unit unit : getAll()) {
+            if (unit.getAssignedResponders().contains(responderId)) {
+                return unit;
+            }
+        }
+        return null;
     }
     //===============================================
     //HELPERS
@@ -165,6 +194,34 @@ public class UnitService {
         }
         if (!errors.isEmpty()) {
             throw new InvalidUnitException(errors);
+        }
+    }
+
+    /**
+     * Rejects changing the responders of a unit that is on an unresolved incident, because
+     * those responders are busy with it. Other edits (name, location) are still allowed, and a
+     * unit whose incident is resolved can be edited freely.
+     * @param unit the edited unit
+     * @throws InvalidUnitException if the unit is on an open incident and its responders changed
+     */
+    private void checkResponderChangeNotWhileBusy(Unit unit) {
+        if (incidentService == null) return;
+
+        Unit stored = unitRepo.getById(unit.getId());
+        if (stored == null) return;
+
+        // Same members before and after: nothing to refuse.
+        if (new HashSet<>(stored.getAssignedResponders())
+                .equals(new HashSet<>(unit.getAssignedResponders()))) {
+            return;
+        }
+
+        for (Incident incident : incidentService.getAll()) {
+            if (incident.getAssignedUnitId() == unit.getId()
+                    && incident.getStatus() != IncidentStatus.RESOLVED) {
+                throw new InvalidUnitException(List.of("Unit is on incident " + incident.getId()
+                        + ", so its responders cannot change until that incident is resolved"));
+            }
         }
     }
 }

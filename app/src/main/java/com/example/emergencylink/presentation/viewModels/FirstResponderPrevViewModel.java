@@ -13,10 +13,8 @@ import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
-import com.example.emergencylink.objects.SessionToken;
 
 import java.time.Instant;
-import java.util.List;
 
 /**
  * View model for the first responder preview incident page
@@ -29,7 +27,6 @@ public class FirstResponderPrevViewModel extends ViewModel {
     private final MutableLiveData<String> location = new MutableLiveData<>(null);
     private final MutableLiveData<IncidentStatus> status = new MutableLiveData<>(null);
     private final MutableLiveData<IncidentPriority> priority = new MutableLiveData<>(null);
-    private final MutableLiveData<List<Integer>> assignedTo = new MutableLiveData<>(null);
     private final MutableLiveData<String> description = new MutableLiveData<>(null);
     private final MutableLiveData<Instant> created = new MutableLiveData<>(null);
     private final MutableLiveData<Instant> updated = new MutableLiveData<>(null);
@@ -80,7 +77,6 @@ public class FirstResponderPrevViewModel extends ViewModel {
             location.setValue(incident.getLocation());
             status.setValue(incident.getStatus());
             priority.setValue(incident.getPriority());
-            assignedTo.setValue(incident.getAssignedResponders());
             description.setValue(incident.getDescription());
             created.setValue(incident.getCreated());
             updated.setValue(incident.getUpdated());

@@ -25,7 +25,6 @@ public class IncidentValidator extends Validator<Incident>{
         if(incident.getStatus() == null) errors.add("Status is Required");
         if(incident.getPriority() == null) errors.add("Priority Level is Required");
         if(incident.getDescription() == null) errors.add("Description cannot be null.");
-        if(incident.getAssignedResponders() == null){errors.add("assigned Responders are Required");}
 
         return errors;
     }

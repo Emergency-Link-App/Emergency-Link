@@ -62,17 +62,17 @@ public class HistoryService{
 
     /**
      * Use to track editing an incident. The entry lists every field that changed (description,
-     * title, type, priority, status, location) as "From {old} To {new}", followed by each responder
-     * that was added or removed. It is stamped with the edited incident's updated time.
+     * title, type, priority, status, location) as "From {old} To {new}", followed by the unit that
+     * was assigned and/or released by the edit. It is stamped with the edited incident's updated time.
      * @param edited the incident after the edit (needs its updated time set)
      * @param old the incident as it was before the edit
      * @param sessionToken the logged-in user who made the edit
-     * @param addedResponders ids of responders added by the edit, or null if none
-     * @param removedResponders ids of responders removed by the edit, or null if none
+     * @param unitAssigned name of the unit the incident took on, or null if none
+     * @param unitReleased name of the unit the incident let go of, or null if none
      * @throws RuntimeException if the history entry fails validation (thrown by the validator)
      */
     public void recordEdit(Incident edited, Incident old, SessionToken sessionToken,
-                           ArrayList<Integer> addedResponders, ArrayList<Integer> removedResponders) {
+                           String unitAssigned, String unitReleased) {
         ArrayList<String> changes = new ArrayList<>();
         changes.add("Incident " + edited.getId() +" edited: ");
         if (!edited.getDescription().equals(old.getDescription())) {
@@ -93,15 +93,11 @@ public class HistoryService{
         if (!edited.getLocation().equals(old.getLocation())) {
             changes.add(String.format(Locale.ROOT, "Location changed: From {%s} To {%s}", old.getLocation(), edited.getLocation()));
         }
-        if (addedResponders != null && !addedResponders.isEmpty()) {
-            for (int added : addedResponders) {
-                changes.add(String.format(Locale.ROOT, "Responder added: {%d}", added));
-            }
+        if (unitReleased != null) {
+            changes.add(String.format(Locale.ROOT, "Unit released: {%s}", unitReleased));
         }
-        if (removedResponders != null && !removedResponders.isEmpty()) {
-            for (int removed : removedResponders) {
-                changes.add(String.format(Locale.ROOT, "Responder removed: {%d}", removed));
-            }
+        if (unitAssigned != null) {
+            changes.add(String.format(Locale.ROOT, "Unit assigned: {%s}", unitAssigned));
         }
         String description = String.join(";\n", changes);
 

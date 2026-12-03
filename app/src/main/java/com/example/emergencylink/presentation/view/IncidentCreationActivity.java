@@ -15,14 +15,13 @@ import androidx.activity.ComponentActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.emergencylink.R;
-import com.example.emergencylink.business.services.AddressService;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
-import com.example.emergencylink.objects.User;
+import com.example.emergencylink.objects.Unit;
 import com.example.emergencylink.presentation.components.AutoCompleteAdapter;
-import com.example.emergencylink.presentation.components.ResponderOption;
+import com.example.emergencylink.presentation.components.UnitOption;
 import com.example.emergencylink.presentation.viewModels.IncidentCreationResult;
 import com.example.emergencylink.presentation.viewModels.IncidentCreationViewModel;
 
@@ -84,7 +83,7 @@ public class IncidentCreationActivity extends ComponentActivity {
             @Override
             public void onItemSelected(AdapterView<?> adapterView, View view, int position, long id) {
                 if (position > 0) {
-                    updateFirstRespondersSpinner(IncidentType.values()[position - 1]);
+                    updateUnitSpinner(IncidentType.values()[position - 1]);
                 }
             }
 
@@ -139,34 +138,25 @@ public class IncidentCreationActivity extends ComponentActivity {
     }
 
     /**
-     * Update the first responders spinner
-     * @param type responder incident type
+     * Fills the unit dropdown for the chosen incident type.
+     * @param type the incident type
      */
-    private void updateFirstRespondersSpinner(IncidentType type) {
+    private void updateUnitSpinner(IncidentType type) {
         // editingIncident is null in create mode, so this works for both.
-        List<User> users = viewModel.getFirstResponders(type, editingIncident);
+        List<Unit> units = viewModel.getAvailableUnits(type, editingIncident);
 
-        List<ResponderOption> options = new ArrayList<>();
-        for (User user : users) {
-            options.add(new ResponderOption(user));
+        List<UnitOption> options = new ArrayList<>();
+        for (Unit unit : units) {
+            options.add(new UnitOption(unit));
         }
+        views.setUnitOptions(options);
 
-        views.setResponderOptions(options);
-
-        // Restore the assigned responder only when the type matches the original.
-        if (editingIncident != null && type == editingIncident.getType()) {
-            List<Integer> assignedIds = editingIncident.getAssignedResponders();
-
-            if (!assignedIds.isEmpty()) {
-                int assignedResponderId = assignedIds.get(0);
-
-                for (int i = 0; i < options.size(); i++) {
-                    User responder = options.get(i).getResponder();
-
-                    if (responder != null && responder.getId() == assignedResponderId) {
-                        views.getRespondersSpinner().setSelection(i + 1); // 0 = "Select..."
-                        break;
-                    }
+        // When editing, pick the incident's unit again (it stays in the list when the type matches).
+        if (editingIncident != null && editingIncident.getAssignedUnitId() != Incident.NO_UNIT) {
+            for (int i = 0; i < options.size(); i++) {
+                if (options.get(i).getUnit().getId() == editingIncident.getAssignedUnitId()) {
+                    views.getUnitSpinner().setSelection(i + 1);   // 0 = "Select unit"
+                    break;
                 }
             }
         }
@@ -218,15 +208,9 @@ public class IncidentCreationActivity extends ComponentActivity {
                 ? null
                 : IncidentPriority.values()[priorityPosition - 1];
 
-        //getting assigned responder
-        ResponderOption selectedOption =
-                (ResponderOption) views.getRespondersSpinner()
-                        .getSelectedItem();
-
-        User selectedResponder =
-                selectedOption == null
-                        ? null
-                        : selectedOption.getResponder();
+        // getting assigned unit
+        UnitOption selectedOption = (UnitOption) views.getUnitSpinner().getSelectedItem();
+        Unit selectedUnit = selectedOption == null ? null : selectedOption.getUnit();
 
         // 3. Asking the ViewModel to create the incident.
         IncidentCreationResult result;
@@ -240,7 +224,7 @@ public class IncidentCreationActivity extends ComponentActivity {
                     status,
                     type,
                     priority,
-                    selectedResponder
+                    selectedUnit
             );
         } else {
             // Update the existing incident.
@@ -252,7 +236,7 @@ public class IncidentCreationActivity extends ComponentActivity {
                     status,
                     type,
                     priority,
-                    selectedResponder
+                    selectedUnit
             );
         }
 

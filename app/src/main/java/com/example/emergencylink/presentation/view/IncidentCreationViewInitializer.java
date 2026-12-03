@@ -17,7 +17,7 @@ import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
-import com.example.emergencylink.presentation.components.ResponderOption;
+import com.example.emergencylink.presentation.components.UnitOption;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,7 +30,7 @@ public class IncidentCreationViewInitializer {
     // Stores the Activity so we can find and configure its UI elements.
     private final Activity activity;
     private final Spinner incidentTypeSpinner;
-    private final Spinner respondersSpinner;
+    private final Spinner unitSpinner;
     private final EditText titleInput;
     private final EditText locationInput;
     private final EditText descriptionInput;
@@ -46,7 +46,7 @@ public class IncidentCreationViewInitializer {
 
 
         incidentTypeSpinner = activity.findViewById(R.id.spinnerIncidentType);
-        respondersSpinner = activity.findViewById(R.id.spinnerFirstResponder);
+        unitSpinner = activity.findViewById(R.id.spinnerUnit);
 
         titleInput = activity.findViewById(R.id.editTextIncidentTitle);
         locationInput = activity.findViewById(R.id.editTextIncidentLocation);
@@ -66,7 +66,7 @@ public class IncidentCreationViewInitializer {
     //GETTERS
     //========================================
     public Spinner getIncidentTypeSpinner(){return incidentTypeSpinner;}
-    public Spinner getRespondersSpinner(){return respondersSpinner;}
+    public Spinner getUnitSpinner(){return unitSpinner;}
     public EditText getTitleInput() {return titleInput;}
     public EditText getLocationInput() {return locationInput;}
     public EditText getDescriptionInput() {return descriptionInput;}
@@ -155,11 +155,11 @@ public class IncidentCreationViewInitializer {
         setSpinnerAdapter(spinner, options);
     }
 
-    public void setResponderOptions(List<ResponderOption> responders){
-        List<ResponderOption> options = new ArrayList<>();
-        options.add(new ResponderOption(activity.getString(R.string.select_responder)));
-        options.addAll(responders);
-        setSpinnerAdapter(respondersSpinner, options);
+    public void setUnitOptions(List<UnitOption> units){
+        List<UnitOption> options = new ArrayList<>();
+        options.add(new UnitOption(activity.getString(R.string.select_unit)));
+        options.addAll(units);
+        setSpinnerAdapter(unitSpinner, options);
     }
     // Creates and attaches an ArrayAdapter to display options in a Spinner.
     private void setSpinnerAdapter(

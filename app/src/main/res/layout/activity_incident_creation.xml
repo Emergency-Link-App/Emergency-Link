@@ -104,16 +104,16 @@
         android:inputType="textCapSentences|textMultiLine"
         android:padding="12dp" />
 
-    <!-- First Responder -->
+    <!-- UNIT -->
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="First Responder"
+        android:text="Unit"
         android:textColor="@color/text_primary"
         android:textStyle="bold" />
 
     <Spinner
-        android:id="@+id/spinnerFirstResponder"
+        android:id="@+id/spinnerUnit"
         style="@style/spinners"
         android:layout_width="match_parent"
         android:layout_height="48dp"

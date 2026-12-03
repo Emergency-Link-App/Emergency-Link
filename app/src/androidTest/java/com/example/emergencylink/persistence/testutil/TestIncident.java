@@ -5,8 +5,6 @@ import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
 
-import java.util.ArrayList;
-
 /**
  * This class helps us quickly build test incidents for testing the SQL repositories
  */
@@ -21,7 +19,7 @@ public class TestIncident {
         private IncidentStatus status = IncidentStatus.NEW;
         private IncidentType type = IncidentType.FIRE;
         private IncidentPriority priority = IncidentPriority.HIGH;
-        private ArrayList<Integer> assignedResponders = new ArrayList<>();
+        private int assignedUnitId = Incident.NO_UNIT;
 
         private Builder(){}
 
@@ -31,10 +29,12 @@ public class TestIncident {
         public Builder withStatus(IncidentStatus status){this.status = status; return this;}
         public Builder withIncidentType(IncidentType type){this.type = type; return this;}
         public Builder withPriority(IncidentPriority priority){this.priority = priority; return this;}
-        public Builder withResponders(ArrayList<Integer> responders){this.assignedResponders = responders; return this;}
+        public Builder withAssignedUnit(int unitId){this.assignedUnitId = unitId; return this;}
 
         public Incident build(){
-            return new Incident(id,title,description,location,status,type,priority,assignedResponders);
+            Incident incident = new Incident(id,title,description,location,status,type,priority);
+            incident.setAssignedUnitId(assignedUnitId);
+            return incident;
         }
     }
 }

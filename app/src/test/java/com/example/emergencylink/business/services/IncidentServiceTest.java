@@ -453,14 +453,11 @@ public class IncidentServiceTest {
         ArrayList<Incident> stored = new ArrayList<>();
         stored.add(sampleIncident(5, "Warehouse fire"));
         when(mockIncidentRepository.find(any(IncidentQuery.class))).thenReturn(stored);
-
-        ArrayList<Integer> responders = new ArrayList<>();
-        responders.add(1);
         IncidentQuery query = IncidentQuery.BuilderFactory()
                 .withId(5).withTitle("Warehouse fire").withDescription("Description")
                 .withLocation("Location").withStatus(IncidentStatus.NEW)
                 .withType(IncidentType.FIRE).withPriority(IncidentPriority.LOW)
-                .withAssignedResponders(responders)
+                .withAssignedUnit(1)
                 .withCreated(Instant.parse("2026-01-15T10:30:00Z"))
                 .withUpdated(Instant.parse("2026-01-16T10:30:00Z"))
                 .withLimit(10).withSort(IncidentSortOption.PRIORITY_HIGH_FIRST)
@@ -485,73 +482,6 @@ public class IncidentServiceTest {
     @Test(expected = IllegalArgumentException.class)
     public void testFindIncidentsWithNullQueryThrows() {
         mockIncidentService.findIncidents(null);
-    }
-
-    //=================================
-    //FIND BY USER ID tests
-    //=================================
-
-    @Test
-    public void testFindByUserIdReturnsRepositoryResults() {
-        ArrayList<Incident> stored = new ArrayList<>();
-        stored.add(sampleIncident(1, "Mine"));
-        when(mockIncidentRepository.findByUserID(3, 10)).thenReturn(stored);
-
-        ArrayList<Incident> result = (ArrayList<Incident>) mockIncidentService.findIncidentsByUserId(3, 10);
-
-        assertEquals(1, result.size());
-        assertEquals("Mine", result.get(0).getTitle());
-        verify(mockIncidentRepository, times(1)).findByUserID(3, 10);
-    }
-
-    @Test
-    public void testFindByUserIdWithNullLimitIsAllowed() {
-        when(mockIncidentRepository.findByUserID(3, null)).thenReturn(new ArrayList<>());
-
-        ArrayList<Incident> result = (ArrayList<Incident>) mockIncidentService.findIncidentsByUserId(3, null);
-
-        assertTrue(result.isEmpty());
-        verify(mockIncidentRepository, times(1)).findByUserID(3, null);
-    }
-
-    @Test
-    public void testFindByUserIdWithZeroIdThrowsAndNeverQueries() {
-        try {
-            mockIncidentService.findIncidentsByUserId(0, 5);
-            fail("Expected IllegalArgumentException");
-        } catch (IllegalArgumentException expected) {
-            verifyNoInteractions(mockIncidentRepository);
-        }
-    }
-
-    @Test
-    public void testFindByUserIdWithNegativeIdThrowsAndNeverQueries() {
-        try {
-            mockIncidentService.findIncidentsByUserId(-4, 5);
-            fail("Expected IllegalArgumentException");
-        } catch (IllegalArgumentException expected) {
-            verifyNoInteractions(mockIncidentRepository);
-        }
-    }
-
-    @Test
-    public void testFindByUserIdWithZeroLimitThrowsAndNeverQueries() {
-        try {
-            mockIncidentService.findIncidentsByUserId(3, 0);
-            fail("Expected IllegalArgumentException");
-        } catch (IllegalArgumentException expected) {
-            verifyNoInteractions(mockIncidentRepository);
-        }
-    }
-
-    @Test
-    public void testFindByUserIdWithNegativeLimitThrowsAndNeverQueries() {
-        try {
-            mockIncidentService.findIncidentsByUserId(3, -1);
-            fail("Expected IllegalArgumentException");
-        } catch (IllegalArgumentException expected) {
-            verifyNoInteractions(mockIncidentRepository);
-        }
     }
 
     //=================================

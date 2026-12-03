@@ -3,12 +3,13 @@ package com.example.emergencylink.business.services;
 import com.example.emergencylink.business.util.IncidentObserver;
 import com.example.emergencylink.business.util.QueueListener;
 import com.example.emergencylink.business.util.ResponseTimeEstimator;
+import com.example.emergencylink.business.util.UnitAvailability;
 import com.example.emergencylink.business.util.UserObserver;
-import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.QueueEntry;
+import com.example.emergencylink.objects.Unit;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.objects.UserType;
 
@@ -21,7 +22,7 @@ import java.util.ListIterator;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * Keeps an in-memory queue of open incidents that have no responder yet, most urgent first,
+ * Keeps an in-memory queue of open incidents that have no unit yet, most urgent first,
  * and tells subscribers whenever it changes. Each queued incident comes with an estimated wait
  * for a first responder.
  */
@@ -49,9 +50,12 @@ public class IncidentQueueService implements IncidentObserver, UserObserver {
     private final LinkedList<Incident> queue = new LinkedList<>();
     private final List<QueueListener> listeners = new CopyOnWriteArrayList<>();
     private final ResponseTimeEstimator estimator;
-    public IncidentQueueService(IncidentService incidentService, UserService userService, ResponseTimeEstimator estimator) {
+    private final UnitService unitService;
+    public IncidentQueueService(IncidentService incidentService, UserService userService,
+                                UnitService unitService, ResponseTimeEstimator estimator) {
         this.incidentService = incidentService;
         this.userService = userService;
+        this.unitService = unitService;
         this.estimator = estimator;
     }
 
@@ -85,8 +89,14 @@ public class IncidentQueueService implements IncidentObserver, UserObserver {
         }
 
         //Gathering the numbers the estimate needs.
-        int total = userService.findUsers(UserType.FirstResponder, null, null).size();
-        int available = userService.findUsers(UserType.FirstResponder, CallStatus.Available, null).size();
+        int total = 0;       // units that have first responders
+        int available = 0;   // of those, units that can be sent right now
+        for (Unit unit : unitService.getAll()) {
+            if (UnitAvailability.hasResponders(unit)) {
+                total++;
+                if (UnitAvailability.isAvailable(unit, userService)) available++;
+            }
+        }
         Duration average = estimator.averageHandlingTime(incidentService.getAll());
 
         //Building one entry per waiting incident, in queue order.
@@ -150,8 +160,8 @@ public class IncidentQueueService implements IncidentObserver, UserObserver {
     /**
      * An incident was edited. The old version is removed first, then the new version is queued
      * only if it still qualifies. This one rule covers every case:
-     * resolved (leaves), re-opened (comes back), given a responder (leaves),
-     * responder removed (comes back) and priority changed (moves).
+     * resolved (leaves), re-opened (comes back), given a unit (leaves),
+     * unit removed (comes back) and priority changed (moves).
      * @param incident the incident as it is now stored
      */
     @Override
@@ -229,7 +239,7 @@ public class IncidentQueueService implements IncidentObserver, UserObserver {
         return incident != null
                 && incident.getStatus() != null
                 && incident.getStatus() != IncidentStatus.RESOLVED
-                && incident.getAssignedResponders().isEmpty();
+                && incident.getAssignedUnitId() == Incident.NO_UNIT;
     }
 
     /**

@@ -2,6 +2,7 @@ package com.example.emergencylink.persistence.real;
 
 import android.content.ContentValues;
 import android.database.Cursor;
+import android.database.sqlite.SQLiteConstraintException;
 import android.database.sqlite.SQLiteDatabase;
 
 import androidx.sqlite.db.SupportSQLiteDatabase;
@@ -57,7 +58,7 @@ public class SQLIncidentRepository implements IncidentRepository {
      * Adds an incident to the database and assigns it the generated database ID.
      *
      * @param incident the incident to add
-     * @return the incident with its assigned database ID
+     * @return the incident with its assigned database ID, or null if it could not be saved
      * @throws IllegalArgumentException if the incident is null
      */
     @Override
@@ -66,23 +67,19 @@ public class SQLIncidentRepository implements IncidentRepository {
             throw new IllegalArgumentException("Incident must not be null");
         }
         SupportSQLiteDatabase db = dbHelper.getWritableDatabase();
-        int incidentId = -1;
+        int incidentId;
         db.beginTransaction();
         try{
-            ContentValues values = getIncidentContentValues(incident);
-
             //Add the incident to the DB
-            incidentId = (int)db.insert(DbContract.Incidents.TABLE, SQLiteDatabase.CONFLICT_ABORT, values);
-
-
-            //Add the responders
-            for(int responderId : incident.getAssignedResponders()){
-                ContentValues join = new ContentValues();
-                join.put(DbContract.IncidentResponders.INCIDENTID, incidentId);
-                join.put(DbContract.IncidentResponders.RESPONDERID, responderId);
-                db.insert(DbContract.IncidentResponders.TABLE, SQLiteDatabase.CONFLICT_ABORT, join);
+            incidentId = (int)db.insert(DbContract.Incidents.TABLE, SQLiteDatabase.CONFLICT_ABORT,
+                    getIncidentContentValues(incident));
+            if (incidentId == -1) {
+                return null;   // safety net; the transaction is not marked successful, so it rolls back
             }
             db.setTransactionSuccessful();
+        } catch (SQLiteConstraintException e) {
+            // e.g. the unit does not exist. Not marked successful, so it rolls back.
+            return null;
         }finally{
             db.endTransaction();
         }
@@ -91,100 +88,35 @@ public class SQLIncidentRepository implements IncidentRepository {
     }
 
     /**
-     * Retrieves an incident by its ID, including its assigned responders.
+     * Retrieves an incident by its ID.
      *
      * @param id the ID of the incident to retrieve
      * @return the matching incident, or null if it is not found
      */
     @Override
     public Incident getById(int id) {
-        Incident result = null;
         SupportSQLiteDatabase db = dbHelper.getReadableDatabase();
-
-        //Get incident
-        String incidentQuery = "SELECT * FROM " +
-                DbContract.Incidents.TABLE +
-                " WHERE " + DbContract.Incidents.ID+ " = ?";
-
-
-        try(Cursor cursor = db.query(incidentQuery,new String[]{String.valueOf(id)})){
-            if(cursor.moveToFirst()){
-                result = getIncidentFromCursor(cursor);
-            }
+        String sql = "SELECT * FROM " + DbContract.Incidents.TABLE
+                + " WHERE " + DbContract.Incidents.ID + " = ?";
+        try (Cursor cursor = db.query(sql, new String[]{String.valueOf(id)})) {
+            return cursor.moveToFirst() ? getIncidentFromCursor(cursor) : null;
         }
-
-        //If incident was not found skip getting responders.
-        if(result !=null){
-            //Get list of responders
-            ArrayList<Integer> usersList = new ArrayList<>();
-            String usersQuery = "SELECT " +DbContract.IncidentResponders.RESPONDERID +
-                    " FROM " + DbContract.IncidentResponders.TABLE +
-                    " WHERE " + DbContract.IncidentResponders.INCIDENTID + " = ?";
-            try(Cursor cursor = db.query(usersQuery, new String[]{String.valueOf(id)})){
-                if(cursor.moveToFirst()){
-                    do{
-                        usersList.add(cursor.getInt(cursor.getColumnIndexOrThrow(DbContract.IncidentResponders.RESPONDERID)));
-                    }while(cursor.moveToNext());
-                }
-            }
-            result.replaceAssignedResponders(usersList);
-
-        }
-
-
-        return result;
     }
 
     /**
-     * Retrieves all incidents from the database, including their assigned responders.
+     * Retrieves all incidents from the database.
      *
      * @return an ArrayList containing all stored incidents
      */
     @Override
     public ArrayList<Incident> getAll() {
-        HashMap<Integer, ArrayList<Integer>> respondersByIncident = new HashMap<>();
         ArrayList<Incident> incidents = new ArrayList<>();
         SupportSQLiteDatabase db = dbHelper.getReadableDatabase();
-        String responderQuery = "SELECT " +DbContract.IncidentResponders.RESPONDERID +
-                ", " + DbContract.IncidentResponders.INCIDENTID +
-                " FROM " + DbContract.IncidentResponders.TABLE;
-
-        //Get Incidents from DB
-        String incidentQuery = "SELECT * FROM " + DbContract.Incidents.TABLE;
-        try(Cursor cursor = db.query(incidentQuery)){
-            if(cursor.moveToFirst()){
-                do{
-                    //Get the incident id and put it in the hashMap with an empty ArrayList.
-                    int incidentId = cursor.getInt(cursor.getColumnIndexOrThrow(DbContract.Incidents.ID));
-                    respondersByIncident.put(incidentId,new ArrayList<>());
-                    incidents.add(getIncidentFromCursor(cursor));
-                }while(cursor.moveToNext());
+        try (Cursor cursor = db.query("SELECT * FROM " + DbContract.Incidents.TABLE)) {
+            while (cursor.moveToNext()) {
+                incidents.add(getIncidentFromCursor(cursor));
             }
         }
-
-        //Get responders from DB.
-        try(Cursor cursor = db.query(responderQuery)){
-            if(cursor.moveToFirst()){
-                do{
-
-
-                    int incidentId = cursor.getInt(cursor.getColumnIndexOrThrow(DbContract.IncidentResponders.INCIDENTID));
-                    int responderId = cursor.getInt(cursor.getColumnIndexOrThrow(DbContract.IncidentResponders.RESPONDERID));
-                    ArrayList<Integer> usersList = respondersByIncident.get(incidentId);
-                    if(usersList !=null){
-                        usersList.add(responderId);
-                    }else{
-                        throw new IllegalStateException("DB contains first responders (" + responderId+ ") for " +
-                                "incident and ("+ incidentId+ ") that does not exist");
-                    }
-
-                }while(cursor.moveToNext());
-            }
-        }
-        for (Incident incident: incidents) {
-            incident.replaceAssignedResponders(respondersByIncident.get(incident.getId()));
-        }
-
         return incidents;
     }
 
@@ -228,18 +160,9 @@ public class SQLIncidentRepository implements IncidentRepository {
             where.add(DbContract.Incidents.PRIORITY + " = ?");
             args.add(query.getPriority().name());
         }
-
-        // Incident must have at least one of the listed responders.
-        List<Integer> responders = query.getAssignedResponders();
-        if (responders != null && !responders.isEmpty()) {
-            StringBuilder marks = new StringBuilder();
-            for (int i = 0; i < responders.size(); i++) {
-                marks.append(i == 0 ? "?" : ",?");
-                args.add(String.valueOf(responders.get(i)));
-            }
-            where.add(DbContract.Incidents.ID + " IN (SELECT " + DbContract.IncidentResponders.INCIDENTID
-                    + " FROM " + DbContract.IncidentResponders.TABLE
-                    + " WHERE " + DbContract.IncidentResponders.RESPONDERID + " IN (" + marks + "))");
+        if (query.getAssignedUnitId() != Incident.NO_UNIT) {
+            where.add(DbContract.Incidents.UNIT_ID + " = ?");
+            args.add(String.valueOf(query.getAssignedUnitId()));
         }
 
         String sql = "SELECT " + DbContract.Incidents.ID + " FROM " + DbContract.Incidents.TABLE;
@@ -255,26 +178,6 @@ public class SQLIncidentRepository implements IncidentRepository {
             loaded = new ArrayList<>(loaded.subList(0, limit));
         }
         return loaded;
-    }
-
-
-    /**
-     * Retrieves incidents assigned to a specific first responder.
-     *
-     * @param id the ID of the first responder
-     * @param limit the maximum number of incidents to return, or null for no limit
-     * @return a list of incidents assigned to the specified responder
-     */
-    @Override
-    public List<Incident> findByUserID(int id, Integer limit) {
-        String sql = "SELECT " + DbContract.IncidentResponders.INCIDENTID
-                + " FROM " + DbContract.IncidentResponders.TABLE
-                + " WHERE " + DbContract.IncidentResponders.RESPONDERID + " = ?"
-                + " ORDER BY " + DbContract.IncidentResponders.INCIDENTID;
-        if (limit != null) {
-            sql += " LIMIT " + limit;
-        }
-        return loadByIds(sql, new String[]{String.valueOf(id)});
     }
 
     /**
@@ -303,7 +206,7 @@ public class SQLIncidentRepository implements IncidentRepository {
     }
 
     /**
-     * Updates an existing incident and its assigned responders.
+     * Updates an existing incident.
      *
      * @param incident the incident containing the updated information
      * @return the updated incident, or null if no incident with its ID exists
@@ -311,43 +214,23 @@ public class SQLIncidentRepository implements IncidentRepository {
      */
     @Override
     public Incident update(Incident incident) {
-        if(incident ==null){
+        if(incident == null){
             throw new IllegalArgumentException("Incident must not be null");
         }
         SupportSQLiteDatabase db = dbHelper.getWritableDatabase();
-
         db.beginTransaction();
         try{
-
-            //Update the Incidents table
-            ContentValues values = getIncidentContentValues(incident);
-            String whereClause = DbContract.Incidents.ID + " = ?";
-            String[] idArg = {String.valueOf(incident.getId())};
-            int rows = db.update(DbContract.Incidents.TABLE, SQLiteDatabase.CONFLICT_NONE,values,whereClause,idArg);
-
-            //We return null if no rows were affected meaning there was no such incident.
-            if(rows ==0){
-                return null;
-            }
-
-            //Update the IncidentResponders table.
-            whereClause = DbContract.IncidentResponders.INCIDENTID + " = ?";
-
-            /*
-            Delete all the responders associated with an incident so we don't have to bother with
-            finding out which responders were removed and which were added.
-             */
-            db.delete(DbContract.IncidentResponders.TABLE, whereClause, idArg);
-
-            //Now add all the responders
-            for(int responderId : incident.getAssignedResponders()){
-                ContentValues join  = new ContentValues();
-                join.put(DbContract.IncidentResponders.INCIDENTID, incident.getId());
-                join.put(DbContract.IncidentResponders.RESPONDERID, responderId);
-                db.insert(DbContract.IncidentResponders.TABLE, SQLiteDatabase.CONFLICT_ABORT, join);
+            int rows = db.update(DbContract.Incidents.TABLE, SQLiteDatabase.CONFLICT_NONE,
+                    getIncidentContentValues(incident),
+                    DbContract.Incidents.ID + " = ?",
+                    new String[]{String.valueOf(incident.getId())});
+            if(rows == 0){
+                return null;   // no such incident
             }
             db.setTransactionSuccessful();
-        }finally{
+        } catch (SQLiteConstraintException e) {
+            return null;       // e.g. the unit does not exist; rolled back
+        } finally {
             db.endTransaction();
         }
         return incident;
@@ -374,7 +257,9 @@ public class SQLIncidentRepository implements IncidentRepository {
         String updated = cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Incidents.UPDATED));
         if (created != null) result.setCreated(Instant.parse(created));
         if (updated != null) result.setUpdated(Instant.parse(updated));
-
+        // NULL in the column means no unit was assigned.
+        int unitColumn = cursor.getColumnIndexOrThrow(DbContract.Incidents.UNIT_ID);
+        if (!cursor.isNull(unitColumn)) {result.setAssignedUnitId(cursor.getInt(unitColumn));}
         return result;
     }
 
@@ -394,6 +279,9 @@ public class SQLIncidentRepository implements IncidentRepository {
         values.put(DbContract.Incidents.STATUS, incident.getStatus().name());
         if (incident.getCreated() != null) values.put(DbContract.Incidents.CREATED, incident.getCreated().toString());
         if (incident.getUpdated() != null) values.put(DbContract.Incidents.UPDATED, incident.getUpdated().toString());
+        // A unit is optional. Store NULL, never 0: UNIT_ID is a foreign key and no unit has id 0.
+        if (incident.getAssignedUnitId() == Incident.NO_UNIT) {values.putNull(DbContract.Incidents.UNIT_ID);
+        } else {values.put(DbContract.Incidents.UNIT_ID, incident.getAssignedUnitId());}
         return values;
     }
 }

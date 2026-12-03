@@ -14,6 +14,7 @@ import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.QueueEntry;
+import com.example.emergencylink.objects.Unit;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.objects.UserType;
 import com.example.emergencylink.testutil.TestUser;
@@ -31,14 +32,16 @@ public class IncidentQueueServiceTest {
 
     private IncidentService incidentService;
     private UserService userService;
+    private UnitService unitService;
     private IncidentQueueService queue;
 
     @Before
     public void setUp() {
         incidentService = mock(IncidentService.class);
         userService = mock(UserService.class);
-        when(incidentService.getAll()).thenReturn(new ArrayList<>());
-        queue = new IncidentQueueService(incidentService, userService, new ResponseTimeEstimator());
+        unitService = mock(UnitService.class);
+        when(unitService.getAll()).thenReturn(new ArrayList<>());
+        queue = new IncidentQueueService(incidentService, userService, unitService, new ResponseTimeEstimator());
     }
 
     // ===============================================
@@ -94,9 +97,9 @@ public class IncidentQueueServiceTest {
     }
 
     @Test
-    public void incidentWithAResponderIsNotQueued() {
+    public void incidentWithAUnitIsNotQueued() {
         Incident assigned = incident(1, IncidentPriority.HIGH, T0);
-        assigned.addAssignedResponder(7);
+        assigned.setAssignedUnitId(7);
         queue.onIncidentAdded(assigned);
 
         assertTrue(queue.getQueue().isEmpty());
@@ -130,11 +133,11 @@ public class IncidentQueueServiceTest {
         Incident incident = incident(1, IncidentPriority.HIGH, T0);
         queue.onIncidentAdded(incident);
 
-        incident.addAssignedResponder(7);
+        incident.setAssignedUnitId(7);
         queue.onIncidentUpdated(incident);
         assertTrue(queue.getQueue().isEmpty());
 
-        incident.removeAssignedResponder(7);
+        incident.setAssignedUnitId(Incident.NO_UNIT);
         queue.onIncidentUpdated(incident);
         assertEquals(List.of(1), ids(queue.getQueue()));
     }
@@ -230,7 +233,7 @@ public class IncidentQueueServiceTest {
         Incident resolved = incident(2, IncidentPriority.HIGH, T0);
         resolved.setStatus(IncidentStatus.RESOLVED);
         Incident assigned = incident(3, IncidentPriority.HIGH, T0);
-        assigned.addAssignedResponder(7);
+        assigned.setAssignedUnitId(7);
         ArrayList<Incident> all = new ArrayList<>(List.of(open, resolved, assigned));
         when(incidentService.getAll()).thenReturn(all);
 
@@ -251,10 +254,12 @@ public class IncidentQueueServiceTest {
     }
 
     @Test
-    public void estimatesFollowResponderAvailability() {
-        // 2 responders exist, 1 is free; nothing is resolved so the average is the 30-min default.
-        when(userService.findUsers(UserType.FirstResponder, null, null)).thenReturn(responders(2));
-        when(userService.findUsers(UserType.FirstResponder, CallStatus.Available, null)).thenReturn(responders(1));
+    public void estimatesFollowUnitAvailability() {
+        // Two units can respond; only the first has every member Available.
+        // Nothing is resolved, so the average is the 30-minute default.
+        when(unitService.getAll()).thenReturn(new ArrayList<>(List.of(unitWith(1, 101), unitWith(2, 102))));
+        when(userService.getById(101)).thenReturn(responder(CallStatus.Available));
+        when(userService.getById(102)).thenReturn(responder(CallStatus.Responding));
 
         queue.onIncidentAdded(incident(1, IncidentPriority.CRITICAL, T0));
         queue.onIncidentAdded(incident(2, IncidentPriority.HIGH, T0));
@@ -269,7 +274,6 @@ public class IncidentQueueServiceTest {
     // ===============================================
     // SUBSCRIBING
     // ===============================================
-
     @Test
     public void subscribingSendsTheCurrentQueueImmediately() {
         queue.onIncidentAdded(incident(1, IncidentPriority.HIGH, T0));
@@ -412,12 +416,6 @@ public class IncidentQueueServiceTest {
         return ids;
     }
 
-    private static List<User> responders(int count) {
-        List<User> list = new ArrayList<>();
-        for (int i = 0; i < count; i++) list.add(TestUser.aFirstResponder().build());
-        return list;
-    }
-
     private static IncidentStatus firstOpenStatus() {
         for (IncidentStatus s : IncidentStatus.values()) {
             if (s != IncidentStatus.RESOLVED) return s;
@@ -430,5 +428,15 @@ public class IncidentQueueServiceTest {
             if (t != UserType.FirstResponder) return t;
         }
         throw new IllegalStateException("No user type other than FirstResponder");
+    }
+
+    private static Unit unitWith(int id, int responderId) {
+        Unit unit = new Unit(id, "Unit " + id, IncidentType.FIRE, "Station");
+        unit.addAssignedResponder(responderId);
+        return unit;
+    }
+
+    private static User responder(CallStatus status) {
+        return User.FirstResponder("A", "B", "user" + status, status, IncidentType.FIRE);
     }
 }

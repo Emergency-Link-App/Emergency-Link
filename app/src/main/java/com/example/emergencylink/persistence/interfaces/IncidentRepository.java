@@ -43,15 +43,6 @@ public interface IncidentRepository extends Repository<Incident>, Queryable<Inci
     List<Incident> find(IncidentQuery query);
 
     /**
-     * Finds incidents assigned to a specific user.
-     *
-     * @param id the user's ID
-     * @param limit the maximum number of results, or null for no limit
-     * @return a list of matching incidents
-     */
-    List<Incident> findByUserID(int id, Integer limit);
-
-    /**
      * Updates an existing incident.
      *
      * @param incident the incident containing updated information

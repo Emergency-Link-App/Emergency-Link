@@ -82,7 +82,6 @@ public class AppDatabaseHelper{
         @Override
         public void onCreate(SupportSQLiteDatabase db) {
             db.execSQL(DbContract.Incidents.CREATE_TABLE);
-            db.execSQL(DbContract.IncidentResponders.CREATE_TABLE);
             db.execSQL(DbContract.Users.CREATE_TABLE);
             db.execSQL(DbContract.ResponderDetails.CREATE_TABLE);
             db.execSQL(DbContract.Credentials.CREATE_TABLE);
