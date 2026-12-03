@@ -13,6 +13,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.emergencylink.R;
 import com.example.emergencylink.objects.Coordinate;
 import com.example.emergencylink.presentation.components.MapMarker;
+import com.example.emergencylink.presentation.components.SystemBarInsets;
 import com.example.emergencylink.presentation.viewModels.MapViewModel;
 
 import org.mapsforge.map.android.graphics.AndroidGraphicFactory;
@@ -29,6 +30,7 @@ public class MapActivity extends ComponentActivity {
         super.onCreate(b);
         AndroidGraphicFactory.createInstance(getApplication());   // MUST be before setContentView
         setContentView(R.layout.activity_map);
+        SystemBarInsets.applyTo(findViewById(R.id.mapRoot));
 
         // Keep the map (and its zoom controls) clear of the status and navigation bars
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.mapRoot), (v, insets) -> {

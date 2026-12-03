@@ -8,6 +8,7 @@ import androidx.fragment.app.FragmentTransaction;
 
 
 import com.example.emergencylink.R;
+import com.example.emergencylink.presentation.components.SystemBarInsets;
 import com.example.emergencylink.presentation.fragments.FirstResponderListFragment;
 
 /**
@@ -20,7 +21,7 @@ public class FirstResponderActivity extends FragmentActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_first_responder);
-
+        SystemBarInsets.applyTo(findViewById(R.id.firstResponderRoot));
         Fragment listFragment = new FirstResponderListFragment();      //list fragment
 
         // Get fragment manager and begin fragment transaction

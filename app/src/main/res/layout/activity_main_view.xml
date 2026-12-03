@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/mainRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -66,6 +67,24 @@
             android:layout_marginStart="4dp"
             android:layout_weight="1"
             android:text="@string/view_history_button" />
+    </LinearLayout>
+
+    <!-- View Queue -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btnViewQueue"
+            style="@style/button.secondary"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="0dp"
+            android:layout_marginEnd="0dp"
+            android:layout_weight="1"
+            android:text="@string/view_queue" />
     </LinearLayout>
 
     <!-- Create Unit and View Units side by side -->
@@ -156,6 +175,12 @@
             android:layout_width="match_parent"
             android:layout_height="48dp" />
 
+        <CheckBox
+            android:id="@+id/checkAssignedOnly"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="@string/assigned_only_filter" />
         <Button
             android:id="@+id/btnClearFilters"
             style="?android:attr/buttonBarButtonStyle"
