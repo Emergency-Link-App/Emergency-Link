@@ -84,7 +84,7 @@ public class IncidentListViewModel extends ViewModel {
         List<IncidentListItem> items = new ArrayList<>();
 
         for (Incident incident : filtered) {
-            if (assignedOnly && incident.getAssignedUnitId() == Incident.NO_UNIT) continue;
+            if (assignedOnly && incident.getAssignedUnits().isEmpty()) continue;
             items.add(new IncidentListItem(incident, getUnitLabel(incident)));
         }
         incidents.setValue(items);
