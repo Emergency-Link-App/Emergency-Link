@@ -24,7 +24,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 /**
  * Keeps an in-memory queue of open incidents that have no unit yet, most urgent first,
  * and tells subscribers whenever it changes. Each queued incident comes with an estimated wait
- * for a first responder.
+ * for a unit to become free.
  */
 public class IncidentQueueService implements IncidentObserver, UserObserver {
     /**
@@ -131,7 +131,7 @@ public class IncidentQueueService implements IncidentObserver, UserObserver {
 
     /**
      * Throws the queue away and rebuilds it from every incident in the database that is open
-     * and has no responder assigned. Subscribers are sent the new queue.
+     * and has no unit assigned. Subscribers are sent the new queue.
      */
     public void rebuild() {
         synchronized (queue) {
@@ -231,7 +231,7 @@ public class IncidentQueueService implements IncidentObserver, UserObserver {
     }
     /**
      * The one rule for being in the queue: the incident is open (not resolved) and has no
-     * responder assigned.
+     * unit assigned.
      * @param incident the incident to check, may be null
      * @return true if it belongs in the queue
      */

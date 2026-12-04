@@ -10,6 +10,7 @@ import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentSortOption;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
+import com.example.emergencylink.presentation.components.SystemBarInsets;
 import com.example.emergencylink.presentation.view.IncidentCreationActivity;
 import com.example.emergencylink.presentation.view.MainViewInitializer;
 
@@ -39,7 +40,7 @@ public class MainActivity extends ComponentActivity {
 
         //tells Android to display the UI defined in activity_main_view.xml
         setContentView(R.layout.activity_main_view);
-
+        SystemBarInsets.applyTo(findViewById(R.id.mainRoot));
         // Creates or retrieves the ViewModel for managing incident data.
         viewModel = new ViewModelProvider(
                 this,
@@ -67,7 +68,7 @@ public class MainActivity extends ComponentActivity {
 
         //Initialize MainView
         views = new MainViewInitializer(this);
-
+        views.getAssignedOnlyCheckBox().setChecked(viewModel.isAssignedOnly());
         // Load the initial incident list.
         viewModel.loadIncidents();
 
@@ -79,6 +80,11 @@ public class MainActivity extends ComponentActivity {
         views.getViewUnitButton().setOnClickListener(view -> showUnits());
         views.getUnitCreateButton().setOnClickListener(view -> showUnitCreation());
         views.getViewMapButton().setOnClickListener(view -> showMap(viewModel.getVisibleIncidentIds()));
+        views.getViewQueueButton().setOnClickListener(view -> showQueue());
+        views.getAssignedOnlyCheckBox().setOnCheckedChangeListener((button, isChecked) -> {
+            viewModel.setAssignedOnly(isChecked);
+            updateToggleLabel();
+        });
 
         // Re-apply the filters whenever any spinner selection changes.
         AdapterView.OnItemSelectedListener filterListener = new AdapterView.OnItemSelectedListener() {
@@ -135,7 +141,8 @@ public class MainActivity extends ComponentActivity {
         boolean open = views.getFiltersPanel().getVisibility() == View.VISIBLE;
         boolean active = views.getTypeFilterSpinner().getSelectedItemPosition() != 0
                 || views.getStatusFilterSpinner().getSelectedItemPosition() != 0
-                || views.getPriorityFilterSpinner().getSelectedItemPosition() != 0;
+                || views.getPriorityFilterSpinner().getSelectedItemPosition() != 0
+                || views.getAssignedOnlyCheckBox().isChecked();
 
         String label = "Filter & Sort" + (active ? " (active)" : "");
         views.getToggleFiltersButton().setText(label + (open ? " ▴" : " ▾"));
@@ -166,6 +173,8 @@ public class MainActivity extends ComponentActivity {
     }
     // Opens the map with a pin for each of the given incidents.
     private void showMap(int... incidentIds){startActivity(MapActivity.newIntent(this, incidentIds));}
+    /** Navigates from the main screen to the queue of incidents waiting for a unit. */
+    private void showQueue() {startActivity(new Intent(this, QueueActivity.class));}
 
     // Called whenever the Activity returns to the mainScreen.
     @Override

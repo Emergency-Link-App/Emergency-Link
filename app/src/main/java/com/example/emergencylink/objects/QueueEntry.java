@@ -4,7 +4,7 @@ import java.time.Duration;
 
 /**
  * One row of the incident queue: a waiting incident, its place in line, and an estimate of
- * how long it will wait for a first responder.
+ * how long it will wait for a unit.
  */
 public class QueueEntry {
     private final Incident incident;
@@ -15,7 +15,7 @@ public class QueueEntry {
      * Creates an entry.
      * @param incident the waiting incident; a copy;
      * @param position the 1-based place in the queue (1 = next in line)
-     * @param estimatedWait the estimated wait for a responder, {@link Duration#ZERO} if one
+     * @param estimatedWait the estimated wait for a unit, {@link Duration#ZERO} if one
      *                      is free now, or null if it cannot be estimated
      */
     public QueueEntry(Incident incident, int position, Duration estimatedWait) {
@@ -41,7 +41,7 @@ public class QueueEntry {
     }
 
     /**
-     * Returns the estimated time until a responder can take this incident.
+     * Returns the estimated time until a unit can take this incident.
      * @return the estimate, {@link Duration#ZERO} if a responder is free now, or null if it
      *         cannot be estimated (for example, there are no first responders at all).
      */
