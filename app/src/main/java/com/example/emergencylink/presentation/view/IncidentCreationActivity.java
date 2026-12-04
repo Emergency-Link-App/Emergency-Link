@@ -174,9 +174,13 @@ public class IncidentCreationActivity extends ComponentActivity {
 
     /** Opens a dialog with a tick box for each offered unit. */
     private void showUnitPicker() {
+        // The unit list depends on the type, so a type has to be chosen first.
+        if (views.getIncidentTypeSpinner().getSelectedItemPosition() == 0) {
+            Toast.makeText(this, "Select an incident type first.", Toast.LENGTH_LONG).show();
+            return;
+        }
         if (availableUnits.isEmpty()) {
-            Toast.makeText(this, "Select a type first, or no units are available for it.",
-                    Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "No units available.", Toast.LENGTH_LONG).show();
             return;
         }
         String[] names = new String[availableUnits.size()];

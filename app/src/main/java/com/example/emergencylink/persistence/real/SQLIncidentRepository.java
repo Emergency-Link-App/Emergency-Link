@@ -106,7 +106,11 @@ public class SQLIncidentRepository implements IncidentRepository {
                 + " WHERE " + DbContract.IncidentUnits.INCIDENT_ID + " = ?"
                 + " ORDER BY " + DbContract.IncidentUnits.UNIT_ID;
         try (Cursor cursor = db.query(unitSql, new String[]{String.valueOf(id)})) {
-            while (cursor.moveToNext()) units.add(cursor.getInt(0));
+            if (cursor.moveToFirst()) {
+                do {
+                    units.add(cursor.getInt(cursor.getColumnIndexOrThrow(DbContract.IncidentUnits.UNIT_ID)));
+                } while (cursor.moveToNext());
+            }
         }
         result.replaceAssignedUnits(units);
         return result;
@@ -122,7 +126,11 @@ public class SQLIncidentRepository implements IncidentRepository {
         SupportSQLiteDatabase db = dbHelper.getReadableDatabase();
         ArrayList<Incident> incidents = new ArrayList<>();
         try (Cursor cursor = db.query("SELECT * FROM " + DbContract.Incidents.TABLE)) {
-            while (cursor.moveToNext()) incidents.add(getIncidentFromCursor(cursor));
+            if (cursor.moveToFirst()) {
+                do {
+                    incidents.add(getIncidentFromCursor(cursor));
+                } while (cursor.moveToNext());
+            }
         }
 
         // One query for every assignment, grouped by incident.
@@ -131,8 +139,12 @@ public class SQLIncidentRepository implements IncidentRepository {
                 + " FROM " + DbContract.IncidentUnits.TABLE
                 + " ORDER BY " + DbContract.IncidentUnits.UNIT_ID;
         try (Cursor cursor = db.query(unitSql)) {
-            while (cursor.moveToNext()) {
-                unitsByIncident.computeIfAbsent(cursor.getInt(0), k -> new ArrayList<>()).add(cursor.getInt(1));
+            if (cursor.moveToFirst()) {
+                do {
+                    int incidentId = cursor.getInt(cursor.getColumnIndexOrThrow(DbContract.IncidentUnits.INCIDENT_ID));
+                    int unitId = cursor.getInt(cursor.getColumnIndexOrThrow(DbContract.IncidentUnits.UNIT_ID));
+                    unitsByIncident.computeIfAbsent(incidentId, k -> new ArrayList<>()).add(unitId);
+                } while (cursor.moveToNext());
             }
         }
         for (Incident incident : incidents) {
@@ -213,8 +225,8 @@ public class SQLIncidentRepository implements IncidentRepository {
         SupportSQLiteDatabase db = dbHelper.getReadableDatabase();
         List<Integer> ids = new ArrayList<>();
         try (Cursor cursor = db.query(sql, args)) {
-            while (cursor.moveToNext()) {
-                ids.add(cursor.getInt(0));
+            if (cursor.moveToFirst()) {
+                do {ids.add(cursor.getInt(0));} while (cursor.moveToNext());
             }
         }
         List<Incident> result = new ArrayList<>();

@@ -66,7 +66,11 @@ public final class DbContract {
         public static final String DROP_TABLE = "DROP TABLE IF EXISTS " + TABLE;
     }
 
-    /** Legacy table, replaced by Incidents.UNIT_ID. Only kept so upgrades can drop it. */
+    /**
+     * Legacy table, no longer created. Existed up to database version 8 and was dropped in
+     * version 9. Its job (which responders were on an incident) is now done by assigning units:
+     * see {@link IncidentUnits}. Only kept so upgrades from version 8 or earlier can drop it.
+     */
     public static final class IncidentResponders{
         public static final String TABLE = "incidentResponders";
         public static final String DROP_TABLE = "DROP TABLE IF EXISTS "+TABLE;

@@ -68,11 +68,11 @@ public class HistoryService{
      * @param old the incident as it was before the edit
      * @param sessionToken the logged-in user who made the edit
      * @param unitsAssigned names of the units the edit assigned, or null if none
-     * @param unitsReleased names of the units the edit released, or null if none
+     * @param unitsRemoved names of the units the edit removed, or null if none
      * @throws RuntimeException if the history entry fails validation (thrown by the validator)
      */
     public void recordEdit(Incident edited, Incident old, SessionToken sessionToken,
-                           List<String> unitsAssigned, List<String> unitsReleased) {
+                           List<String> unitsAssigned, List<String> unitsRemoved) {
         ArrayList<String> changes = new ArrayList<>();
         changes.add("Incident " + edited.getId() +" edited: ");
         if (!edited.getDescription().equals(old.getDescription())) {
@@ -93,9 +93,9 @@ public class HistoryService{
         if (!edited.getLocation().equals(old.getLocation())) {
             changes.add(String.format(Locale.ROOT, "Location changed: From {%s} To {%s}", old.getLocation(), edited.getLocation()));
         }
-        if (unitsReleased != null) {
-            for (String name : unitsReleased) {
-                changes.add(String.format(Locale.ROOT, "Unit released: {%s}", name));
+        if (unitsRemoved != null) {
+            for (String name : unitsRemoved) {
+                changes.add(String.format(Locale.ROOT, "Unit removed: {%s}", name));
             }
         }
         if (unitsAssigned != null) {
