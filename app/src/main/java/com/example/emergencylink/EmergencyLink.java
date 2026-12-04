@@ -76,8 +76,8 @@ public class EmergencyLink extends Application {
             this.credentialRepository = new SQLCredentialRepository(dbHelper);
             this.loginService = new LoginService(userRepo, credentialRepository,passwordHasher);
             this.userService = new UserService(userRepo, passwordHasher, credentialRepository);
-            this.dispatchService = new DispatchService(incidentService, userService, historyService);
-            this.unitService = new UnitService(new SQLUnitRegistrationRepository(dbHelper));
+            this.unitService = new UnitService(new SQLUnitRegistrationRepository(dbHelper), incidentService);
+            this.dispatchService = new DispatchService(incidentService, userService, unitService, historyService);
             this.addressService = new AddressService(new StubAddressRepository());
             UserDataSeeder.seedIfEmpty(userService);
             IncidentDataSeeder.seedIfEmpty(incidentService,dispatchService,userService);
@@ -91,11 +91,11 @@ public class EmergencyLink extends Application {
             this.credentialRepository = new StubCredentialRepository();
             this.loginService = new LoginService(userRepo, credentialRepository, new FakeHasher());
             this.userService = new UserService(userRepo, new FakeHasher(),credentialRepository);
-            this.dispatchService = new DispatchService(incidentService, userService, historyService);
-            this.unitService = new UnitService(unitRepo);
+            this.unitService = new UnitService(unitRepo, incidentService);
+            this.dispatchService = new DispatchService(incidentService, userService, unitService, historyService);
             this.addressService = new AddressService(new StubAddressRepository());
         }
-        this.incidentQueueService = new IncidentQueueService(incidentService, userService, new ResponseTimeEstimator());
+        this.incidentQueueService = new IncidentQueueService(incidentService, userService, unitService, new ResponseTimeEstimator());
         this.incidentQueueService.start();
     }
 

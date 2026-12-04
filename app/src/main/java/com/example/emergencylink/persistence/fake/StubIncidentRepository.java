@@ -114,15 +114,14 @@ public class StubIncidentRepository implements IncidentRepository {
         if(query.getPriority() != null){
             p = p.and(incident-> query.getPriority() == incident.getPriority());
         }
-        if(!query.getAssignedResponders().isEmpty()){
-            p = p.and(incident -> incident.getAssignedResponders().stream()
-                    .anyMatch(query.getAssignedResponders()::contains));
-        }
         if(query.getCreated() != null){
             p = p.and(incident -> query.getCreated().equals(incident.getCreated()));
         }
         if(query.getUpdated() != null){
             p = p.and(incident -> query.getUpdated().equals(incident.getUpdated()));
+        }
+        if (query.getAssignedUnitId() != Incident.NO_UNIT) {
+            p = p.and(incident -> incident.getAssignedUnits().contains(query.getAssignedUnitId()));
         }
 
         Stream<Incident> result = incidents.stream()
@@ -134,26 +133,6 @@ public class StubIncidentRepository implements IncidentRepository {
         }
         return result.collect(Collectors.toList());
     }
-
-    /**
-     * Finds incidents assigned to a specific first responder.
-     *
-     * @param id the ID of the first responder
-     * @param limit the maximum number of incidents to return, or null for no limit
-     * @return a list of incidents assigned to that responder
-     */
-    public List<Incident> findByUserID(int id, Integer limit){
-        Predicate<Incident> p = incident -> true;
-
-        p = p.and(incident-> incident.getAssignedResponders().stream().anyMatch(i -> i == id));
-
-        Stream<Incident> result = incidents.stream().filter(p);
-
-        if(limit != null) result = result.limit(limit);
-
-        return result.collect(Collectors.toList());
-    }
-
 
     /**
      * Replaces an existing incident with its updated version.
@@ -194,7 +173,7 @@ public class StubIncidentRepository implements IncidentRepository {
         // Incident with first responders.
         Incident test = new Incident("Test 2", "Test Incident with first responders","315 CHANCELLOR MATHESON RD", IncidentStatus.IN_PROGRESS
                 ,IncidentType.EMT, IncidentPriority.HIGH);
-        test.addAssignedResponder(4);
+        test.addAssignedUnit(2);
         this.add(test);
     }
 

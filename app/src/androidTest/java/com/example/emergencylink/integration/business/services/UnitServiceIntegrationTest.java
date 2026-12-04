@@ -12,12 +12,17 @@ import androidx.test.core.app.ApplicationProvider;
 import com.example.emergencylink.Exceptions.InvalidIdException;
 import com.example.emergencylink.Exceptions.InvalidUnitException;
 import com.example.emergencylink.Exceptions.UnitDoesNotExistException;
+import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.business.services.UnitService;
+import com.example.emergencylink.objects.Incident;
+import com.example.emergencylink.objects.IncidentPriority;
+import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.Unit;
 
 import com.example.emergencylink.persistence.interfaces.UnitRegistrationRepository;
 import com.example.emergencylink.persistence.real.AppDatabaseHelper;
+import com.example.emergencylink.persistence.real.SQLIncidentRepository;
 import com.example.emergencylink.persistence.real.SQLUnitRegistrationRepository;
 
 import org.junit.After;
@@ -25,18 +30,19 @@ import org.junit.Before;
 
 import org.junit.Test;
 
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 
 
 public class UnitServiceIntegrationTest {
-
-    // add and update are protected, so exposing them for the test without changing the service.
-    // also since dispatcher hasn't yet touched unit yet. So can't access protected files.
     private static class TestableUnitService extends UnitService {
         TestableUnitService(UnitRegistrationRepository repo) {
             super(repo);
+        }
+        TestableUnitService(UnitRegistrationRepository repo, IncidentService incidentService) {
+            super(repo, incidentService);
         }
 
         Unit addUnit(Unit unit) {
@@ -54,6 +60,7 @@ public class UnitServiceIntegrationTest {
     private Unit medic;
     private Unit patrol;
     private AppDatabaseHelper dbHelper;
+    private SQLIncidentRepository incidentRepo;
 
     @Before
     public void setUp() {
@@ -301,4 +308,63 @@ public class UnitServiceIntegrationTest {
 
         assertEquals("Engine 1 (renamed)", service.getById(engine.getId()).getUnitName());
     }
+
+    @Test
+    public void testResponderChangeRefusedWhileUnitIsOnOpenIncident() {
+        TestableUnitService busyService = busyRuleService();
+        putIncidentOnUnit(patrol);                          // patrol has responders 12 and 13
+
+        Unit edited = busyService.getById(patrol.getId());
+        edited.addAssignedResponder(14);
+
+        try {
+            busyService.updateUnit(edited);
+            fail("Expected the responder change to be refused");
+        } catch (InvalidUnitException expected) {
+            // refused
+        }
+        assertEquals(Arrays.asList(12, 13), busyService.getById(patrol.getId()).getAssignedResponders());
+    }
+
+    @Test
+    public void testRenameAllowedWhileUnitIsOnOpenIncident() {
+        TestableUnitService busyService = busyRuleService();
+        putIncidentOnUnit(patrol);
+
+        Unit edited = busyService.getById(patrol.getId());
+        edited.setUnitName("Patrol 3 (renamed)");
+        busyService.updateUnit(edited);
+
+        assertEquals("Patrol 3 (renamed)", busyService.getById(patrol.getId()).getUnitName());
+    }
+
+    @Test
+    public void testResponderChangeAllowedAfterIncidentIsResolved() {
+        TestableUnitService busyService = busyRuleService();
+        Incident incident = putIncidentOnUnit(patrol);
+        incident.setStatus(IncidentStatus.RESOLVED);
+        incidentRepo.update(incident);
+
+        Unit edited = busyService.getById(patrol.getId());
+        edited.addAssignedResponder(14);
+        busyService.updateUnit(edited);
+
+        assertEquals(Arrays.asList(12, 13, 14), busyService.getById(patrol.getId()).getAssignedResponders());
+    }
+
+    /** Builds a service over the same in-memory DB that can see incidents. */
+    private TestableUnitService busyRuleService() {
+        incidentRepo = new SQLIncidentRepository(dbHelper);
+        return new TestableUnitService(new SQLUnitRegistrationRepository(dbHelper),
+                new IncidentService(incidentRepo, Clock.systemUTC()));
+    }
+
+    /** Stores an unresolved incident that holds the given unit. */
+    private Incident putIncidentOnUnit(Unit unit) {
+        Incident incident = new Incident(0, "Title", "Desc", "Location",
+                IncidentStatus.IN_PROGRESS, unit.getUnitType(), IncidentPriority.HIGH);
+        incident.addAssignedUnit(unit.getId());
+        return incidentRepo.add(incident);
+    }
+
 }

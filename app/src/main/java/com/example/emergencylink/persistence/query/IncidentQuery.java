@@ -13,7 +13,7 @@ import java.util.List;
 
 /**
  * Immutable description of an incident search.
- * Null fields, an ID of 0, or an empty responder list mean that the field is not used as a filter.
+ * Null fields, an ID or unit of 0, or an empty responder list mean that the field is not used as a filter.
  */
 public class IncidentQuery implements Query {
 
@@ -24,11 +24,11 @@ public class IncidentQuery implements Query {
     private final IncidentStatus status;
     private final IncidentType type;
     private final IncidentPriority priority;
-    private final ArrayList<Integer> assignedResponders;   // never null, empty = no filter
     private final Instant created;
     private final Instant updated;
     private final Integer limit;
     private final IncidentSortOption sort;
+    private final int assignedUnitId;   // Incident.NO_UNIT = no filter
 
     /**
      * Creates an incident query using the values provided by the builder.
@@ -43,11 +43,11 @@ public class IncidentQuery implements Query {
         this.status = b.status;
         this.type = b.type;
         this.priority = b.priority;
-        this.assignedResponders = new ArrayList<>(b.assignedResponders);
         this.created = b.created;
         this.updated = b.updated;
         this.limit = b.limit;
         this.sort = b.sort == null ? IncidentSortOption.PRIORITY_HIGH_FIRST : b.sort;
+        this.assignedUnitId = b.assignedUnitId;
     }
 
     /**
@@ -55,6 +55,7 @@ public class IncidentQuery implements Query {
      *
      * @return a new query builder
      */
+    //Todo: Fix the naming of the this. BuilderFactory doesn't make sense.
     public static Builder BuilderFactory() { return new Builder(); }
 
     public int getId() { return id; }
@@ -64,14 +65,8 @@ public class IncidentQuery implements Query {
     public IncidentStatus getStatus() { return status; }
     public IncidentType getType() { return type; }
     public IncidentPriority getPriority() { return priority; }
-
-    /**
-     * Returns a copy of the assigned responder IDs.
-     *
-     * @return a new list containing the responder IDs
-     */
-    public ArrayList<Integer> getAssignedResponders() { return new ArrayList<>(assignedResponders); }
-
+    public IncidentSortOption getSort() { return sort; }
+    public int getAssignedUnitId() { return assignedUnitId;}
     public Instant getCreated() { return created; }
     public Instant getUpdated() { return updated; }
     public Integer getLimit() { return limit; }
@@ -88,11 +83,11 @@ public class IncidentQuery implements Query {
         private IncidentStatus status;
         private IncidentType type;
         private IncidentPriority priority;
-        private final ArrayList<Integer> assignedResponders = new ArrayList<>();
         private Instant created;
         private Instant updated;
         private Integer limit;
         private IncidentSortOption sort;
+        private int assignedUnitId = Incident.NO_UNIT;
 
         /**
          * Validates the query criteria and creates an IncidentQuery.
@@ -118,12 +113,7 @@ public class IncidentQuery implements Query {
             if (title != null && title.isEmpty()) errors.add("Title cannot be empty");
             if (location != null && location.isEmpty()) errors.add("Location cannot be empty");
             if (limit != null && limit <= 0) errors.add("Limit must be greater than 0");
-            for (int responderId : assignedResponders) {
-                if (responderId < 1) {
-                    errors.add("Responder ID must be greater than 0");
-                    break;
-                }
-            }
+            if (assignedUnitId < 0) errors.add("Unit ID cannot be negative");
             return errors;
         }
 
@@ -135,24 +125,10 @@ public class IncidentQuery implements Query {
         public Builder withStatus(IncidentStatus status) { this.status = status; return this; }
         public Builder withType(IncidentType type) { this.type = type; return this; }
         public Builder withPriority(IncidentPriority priority) { this.priority = priority; return this; }
-
-        /**
-         * Sets the responder IDs used to filter incidents.
-         *
-         * @param responders the responder IDs to include in the query
-         * @return this builder
-         */
-        public Builder withAssignedResponders(List<Integer> responders) {
-            this.assignedResponders.clear();
-            if (responders != null) this.assignedResponders.addAll(responders);
-            return this;
-        }
-
+        public Builder withAssignedUnit(int unitId) { this.assignedUnitId = unitId; return this; }
         public Builder withCreated(Instant created) { this.created = created; return this; }
         public Builder withUpdated(Instant updated) { this.updated = updated; return this; }
         public Builder withLimit(Integer limit) { this.limit = limit; return this; }
 
     }
-
-    public IncidentSortOption getSort() { return sort; }
 }

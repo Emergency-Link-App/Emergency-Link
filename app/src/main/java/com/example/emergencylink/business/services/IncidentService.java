@@ -166,22 +166,6 @@ public class IncidentService {
         return incidentRepo.find(query);
     }
 
-    /**
-     * Fetch incidents assigned to a first responder (user)
-     * @param id user ID to find incidents for
-     * @param limit max number of entries to return
-     * @return list containing incidents assigned to a first responder (user)
-     * @throws IllegalArgumentException for invalid user ID
-     */
-    public List<Incident> findIncidentsByUserId(int id, Integer limit) throws IllegalArgumentException {
-
-        //validate inputs
-        if(id <= Incident.NEW_ID) throw new IllegalArgumentException("user ID must be greater than 0");
-        if(limit != null && limit <= 0) throw new IllegalArgumentException("Limit must be greater than 0 OR nil");
-
-        //query persistence
-        return incidentRepo.findByUserID(id, limit);
-    }
 
     /**
      * Deletes an incident that has not been resolved.

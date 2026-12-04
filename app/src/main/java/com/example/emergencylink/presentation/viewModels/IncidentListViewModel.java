@@ -2,25 +2,22 @@ package com.example.emergencylink.presentation.viewModels;
 
 import static androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY;
 
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.viewmodel.ViewModelInitializer;
 
 import com.example.emergencylink.EmergencyLink;
 import com.example.emergencylink.business.services.IncidentService;
-import com.example.emergencylink.business.services.UserService;
+import com.example.emergencylink.business.services.UnitService;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentSortOption;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
-import com.example.emergencylink.objects.User;
-import com.example.emergencylink.objects.UserType;
-
-import androidx.lifecycle.LiveData;
-import androidx.lifecycle.MutableLiveData;
+import com.example.emergencylink.objects.Unit;
 
 import java.util.ArrayList;
-
 import java.util.List;
 
 // ViewModel that provides incident data to the UI.
@@ -29,17 +26,21 @@ public class IncidentListViewModel extends ViewModel {
     // Service used to retrieve incident data.
     private final IncidentService incidentService;
     private final MutableLiveData<List<IncidentListItem>> incidents = new MutableLiveData<>(new ArrayList<>());
-    private final UserService userService;
+    private final UnitService unitService;
 
     private IncidentType typeFilter = null;
     private IncidentStatus statusFilter = null;
     private IncidentPriority priorityFilter = null;
     private IncidentSortOption sortOption = IncidentSortOption.PRIORITY_HIGH_FIRST;
 
-    // Receive the IncidentService when creating the ViewModel.
-    public IncidentListViewModel(IncidentService incidentService, UserService userService) {
+    /**
+     * Creates the view model.
+     * @param incidentService used to load incidents
+     * @param unitService used to look up the name of each incident's unit
+     */
+    public IncidentListViewModel(IncidentService incidentService, UnitService unitService) {
         this.incidentService = incidentService;
-        this.userService =userService;
+        this.unitService = unitService;
     }
 
     // Saves the selected filters and sort order, then reloads the incident list with them.
@@ -58,63 +59,43 @@ public class IncidentListViewModel extends ViewModel {
     public LiveData<List<IncidentListItem>> getIncidents() {
         return incidents;
     }
+
     public void loadIncidents() {
         List<Incident> filtered = incidentService.find(
                 typeFilter, statusFilter, priorityFilter, sortOption);
         List<IncidentListItem> items = new ArrayList<>();
 
         for (Incident incident : filtered) {
-            items.add(new IncidentListItem(incident, getResponderNames(incident)));
+            items.add(new IncidentListItem(incident, getUnitLabel(incident)));
         }
         incidents.setValue(items);
     }
 
-    private String getResponderNames(Incident incident) {
-        List<Integer> responderIds = incident.getAssignedResponders();
-
-        if (responderIds.isEmpty()) {
-            return "Assigned responders: Unassigned";
+    /**
+     * Builds the text shown on an incident row for its assigned units.
+     * @param incident the incident to describe
+     * @return "Assigned units: Unassigned", or the unit names separated by commas
+     */
+    private String getUnitLabel(Incident incident) {
+        List<String> names = new ArrayList<>();
+        for (int unitId : incident.getAssignedUnits()) {
+            Unit unit = unitService.getById(unitId);
+            if (unit != null) names.add(unit.getUnitName());
         }
-
-        StringBuilder names = new StringBuilder("Assigned responders: ");
-
-        for (Integer responderId : responderIds) {
-            User user = userService.getById(responderId);
-
-            if (user != null && user.getUserType() == UserType.FirstResponder) {
-                if (names.length() > "Assigned responders: ".length()) {
-                    names.append(", ");
-                }
-
-                names.append(user.getFullName());
-            }
-        }
-
-        if (names.length() == "Assigned responders: ".length()) {
-            names.append("No responder details available");
-        }
-
-        return names.toString();
+        if (incident.getAssignedUnits().isEmpty()) return "Assigned units: Unassigned";
+        return "Assigned units: " + (names.isEmpty() ? "No unit details available" : String.join(", ", names));
     }
-
 
     // Defines how Android creates the ViewModel.
     public static final ViewModelInitializer<IncidentListViewModel>
             initializer = new ViewModelInitializer<>(
             IncidentListViewModel.class,
-
-            // Getting the Application instance from creation extras.
             creationExtras -> {
-                EmergencyLink app =
-                        (EmergencyLink) creationExtras.get(APPLICATION_KEY);
-
+                EmergencyLink app = (EmergencyLink) creationExtras.get(APPLICATION_KEY);
                 if (app == null) {
-                    throw new IllegalStateException(
-                            "Application is not available");
+                    throw new IllegalStateException("Application is not available");
                 }
-
-                return new IncidentListViewModel(
-                        app.getIncidentService(), app.getUserService());
+                return new IncidentListViewModel(app.getIncidentService(), app.getUnitService());
             }
     );
 

@@ -10,6 +10,7 @@ import com.example.emergencylink.persistence.interfaces.HistoryRepo;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -61,18 +62,17 @@ public class HistoryService{
     }
 
     /**
-     * Use to track editing an incident. The entry lists every field that changed (description,
-     * title, type, priority, status, location) as "From {old} To {new}", followed by each responder
-     * that was added or removed. It is stamped with the edited incident's updated time.
+     * Use to track editing an incident. The entry lists every field that changed as
+     * "From {old} To {new}", followed by each unit that was released or assigned by the edit.
      * @param edited the incident after the edit (needs its updated time set)
      * @param old the incident as it was before the edit
      * @param sessionToken the logged-in user who made the edit
-     * @param addedResponders ids of responders added by the edit, or null if none
-     * @param removedResponders ids of responders removed by the edit, or null if none
+     * @param unitsAssigned names of the units the edit assigned, or null if none
+     * @param unitsRemoved names of the units the edit removed, or null if none
      * @throws RuntimeException if the history entry fails validation (thrown by the validator)
      */
     public void recordEdit(Incident edited, Incident old, SessionToken sessionToken,
-                           ArrayList<Integer> addedResponders, ArrayList<Integer> removedResponders) {
+                           List<String> unitsAssigned, List<String> unitsRemoved) {
         ArrayList<String> changes = new ArrayList<>();
         changes.add("Incident " + edited.getId() +" edited: ");
         if (!edited.getDescription().equals(old.getDescription())) {
@@ -93,14 +93,14 @@ public class HistoryService{
         if (!edited.getLocation().equals(old.getLocation())) {
             changes.add(String.format(Locale.ROOT, "Location changed: From {%s} To {%s}", old.getLocation(), edited.getLocation()));
         }
-        if (addedResponders != null && !addedResponders.isEmpty()) {
-            for (int added : addedResponders) {
-                changes.add(String.format(Locale.ROOT, "Responder added: {%d}", added));
+        if (unitsRemoved != null) {
+            for (String name : unitsRemoved) {
+                changes.add(String.format(Locale.ROOT, "Unit removed: {%s}", name));
             }
         }
-        if (removedResponders != null && !removedResponders.isEmpty()) {
-            for (int removed : removedResponders) {
-                changes.add(String.format(Locale.ROOT, "Responder removed: {%d}", removed));
+        if (unitsAssigned != null) {
+            for (String name : unitsAssigned) {
+                changes.add(String.format(Locale.ROOT, "Unit assigned: {%s}", name));
             }
         }
         String description = String.join(";\n", changes);

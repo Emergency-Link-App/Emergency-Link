@@ -1,5 +1,6 @@
 package com.example.emergencylink.business.services;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -25,7 +26,7 @@ import org.mockito.ArgumentCaptor;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
-import java.util.ArrayList;
+import java.util.Arrays;
 
 public class HistoryServiceTest {
     private HistoryService service;
@@ -90,11 +91,8 @@ public class HistoryServiceTest {
                 IncidentStatus.RESOLVED,IncidentType.EMT, IncidentPriority.HIGH);
         edited.setUpdated(clock.instant());
         edited.setCreated(clock.instant());
-        ArrayList<Integer> added = new ArrayList<>();
-        added.add(1);
-        ArrayList<Integer> removed = new ArrayList<>();
-        removed.add(2);
-        service.recordEdit(edited, original, token,added,removed);
+        service.recordEdit(edited, original, token,
+                Arrays.asList("Fire Unit 1", "Fire Unit 2"), Arrays.asList("Police Unit 99"));
 
         HistoryItem saved = captureSaved();
         assertEquals(ActionType.EDIT, saved.getType());
@@ -106,7 +104,22 @@ public class HistoryServiceTest {
                 +"} To {"+edited.getStatus().getDisplayValue()+"}"));
         assertTrue(saved.getDescription().contains("Priority changed: From {"+original.getPriority().getDisplayValue()
                 +"} To {"+edited.getPriority().getDisplayValue()+"}"));
-        assertTrue(saved.getDescription().contains("Responder removed: {2}"));
-        assertTrue(saved.getDescription().contains("Responder added: {1}"));
+        assertTrue(saved.getDescription().contains("Unit assigned: {Fire Unit 1}"));
+        assertTrue(saved.getDescription().contains("Unit assigned: {Fire Unit 2}"));
+        assertTrue(saved.getDescription().contains("Unit released: {Police Unit 99}"));
+    }
+    @Test
+    public void updateHistoryOmitsUnitLinesWhenNoUnitChange() {
+        Incident original = new Incident(1, "t", "d", "l", IncidentStatus.NEW,
+                IncidentType.FIRE, IncidentPriority.LOW);
+        Incident edited = new Incident(1, "t2", "d", "l", IncidentStatus.NEW,
+                IncidentType.FIRE, IncidentPriority.LOW);
+        edited.setUpdated(clock.instant());
+
+        service.recordEdit(edited, original, token, null, null);
+
+        HistoryItem saved = captureSaved();
+        assertTrue(saved.getDescription().contains("Title changed: From {t} To {t2}"));
+        assertFalse(saved.getDescription().contains("Unit"));
     }
 }
