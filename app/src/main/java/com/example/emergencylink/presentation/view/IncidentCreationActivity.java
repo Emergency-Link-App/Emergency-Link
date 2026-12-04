@@ -21,7 +21,6 @@ import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.Unit;
 import com.example.emergencylink.presentation.components.AutoCompleteAdapter;
-import com.example.emergencylink.presentation.components.UnitOption;
 import com.example.emergencylink.presentation.viewModels.IncidentCreationResult;
 import com.example.emergencylink.presentation.viewModels.IncidentCreationViewModel;
 
@@ -38,6 +37,9 @@ public class IncidentCreationActivity extends ComponentActivity {
     // -1 means create mode; any valid incident ID means edit mode.
     private int incidentId = -1;
     private Incident editingIncident;
+    private final ArrayList<Integer> selectedUnitIds = new ArrayList<>();   // everything the user ticked
+    private List<Unit> availableUnits = new ArrayList<>();                  // units offered for the current type
+
     @Override
     //Creates the add incident page
     protected void onCreate(Bundle savedInstanceState) {
@@ -62,6 +64,7 @@ public class IncidentCreationActivity extends ComponentActivity {
             if (editingIncident != null) {
                 views.populateTextFields(editingIncident);
                 views.populateDropdowns(editingIncident);
+                selectedUnitIds.addAll(editingIncident.getAssignedUnits());
             } else {
                 Toast.makeText(
                         this,
@@ -83,7 +86,7 @@ public class IncidentCreationActivity extends ComponentActivity {
             @Override
             public void onItemSelected(AdapterView<?> adapterView, View view, int position, long id) {
                 if (position > 0) {
-                    updateUnitSpinner(IncidentType.values()[position - 1]);
+                    updateUnitOptions(IncidentType.values()[position - 1]);
                 }
             }
 
@@ -101,6 +104,7 @@ public class IncidentCreationActivity extends ComponentActivity {
             startActivity(mainActivity);
             finish();
         });
+        views.getSelectUnitsButton().setOnClickListener(v -> showUnitPicker());
 
         //setup autocomplete
         AutoCompleteTextView autoCompleteTextView = findViewById(R.id.editTextIncidentLocation);
@@ -138,28 +142,63 @@ public class IncidentCreationActivity extends ComponentActivity {
     }
 
     /**
-     * Fills the unit dropdown for the chosen incident type.
-     * @param type the incident type
+     * Loads the units that can be offered for an incident of this type and refreshes the button.
+     * @param type the selected incident type
      */
-    private void updateUnitSpinner(IncidentType type) {
+    private void updateUnitOptions(IncidentType type) {
         // editingIncident is null in create mode, so this works for both.
-        List<Unit> units = viewModel.getAvailableUnits(type, editingIncident);
+        availableUnits = viewModel.getAvailableUnits(type, editingIncident);
+        refreshUnitsButton();
+    }
 
-        List<UnitOption> options = new ArrayList<>();
-        for (Unit unit : units) {
-            options.add(new UnitOption(unit));
+    /**
+     * Returns the offered units the user has ticked. Ticks for units of another type are kept
+     * but ignored, so switching the type back restores them.
+     * @return the chosen units
+     */
+    private List<Unit> getChosenUnits() {
+        List<Unit> chosen = new ArrayList<>();
+        for (Unit unit : availableUnits) {
+            if (selectedUnitIds.contains(unit.getId())) chosen.add(unit);
         }
-        views.setUnitOptions(options);
+        return chosen;
+    }
 
-        // When editing, pick the incident's unit again (it stays in the list when the type matches).
-        if (editingIncident != null && editingIncident.getAssignedUnitId() != Incident.NO_UNIT) {
-            for (int i = 0; i < options.size(); i++) {
-                if (options.get(i).getUnit().getId() == editingIncident.getAssignedUnitId()) {
-                    views.getUnitSpinner().setSelection(i + 1);   // 0 = "Select unit"
-                    break;
-                }
-            }
+    /** Shows the chosen unit names on the button, or "Select units..." when none are chosen. */
+    private void refreshUnitsButton() {
+        List<String> names = new ArrayList<>();
+        for (Unit unit : getChosenUnits()) names.add(unit.getUnitName());
+        views.getSelectUnitsButton().setText(
+                names.isEmpty() ? getString(R.string.select_units) : "Units: " + String.join(", ", names));
+    }
+
+    /** Opens a dialog with a tick box for each offered unit. */
+    private void showUnitPicker() {
+        if (availableUnits.isEmpty()) {
+            Toast.makeText(this, "Select a type first, or no units are available for it.",
+                    Toast.LENGTH_LONG).show();
+            return;
         }
+        String[] names = new String[availableUnits.size()];
+        boolean[] checked = new boolean[availableUnits.size()];
+        for (int i = 0; i < names.length; i++) {
+            Unit unit = availableUnits.get(i);
+            names[i] = unit.getUnitName() + " (" + unit.getAssignedResponders().size() + " responders)";
+            checked[i] = selectedUnitIds.contains(unit.getId());
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.select_units)
+                .setMultiChoiceItems(names, checked, (dialog, which, isChecked) -> checked[which] = isChecked)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    for (int i = 0; i < checked.length; i++) {
+                        Integer unitId = availableUnits.get(i).getId();
+                        selectedUnitIds.remove(unitId);
+                        if (checked[i]) selectedUnitIds.add(unitId);
+                    }
+                    refreshUnitsButton();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     //getter for view model
@@ -209,8 +248,7 @@ public class IncidentCreationActivity extends ComponentActivity {
                 : IncidentPriority.values()[priorityPosition - 1];
 
         // getting assigned unit
-        UnitOption selectedOption = (UnitOption) views.getUnitSpinner().getSelectedItem();
-        Unit selectedUnit = selectedOption == null ? null : selectedOption.getUnit();
+        List<Unit> selectedUnits = getChosenUnits();
 
         // 3. Asking the ViewModel to create the incident.
         IncidentCreationResult result;
@@ -224,7 +262,7 @@ public class IncidentCreationActivity extends ComponentActivity {
                     status,
                     type,
                     priority,
-                    selectedUnit
+                    selectedUnits
             );
         } else {
             // Update the existing incident.
@@ -236,7 +274,7 @@ public class IncidentCreationActivity extends ComponentActivity {
                     status,
                     type,
                     priority,
-                    selectedUnit
+                    selectedUnits
             );
         }
 

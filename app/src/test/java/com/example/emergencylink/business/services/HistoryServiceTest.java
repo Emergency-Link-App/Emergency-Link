@@ -26,6 +26,7 @@ import org.mockito.ArgumentCaptor;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.Arrays;
 
 public class HistoryServiceTest {
     private HistoryService service;
@@ -90,7 +91,8 @@ public class HistoryServiceTest {
                 IncidentStatus.RESOLVED,IncidentType.EMT, IncidentPriority.HIGH);
         edited.setUpdated(clock.instant());
         edited.setCreated(clock.instant());
-        service.recordEdit(edited, original, token, "Fire Unit 1", "Police Unit 99");
+        service.recordEdit(edited, original, token,
+                Arrays.asList("Fire Unit 1", "Fire Unit 2"), Arrays.asList("Police Unit 99"));
 
         HistoryItem saved = captureSaved();
         assertEquals(ActionType.EDIT, saved.getType());
@@ -103,6 +105,7 @@ public class HistoryServiceTest {
         assertTrue(saved.getDescription().contains("Priority changed: From {"+original.getPriority().getDisplayValue()
                 +"} To {"+edited.getPriority().getDisplayValue()+"}"));
         assertTrue(saved.getDescription().contains("Unit assigned: {Fire Unit 1}"));
+        assertTrue(saved.getDescription().contains("Unit assigned: {Fire Unit 2}"));
         assertTrue(saved.getDescription().contains("Unit released: {Police Unit 99}"));
     }
     @Test

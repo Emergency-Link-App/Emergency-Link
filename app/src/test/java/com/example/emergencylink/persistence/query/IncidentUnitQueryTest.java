@@ -10,7 +10,10 @@ import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.persistence.fake.StubIncidentRepository;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -23,16 +26,23 @@ public class IncidentUnitQueryTest {
 
     @Before
     public void setUp() {
-        repo = new StubIncidentRepository();   // seeded with two incidents that have no unit
-        withUnit5 = repo.add(incidentWithUnit("Five", 5)).getId();
-        withUnit6 = repo.add(incidentWithUnit("Six", 6)).getId();
+        repo = new StubIncidentRepository();   // seeded with two incidents; none of them uses units 5, 6 or 99
+        withUnit5 = repo.add(incidentWithUnits("Five", 5)).getId();
+        withUnit6 = repo.add(incidentWithUnits("Six", 6)).getId();
     }
 
-    private static Incident incidentWithUnit(String title, int unitId) {
+    /** Builds an unsaved incident holding the given units. */
+    private static Incident incidentWithUnits(String title, int... unitIds) {
         Incident incident = new Incident(title, "Description", "Location",
                 IncidentStatus.NEW, IncidentType.FIRE, IncidentPriority.LOW);
-        incident.setAssignedUnitId(unitId);
+        for (int unitId : unitIds) incident.addAssignedUnit(unitId);
         return incident;
+    }
+
+    private static List<Integer> idsOf(List<Incident> incidents) {
+        List<Integer> ids = new ArrayList<>();
+        for (Incident incident : incidents) ids.add(incident.getId());
+        return ids;
     }
 
     @Test
@@ -57,6 +67,25 @@ public class IncidentUnitQueryTest {
 
         assertEquals(1, found.size());
         assertEquals(withUnit5, found.get(0).getId());
+    }
+
+    @Test
+    public void stubFindsAnIncidentThroughAnyOfItsUnits() {
+        int both = repo.add(incidentWithUnits("Both", 5, 6)).getId();
+
+        Set<Integer> viaFive = new HashSet<>(idsOf(repo.find(IncidentQuery.BuilderFactory().withAssignedUnit(5).build())));
+        Set<Integer> viaSix = new HashSet<>(idsOf(repo.find(IncidentQuery.BuilderFactory().withAssignedUnit(6).build())));
+
+        assertEquals(Set.of(withUnit5, both), viaFive);
+        assertEquals(Set.of(withUnit6, both), viaSix);
+    }
+
+    @Test
+    public void stubDoesNotMatchAnIncidentWhoseUnitsAreAllDifferent() {
+        repo.add(incidentWithUnits("Seven and eight", 7, 8));
+
+        assertEquals(2, repo.find(IncidentQuery.BuilderFactory().withAssignedUnit(5).build()).size() + 1);
+        assertEquals(0, repo.find(IncidentQuery.BuilderFactory().withAssignedUnit(9).build()).size());
     }
 
     @Test

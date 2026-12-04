@@ -1,9 +1,11 @@
 package com.example.emergencylink.objects;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Represents an emergency incident that is reported and dispatched. An incident has descriptive
- * details, a status, a type, a priority, and at most one unit (the response team sent to it).
+ * details, a status, a type, a priority, and one or more unit (the response team sent to it).
  * Two incidents are considered equal when they have the same id.
  */
 public class Incident {
@@ -21,7 +23,7 @@ public class Incident {
     private IncidentStatus status;
     private IncidentType type;
     private IncidentPriority priority;
-    private int assignedUnitId = NO_UNIT;   // id of the unit sent to this incident, NO_UNIT if none
+    private final ArrayList<Integer> assignedUnits = new ArrayList<>(); // ids of the units sent to this incident
     private Instant created;
     private Instant updated;
 
@@ -59,7 +61,7 @@ public class Incident {
         this.status = other.getStatus();
         this.type = other.getType();
         this.priority = other.getPriority();
-        this.assignedUnitId = other.getAssignedUnitId();
+        this.assignedUnits.addAll(other.getAssignedUnits());
         this.updated = other.getUpdated();
         this.created = other.getCreated();
     }
@@ -76,15 +78,7 @@ public class Incident {
     public IncidentStatus getStatus() {return status;}
     public Instant getCreated(){return this.created;}
     public Instant getUpdated(){return this.updated;}
-
-    /**
-     * Returns the unit assigned to this incident.
-     * @return the unit's id, or {@link #NO_UNIT} if no unit is assigned
-     */
-    public int getAssignedUnitId() {
-        return assignedUnitId;
-    }
-
+    public ArrayList<Integer> getAssignedUnits() {return new ArrayList<>(assignedUnits);}
     //=============================================================
     //SETTERS
     //=============================================================
@@ -99,17 +93,30 @@ public class Incident {
     public void setPriority(IncidentPriority priority) { this.priority = priority;}
 
     /**
-     * Assigns a unit to this incident, replacing any unit assigned before.
-     * An incident has at most one unit.
-     *
-     * @param unitId id of the unit, or {@link #NO_UNIT} to remove the assigned unit
-     * @throws IllegalArgumentException if the id is negative
+     * Assigns a unit to this incident. A unit that is already assigned is not added a second time.
+     * @param unitId id of the unit to assign
+     * @throws IllegalArgumentException if the id is less than 1
      */
-    public void setAssignedUnitId(int unitId) {
-        if (unitId < NO_UNIT) {
-            throw new IllegalArgumentException("Unit id is not valid");
-        }
-        this.assignedUnitId = unitId;
+    public void addAssignedUnit(int unitId) {
+        if (unitId < 1) throw new IllegalArgumentException("Unit id is not valid");
+        if (!assignedUnits.contains(unitId)) assignedUnits.add(unitId);
+    }
+
+    /**
+     * Removes a unit from this incident. Does nothing if the unit is not assigned.
+     * @param unitId id of the unit to remove
+     */
+    public void removeAssignedUnit(int unitId) {
+        assignedUnits.removeIf(i -> i == unitId);
+    }
+
+    /**
+     * Replaces every assigned unit with the given list. The list is copied.
+     * @param units ids of the new units; null is treated as an empty list
+     */
+    public void replaceAssignedUnits(List<Integer> units) {
+        assignedUnits.clear();
+        if (units != null) assignedUnits.addAll(units);
     }
 
     /**

@@ -239,7 +239,7 @@ public class IncidentQueueService implements IncidentObserver, UserObserver {
         return incident != null
                 && incident.getStatus() != null
                 && incident.getStatus() != IncidentStatus.RESOLVED
-                && incident.getAssignedUnitId() == Incident.NO_UNIT;
+                && incident.getAssignedUnits().isEmpty();
     }
 
     /**

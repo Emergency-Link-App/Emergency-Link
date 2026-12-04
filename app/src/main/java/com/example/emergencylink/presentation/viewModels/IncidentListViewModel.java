@@ -72,16 +72,18 @@ public class IncidentListViewModel extends ViewModel {
     }
 
     /**
-     * Builds the text shown on an incident row for its assigned unit.
+     * Builds the text shown on an incident row for its assigned units.
      * @param incident the incident to describe
-     * @return "Assigned unit: Unassigned", or the unit's name
+     * @return "Assigned units: Unassigned", or the unit names separated by commas
      */
     private String getUnitLabel(Incident incident) {
-        if (incident.getAssignedUnitId() == Incident.NO_UNIT) {
-            return "Assigned unit: Unassigned";
+        List<String> names = new ArrayList<>();
+        for (int unitId : incident.getAssignedUnits()) {
+            Unit unit = unitService.getById(unitId);
+            if (unit != null) names.add(unit.getUnitName());
         }
-        Unit unit = unitService.getById(incident.getAssignedUnitId());
-        return "Assigned unit: " + (unit == null ? "No unit details available" : unit.getUnitName());
+        if (incident.getAssignedUnits().isEmpty()) return "Assigned units: Unassigned";
+        return "Assigned units: " + (names.isEmpty() ? "No unit details available" : String.join(", ", names));
     }
 
     // Defines how Android creates the ViewModel.

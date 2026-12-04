@@ -361,6 +361,21 @@ public class UnitServiceTest {
         assertEquals(2, unitService.getById(unit.getId()).getAssignedResponders().size());
     }
 
+    @Test(expected = InvalidUnitException.class)
+    public void changingRespondersIsRefusedWhenTheUnitIsOneOfSeveralOnAnOpenIncident() {
+        UnitService unitService = busyRuleService();
+        Unit first = addUnitWithResponders(unitService, "Alpha", 50);
+        Unit second = addUnitWithResponders(unitService, "Bravo", 60);
+        Incident incident = new Incident(0, "Title", "Desc", "Location",
+                IncidentStatus.IN_PROGRESS, IncidentType.FIRE, IncidentPriority.HIGH);
+        incident.addAssignedUnit(first.getId());
+        incident.addAssignedUnit(second.getId());
+        incidentRepo.add(incident);
+
+        Unit edited = unitService.getById(second.getId());
+        edited.addAssignedResponder(61);
+        unitService.update(edited);
+    }
     /**
      * Helper method that instantiates a UnitService class
      * @return instance of UnitService
@@ -388,7 +403,7 @@ public class UnitServiceTest {
     private Incident putIncidentOnUnit(Unit unit, IncidentStatus status) {
         Incident incident = new Incident(0, "Title", "Desc", "Location",
                 status, IncidentType.FIRE, IncidentPriority.HIGH);
-        incident.setAssignedUnitId(unit.getId());
+        incident.addAssignedUnit(unit.getId());
         return incidentRepo.add(incident);
     }
 }

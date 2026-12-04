@@ -22,6 +22,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class SQLIncidentRepositoryTest{
@@ -63,29 +64,27 @@ public class SQLIncidentRepositoryTest{
     }
 
     @Test
-    public void testAddIncidentWithUnitIsSaved(){
-        int unitId = addTestUnit();
-        Incident original = TestIncident.anIncident().withAssignedUnit(unitId).build();
+    public void testAddIncidentWithSeveralUnitsIsSaved(){
+        int unitA = addTestUnit();
+        int unitB = addTestUnit();
 
-        Incident result = repo.add(original);
+        Incident result = repo.add(TestIncident.anIncident().withAssignedUnits(unitA, unitB).build());
 
-        assertNotNull(result);
-        assertEquals(unitId, repo.getById(result.getId()).getAssignedUnitId());
+        assertEquals(Arrays.asList(unitA, unitB), repo.getById(result.getId()).getAssignedUnits());
     }
 
     @Test
-    public void testAddIncidentWithoutUnitStoresNoUnit(){
+    public void testAddIncidentWithoutUnitsStoresNone(){
         Incident result = repo.add(TestIncident.anIncident().build());
 
-        assertEquals(Incident.NO_UNIT, repo.getById(result.getId()).getAssignedUnitId());
+        assertTrue(repo.getById(result.getId()).getAssignedUnits().isEmpty());
     }
-
     @Test
-    public void testAddIncidentWithUnknownUnitReturnsNull(){
-        Incident original = TestIncident.anIncident().withAssignedUnit(9999).build();
+    public void testAddIncidentWithUnknownUnitReturnsNullAndSavesNothing(){
+        int unitA = addTestUnit();
 
-        assertNull(repo.add(original));
-        assertTrue(repo.getAll().isEmpty());
+        assertNull(repo.add(TestIncident.anIncident().withAssignedUnits(unitA, 9999).build()));
+        assertTrue(repo.getAll().isEmpty());   // the incident row was rolled back too
     }
 
     @Test
@@ -135,6 +134,18 @@ public class SQLIncidentRepositoryTest{
         Incident result = repo.getById(10000);
         assertNull(result);
     }
+    @Test
+    public void testGetAllIncludesEachIncidentsUnits(){
+        int unitA = addTestUnit();
+        int unitB = addTestUnit();
+        Incident one = repo.add(TestIncident.anIncident().withAssignedUnits(unitA, unitB).build());
+        Incident two = repo.add(TestIncident.anIncident().build());
+
+        for (Incident incident : repo.getAll()) {
+            if (incident.getId() == one.getId()) assertEquals(Arrays.asList(unitA, unitB), incident.getAssignedUnits());
+            if (incident.getId() == two.getId()) assertTrue(incident.getAssignedUnits().isEmpty());
+        }
+    }
 
     @Test
     public void updateFunctions(){
@@ -144,39 +155,50 @@ public class SQLIncidentRepositoryTest{
         incident.setType(IncidentType.FIRE);
         incident.setStatus(IncidentStatus.RESOLVED);
         incident.setDescription("Updated");
-        incident.setAssignedUnitId(unitId);
+        incident.addAssignedUnit(unitId);
         incident.setLocation("Updated");
         Incident updated = repo.update(incident);
 
         assertEquals(IncidentType.FIRE, updated.getType());
         assertEquals(IncidentStatus.RESOLVED, updated.getStatus());
         assertEquals("Updated", updated.getDescription());
-        assertEquals(unitId, updated.getAssignedUnitId());
         assertEquals("Updated", updated.getLocation());
-
-        // and it really reached the database
-        assertEquals(unitId, repo.getById(id).getAssignedUnitId());
+        assertEquals(Arrays.asList(unitId), repo.getById(id).getAssignedUnits());
     }
-
     @Test
-    public void updateCanRemoveTheUnit(){
-        int unitId = addTestUnit();
-        Incident saved = repo.add(TestIncident.anIncident().withAssignedUnit(unitId).build());
+    public void updateReplacesTheUnits(){
+        int unitA = addTestUnit();
+        int unitB = addTestUnit();
+        int unitC = addTestUnit();
+        Incident saved = repo.add(TestIncident.anIncident().withAssignedUnits(unitA).build());
 
-        saved.setAssignedUnitId(Incident.NO_UNIT);
+        saved.replaceAssignedUnits(Arrays.asList(unitB, unitC));
         repo.update(saved);
 
-        assertEquals(Incident.NO_UNIT, repo.getById(saved.getId()).getAssignedUnitId());
+        assertEquals(Arrays.asList(unitB, unitC), repo.getById(saved.getId()).getAssignedUnits());
+    }
+
+
+    @Test
+    public void updateCanRemoveAllUnits(){
+        int unitId = addTestUnit();
+        Incident saved = repo.add(TestIncident.anIncident().withAssignedUnits(unitId).build());
+
+        saved.replaceAssignedUnits(null);
+        repo.update(saved);
+
+        assertTrue(repo.getById(saved.getId()).getAssignedUnits().isEmpty());
     }
 
     @Test
-    public void updateWithUnknownUnitReturnsNull(){
-        Incident saved = repo.add(TestIncident.anIncident().build());
+    public void updateWithUnknownUnitReturnsNullAndKeepsOldUnits(){
+        int unitId = addTestUnit();
+        Incident saved = repo.add(TestIncident.anIncident().withAssignedUnits(unitId).build());
 
-        saved.setAssignedUnitId(9999);
+        saved.addAssignedUnit(9999);
 
         assertNull(repo.update(saved));
-        assertEquals(Incident.NO_UNIT, repo.getById(saved.getId()).getAssignedUnitId());
+        assertEquals(Arrays.asList(unitId), repo.getById(saved.getId()).getAssignedUnits());
     }
 
     @Test(expected = IllegalArgumentException.class)
@@ -192,29 +214,31 @@ public class SQLIncidentRepositoryTest{
     }
 
     @Test
-    public void findByAssignedUnitReturnsOnlyThatUnitsIncidents(){
-        int unitA = addTestUnit();
-        int unitB = addTestUnit();
-        Incident onA = repo.add(TestIncident.anIncident().withAssignedUnit(unitA).build());
-        repo.add(TestIncident.anIncident().withAssignedUnit(unitB).build());
-        repo.add(TestIncident.anIncident().build());
-
-        List<Incident> found = repo.find(
-                IncidentQuery.BuilderFactory().withAssignedUnit(unitA).build());
-
-        assertEquals(1, found.size());
-        assertEquals(onA.getId(), found.get(0).getId());
-    }
-
-    @Test
     public void findWithNoUnitFilterReturnsEveryIncident(){
         int unitId = addTestUnit();
-        repo.add(TestIncident.anIncident().withAssignedUnit(unitId).build());
+        repo.add(TestIncident.anIncident().withAssignedUnits(unitId).build());
         repo.add(TestIncident.anIncident().build());
 
         List<Incident> found = repo.find(IncidentQuery.BuilderFactory().build());
 
         assertEquals(2, found.size());
+    }
+    @Test
+    public void findByAssignedUnitReturnsEveryIncidentThatIncludesIt(){
+        int unitA = addTestUnit();
+        int unitB = addTestUnit();
+        Incident onlyA = repo.add(TestIncident.anIncident().withAssignedUnits(unitA).build());
+        Incident both = repo.add(TestIncident.anIncident().withAssignedUnits(unitA, unitB).build());
+        repo.add(TestIncident.anIncident().withAssignedUnits(unitB).build());
+        repo.add(TestIncident.anIncident().build());
+
+        List<Incident> found = repo.find(IncidentQuery.BuilderFactory().withAssignedUnit(unitA).build());
+
+        assertEquals(2, found.size());
+        List<Integer> ids = new ArrayList<>();
+        for (Incident incident : found) ids.add(incident.getId());
+        assertTrue(ids.contains(onlyA.getId()));
+        assertTrue(ids.contains(both.getId()));
     }
 
     //Util functions

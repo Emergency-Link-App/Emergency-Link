@@ -45,6 +45,7 @@ import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 
 @RunWith(AndroidJUnit4.class)
 public class IncidentServiceIntegrationTest {
@@ -107,22 +108,17 @@ public class IncidentServiceIntegrationTest {
         return unitService.add(unit).getId();
     }
 
-    // An edited copy of an incident (same id), without a unit.
-    private Incident edited(Incident original, String title, IncidentStatus status) {
-        return edited(original, title, status, Incident.NO_UNIT);
-    }
-
-    private Incident edited(Incident original, String title, IncidentStatus status, int unitId) {
+    private Incident edited(Incident original, String title, IncidentStatus status, int... unitIds) {
         Incident copy = new Incident(original.getId(), title, original.getDescription(),
                 original.getLocation(), status, original.getType(), original.getPriority());
-        copy.setAssignedUnitId(unitId);
+        for (int unitId : unitIds) copy.addAssignedUnit(unitId);
         return copy;
     }
 
     // Creates a FIRE incident assigned to the given unit.
     private Incident createWithUnit(String title, int unitId) {
         Incident incident = newIncident(title);
-        incident.setAssignedUnitId(unitId);
+        incident.addAssignedUnit(unitId);
         return dispatch.createIncident(incident, token);
     }
 
@@ -238,18 +234,19 @@ public class IncidentServiceIntegrationTest {
     }
 
     @Test
-    public void testRejectedUpdateDoesNotMarkNewResponderAsResponding() {
+    public void testRejectedUpdateDoesNotMarkNewUnitMembersAsResponding() {
         Incident created = dispatch.createIncident(newIncident("Warehouse fire"),token);
 
         try {
-            dispatch.updateIncident(edited(created, "", IncidentStatus.NEW, idOf("Lilly")),token);
+            dispatch.updateIncident(edited(created, "", IncidentStatus.NEW, engineId),token);
             fail("Expected the blank title to be rejected");
         } catch (InvalidIncidentException expected) {
             // rejected
         }
 
-        // Lilly was never actually assigned, so she must still be available.
-        assertEquals(CallStatus.Available, userService.getById(idOf("Lilly")).getCallStatus());
+        // Engine 1 was never actually assigned, so Bobby must still be available.
+        assertEquals(CallStatus.Available, userService.getById(idOf("Bobby")).getCallStatus());
+        assertTrue(incidentService.getById(created.getId()).getAssignedUnits().isEmpty());
     }
 
     @Test(expected = IllegalArgumentException.class)
@@ -676,20 +673,20 @@ public class IncidentServiceIntegrationTest {
     }
 
     @Test
-    public void testCreatedIncidentKeepsAssignedUnit() {
+    public void testCreatedIncidentKeepsAssignedUnits() {
         Incident created = createWithUnit("Warehouse fire", engineId);
 
-        assertEquals(engineId, incidentService.getById(created.getId()).getAssignedUnitId());
+        assertEquals(List.of(engineId), incidentService.getById(created.getId()).getAssignedUnits());
     }
 
     @Test
-    public void testGetAllKeepsEachIncidentsOwnUnit() {
+    public void testGetAllKeepsEachIncidentsOwnUnits() {
         createWithUnit("First", engineId);
         dispatch.createIncident(newIncident("Second"), token);   // no unit
 
         for (Incident incident : incidentService.getAll()) {
-            assertEquals(incident.getTitle().equals("First") ? engineId : Incident.NO_UNIT,
-                    incident.getAssignedUnitId());
+            List<Integer> expected = incident.getTitle().equals("First") ? List.of(engineId) : List.of();
+            assertEquals(expected, incident.getAssignedUnits());
         }
     }
 }

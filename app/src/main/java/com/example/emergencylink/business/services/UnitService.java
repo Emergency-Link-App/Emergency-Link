@@ -217,7 +217,7 @@ public class UnitService {
         }
 
         for (Incident incident : incidentService.getAll()) {
-            if (incident.getAssignedUnitId() == unit.getId()
+            if (incident.getAssignedUnits().contains(unit.getId())
                     && incident.getStatus() != IncidentStatus.RESOLVED) {
                 throw new InvalidUnitException(List.of("Unit is on incident " + incident.getId()
                         + ", so its responders cannot change until that incident is resolved"));

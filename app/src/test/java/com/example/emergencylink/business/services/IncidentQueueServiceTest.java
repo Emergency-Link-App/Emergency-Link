@@ -99,7 +99,7 @@ public class IncidentQueueServiceTest {
     @Test
     public void incidentWithAUnitIsNotQueued() {
         Incident assigned = incident(1, IncidentPriority.HIGH, T0);
-        assigned.setAssignedUnitId(7);
+        assigned.addAssignedUnit(7);
         queue.onIncidentAdded(assigned);
 
         assertTrue(queue.getQueue().isEmpty());
@@ -129,15 +129,15 @@ public class IncidentQueueServiceTest {
     }
 
     @Test
-    public void assigningAResponderRemovesItAndRemovingThemBringsItBack() {
+    public void assigningAUnitRemovesItAndRemovingItBringsItBack() {
         Incident incident = incident(1, IncidentPriority.HIGH, T0);
         queue.onIncidentAdded(incident);
 
-        incident.setAssignedUnitId(7);
+        incident.addAssignedUnit(7);
         queue.onIncidentUpdated(incident);
         assertTrue(queue.getQueue().isEmpty());
 
-        incident.setAssignedUnitId(Incident.NO_UNIT);
+        incident.removeAssignedUnit(7);
         queue.onIncidentUpdated(incident);
         assertEquals(List.of(1), ids(queue.getQueue()));
     }
@@ -233,7 +233,7 @@ public class IncidentQueueServiceTest {
         Incident resolved = incident(2, IncidentPriority.HIGH, T0);
         resolved.setStatus(IncidentStatus.RESOLVED);
         Incident assigned = incident(3, IncidentPriority.HIGH, T0);
-        assigned.setAssignedUnitId(7);
+        assigned.addAssignedUnit(7);
         ArrayList<Incident> all = new ArrayList<>(List.of(open, resolved, assigned));
         when(incidentService.getAll()).thenReturn(all);
 
@@ -438,5 +438,24 @@ public class IncidentQueueServiceTest {
 
     private static User responder(CallStatus status) {
         return User.FirstResponder("A", "B", "user" + status, status, IncidentType.FIRE);
+    }
+
+    @Test
+    public void incidentStaysOutOfTheQueueUntilEveryUnitIsRemoved() {
+        Incident incident = incident(1, IncidentPriority.HIGH, T0);
+        queue.onIncidentAdded(incident);
+
+        incident.addAssignedUnit(7);
+        incident.addAssignedUnit(8);
+        queue.onIncidentUpdated(incident);
+        assertTrue(queue.getQueue().isEmpty());
+
+        incident.removeAssignedUnit(7);              // one unit is still assigned
+        queue.onIncidentUpdated(incident);
+        assertTrue(queue.getQueue().isEmpty());
+
+        incident.removeAssignedUnit(8);              // none left
+        queue.onIncidentUpdated(incident);
+        assertEquals(List.of(1), ids(queue.getQueue()));
     }
 }

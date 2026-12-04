@@ -23,6 +23,7 @@ import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.objects.Unit;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -52,13 +53,13 @@ public class IncidentCreationViewModel extends ViewModel {
     }
 
     /**
-     * Units that can be picked for an incident of this type: the available ones, plus the unit
-     * the incident being edited already has.
-     * @param type the incident type
+     * Gets the units the form may offer for an incident of this type.
+     * @param type the incident type to match
      * @param incident the incident being edited, or null when creating
+     * @return units that are available now, plus the units the incident already has
      */
     public List<Unit> getAvailableUnits(IncidentType type, Incident incident) {
-        int current = incident == null ? Incident.NO_UNIT : incident.getAssignedUnitId();
+        List<Integer> current = incident == null ? new ArrayList<>() : incident.getAssignedUnits();
         return dispatchService.getAvailableUnits(type, current);
     }
 
@@ -74,11 +75,9 @@ public class IncidentCreationViewModel extends ViewModel {
 
     public IncidentCreationResult createIncident(String title, String location, String description,
                                                  IncidentStatus status, IncidentType type,
-                                                 IncidentPriority priority, Unit selectedUnit) {
+                                                 IncidentPriority priority, List<Unit> selectedUnits) {
         Incident incident = new Incident(Incident.NEW_ID, title, description, location, status, type, priority);
-        if (selectedUnit != null) {
-            incident.setAssignedUnitId(selectedUnit.getId());
-        }
+        for (Unit unit : selectedUnits) incident.addAssignedUnit(unit.getId());
         try {
             return IncidentCreationResult.success(
                     dispatchService.createIncident(incident, onTokenIssued.get()));
@@ -95,15 +94,13 @@ public class IncidentCreationViewModel extends ViewModel {
     public IncidentCreationResult updateIncident(int incidentId, String title, String location,
                                                  String description, IncidentStatus status,
                                                  IncidentType type, IncidentPriority priority,
-                                                 Unit selectedUnit) {
+                                                 List<Unit> selectedUnits) {
         try {
             if (incidentService.getById(incidentId) == null) {
                 return IncidentCreationResult.failure("Incident not found.");
             }
             Incident newIncident = new Incident(incidentId, title, description, location, status, type, priority);
-            if (selectedUnit != null) {
-                newIncident.setAssignedUnitId(selectedUnit.getId());
-            }
+            for (Unit unit : selectedUnits) newIncident.addAssignedUnit(unit.getId());
             dispatchService.updateIncident(newIncident, onTokenIssued.get());
             return IncidentCreationResult.success(newIncident);
         } catch (InvalidIncidentException

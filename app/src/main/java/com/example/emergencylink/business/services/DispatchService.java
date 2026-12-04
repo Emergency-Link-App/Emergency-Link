@@ -49,21 +49,20 @@ public class DispatchService {
     }
 
     /**
-     * Creates a new incident, optionally with a unit assigned.
+     * Creates a new incident, optionally with units assigned.
      * <p>
-     * Order matters: the unit is checked first (nothing is written if it cannot be sent), then
-     * the incident is saved, then the unit's responders are set to Responding, and last a
-     * history entry is recorded.
+     * Every unit is checked first (nothing is written if one cannot be sent), then the incident is
+     * saved, then every responder in every assigned unit is set to Responding, and last a history
+     * entry is recorded.
      *
      * @param incident the new incident; must not be resolved and must not have an id yet
      * @param sessionToken the logged-in user creating it (recorded in history)
      * @return the saved incident
      * @throws IllegalArgumentException if incident or sessionToken is null
-     * @throws InvalidIncidentException if the status is null, the incident is resolved, its data
-     *         is invalid, or the unit's type does not match the incident's type
-     * @throws UnitDoesNotExistException if the assigned unit does not exist
-     * @throws FirstResponderUnavailableException if the unit has no first responders, or one of
-     *         them is not Available
+     * @throws InvalidIncidentException if the status is null, the incident is resolved, its data is
+     *         invalid, or a unit's type does not match the incident's type
+     * @throws UnitDoesNotExistException if an assigned unit does not exist
+     * @throws FirstResponderUnavailableException if a unit has no first responders or one is not Available
      * @throws IllegalStateException if the incident could not be saved
      */
     public Incident createIncident(Incident incident, SessionToken sessionToken){
@@ -73,17 +72,14 @@ public class DispatchService {
         if(incident.getStatus().equals(IncidentStatus.RESOLVED)){throw new InvalidIncidentException(List.of("New Incidents cannot be created as resolved"));}
 
         // Checks only: nothing is written yet.
-        checkUnitExistsAndMatches(incident);
-        if (incident.getAssignedUnitId() != Incident.NO_UNIT) {
-            checkUnitAvailable(incident.getAssignedUnitId());
-        }
+        ArrayList<Integer> unitIds = incident.getAssignedUnits();
+        checkUnitsExistAndMatch(incident);
+        for (int unitId : unitIds) checkUnitAvailable(unitId);
 
-        // The incident is first saved, then the unit's responders are sent.
         Incident createdIncident = incidentService.add(incident);
-        if (createdIncident == null) {
-            throw new IllegalStateException("Incident could not be saved");
-        }
-        setUnitStatus(createdIncident.getAssignedUnitId(), CallStatus.Responding);
+        if (createdIncident == null) throw new IllegalStateException("Incident could not be saved");
+
+        setUnitsStatus(unitIds, CallStatus.Responding);
         historyService.recordCreate(createdIncident, sessionToken);
         return createdIncident;
     }
@@ -91,66 +87,51 @@ public class DispatchService {
     /**
      * Saves changes to an existing incident and keeps responder statuses in step with it.
      * <p>
-     * It compares the unit the incident held before the edit with the unit it holds after it.
-     * A unit only on the old version is released (its responders become Available) and a unit
-     * only on the new version is taken (its responders become Responding). A resolved incident
-     * holds no unit, so resolving releases its unit and re-opening takes it again. The new unit
-     * is checked first (nothing is written if it cannot be sent), then the incident is saved,
-     * then the statuses change, and last a history entry is recorded.
+     * It compares the units the incident held before the edit with the units it holds after.
+     * Units only on the old version are released (their responders become Available) and units only
+     * on the new version are taken (their responders become Responding). A resolved incident holds
+     * no units, so resolving releases all of them and re-opening takes them again. Newly taken units
+     * are checked first (nothing is written if one cannot be sent), then the incident is saved, then
+     * the statuses change, and last a history entry is recorded.
      *
      * @param updatedIncident the edited incident; its id must match a stored incident
      * @param sessionToken the logged-in user making the edit (recorded in history)
      * @throws IllegalArgumentException if updatedIncident or sessionToken is null
      * @throws com.example.emergencylink.Exceptions.InvalidIdException if the id is invalid
      * @throws IncidentDoesNotExistException if there is no such incident
-     * @throws InvalidIncidentException if the data is invalid or the unit's type does not match
-     * @throws UnitDoesNotExistException if the assigned unit does not exist
-     * @throws FirstResponderUnavailableException if a newly taken unit has no first responders
-     *         or one of them is not Available
+     * @throws InvalidIncidentException if the data is invalid or a unit's type does not match
+     * @throws UnitDoesNotExistException if an assigned unit does not exist
+     * @throws FirstResponderUnavailableException if a newly taken unit has no first responders or one is not Available
      * @throws IllegalStateException if the incident could not be saved
      */
     public void updateIncident(Incident updatedIncident, SessionToken sessionToken) {
-        if (updatedIncident == null) {
-            throw new IllegalArgumentException("Incident Must not be null");
-        }
-        if (sessionToken == null) {
-            throw new IllegalArgumentException("Session Token must not be null");
-        }
+        if (updatedIncident == null) throw new IllegalArgumentException("Incident Must not be null");
+        if (sessionToken == null) throw new IllegalArgumentException("Session Token must not be null");
 
         Incident oldIncident = incidentService.getById(updatedIncident.getId());
-        if (oldIncident == null) {
-            throw new IncidentDoesNotExistException(updatedIncident.getId());
-        }
+        if (oldIncident == null) throw new IncidentDoesNotExistException(updatedIncident.getId());
 
-        // Whatever unit is listed must exist and fit the incident's type.
-        checkUnitExistsAndMatches(updatedIncident);
+        checkUnitsExistAndMatch(updatedIncident);
 
-        // Only an unresolved incident holds a unit.
-        int heldBefore = heldUnit(oldIncident);
-        int heldAfter = heldUnit(updatedIncident);
-        int toRelease = (heldBefore != heldAfter) ? heldBefore : Incident.NO_UNIT;
-        int toTake = (heldAfter != heldBefore) ? heldAfter : Incident.NO_UNIT;
+        List<Integer> heldBefore = heldUnits(oldIncident);
+        List<Integer> heldAfter = heldUnits(updatedIncident);
+        ArrayList<Integer> toRelease = difference(heldBefore, heldAfter);
+        ArrayList<Integer> toTake = difference(heldAfter, heldBefore);
 
         // Checks only: nothing is written yet, so a failure here changes nothing.
-        if (toTake != Incident.NO_UNIT) {
-            checkUnitAvailable(toTake);
-        }
+        for (int unitId : toTake) checkUnitAvailable(unitId);
 
-        // Validating and saving the incident. If this throws, no responder is touched.
         Incident saved = incidentService.update(updatedIncident);
-        if (saved == null) {
-            throw new IllegalStateException("Incident could not be saved");
-        }
+        if (saved == null) throw new IllegalStateException("Incident could not be saved");
 
-        // The incident is saved, so now update the responders' statuses.
-        setUnitStatus(toRelease, CallStatus.Available);
-        setUnitStatus(toTake, CallStatus.Responding);
+        setUnitsStatus(toRelease, CallStatus.Available);
+        setUnitsStatus(toTake, CallStatus.Responding);
         historyService.recordEdit(updatedIncident, oldIncident, sessionToken,
-                unitName(toTake), unitName(toRelease));
+                unitNames(toTake), unitNames(toRelease));
     }
 
     /**
-     * Deletes an unresolved incident and releases its unit.
+     * Deletes an unresolved incident and releases all of its units.
      * @param id id of the incident to delete
      * @param sessionToken the logged-in user deleting it (recorded in history)
      * @throws IllegalArgumentException if sessionToken is null
@@ -159,40 +140,31 @@ public class DispatchService {
      * @throws IllegalStateException if the incident is resolved, or could not be deleted
      */
     public void deleteIncident(int id, SessionToken sessionToken) {
-        if (sessionToken == null) {
-            throw new IllegalArgumentException("Session Token must not be null");
-        }
+        if (sessionToken == null) throw new IllegalArgumentException("Session Token must not be null");
 
-        Incident existing = incidentService.getById(id);   // throws InvalidIdException for id < 1
-        if (existing == null) {
-            throw new IncidentDoesNotExistException(id);
-        }
+        Incident existing = incidentService.getById(id);
+        if (existing == null) throw new IncidentDoesNotExistException(id);
 
-        // Work out which unit to release before the incident is gone.
-        int toRelease = heldUnit(existing);
+        ArrayList<Integer> toRelease = heldUnits(existing);
 
         Instant now = incidentService.delete(id);
-        if (now == null) {
-            // The repository did not delete it: leave the responders and history alone.
-            throw new IllegalStateException("Incident could not be deleted");
-        }
-        setUnitStatus(toRelease, CallStatus.Available);
+        if (now == null) throw new IllegalStateException("Incident could not be deleted");
+        setUnitsStatus(toRelease, CallStatus.Available);
         historyService.recordDelete(existing, sessionToken, now);
     }
 
     /**
-     * Lists the units that can be chosen for an incident of the given type: units of that type
-     * that are available now, plus the unit the incident being edited already has.
+     * Lists the units that can be chosen for an incident of the given type: units of that type that
+     * are available now, plus the units the incident being edited already has.
      * @param type only include units of this type, or null for every type
-     * @param keepUnitId the unit the incident being edited already holds, or
-     *        {@link Incident#NO_UNIT}; it stays in the list even though its responders are busy
+     * @param keepUnitIds units the incident being edited already holds; they stay in the list even
+     *        though their responders are busy (use an empty list for a new incident)
      * @return a new list of selectable units
      */
-    public List<Unit> getAvailableUnits(IncidentType type, int keepUnitId) {
+    public List<Unit> getAvailableUnits(IncidentType type, List<Integer> keepUnitIds) {
         List<Unit> result = new ArrayList<>();
         for (Unit unit : unitService.find(type)) {
-            boolean isKept = keepUnitId != Incident.NO_UNIT && unit.getId() == keepUnitId;
-            if (isKept || UnitAvailability.isAvailable(unit, userService)) {
+            if (keepUnitIds.contains(unit.getId()) || UnitAvailability.isAvailable(unit, userService)) {
                 result.add(unit);
             }
         }
@@ -223,10 +195,14 @@ public class DispatchService {
     // HELPERS
     // ===============================================
 
-    /** The unit an incident keeps busy: none if it is resolved, otherwise its assigned unit. */
-    private int heldUnit(Incident incident) {
-        return incident.getStatus() == IncidentStatus.RESOLVED
-                ? Incident.NO_UNIT : incident.getAssignedUnitId();
+    /**
+     * Returns the units an incident keeps busy: none if it is resolved, otherwise all its units.
+     * @param incident the incident to look at
+     * @return a new list of unit ids
+     */
+    private ArrayList<Integer> heldUnits(Incident incident) {
+        if (incident.getStatus() == IncidentStatus.RESOLVED) return new ArrayList<>();
+        return incident.getAssignedUnits();
     }
 
     /** The unit's name for the history entry, or null when there is no unit. */
@@ -237,22 +213,45 @@ public class DispatchService {
     }
 
     /**
-     * Checks that the incident's unit (if any) exists and is the right type for the incident.
-     * @throws UnitDoesNotExistException if there is no such unit
-     * @throws InvalidIncidentException if the unit's type differs from the incident's type
+     * Returns the ids that are in {@code from} but not in {@code minus}.
+     * @param from the ids to start with
+     * @param minus the ids to leave out
+     * @return a new list; neither input is changed
      */
-    private void checkUnitExistsAndMatches(Incident incident) {
-        int unitId = incident.getAssignedUnitId();
-        if (unitId == Incident.NO_UNIT) return;
+    private ArrayList<Integer> difference(List<Integer> from, List<Integer> minus) {
+        ArrayList<Integer> result = new ArrayList<>(from);
+        result.removeAll(minus);
+        return result;
+    }
 
-        Unit unit = unitService.getById(unitId);
-        if (unit == null) {
-            throw new UnitDoesNotExistException(unitId);
+    /**
+     * Looks up unit names for a history entry. Units that no longer exist are skipped.
+     * @param unitIds the units to name
+     * @return the names, in the same order
+     */
+    private List<String> unitNames(List<Integer> unitIds) {
+        List<String> names = new ArrayList<>();
+        for (int unitId : unitIds) {
+            Unit unit = unitService.getById(unitId);
+            if (unit != null) names.add(unit.getUnitName());
         }
-        if (incident.getType() != null && unit.getUnitType() != incident.getType()) {
-            throw new InvalidIncidentException(List.of("Unit " + unit.getUnitName() + " is a "
-                    + unit.getUnitType().getDisplayValue() + " unit and cannot respond to a "
-                    + incident.getType().getDisplayValue() + " incident"));
+        return names;
+    }
+    /**
+     * Checks that every unit on the incident exists and is the right type for the incident.
+     * @param incident the incident whose units are checked
+     * @throws UnitDoesNotExistException if a unit does not exist
+     * @throws InvalidIncidentException if a unit's type differs from the incident's type
+     */
+    private void checkUnitsExistAndMatch(Incident incident) {
+        for (int unitId : incident.getAssignedUnits()) {
+            Unit unit = unitService.getById(unitId);
+            if (unit == null) throw new UnitDoesNotExistException(unitId);
+            if (incident.getType() != null && unit.getUnitType() != incident.getType()) {
+                throw new InvalidIncidentException(List.of("Unit " + unit.getUnitName() + " is a "
+                        + unit.getUnitType().getDisplayValue() + " unit and cannot respond to a "
+                        + incident.getType().getDisplayValue() + " incident"));
+            }
         }
     }
 
@@ -277,19 +276,21 @@ public class DispatchService {
     }
 
     /**
-     * Sets the call status of every first responder in a unit. Does nothing for NO_UNIT.
-     * Members who no longer exist, or who are not first responders, are skipped.
+     * Sets the call status of every first responder in each of the given units. Members who no
+     * longer exist, or who are not first responders, are skipped.
+     * @param unitIds the units to update
+     * @param status the status to give their responders
      */
-    private void setUnitStatus(int unitId, CallStatus status) {
-        if (unitId == Incident.NO_UNIT) return;
-        Unit unit = unitService.getById(unitId);
-        if (unit == null) return;
-
-        for (int responderId : unit.getAssignedResponders()) {
-            User user = userService.getById(responderId);
-            if (user != null && user.getUserType() == UserType.FirstResponder) {
-                user.setStatus(status);
-                userService.updateUser(user);
+    private void setUnitsStatus(List<Integer> unitIds, CallStatus status) {
+        for (int unitId : unitIds) {
+            Unit unit = unitService.getById(unitId);
+            if (unit == null) continue;
+            for (int responderId : unit.getAssignedResponders()) {
+                User user = userService.getById(responderId);
+                if (user != null && user.getUserType() == UserType.FirstResponder) {
+                    user.setStatus(status);
+                    userService.updateUser(user);
+                }
             }
         }
     }

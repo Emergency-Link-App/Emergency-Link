@@ -120,8 +120,8 @@ public class StubIncidentRepository implements IncidentRepository {
         if(query.getUpdated() != null){
             p = p.and(incident -> query.getUpdated().equals(incident.getUpdated()));
         }
-        if(query.getAssignedUnitId() != Incident.NO_UNIT){
-            p = p.and(incident -> query.getAssignedUnitId() == incident.getAssignedUnitId());
+        if (query.getAssignedUnitId() != Incident.NO_UNIT) {
+            p = p.and(incident -> incident.getAssignedUnits().contains(query.getAssignedUnitId()));
         }
 
         Stream<Incident> result = incidents.stream()
@@ -173,7 +173,7 @@ public class StubIncidentRepository implements IncidentRepository {
         // Incident with first responders.
         Incident test = new Incident("Test 2", "Test Incident with first responders","315 CHANCELLOR MATHESON RD", IncidentStatus.IN_PROGRESS
                 ,IncidentType.EMT, IncidentPriority.HIGH);
-        test.setAssignedUnitId(2);
+        test.addAssignedUnit(2);
         this.add(test);
     }
 

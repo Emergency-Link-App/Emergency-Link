@@ -55,6 +55,7 @@ public class IncidentQuery implements Query {
      *
      * @return a new query builder
      */
+    //Todo: Fix the naming of the this. BuilderFactory doesn't make sense.
     public static Builder BuilderFactory() { return new Builder(); }
 
     public int getId() { return id; }
@@ -112,7 +113,7 @@ public class IncidentQuery implements Query {
             if (title != null && title.isEmpty()) errors.add("Title cannot be empty");
             if (location != null && location.isEmpty()) errors.add("Location cannot be empty");
             if (limit != null && limit <= 0) errors.add("Limit must be greater than 0");
-            if (assignedUnitId < Incident.NO_UNIT) errors.add("Unit ID cannot be negative");
+            if (assignedUnitId < 0) errors.add("Unit ID cannot be negative");
             return errors;
         }
 

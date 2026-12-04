@@ -88,6 +88,7 @@ public class AppDatabaseHelper{
             db.execSQL(DbContract.History.CREATE_TABLE);
             db.execSQL(DbContract.Unit.CREATE_TABLE);
             db.execSQL(DbContract.UnitResponders.CREATE_TABLE);
+            db.execSQL(DbContract.IncidentUnits.CREATE_TABLE);
         }
 
         /**
@@ -104,6 +105,7 @@ public class AppDatabaseHelper{
                 // Simplest implementation is to drop all old tables and recreate them
                 db.execSQL(DbContract.History.DROP_TABLE);
                 db.execSQL(DbContract.Credentials.DROP_TABLE);
+                db.execSQL(DbContract.IncidentUnits.DROP_TABLE);
                 db.execSQL(DbContract.IncidentResponders.DROP_TABLE);
                 db.execSQL(DbContract.Incidents.DROP_TABLE);
                 db.execSQL(DbContract.ResponderDetails.DROP_TABLE);

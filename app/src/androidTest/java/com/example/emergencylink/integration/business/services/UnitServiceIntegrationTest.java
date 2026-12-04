@@ -363,7 +363,7 @@ public class UnitServiceIntegrationTest {
     private Incident putIncidentOnUnit(Unit unit) {
         Incident incident = new Incident(0, "Title", "Desc", "Location",
                 IncidentStatus.IN_PROGRESS, unit.getUnitType(), IncidentPriority.HIGH);
-        incident.setAssignedUnitId(unit.getId());
+        incident.addAssignedUnit(unit.getId());
         return incidentRepo.add(incident);
     }
 
