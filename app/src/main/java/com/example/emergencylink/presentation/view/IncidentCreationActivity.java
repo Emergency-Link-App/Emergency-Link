@@ -21,6 +21,7 @@ import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.Unit;
 import com.example.emergencylink.presentation.components.AutoCompleteAdapter;
+import com.example.emergencylink.presentation.components.SystemBarInsets;
 import com.example.emergencylink.presentation.viewModels.IncidentCreationResult;
 import com.example.emergencylink.presentation.viewModels.IncidentCreationViewModel;
 
@@ -48,6 +49,7 @@ public class IncidentCreationActivity extends ComponentActivity {
         incidentId = getIntent().getIntExtra("INCIDENT_ID", -1);
         viewModel = getViewModel();
         setContentView(R.layout.activity_incident_creation);
+        SystemBarInsets.applyTo(findViewById(R.id.incidentRoot));
         views = new IncidentCreationViewInitializer(this);
 
         if (incidentId == -1) {

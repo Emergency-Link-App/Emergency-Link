@@ -14,6 +14,7 @@ import com.example.emergencylink.R;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.Unit;
 import com.example.emergencylink.objects.User;
+import com.example.emergencylink.presentation.components.SystemBarInsets;
 import com.example.emergencylink.presentation.viewModels.UnitCreationResult;
 import com.example.emergencylink.presentation.viewModels.UnitCreationViewModel;
 
@@ -38,6 +39,7 @@ public class UnitCreationActivity extends ComponentActivity {
 
         setContentView(R.layout.activity_unit_creation);
         views = new UnitCreationViewInitializer(this);
+        SystemBarInsets.applyTo(findViewById(R.id.unitCreationRoot));
 
         if (unitId == defaultUnit) {
             setTitle("Create Unit");

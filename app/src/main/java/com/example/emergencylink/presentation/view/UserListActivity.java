@@ -16,6 +16,7 @@ import com.example.emergencylink.R;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.UserType;
+import com.example.emergencylink.presentation.components.SystemBarInsets;
 import com.example.emergencylink.presentation.viewModels.UserListViewModel;
 
 import java.util.function.Consumer;
@@ -31,6 +32,8 @@ public class UserListActivity extends ComponentActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_user_list);
         setTitle("Users");
+        SystemBarInsets.applyTo(findViewById(R.id.userListRoot));
+
 
         viewModel = new ViewModelProvider(
                 this,
