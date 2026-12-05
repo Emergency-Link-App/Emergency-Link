@@ -15,5 +15,17 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             app:layout_constraintBottom_toBottomOf="parent" />
+
+        <!-- Read-only incident details, shown over the map when a marker is tapped.
+             Opaque and clickable so the map underneath doesn't show through or take taps. -->
+        <androidx.fragment.app.FragmentContainerView
+            android:id="@+id/mapIncidentContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="?android:attr/colorBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:padding="16dp"
+            android:visibility="gone" />
     </FrameLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

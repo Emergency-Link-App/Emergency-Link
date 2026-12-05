@@ -12,6 +12,7 @@ import com.example.emergencylink.objects.Coordinate;
 
 import org.mapsforge.core.graphics.Bitmap;
 import org.mapsforge.core.model.LatLong;
+import org.mapsforge.core.model.Point;
 import org.mapsforge.map.android.graphics.AndroidGraphicFactory;
 import org.mapsforge.map.android.util.AndroidUtil;
 import org.mapsforge.map.android.view.MapView;
@@ -28,6 +29,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.IntConsumer;
 
 /**
  * Class defines how the maps is drawn, adding items, removing items done here.
@@ -41,6 +43,8 @@ public class MapViewInitializer {
     private TileCache tileCache;
     private final Bitmap markerBitmap;
     private final Map<Integer, Marker> markers = new HashMap<>();
+    private IntConsumer tapListener;
+
     public MapViewInitializer(Activity activity, MapView mapView){
 
         //Load the map
@@ -132,10 +136,27 @@ public class MapViewInitializer {
         removeMarker(id);
 
         // Shift the icon up by half its height so the pin's tip sits on the point
-        Marker marker = new Marker(position, markerBitmap, 0, -markerBitmap.getHeight() / 2);
+        Marker marker = new Marker(position, markerBitmap, 0, -markerBitmap.getHeight() / 2) {
+            @Override
+            public boolean onTap(LatLong tapLatLong, Point layerXY, Point tapXY) {
+                if (tapListener != null && contains(layerXY, tapXY, mapView)) {
+                    tapListener.accept(id);
+                    return true;   // consume so markers underneath don't also fire
+                }
+                return false;
+            }
+        };
         mapView.getLayerManager().getLayers().add(marker);
         markers.put(id, marker);
         return true;
+    }
+
+    /**
+     * Sets the callback run when a marker is tapped. Applies to existing and future markers.
+     * @param listener receives the id the tapped marker was added with; null disables taps
+     */
+    public void setOnMarkerTapListener(IntConsumer listener) {
+        this.tapListener = listener;
     }
 
     /**
