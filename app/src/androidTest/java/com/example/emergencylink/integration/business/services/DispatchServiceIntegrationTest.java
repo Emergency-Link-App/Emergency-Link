@@ -16,10 +16,12 @@ import com.example.emergencylink.Exceptions.InvalidIncidentException;
 import com.example.emergencylink.Exceptions.UnitDoesNotExistException;
 import com.example.emergencylink.business.services.DispatchService;
 import com.example.emergencylink.business.services.HistoryService;
+import com.example.emergencylink.business.services.IncidentQueueService;
 import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.business.services.UnitService;
 import com.example.emergencylink.business.services.UserService;
 import com.example.emergencylink.business.util.RealPasswordHasher;
+import com.example.emergencylink.business.util.ResponseTimeEstimator;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
@@ -53,6 +55,7 @@ public class DispatchServiceIntegrationTest {
     private IncidentService incidentService;
     private UnitService unitService;
     private DispatchService dispatch;
+    private IncidentQueueService queueService;
     private SessionToken token;
     private int engineId;    // fire unit with Bobby and Cory
     private int ladderId;    // fire unit with Dana
@@ -66,8 +69,10 @@ public class DispatchServiceIntegrationTest {
                 new RealPasswordHasher(new SecureRandom()), new SQLCredentialRepository(dbHelper));
         incidentService = new IncidentService(new SQLIncidentRepository(dbHelper), Clock.systemUTC());
         unitService = new UnitService(new SQLUnitRegistrationRepository(dbHelper));
+        queueService = new IncidentQueueService(incidentService, userService, unitService, new ResponseTimeEstimator());
+        queueService.start();   // the queue only fills while it is watching incidents
         dispatch = new DispatchService(incidentService, userService, unitService,
-                new HistoryService(new StubHistoryRepo()));
+                new HistoryService(new StubHistoryRepo()), queueService);
         token = new SessionToken(1, "test", "test", "Test", UserType.Dispatcher);
 
         int bobby = addResponder("Bobby", "bhill", IncidentType.FIRE);
@@ -81,6 +86,7 @@ public class DispatchServiceIntegrationTest {
 
     @After
     public void tearDown() {
+        queueService.stop();
         dbHelper.close();
     }
 
@@ -113,6 +119,11 @@ public class DispatchServiceIntegrationTest {
                 IncidentStatus.NEW, IncidentType.FIRE, IncidentPriority.LOW);
         for (int unitId : unitIds) incident.addAssignedUnit(unitId);
         return incident;
+    }
+
+    /** Builds an unsaved incident of any type and priority with no units, so it waits in the queue. */
+    private Incident queuedIncident(String title, IncidentType type, IncidentPriority priority) {
+        return new Incident(title, "Description", "Location", IncidentStatus.NEW, type, priority);
     }
 
     /** An edited copy of an incident (same id) holding exactly the given units. */
@@ -314,5 +325,117 @@ public class DispatchServiceIntegrationTest {
         assertEquals(2, dispatch.findIncidentsByResponder(idOf("Cory"), null).size());
         assertEquals(1, dispatch.findIncidentsByResponder(idOf("Dana"), null).size());   // via the second incident
         assertEquals(0, dispatch.findIncidentsByResponder(idOf("Lilly"), null).size());
+    }
+
+    // ---------- assigning freed units to queued incidents ----------
+
+    @Test
+    public void resolvingHandsTheFreedUnitToTheQueuedIncidentOfTheSameType() {
+        Incident first = dispatch.createIncident(newIncident("First fire", engineId), token);
+        Incident waiting = dispatch.createIncident(newIncident("Waiting fire"), token);
+
+        dispatch.updateIncident(edited(first, "First fire", IncidentStatus.RESOLVED, engineId), token);
+
+        assertEquals(Arrays.asList(engineId), unitsOf(waiting));
+        assertEquals(CallStatus.Responding, unitService.getById(engineId).getCallStatus());
+        assertNull(queueService.nextFor(IncidentType.FIRE));   // it left the queue once it had a unit
+    }
+
+    @Test
+    public void respondersOfTheReassignedUnitAreMarkedResponding() {
+        Incident first = dispatch.createIncident(newIncident("First fire", engineId), token);
+        dispatch.createIncident(newIncident("Waiting fire"), token);
+
+        dispatch.updateIncident(edited(first, "First fire", IncidentStatus.RESOLVED, engineId), token);
+
+        assertEquals(CallStatus.Responding, statusOf("Bobby"));
+        assertEquals(CallStatus.Responding, statusOf("Cory"));
+    }
+
+    @Test
+    public void aReassignedUnitCannotBeSentToAnotherIncident() {
+        Incident first = dispatch.createIncident(newIncident("First fire", engineId), token);
+        dispatch.createIncident(newIncident("Waiting fire"), token);
+        dispatch.updateIncident(edited(first, "First fire", IncidentStatus.RESOLVED, engineId), token);
+
+        assertThrows(FirstResponderUnavailableException.class,
+                () -> dispatch.createIncident(newIncident("Third fire", engineId), token));
+    }
+
+    @Test
+    public void aQueuedIncidentOfAnotherTypeIsNotGivenTheFreedUnit() {
+        Incident first = dispatch.createIncident(newIncident("Fire", engineId), token);
+        Incident medical = dispatch.createIncident(
+                queuedIncident("Medical call", IncidentType.EMT, IncidentPriority.HIGH), token);
+
+        dispatch.updateIncident(edited(first, "Fire", IncidentStatus.RESOLVED, engineId), token);
+
+        assertTrue(unitsOf(medical).isEmpty());
+        assertEquals(CallStatus.Available, statusOf("Bobby"));
+        assertNotNull(queueService.nextFor(IncidentType.EMT));   // still waiting
+    }
+
+    @Test
+    public void resolvingWithNothingQueuedJustFreesTheUnit() {
+        Incident first = dispatch.createIncident(newIncident("Fire", engineId), token);
+
+        dispatch.updateIncident(edited(first, "Fire", IncidentStatus.RESOLVED, engineId), token);
+
+        assertEquals(CallStatus.Available, statusOf("Bobby"));
+        assertEquals(CallStatus.Available, statusOf("Cory"));
+        assertEquals(CallStatus.Available, unitService.getById(engineId).getCallStatus());
+    }
+
+    @Test
+    public void theHighestPriorityQueuedIncidentIsServedFirst() {
+        Incident first = dispatch.createIncident(newIncident("Fire", engineId), token);
+        Incident low = dispatch.createIncident(
+                queuedIncident("Low fire", IncidentType.FIRE, IncidentPriority.LOW), token);
+        Incident high = dispatch.createIncident(
+                queuedIncident("High fire", IncidentType.FIRE, IncidentPriority.HIGH), token);
+
+        dispatch.updateIncident(edited(first, "Fire", IncidentStatus.RESOLVED, engineId), token);
+
+        assertEquals(Arrays.asList(engineId), unitsOf(high));
+        assertTrue(unitsOf(low).isEmpty());
+    }
+
+    @Test
+    public void eachFreedUnitGoesToADifferentQueuedIncident() {
+        Incident first = dispatch.createIncident(newIncident("Fire", engineId, ladderId), token);
+        Incident waitingA = dispatch.createIncident(newIncident("Waiting A"), token);
+        Incident waitingB = dispatch.createIncident(newIncident("Waiting B"), token);
+
+        dispatch.updateIncident(edited(first, "Fire", IncidentStatus.RESOLVED, engineId, ladderId), token);
+
+        java.util.List<Integer> unitsA = unitsOf(waitingA);
+        java.util.List<Integer> unitsB = unitsOf(waitingB);
+        assertEquals(1, unitsA.size());
+        assertEquals(1, unitsB.size());
+        assertEquals(new java.util.HashSet<>(Arrays.asList(engineId, ladderId)),
+                new java.util.HashSet<>(Arrays.asList(unitsA.get(0), unitsB.get(0))));
+    }
+
+    @Test
+    public void moreFreedUnitsThanQueuedIncidentsLeavesTheExtraUnitFree() {
+        Incident first = dispatch.createIncident(newIncident("Fire", engineId, ladderId), token);
+        Incident waiting = dispatch.createIncident(newIncident("Waiting fire"), token);
+
+        dispatch.updateIncident(edited(first, "Fire", IncidentStatus.RESOLVED, engineId, ladderId), token);
+
+        assertEquals(1, unitsOf(waiting).size());
+        int leftOver = unitsOf(waiting).get(0) == engineId ? ladderId : engineId;
+        assertEquals(CallStatus.Available, unitService.getById(leftOver).getCallStatus());
+    }
+
+    @Test
+    public void removingAUnitWithoutResolvingDoesNotHandItToTheQueue() {
+        Incident first = dispatch.createIncident(newIncident("Fire", engineId, ladderId), token);
+        Incident waiting = dispatch.createIncident(newIncident("Waiting fire"), token);
+
+        dispatch.updateIncident(edited(first, "Fire", IncidentStatus.IN_PROGRESS, engineId), token);
+
+        assertTrue(unitsOf(waiting).isEmpty());
+        assertEquals(CallStatus.Available, statusOf("Dana"));
     }
 }
