@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.Spinner;
 import android.widget.TextView;
 
@@ -32,6 +33,14 @@ public class UnitListActivity extends ComponentActivity {
         setTitle("Units");
         SystemBarInsets.applyTo(findViewById(R.id.unitListRoot));
 
+
+        // Find the Create Unit button.
+        Button createUnitButton = findViewById(R.id.btnCreateUnit);
+
+        // Open the unit creation screen.
+        createUnitButton.setOnClickListener(
+                view -> showUnitCreation()
+        );
 
         viewModel = new ViewModelProvider(
                 this,
@@ -111,6 +120,11 @@ public class UnitListActivity extends ComponentActivity {
         if (viewModel != null) {
             viewModel.loadUnits();
         }
+    }
+
+    // Opens the unit creation screen.
+    private void showUnitCreation() {
+        startActivity(new Intent(this, UnitCreationActivity.class));
     }
 
     private void showUnitEdit(int unitId) {
