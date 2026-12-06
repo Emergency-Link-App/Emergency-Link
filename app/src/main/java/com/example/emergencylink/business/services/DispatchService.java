@@ -32,6 +32,7 @@ public class DispatchService {
     private final UserService userService;
     private final UnitService unitService;
     private final HistoryService historyService;
+    private final IncidentQueueService queueService;
 
     /**
      * Creates the service.
@@ -41,11 +42,13 @@ public class DispatchService {
      * @param incidentHistory used to record what happened to an incident
      */
     public DispatchService(IncidentService incidentService, UserService userService,
-                           UnitService unitService, HistoryService incidentHistory){
+                           UnitService unitService, HistoryService incidentHistory,
+                           IncidentQueueService queueService){
         this.incidentService = incidentService;
         this.userService = userService;
         this.unitService = unitService;
         this.historyService = incidentHistory;
+        this.queueService = queueService;
     }
 
     /**
@@ -128,6 +131,11 @@ public class DispatchService {
         setUnitsStatus(toTake, CallStatus.Responding);
         historyService.recordEdit(updatedIncident, oldIncident, sessionToken,
                 unitNames(toTake), unitNames(toRelease));
+
+        if(updatedIncident.getStatus() == IncidentStatus.RESOLVED){
+            assignedFreedUnits(toRelease, updatedIncident.getType());
+        }
+
     }
 
     /**
@@ -303,5 +311,26 @@ public class DispatchService {
                 }
             }
         }
+    }
+
+
+    private void assignedFreedUnits(List<Integer> unitIds, IncidentType type){
+        for (int unitId: unitIds) {
+
+            Incident next = queueService.nextFor(type);
+            if(next!=null) {
+                next.addAssignedUnit(unitId);
+                updateIncident(next);
+                Unit unit = unitService.getById(unitId);
+                unit.setCallStatus(CallStatus.Responding);
+                unitService.update(unit);
+            }
+
+        }
+    }
+
+    //Helper that skips history
+    private void updateIncident(Incident incident){
+        incidentService.update(incident);
     }
 }

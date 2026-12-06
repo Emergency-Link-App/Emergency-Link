@@ -79,7 +79,8 @@ public class EmergencyLink extends Application {
             this.loginService = new LoginService(userRepo, credentialRepository,passwordHasher);
             this.userService = new UserService(userRepo, passwordHasher, credentialRepository);
             this.unitService = new UnitService(new SQLUnitRegistrationRepository(dbHelper));
-            this.dispatchService = new DispatchService(incidentService, userService, unitService, historyService);
+            incidentQueueService= new IncidentQueueService(incidentService,userService,unitService, new ResponseTimeEstimator());
+            this.dispatchService = new DispatchService(incidentService, userService, unitService, historyService,incidentQueueService);
             this.addressService = new AddressService(new SQLAddressRepository(dbHelper));
             UserDataSeeder.seedIfEmpty(userService);
             IncidentDataSeeder.seedIfEmpty(incidentService,dispatchService,userService);
@@ -95,11 +96,11 @@ public class EmergencyLink extends Application {
             this.loginService = new LoginService(userRepo, credentialRepository, new FakeHasher());
             this.userService = new UserService(userRepo, new FakeHasher(),credentialRepository);
             this.unitService = new UnitService(unitRepo);
-            this.dispatchService = new DispatchService(incidentService, userService, unitService, historyService);
+            this.incidentQueueService = new IncidentQueueService(incidentService,userService,unitService, new ResponseTimeEstimator());
+            this.dispatchService = new DispatchService(incidentService, userService, unitService, historyService,incidentQueueService);
             this.addressService = new AddressService(new StubAddressRepository());
         }
-        this.incidentQueueService = new IncidentQueueService(incidentService, userService, unitService, new ResponseTimeEstimator());
-        this.incidentQueueService.start();
+        incidentQueueService.start();
     }
 
     public UserService getUserService(){
