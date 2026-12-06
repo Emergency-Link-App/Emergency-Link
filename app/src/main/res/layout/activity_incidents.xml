@@ -123,6 +123,13 @@
             android:layout_width="match_parent"
             android:layout_height="48dp" />
 
+        <CheckBox
+            android:id="@+id/checkAssignedOnly"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:checked="true"
+            android:text="Assigned incidents only" />
+
         <Button
             android:id="@+id/btnClearFilters"
             style="?android:attr/buttonBarButtonStyle"
