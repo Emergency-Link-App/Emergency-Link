@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.emergencylink.R;
 import com.example.emergencylink.objects.IncidentType;
+import com.example.emergencylink.presentation.components.SystemBarInsets;
 import com.example.emergencylink.presentation.viewModels.UnitListViewModel;
 
 import java.util.function.Consumer;
@@ -30,6 +31,8 @@ public class UnitListActivity extends ComponentActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_unit_list);
         setTitle("Units");
+        SystemBarInsets.applyTo(findViewById(R.id.unitListRoot));
+
 
         // Find the Create Unit button.
         Button createUnitButton = findViewById(R.id.btnCreateUnit);

@@ -12,6 +12,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.emergencylink.EmergencyLink;
 import com.example.emergencylink.Exceptions.ValidationException;
 import com.example.emergencylink.R;
+import com.example.emergencylink.presentation.components.SystemBarInsets;
 import com.example.emergencylink.presentation.styles.InputStyles;
 import com.example.emergencylink.presentation.viewModels.LoginViewModel;
 
@@ -32,6 +33,7 @@ public class LoginActivity extends ComponentActivity {
         super.onCreate(savedInstanceState);
         ((EmergencyLink) getApplication()).setSessionToken(null);
         setContentView(R.layout.activity_login_view);
+        SystemBarInsets.applyTo(findViewById(R.id.loginRoot));
 
         //page elements (views)
         Button loginButton = findViewById(R.id.login_confirm_button);

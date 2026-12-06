@@ -1,8 +1,10 @@
 package com.example.emergencylink.integration.business.services;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
 
 import android.content.Context;
 
@@ -10,12 +12,13 @@ import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import com.example.emergencylink.Exceptions.FirstResponderUnavailableException;
-import com.example.emergencylink.Exceptions.UserTypeMismatchException;
+import com.example.emergencylink.Exceptions.InvalidIncidentException;
+import com.example.emergencylink.Exceptions.UnitDoesNotExistException;
 import com.example.emergencylink.business.services.DispatchService;
 import com.example.emergencylink.business.services.HistoryService;
 import com.example.emergencylink.business.services.IncidentService;
+import com.example.emergencylink.business.services.UnitService;
 import com.example.emergencylink.business.services.UserService;
-
 import com.example.emergencylink.business.util.RealPasswordHasher;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.Incident;
@@ -23,13 +26,14 @@ import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.SessionToken;
+import com.example.emergencylink.objects.Unit;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.objects.UserType;
-
 import com.example.emergencylink.persistence.fake.StubHistoryRepo;
 import com.example.emergencylink.persistence.real.AppDatabaseHelper;
 import com.example.emergencylink.persistence.real.SQLCredentialRepository;
 import com.example.emergencylink.persistence.real.SQLIncidentRepository;
+import com.example.emergencylink.persistence.real.SQLUnitRegistrationRepository;
 import com.example.emergencylink.persistence.real.SQLUserRepository;
 
 import org.junit.After;
@@ -39,8 +43,7 @@ import org.junit.runner.RunWith;
 
 import java.security.SecureRandom;
 import java.time.Clock;
-import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Arrays;
 
 @RunWith(AndroidJUnit4.class)
 public class DispatchServiceIntegrationTest {
@@ -48,25 +51,32 @@ public class DispatchServiceIntegrationTest {
     private AppDatabaseHelper dbHelper;
     private UserService userService;
     private IncidentService incidentService;
+    private UnitService unitService;
     private DispatchService dispatch;
-    private HistoryService histService;
-    private SessionToken sessionToken;
+    private SessionToken token;
+    private int engineId;    // fire unit with Bobby and Cory
+    private int ladderId;    // fire unit with Dana
+    private int medicId;     // EMT unit with Lilly
 
     @Before
     public void setUp() {
         Context context = ApplicationProvider.getApplicationContext();
-
         dbHelper = new AppDatabaseHelper(context, null);
-
-        userService = new UserService(new SQLUserRepository(dbHelper), new RealPasswordHasher(new SecureRandom()), new SQLCredentialRepository(dbHelper));
+        userService = new UserService(new SQLUserRepository(dbHelper),
+                new RealPasswordHasher(new SecureRandom()), new SQLCredentialRepository(dbHelper));
         incidentService = new IncidentService(new SQLIncidentRepository(dbHelper), Clock.systemUTC());
-        histService = new HistoryService(new StubHistoryRepo());
-        dispatch = new DispatchService(incidentService, userService,histService);
+        unitService = new UnitService(new SQLUnitRegistrationRepository(dbHelper));
+        dispatch = new DispatchService(incidentService, userService, unitService,
+                new HistoryService(new StubHistoryRepo()));
+        token = new SessionToken(1, "test", "test", "Test", UserType.Dispatcher);
 
-        userService.add(User.FirstResponder("Bobby", "Hill", "bhill", CallStatus.Available, IncidentType.FIRE));
-        userService.add(User.FirstResponder("Lilly", "Smith", "lsmith", CallStatus.Available, IncidentType.EMT));
-        userService.add(User.FirstResponder("Pan", "Rogers", "progers", CallStatus.Available, IncidentType.POLICE));
-        sessionToken = new SessionToken(1,"test","test","Test", UserType.Dispatcher);
+        int bobby = addResponder("Bobby", "bhill", IncidentType.FIRE);
+        int cory = addResponder("Cory", "cory", IncidentType.FIRE);
+        int dana = addResponder("Dana", "dana", IncidentType.FIRE);
+        int lilly = addResponder("Lilly", "lsmith", IncidentType.EMT);
+        engineId = addUnit("Engine 1", IncidentType.FIRE, bobby, cory);
+        ladderId = addUnit("Ladder 1", IncidentType.FIRE, dana);
+        medicId = addUnit("Medic 1", IncidentType.EMT, lilly);
     }
 
     @After
@@ -76,11 +86,19 @@ public class DispatchServiceIntegrationTest {
 
     // ---------- helpers ----------
 
+    private int addResponder(String first, String username, IncidentType type) {
+        return userService.add(User.FirstResponder(first, "Test", username, CallStatus.Available, type)).getId();
+    }
+
+    private int addUnit(String name, IncidentType type, int... members) {
+        Unit unit = new Unit(0, name, type, "Station");
+        for (int id : members) unit.addAssignedResponder(id);
+        return unitService.add(unit).getId();
+    }
+
     private int idOf(String firstName) {
         for (User user : userService.getAll()) {
-            if (user.getFirstName().equals(firstName)) {
-                return user.getId();
-            }
+            if (user.getFirstName().equals(firstName)) return user.getId();
         }
         throw new AssertionError("No user named " + firstName);
     }
@@ -89,242 +107,212 @@ public class DispatchServiceIntegrationTest {
         return userService.getById(idOf(firstName)).getCallStatus();
     }
 
-    // Sorted ids for the given names, so assertions don't depend on row order.
-    private ArrayList<Integer> idsOf(String... names) {
-        ArrayList<Integer> ids = new ArrayList<>();
-        for (String name : names) {
-            ids.add(idOf(name));
-        }
-        Collections.sort(ids);
-        return ids;
-    }
-
-    private ArrayList<Integer> sorted(ArrayList<Integer> ids) {
-        ArrayList<Integer> copy = new ArrayList<>(ids);
-        Collections.sort(copy);
-        return copy;
-    }
-
-    private Incident newIncident(String title) {
-        return new Incident(title, "Description", "Location",
+    /** Builds an unsaved fire incident holding the given units (none if no ids are given). */
+    private Incident newIncident(String title, int... unitIds) {
+        Incident incident = new Incident(title, "Description", "Location",
                 IncidentStatus.NEW, IncidentType.FIRE, IncidentPriority.LOW);
+        for (int unitId : unitIds) incident.addAssignedUnit(unitId);
+        return incident;
     }
 
-    private Incident createWithResponders(String title, String... names) {
-        Incident incident = newIncident(title);
-        for (String name : names) {
-            incident.addAssignedResponder(idOf(name));
-        }
-        return dispatch.createIncident(incident,sessionToken);
-    }
-
-    // An edited copy of an incident (same id) with exactly the given responders.
-    private Incident edited(Incident original, String title, IncidentStatus status, String... names) {
+    /** An edited copy of an incident (same id) holding exactly the given units. */
+    private Incident edited(Incident original, String title, IncidentStatus status, int... unitIds) {
         Incident copy = new Incident(original.getId(), title, original.getDescription(),
                 original.getLocation(), status, original.getType(), original.getPriority());
-        for (String name : names) {
-            copy.addAssignedResponder(idOf(name));
-        }
+        for (int unitId : unitIds) copy.addAssignedUnit(unitId);
         return copy;
     }
 
-    // ---------- several responders on one incident ----------
+    private java.util.List<Integer> unitsOf(Incident incident) {
+        return incidentService.getById(incident.getId()).getAssignedUnits();
+    }
+
+    // ---------- create ----------
 
     @Test
-    public void testCreatingWithTwoRespondersAssignsBoth() {
-        Incident created = createWithResponders("Warehouse fire", "Bobby", "Lilly");
+    public void createdIncidentKeepsItsUnitAndMarksEveryMemberResponding() {
+        Incident created = dispatch.createIncident(newIncident("Warehouse fire", engineId), token);
 
-        ArrayList<Integer> saved = incidentService.getById(created.getId()).getAssignedResponders();
-        assertEquals(idsOf("Bobby", "Lilly"), sorted(saved));
+        assertEquals(Arrays.asList(engineId), unitsOf(created));
         assertEquals(CallStatus.Responding, statusOf("Bobby"));
-        assertEquals(CallStatus.Responding, statusOf("Lilly"));
+        assertEquals(CallStatus.Responding, statusOf("Cory"));
+        assertEquals(CallStatus.Available, statusOf("Dana"));   // a different unit
     }
 
     @Test
-    public void testAddingTwoRespondersOnUpdateAssignsBoth() {
-        Incident created = dispatch.createIncident(newIncident("Warehouse fire"),sessionToken);
+    public void createdIncidentWithSeveralUnitsMarksEveryMemberOfEveryUnitResponding() {
+        Incident created = dispatch.createIncident(newIncident("Warehouse fire", engineId, ladderId), token);
 
-        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.NEW, "Bobby", "Lilly"), sessionToken);
-
-        ArrayList<Integer> saved = incidentService.getById(created.getId()).getAssignedResponders();
-        assertEquals(idsOf("Bobby", "Lilly"), sorted(saved));
+        assertEquals(Arrays.asList(engineId, ladderId), unitsOf(created));
         assertEquals(CallStatus.Responding, statusOf("Bobby"));
-        assertEquals(CallStatus.Responding, statusOf("Lilly"));
+        assertEquals(CallStatus.Responding, statusOf("Cory"));
+        assertEquals(CallStatus.Responding, statusOf("Dana"));
+        assertEquals(CallStatus.Available, statusOf("Lilly"));   // not on the incident
     }
 
     @Test
-    public void testResolvingFreesEveryResponder() {
-        Incident created = createWithResponders("Warehouse fire", "Bobby", "Lilly");
+    public void incidentWithoutUnitsHasNoUnitsAndNobodyIsBusy() {
+        Incident created = dispatch.createIncident(newIncident("Warehouse fire"), token);
 
-        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.RESOLVED, "Bobby", "Lilly"), sessionToken);
-
+        assertTrue(unitsOf(created).isEmpty());
         assertEquals(CallStatus.Available, statusOf("Bobby"));
-        assertEquals(CallStatus.Available, statusOf("Lilly"));
     }
 
     @Test
-    public void testOneBusyResponderRejectsTheWholeCreate() {
-        createWithResponders("First fire", "Bobby");   // Bobby is now busy
+    public void aBusyUnitCannotBeAssignedToASecondIncident() {
+        dispatch.createIncident(newIncident("First fire", engineId), token);
 
-        try {
-            createWithResponders("Second fire", "Lilly", "Bobby");
-            fail("Expected Bobby to be rejected as unavailable");
-        } catch (FirstResponderUnavailableException expected) {
-            // rejected
-        }
-
-        // Lilly is checked before Bobby, but nothing may have been changed.
-        assertEquals(CallStatus.Available, statusOf("Lilly"));
+        assertThrows(FirstResponderUnavailableException.class,
+                () -> dispatch.createIncident(newIncident("Second fire", engineId), token));
         assertEquals(1, incidentService.getAll().size());
     }
 
     @Test
-    public void testOneBusyResponderRejectsTheWholeUpdate() {
-        createWithResponders("First fire", "Bobby");   // Bobby is busy
-        Incident second = createWithResponders("Second fire", "Pan");
+    public void oneBusyUnitAmongSeveralRejectsEverythingAndSavesNothing() {
+        dispatch.createIncident(newIncident("First fire", engineId), token);
 
-        try {
-            dispatch.updateIncident(edited(second, "Second fire", IncidentStatus.NEW, "Pan", "Lilly", "Bobby"), sessionToken);
-            fail("Expected Bobby to be rejected as unavailable");
-        } catch (FirstResponderUnavailableException expected) {
-            // rejected
-        }
+        assertThrows(FirstResponderUnavailableException.class,
+                () -> dispatch.createIncident(newIncident("Second fire", ladderId, engineId), token));
 
-        assertEquals(CallStatus.Available, statusOf("Lilly"));
-        ArrayList<Integer> saved = incidentService.getById(second.getId()).getAssignedResponders();
-        assertEquals(idsOf("Pan"), sorted(saved));
+        assertEquals(1, incidentService.getAll().size());
+        assertEquals(CallStatus.Available, statusOf("Dana"));   // the free unit was not taken either
     }
 
-    // ---------- editing an incident that is already resolved ----------
+    @Test
+    public void unknownUnitIsRejectedAndNothingIsSaved() {
+        assertThrows(UnitDoesNotExistException.class,
+                () -> dispatch.createIncident(newIncident("Fire", 9999), token));
+        assertEquals(0, incidentService.getAll().size());
+    }
 
     @Test
-    public void testEditingResolvedIncidentKeepsResponderAvailable() {
-        Incident created = createWithResponders("Warehouse fire", "Bobby");
-        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.RESOLVED, "Bobby"), sessionToken);
+    public void aUnitOfTheWrongTypeIsRejected() {
+        assertThrows(InvalidIncidentException.class,
+                () -> dispatch.createIncident(newIncident("Fire", medicId), token));
+        assertEquals(CallStatus.Available, statusOf("Lilly"));
+    }
 
-        dispatch.updateIncident(edited(created, "Warehouse fire (renamed)", IncidentStatus.RESOLVED, "Bobby"), sessionToken);
+    // ---------- update ----------
 
-        assertEquals("Warehouse fire (renamed)", incidentService.getById(created.getId()).getTitle());
+    @Test
+    public void assigningAUnitOnUpdateIsSavedAndMarksMembersResponding() {
+        Incident created = dispatch.createIncident(newIncident("Fire"), token);
+
+        dispatch.updateIncident(edited(created, "Fire", IncidentStatus.NEW, ladderId), token);
+
+        assertEquals(Arrays.asList(ladderId), unitsOf(created));
+        assertEquals(CallStatus.Responding, statusOf("Dana"));
+    }
+
+    @Test
+    public void addingASecondUnitKeepsTheFirstBusyAndTakesTheNewOne() {
+        Incident created = dispatch.createIncident(newIncident("Fire", engineId), token);
+
+        dispatch.updateIncident(edited(created, "Fire", IncidentStatus.NEW, engineId, ladderId), token);
+
+        assertEquals(Arrays.asList(engineId, ladderId), unitsOf(created));
+        assertEquals(CallStatus.Responding, statusOf("Bobby"));
+        assertEquals(CallStatus.Responding, statusOf("Dana"));
+    }
+
+    @Test
+    public void removingOneOfTwoUnitsFreesOnlyThatUnit() {
+        Incident created = dispatch.createIncident(newIncident("Fire", engineId, ladderId), token);
+
+        dispatch.updateIncident(edited(created, "Fire", IncidentStatus.NEW, engineId), token);
+
+        assertEquals(Arrays.asList(engineId), unitsOf(created));
+        assertEquals(CallStatus.Responding, statusOf("Bobby"));   // still on the incident
+        assertEquals(CallStatus.Available, statusOf("Dana"));     // released
+    }
+
+    @Test
+    public void swappingUnitsFreesTheOldOneAndTakesTheNewOne() {
+        Incident created = dispatch.createIncident(newIncident("Fire", engineId), token);
+
+        dispatch.updateIncident(edited(created, "Fire", IncidentStatus.NEW, ladderId), token);
+
         assertEquals(CallStatus.Available, statusOf("Bobby"));
+        assertEquals(CallStatus.Available, statusOf("Cory"));
+        assertEquals(CallStatus.Responding, statusOf("Dana"));
     }
 
     @Test
-    public void testAddingResponderToResolvedIncidentDoesNotMakeThemBusy() {
-        Incident created = dispatch.createIncident(newIncident("Warehouse fire"), sessionToken);
-        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.RESOLVED), sessionToken);
+    public void removingEveryUnitFreesEveryMember() {
+        Incident created = dispatch.createIncident(newIncident("Fire", engineId, ladderId), token);
 
-        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.RESOLVED, "Lilly"), sessionToken);
+        dispatch.updateIncident(edited(created, "Fire", IncidentStatus.NEW), token);
 
-        // Lilly is listed on the incident, but a resolved incident holds nobody.
-        assertEquals(CallStatus.Available, statusOf("Lilly"));
+        assertTrue(unitsOf(created).isEmpty());
+        assertEquals(CallStatus.Available, statusOf("Bobby"));
+        assertEquals(CallStatus.Available, statusOf("Dana"));
     }
 
     @Test
-    public void testEditingResolvedIncidentDoesNotFreeResponderBusyElsewhere() {
-        Incident first = createWithResponders("First fire", "Bobby");
-        dispatch.updateIncident(edited(first, "First fire", IncidentStatus.RESOLVED, "Bobby"), sessionToken);
-        createWithResponders("Second fire", "Bobby");   // Bobby is busy on the second incident
+    public void resolvingFreesEveryUnitAndReopeningTakesThemAgain() {
+        Incident created = dispatch.createIncident(newIncident("Fire", engineId, ladderId), token);
 
-        // Rename the resolved first incident. Bobby is still listed on it.
-        dispatch.updateIncident(edited(first, "First fire (renamed)", IncidentStatus.RESOLVED, "Bobby"), sessionToken);
+        dispatch.updateIncident(edited(created, "Fire", IncidentStatus.RESOLVED, engineId, ladderId), token);
+        assertEquals(CallStatus.Available, statusOf("Bobby"));
+        assertEquals(CallStatus.Available, statusOf("Cory"));
+        assertEquals(CallStatus.Available, statusOf("Dana"));
 
+        dispatch.updateIncident(edited(created, "Fire", IncidentStatus.IN_PROGRESS, engineId, ladderId), token);
         assertEquals(CallStatus.Responding, statusOf("Bobby"));
+        assertEquals(CallStatus.Responding, statusOf("Cory"));
+        assertEquals(CallStatus.Responding, statusOf("Dana"));
     }
 
     @Test
-    public void testRemovingResponderFromResolvedIncidentDoesNotFreeThemElsewhere() {
-        Incident first = createWithResponders("First fire", "Bobby");
-        dispatch.updateIncident(edited(first, "First fire", IncidentStatus.RESOLVED, "Bobby"), sessionToken);
-        createWithResponders("Second fire", "Bobby");   // Bobby is busy on the second incident
+    public void reopeningFailsWhenOneOfTheUnitsIsBusyElsewhere() {
+        Incident first = dispatch.createIncident(newIncident("First fire", engineId, ladderId), token);
+        dispatch.updateIncident(edited(first, "First fire", IncidentStatus.RESOLVED, engineId, ladderId), token);
+        dispatch.createIncident(newIncident("Second fire", ladderId), token);   // ladder is busy again
 
-        // Take Bobby off the resolved first incident.
-        dispatch.updateIncident(edited(first, "First fire", IncidentStatus.RESOLVED), sessionToken);
+        assertThrows(FirstResponderUnavailableException.class, () ->
+                dispatch.updateIncident(edited(first, "First fire", IncidentStatus.IN_PROGRESS, engineId, ladderId), token));
 
+        assertEquals(IncidentStatus.RESOLVED, incidentService.getById(first.getId()).getStatus());
+        assertEquals(CallStatus.Available, statusOf("Bobby"));   // the free unit was not taken either
+    }
+
+    @Test
+    public void rejectedUpdateLeavesTheIncidentAndBothUnitsUntouched() {
+        Incident created = dispatch.createIncident(newIncident("Fire", engineId), token);
+
+        assertThrows(InvalidIncidentException.class, () ->
+                dispatch.updateIncident(edited(created, "", IncidentStatus.NEW, ladderId), token));   // blank title
+
+        assertEquals(Arrays.asList(engineId), unitsOf(created));
         assertEquals(CallStatus.Responding, statusOf("Bobby"));
+        assertEquals(CallStatus.Available, statusOf("Dana"));
     }
 
+    // ---------- delete ----------
+
     @Test
-    public void testResolvingWhileAddingBusyResponderLeavesThemBusy() {
-        createWithResponders("First fire", "Bobby");   // Bobby is busy
-        Incident second = createWithResponders("Second fire", "Lilly");
+    public void deletingFreesEveryUnitAndKeepsTheUnitsThemselves() {
+        Incident created = dispatch.createIncident(newIncident("Fire", engineId, ladderId), token);
 
-        // Resolve the second incident and list Bobby on it. A resolved incident holds nobody.
-        dispatch.updateIncident(edited(second, "Second fire", IncidentStatus.RESOLVED, "Lilly", "Bobby"), sessionToken);
+        dispatch.deleteIncident(created.getId(), token);
 
-        assertEquals(CallStatus.Responding, statusOf("Bobby"));   // still on the first incident
-        assertEquals(CallStatus.Available, statusOf("Lilly"));    // freed by the resolve
+        assertNull(incidentService.getById(created.getId()));
+        assertEquals(CallStatus.Available, statusOf("Bobby"));
+        assertEquals(CallStatus.Available, statusOf("Dana"));
+        assertNotNull(unitService.getById(engineId));   // deleting an incident never deletes its units
+        assertNotNull(unitService.getById(ladderId));
     }
 
-    // ---------- editing while keeping responders ----------
+    // ---------- finding ----------
 
     @Test
-    public void testEditingUnresolvedIncidentKeepsItsResponder() {
-        Incident created = createWithResponders("Warehouse fire", "Bobby");
+    public void findsIncidentsThroughTheRespondersUnit() {
+        Incident first = dispatch.createIncident(newIncident("First fire", engineId), token);
+        dispatch.updateIncident(edited(first, "First fire", IncidentStatus.RESOLVED, engineId), token);
+        dispatch.createIncident(newIncident("Second fire", engineId, ladderId), token);
 
-        // Same responder, new title and status. Bobby is busy, but he's already on this incident.
-        dispatch.updateIncident(edited(created, "Warehouse fire (renamed)",
-                IncidentStatus.IN_PROGRESS, "Bobby"), sessionToken);
-
-        Incident loaded = incidentService.getById(created.getId());
-        assertEquals("Warehouse fire (renamed)", loaded.getTitle());
-        assertEquals(idsOf("Bobby"), sorted(loaded.getAssignedResponders()));
-        assertEquals(CallStatus.Responding, statusOf("Bobby"));
-    }
-
-    @Test
-    public void testAddingSecondResponderKeepsTheFirst() {
-        Incident created = createWithResponders("Warehouse fire", "Bobby");
-
-        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.NEW, "Bobby", "Lilly"), sessionToken);
-
-        ArrayList<Integer> saved = incidentService.getById(created.getId()).getAssignedResponders();
-        assertEquals(idsOf("Bobby", "Lilly"), sorted(saved));
-        assertEquals(CallStatus.Responding, statusOf("Bobby"));
-        assertEquals(CallStatus.Responding, statusOf("Lilly"));
-    }
-
-    @Test
-    public void testRemovingOneOfTwoRespondersFreesOnlyThatOne() {
-        Incident created = createWithResponders("Warehouse fire", "Bobby", "Lilly");
-
-        dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.NEW, "Bobby"), sessionToken);
-
-        assertEquals(idsOf("Bobby"),
-                sorted(incidentService.getById(created.getId()).getAssignedResponders()));
-        assertEquals(CallStatus.Responding, statusOf("Bobby"));
-        assertEquals(CallStatus.Available, statusOf("Lilly"));
-    }
-
-// ---------- invalid responders on update ----------
-
-    @Test
-    public void testAssigningDispatcherOnUpdateIsRejected() {
-        userService.add(User.Dispatcher("Peggy", "Hill", "phill"));
-        Incident created = dispatch.createIncident(newIncident("Warehouse fire"), sessionToken);
-
-        try {
-            dispatch.updateIncident(edited(created, "Warehouse fire", IncidentStatus.NEW, "Peggy"), sessionToken);
-            fail("Expected the Dispatcher to be rejected");
-        } catch (UserTypeMismatchException expected) {
-            // rejected
-        }
-
-        assertTrue(incidentService.getById(created.getId()).getAssignedResponders().isEmpty());
-    }
-
-    @Test
-    public void testAssigningUnknownUserOnUpdateIsRejected() {
-        Incident created = dispatch.createIncident(newIncident("Warehouse fire"), sessionToken);
-        Incident withGhost = edited(created, "Warehouse fire", IncidentStatus.NEW);
-        withGhost.addAssignedResponder(9999);
-
-        try {
-            dispatch.updateIncident(withGhost, sessionToken);
-            fail("Expected the unknown user to be rejected");
-        } catch (IllegalArgumentException expected) {
-            // rejected
-        }
-
-        assertTrue(incidentService.getById(created.getId()).getAssignedResponders().isEmpty());
+        assertEquals(2, dispatch.findIncidentsByResponder(idOf("Cory"), null).size());
+        assertEquals(1, dispatch.findIncidentsByResponder(idOf("Dana"), null).size());   // via the second incident
+        assertEquals(0, dispatch.findIncidentsByResponder(idOf("Lilly"), null).size());
     }
 }

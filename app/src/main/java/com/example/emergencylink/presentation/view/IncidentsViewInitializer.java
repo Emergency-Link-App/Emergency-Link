@@ -25,6 +25,7 @@ public class IncidentsViewInitializer {
     private final Button viewMapButton;
     private final Button toggleFiltersButton;
     private final Button clearFiltersButton;
+    private final Button viewQueueButton;
 
     // Incident filters and sorting.
     private final Spinner typeFilterSpinner;
@@ -41,6 +42,7 @@ public class IncidentsViewInitializer {
 
         createButton = activity.findViewById(R.id.btnCreateIncident);
         viewMapButton = activity.findViewById(R.id.btnViewMap);
+        viewQueueButton = activity.findViewById(R.id.btnViewQueue);
 
         toggleFiltersButton = activity.findViewById(R.id.btnToggleFilters);
         clearFiltersButton = activity.findViewById(R.id.btnClearFilters);
@@ -76,6 +78,8 @@ public class IncidentsViewInitializer {
     public Button getViewMapButton() {
         return viewMapButton;
     }
+
+    public Button getViewQueueButton() {return viewQueueButton;}
 
     // Return the filter toggle button.
     public Button getToggleFiltersButton() {

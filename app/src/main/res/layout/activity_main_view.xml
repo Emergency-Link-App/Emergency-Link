@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/mainRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
@@ -21,15 +22,15 @@
             android:textSize="32sp"
             android:textStyle="bold"
             android:textColor="@color/text_primary"
-            android:layout_marginBottom="48dp"/>
+            android:layout_marginBottom="40dp"/>
 
         <!-- Incidents -->
         <Button
             android:id="@+id/btnDashboardIncidents"
             style="@style/button.primary"
             android:layout_width="match_parent"
-            android:layout_height="90dp"
-            android:layout_marginBottom="20dp"
+            android:layout_height="80dp"
+            android:layout_marginBottom="18dp"
             android:text="INCIDENTS"/>
 
         <!-- Users -->
@@ -37,8 +38,8 @@
             android:id="@+id/btnDashboardUsers"
             style="@style/button.secondary"
             android:layout_width="match_parent"
-            android:layout_height="90dp"
-            android:layout_marginBottom="20dp"
+            android:layout_height="80dp"
+            android:layout_marginBottom="18dp"
             android:text="USERS"/>
 
         <!-- Units -->
@@ -46,8 +47,8 @@
             android:id="@+id/btnDashboardUnits"
             style="@style/button.primary"
             android:layout_width="match_parent"
-            android:layout_height="90dp"
-            android:layout_marginBottom="20dp"
+            android:layout_height="80dp"
+            android:layout_marginBottom="18dp"
             android:text="UNITS"/>
 
         <!-- History -->
@@ -55,7 +56,7 @@
             android:id="@+id/btnDashboardHistory"
             style="@style/button.secondary"
             android:layout_width="match_parent"
-            android:layout_height="90dp"
+            android:layout_height="80dp"
             android:text="HISTORY"/>
 
     </LinearLayout>

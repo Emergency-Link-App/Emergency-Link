@@ -82,13 +82,14 @@ public class AppDatabaseHelper{
         @Override
         public void onCreate(SupportSQLiteDatabase db) {
             db.execSQL(DbContract.Incidents.CREATE_TABLE);
-            db.execSQL(DbContract.IncidentResponders.CREATE_TABLE);
             db.execSQL(DbContract.Users.CREATE_TABLE);
             db.execSQL(DbContract.ResponderDetails.CREATE_TABLE);
             db.execSQL(DbContract.Credentials.CREATE_TABLE);
             db.execSQL(DbContract.History.CREATE_TABLE);
             db.execSQL(DbContract.Unit.CREATE_TABLE);
             db.execSQL(DbContract.UnitResponders.CREATE_TABLE);
+            db.execSQL(DbContract.Addresses.CREATE_TABLE);
+            db.execSQL(DbContract.IncidentUnits.CREATE_TABLE);
         }
 
         /**
@@ -105,12 +106,14 @@ public class AppDatabaseHelper{
                 // Simplest implementation is to drop all old tables and recreate them
                 db.execSQL(DbContract.History.DROP_TABLE);
                 db.execSQL(DbContract.Credentials.DROP_TABLE);
+                db.execSQL(DbContract.IncidentUnits.DROP_TABLE);
                 db.execSQL(DbContract.IncidentResponders.DROP_TABLE);
                 db.execSQL(DbContract.Incidents.DROP_TABLE);
                 db.execSQL(DbContract.ResponderDetails.DROP_TABLE);
                 db.execSQL(DbContract.UnitResponders.DROP_TABLE);
                 db.execSQL(DbContract.Unit.DROP_TABLE);
                 db.execSQL(DbContract.Users.DROP_TABLE);
+                db.execSQL(DbContract.Addresses.DROP_TABLE);
                 onCreate(db);
             }
         }

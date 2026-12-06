@@ -61,6 +61,8 @@ public class IncidentsActivity extends ComponentActivity {
         // Open the map with all currently visible incidents.
         views.getViewMapButton().setOnClickListener(view -> showMap(viewModel.getVisibleIncidentIds()));
 
+        views.getViewQueueButton().setOnClickListener(view -> showQueue());
+
         // Re-apply filters whenever a spinner selection changes.
         AdapterView.OnItemSelectedListener filterListener =
                 new AdapterView.OnItemSelectedListener() {
@@ -161,6 +163,11 @@ public class IncidentsActivity extends ComponentActivity {
 
         intent.putExtra("INCIDENT_ID", incidentId);
 
+        startActivity(intent);
+    }
+
+    private void showQueue() {
+        Intent intent = new Intent(this, QueueActivity.class);
         startActivity(intent);
     }
 

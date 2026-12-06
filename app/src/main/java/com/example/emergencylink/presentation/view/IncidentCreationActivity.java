@@ -15,14 +15,13 @@ import androidx.activity.ComponentActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.emergencylink.R;
-import com.example.emergencylink.business.services.AddressService;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
-import com.example.emergencylink.objects.User;
+import com.example.emergencylink.objects.Unit;
 import com.example.emergencylink.presentation.components.AutoCompleteAdapter;
-import com.example.emergencylink.presentation.components.ResponderOption;
+import com.example.emergencylink.presentation.components.SystemBarInsets;
 import com.example.emergencylink.presentation.viewModels.IncidentCreationResult;
 import com.example.emergencylink.presentation.viewModels.IncidentCreationViewModel;
 
@@ -39,6 +38,9 @@ public class IncidentCreationActivity extends ComponentActivity {
     // -1 means create mode; any valid incident ID means edit mode.
     private int incidentId = -1;
     private Incident editingIncident;
+    private final ArrayList<Integer> selectedUnitIds = new ArrayList<>();   // everything the user ticked
+    private List<Unit> availableUnits = new ArrayList<>();                  // units offered for the current type
+
     @Override
     //Creates the add incident page
     protected void onCreate(Bundle savedInstanceState) {
@@ -47,6 +49,7 @@ public class IncidentCreationActivity extends ComponentActivity {
         incidentId = getIntent().getIntExtra("INCIDENT_ID", -1);
         viewModel = getViewModel();
         setContentView(R.layout.activity_incident_creation);
+        SystemBarInsets.applyTo(findViewById(R.id.incidentRoot));
         views = new IncidentCreationViewInitializer(this);
 
         if (incidentId == -1) {
@@ -63,6 +66,7 @@ public class IncidentCreationActivity extends ComponentActivity {
             if (editingIncident != null) {
                 views.populateTextFields(editingIncident);
                 views.populateDropdowns(editingIncident);
+                selectedUnitIds.addAll(editingIncident.getAssignedUnits());
             } else {
                 Toast.makeText(
                         this,
@@ -84,7 +88,7 @@ public class IncidentCreationActivity extends ComponentActivity {
             @Override
             public void onItemSelected(AdapterView<?> adapterView, View view, int position, long id) {
                 if (position > 0) {
-                    updateFirstRespondersSpinner(IncidentType.values()[position - 1]);
+                    updateUnitOptions(IncidentType.values()[position - 1]);
                 }
             }
 
@@ -102,6 +106,7 @@ public class IncidentCreationActivity extends ComponentActivity {
             startActivity(mainActivity);
             finish();
         });
+        views.getSelectUnitsButton().setOnClickListener(v -> showUnitPicker());
 
         //setup autocomplete
         AutoCompleteTextView autoCompleteTextView = findViewById(R.id.editTextIncidentLocation);
@@ -139,37 +144,67 @@ public class IncidentCreationActivity extends ComponentActivity {
     }
 
     /**
-     * Update the first responders spinner
-     * @param type responder incident type
+     * Loads the units that can be offered for an incident of this type and refreshes the button.
+     * @param type the selected incident type
      */
-    private void updateFirstRespondersSpinner(IncidentType type) {
+    private void updateUnitOptions(IncidentType type) {
         // editingIncident is null in create mode, so this works for both.
-        List<User> users = viewModel.getFirstResponders(type, editingIncident);
+        availableUnits = viewModel.getAvailableUnits(type, editingIncident);
+        refreshUnitsButton();
+    }
 
-        List<ResponderOption> options = new ArrayList<>();
-        for (User user : users) {
-            options.add(new ResponderOption(user));
+    /**
+     * Returns the offered units the user has ticked. Ticks for units of another type are kept
+     * but ignored, so switching the type back restores them.
+     * @return the chosen units
+     */
+    private List<Unit> getChosenUnits() {
+        List<Unit> chosen = new ArrayList<>();
+        for (Unit unit : availableUnits) {
+            if (selectedUnitIds.contains(unit.getId())) chosen.add(unit);
         }
+        return chosen;
+    }
 
-        views.setResponderOptions(options);
+    /** Shows the chosen unit names on the button, or "Select units..." when none are chosen. */
+    private void refreshUnitsButton() {
+        List<String> names = new ArrayList<>();
+        for (Unit unit : getChosenUnits()) names.add(unit.getUnitName());
+        views.getSelectUnitsButton().setText(
+                names.isEmpty() ? getString(R.string.select_units) : "Units: " + String.join(", ", names));
+    }
 
-        // Restore the assigned responder only when the type matches the original.
-        if (editingIncident != null && type == editingIncident.getType()) {
-            List<Integer> assignedIds = editingIncident.getAssignedResponders();
-
-            if (!assignedIds.isEmpty()) {
-                int assignedResponderId = assignedIds.get(0);
-
-                for (int i = 0; i < options.size(); i++) {
-                    User responder = options.get(i).getResponder();
-
-                    if (responder != null && responder.getId() == assignedResponderId) {
-                        views.getRespondersSpinner().setSelection(i + 1); // 0 = "Select..."
-                        break;
+    /** Opens a dialog with a tick box for each offered unit. */
+    private void showUnitPicker() {
+        // The unit list depends on the type, so a type has to be chosen first.
+        if (views.getIncidentTypeSpinner().getSelectedItemPosition() == 0) {
+            Toast.makeText(this, "Select an incident type first.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (availableUnits.isEmpty()) {
+            Toast.makeText(this, "No units available.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        String[] names = new String[availableUnits.size()];
+        boolean[] checked = new boolean[availableUnits.size()];
+        for (int i = 0; i < names.length; i++) {
+            Unit unit = availableUnits.get(i);
+            names[i] = unit.getUnitName() + " (" + unit.getAssignedResponders().size() + " responders)";
+            checked[i] = selectedUnitIds.contains(unit.getId());
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.select_units)
+                .setMultiChoiceItems(names, checked, (dialog, which, isChecked) -> checked[which] = isChecked)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    for (int i = 0; i < checked.length; i++) {
+                        Integer unitId = availableUnits.get(i).getId();
+                        selectedUnitIds.remove(unitId);
+                        if (checked[i]) selectedUnitIds.add(unitId);
                     }
-                }
-            }
-        }
+                    refreshUnitsButton();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     //getter for view model
@@ -218,15 +253,8 @@ public class IncidentCreationActivity extends ComponentActivity {
                 ? null
                 : IncidentPriority.values()[priorityPosition - 1];
 
-        //getting assigned responder
-        ResponderOption selectedOption =
-                (ResponderOption) views.getRespondersSpinner()
-                        .getSelectedItem();
-
-        User selectedResponder =
-                selectedOption == null
-                        ? null
-                        : selectedOption.getResponder();
+        // getting assigned unit
+        List<Unit> selectedUnits = getChosenUnits();
 
         // 3. Asking the ViewModel to create the incident.
         IncidentCreationResult result;
@@ -240,7 +268,7 @@ public class IncidentCreationActivity extends ComponentActivity {
                     status,
                     type,
                     priority,
-                    selectedResponder
+                    selectedUnits
             );
         } else {
             // Update the existing incident.
@@ -252,7 +280,7 @@ public class IncidentCreationActivity extends ComponentActivity {
                     status,
                     type,
                     priority,
-                    selectedResponder
+                    selectedUnits
             );
         }
 

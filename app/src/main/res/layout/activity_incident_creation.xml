@@ -3,6 +3,7 @@
 
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/incidentRoot"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
@@ -104,21 +105,21 @@
         android:inputType="textCapSentences|textMultiLine"
         android:padding="12dp" />
 
-    <!-- First Responder -->
+    <!-- UNITS -->
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="First Responder"
+        android:text="Unit"
         android:textColor="@color/text_primary"
         android:textStyle="bold" />
 
-    <Spinner
-        android:id="@+id/spinnerFirstResponder"
-        style="@style/spinners"
+    <Button
+        android:id="@+id/btnSelectUnits"
+        style="@style/button.secondary"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginBottom="12dp" />
-
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:text="@string/select_units" />
     <!-- Status -->
     <TextView
         android:layout_width="match_parent"

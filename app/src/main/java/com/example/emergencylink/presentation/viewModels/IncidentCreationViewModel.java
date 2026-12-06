@@ -1,9 +1,7 @@
 package com.example.emergencylink.presentation.viewModels;
 
-import static androidx.lifecycle.SavedStateHandleSupport.createSavedStateHandle;
 import static androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY;
 
-import androidx.lifecycle.SavedStateHandle;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.viewmodel.ViewModelInitializer;
 
@@ -13,23 +11,18 @@ import com.example.emergencylink.Exceptions.IncidentDoesNotExistException;
 import com.example.emergencylink.Exceptions.InvalidCredentialException;
 import com.example.emergencylink.Exceptions.InvalidIncidentException;
 import com.example.emergencylink.Exceptions.InvalidLoginException;
-import com.example.emergencylink.Exceptions.UserTypeMismatchException;
+import com.example.emergencylink.Exceptions.UnitDoesNotExistException;
 import com.example.emergencylink.business.services.AddressService;
 import com.example.emergencylink.business.services.DispatchService;
+import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.business.services.LoginService;
-import com.example.emergencylink.business.services.UserService;
-import com.example.emergencylink.objects.CallStatus;
+import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.SessionToken;
-import com.example.emergencylink.objects.User;
+import com.example.emergencylink.objects.Unit;
 
-import com.example.emergencylink.business.services.IncidentService;
-import com.example.emergencylink.objects.Incident;
-import com.example.emergencylink.objects.UserType;
-
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
@@ -39,17 +32,15 @@ import java.util.function.Supplier;
  */
 public class IncidentCreationViewModel extends ViewModel {
 
-    private final UserService userService;
     private final IncidentService incidentService;
     private final DispatchService dispatchService;
     private final LoginService loginService;
     private final AddressService addressService;
     private final Supplier<SessionToken> onTokenIssued;
-    public IncidentCreationViewModel(UserService userService, IncidentService incidentService,
-                                     DispatchService dispatchService, LoginService loginService,
-                                     Supplier<SessionToken> onTokenIssued,
+
+    public IncidentCreationViewModel(IncidentService incidentService, DispatchService dispatchService,
+                                     LoginService loginService, Supplier<SessionToken> onTokenIssued,
                                      AddressService addressService){
-        this.userService = userService;
         this.incidentService = incidentService;
         this.dispatchService = dispatchService;
         this.loginService = loginService;
@@ -61,32 +52,15 @@ public class IncidentCreationViewModel extends ViewModel {
         return incidentService.getById(incidentId);
     }
 
-    public List<User> getFirstResponders(IncidentType type, Incident incident) {
-        // Getting available first responders
-        List<User> users = new ArrayList<>(userService.findUsers(UserType.FirstResponder, CallStatus.Available, type));
-
-        // When editing with the incident's original type, keep its current responder(s) selectable.
-        if (incident != null && incident.getType() == type) {
-            for (Integer assignedId : incident.getAssignedResponders()) {
-                User assigned = userService.getById(assignedId);
-
-                // Only first responders belong in this list, and avoid adding duplicates.
-                // Since firstResponder.java got removed had to  change it to use the current implementation
-                if (assigned != null
-                        && assigned.getUserType() == UserType.FirstResponder
-                        && !containsUser(users, assigned.getId())) {
-                    users.add(0, assigned);
-                }
-            }
-        }
-        return users;
-    }
-
-    private boolean containsUser(List<User> users, int id) {
-        for (User u : users) {
-            if (u.getId() == id) return true;
-        }
-        return false;
+    /**
+     * Gets the units the form may offer for an incident of this type.
+     * @param type the incident type to match
+     * @param incident the incident being edited, or null when creating
+     * @return units that are available now, plus the units the incident already has
+     */
+    public List<Unit> getAvailableUnits(IncidentType type, Incident incident) {
+        List<Integer> current = incident == null ? new ArrayList<>() : incident.getAssignedUnits();
+        return dispatchService.getAvailableUnits(type, current);
     }
 
     public static final ViewModelInitializer<IncidentCreationViewModel> initializer = new ViewModelInitializer<>(
@@ -94,47 +68,22 @@ public class IncidentCreationViewModel extends ViewModel {
             creationExtras -> {
                 EmergencyLink app = (EmergencyLink) creationExtras.get(APPLICATION_KEY);
                 assert app != null;
-                SavedStateHandle savedStateHandle = createSavedStateHandle(creationExtras);
-
-                return new IncidentCreationViewModel(app.getUserService(), app.getIncidentService(),
-                        app.getDispatchService(), app.getLoginService(), app::getSessionToken,
-                        app.getAddressService());
+                return new IncidentCreationViewModel(app.getIncidentService(), app.getDispatchService(),
+                        app.getLoginService(), app::getSessionToken, app.getAddressService());
             }
     );
 
-    public IncidentCreationResult createIncident(
-            String title,
-            String location,
-            String description,
-            IncidentStatus status,
-            IncidentType type,
-            IncidentPriority priority,
-            User selectedResponder) {
-
-        // Construct the incident.
-        Incident incident = new Incident(
-                0,
-                title,
-                description,
-                location,
-                status,
-                type,
-                priority
-        );
-        // 2. Assign the responder if one was selected;
-        if(selectedResponder !=null){
-            incident.addAssignedResponder(selectedResponder.getId());
-        }
-        // 3. Save the incident.
+    public IncidentCreationResult createIncident(String title, String location, String description,
+                                                 IncidentStatus status, IncidentType type,
+                                                 IncidentPriority priority, List<Unit> selectedUnits) {
+        Incident incident = new Incident(Incident.NEW_ID, title, description, location, status, type, priority);
+        for (Unit unit : selectedUnits) incident.addAssignedUnit(unit.getId());
         try {
-            Incident createdIncident = dispatchService.createIncident(incident,onTokenIssued.get());
-
-
-            return IncidentCreationResult.success(createdIncident);
-
+            return IncidentCreationResult.success(
+                    dispatchService.createIncident(incident, onTokenIssued.get()));
         } catch (InvalidIncidentException
                  | FirstResponderUnavailableException
-                 | UserTypeMismatchException
+                 | UnitDoesNotExistException
                  | IncidentDoesNotExistException
                  | IllegalStateException
                  | IllegalArgumentException e) {
@@ -142,46 +91,28 @@ public class IncidentCreationViewModel extends ViewModel {
         }
     }
 
-    public IncidentCreationResult updateIncident(
-            int incidentId,
-            String title,
-            String location,
-            String description,
-            IncidentStatus status,
-            IncidentType type,
-            IncidentPriority priority,
-            User selectedResponder) {
-
+    public IncidentCreationResult updateIncident(int incidentId, String title, String location,
+                                                 String description, IncidentStatus status,
+                                                 IncidentType type, IncidentPriority priority,
+                                                 List<Unit> selectedUnits) {
         try {
-            // Retrieve the existing incident.
-            Incident incident = incidentService.getById(incidentId);
-
-            if (incident == null) {
-                return IncidentCreationResult.failure(
-                        "Incident not found."
-                );
+            if (incidentService.getById(incidentId) == null) {
+                return IncidentCreationResult.failure("Incident not found.");
             }
-
-            // Update the editable fields while preserving the ID.
-            Incident newIncident = new Incident(incidentId, title,description,location,status,type,priority,null);
-            if (selectedResponder != null) {
-                // The user chose a responder: use only that one.
-                newIncident.addAssignedResponder(selectedResponder.getId());
-            }
-            // Validate and persist through the business layer.
-            dispatchService.updateIncident(newIncident,onTokenIssued.get());
-
+            Incident newIncident = new Incident(incidentId, title, description, location, status, type, priority);
+            for (Unit unit : selectedUnits) newIncident.addAssignedUnit(unit.getId());
+            dispatchService.updateIncident(newIncident, onTokenIssued.get());
             return IncidentCreationResult.success(newIncident);
-
         } catch (InvalidIncidentException
                  | FirstResponderUnavailableException
-                 | UserTypeMismatchException
+                 | UnitDoesNotExistException
                  | IncidentDoesNotExistException
                  | IllegalStateException
                  | IllegalArgumentException e) {
             return IncidentCreationResult.failure(e.getMessage());
         }
     }
+
     /**
      * Deletes an incident after confirming the logged-in user's password.
      * @return null if deleted, otherwise a message to show the user

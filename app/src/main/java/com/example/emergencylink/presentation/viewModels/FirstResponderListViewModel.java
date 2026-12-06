@@ -8,7 +8,7 @@ import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.viewmodel.ViewModelInitializer;
 
 import com.example.emergencylink.EmergencyLink;
-import com.example.emergencylink.business.services.IncidentService;
+import com.example.emergencylink.business.services.DispatchService;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.SessionToken;
 
@@ -22,17 +22,19 @@ public class FirstResponderListViewModel extends ViewModel {
 
     private final MutableLiveData<String> errorMsg = new MutableLiveData<>(null);
     private final MutableLiveData<List<Incident>> incidents = new MutableLiveData<>(null);
-    private final IncidentService incidentService;
+    private final DispatchService dispatchService;
     private final SessionToken token;
 
-    public FirstResponderListViewModel(IncidentService incidentService, SessionToken token){
-        this.incidentService = incidentService;
+    public FirstResponderListViewModel(DispatchService dispatchService, SessionToken token){
+        this.dispatchService = dispatchService;
         this.token = token;
     }
 
     /**
-     * fetch the most recent incident assigned to a first responder
-     * @return the latest incident assigned to a first responder or null if there are none assigned
+     * Fetches the incidents assigned to the unit the logged-in first responder belongs to.
+     * @param limit the maximum number of incidents to return
+     * @return the incidents (empty if the responder is not in a unit or the unit has none),
+     *         or null if the lookup failed (see {@link #getErrorMsg()})
      */
     public List<Incident> fetchLatestIncidents(int limit){
 
@@ -40,8 +42,8 @@ public class FirstResponderListViewModel extends ViewModel {
         List<Incident> result = null;
 
         try{
-            //fetch all incidents related to the user
-            result = incidentService.findIncidentsByUserId(userId, limit);
+            // incidents held by the responder's unit
+            result = dispatchService.findIncidentsByResponder(userId, limit);
 
             //reset error message
             errorMsg.setValue(null);
@@ -64,14 +66,14 @@ public class FirstResponderListViewModel extends ViewModel {
 
             // Getting the Application instance from creation extras.
             , creationExtras -> {
-                EmergencyLink app = (EmergencyLink) creationExtras.get(APPLICATION_KEY);
+        EmergencyLink app = (EmergencyLink) creationExtras.get(APPLICATION_KEY);
 
-                if (app == null) {
-                    throw new IllegalStateException("Application is not available");
-                }
+        if (app == null) {
+            throw new IllegalStateException("Application is not available");
+        }
 
-                return new FirstResponderListViewModel(app.getIncidentService(), app.getSessionToken());
-            }
+        return new FirstResponderListViewModel(app.getDispatchService(), app.getSessionToken());
+    }
     );
 
     //getter

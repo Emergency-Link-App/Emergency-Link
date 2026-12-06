@@ -3,12 +3,11 @@ package com.example.emergencylink.persistence.query;
 import static org.junit.Assert.*;
 
 import com.example.emergencylink.Exceptions.InvalidIncidentException;
+import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentSortOption;
 import com.example.emergencylink.objects.IncidentStatus;
 
 import org.junit.Test;
-
-import java.util.Arrays;
 
 public class IncidentQueryTest {
 
@@ -23,7 +22,7 @@ public class IncidentQueryTest {
         assertNull(q.getStatus());
         assertNull(q.getType());
         assertNull(q.getPriority());
-        assertTrue(q.getAssignedResponders().isEmpty());
+        assertEquals(Incident.NO_UNIT, q.getAssignedUnitId());
         assertNull(q.getLimit());
         assertEquals(IncidentSortOption.PRIORITY_HIGH_FIRST, q.getSort());
     }
@@ -42,18 +41,22 @@ public class IncidentQueryTest {
     }
 
     @Test
-    public void testNullResponderListBecomesEmpty() {
-        assertTrue(IncidentQuery.BuilderFactory().withAssignedResponders(null).build()
-                .getAssignedResponders().isEmpty());
+    public void testAssignedUnitIsCarriedToTheQuery() {
+        IncidentQuery q = IncidentQuery.BuilderFactory().withAssignedUnit(4).build();
+
+        assertEquals(4, q.getAssignedUnitId());
     }
 
     @Test
-    public void testResponderListIsCopied() {
-        java.util.ArrayList<Integer> source = new java.util.ArrayList<>(Arrays.asList(1, 2));
-        IncidentQuery q = IncidentQuery.BuilderFactory().withAssignedResponders(source).build();
-        source.add(3);
+    public void testNoUnitMeansNoUnitFilter() {
+        IncidentQuery q = IncidentQuery.BuilderFactory().withAssignedUnit(Incident.NO_UNIT).build();
 
-        assertEquals(Arrays.asList(1, 2), q.getAssignedResponders());
+        assertEquals(Incident.NO_UNIT, q.getAssignedUnitId());
+    }
+
+    @Test(expected = InvalidIncidentException.class)
+    public void testNegativeUnitIdIsRejected() {
+        IncidentQuery.BuilderFactory().withAssignedUnit(-1).build();
     }
 
     @Test(expected = InvalidIncidentException.class)
@@ -74,10 +77,5 @@ public class IncidentQueryTest {
     @Test(expected = InvalidIncidentException.class)
     public void testZeroLimitIsRejected() {
         IncidentQuery.BuilderFactory().withLimit(0).build();
-    }
-
-    @Test(expected = InvalidIncidentException.class)
-    public void testResponderIdBelowOneIsRejected() {
-        IncidentQuery.BuilderFactory().withAssignedResponders(new java.util.ArrayList<>(Arrays.asList(2, 0))).build();
     }
 }
