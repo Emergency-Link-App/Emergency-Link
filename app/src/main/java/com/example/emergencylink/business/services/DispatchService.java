@@ -132,8 +132,8 @@ public class DispatchService {
         historyService.recordEdit(updatedIncident, oldIncident, sessionToken,
                 unitNames(toTake), unitNames(toRelease));
 
-        if(updatedIncident.getStatus() == IncidentStatus.RESOLVED){
-            assignedFreedUnits(toRelease, updatedIncident.getType());
+        if (updatedIncident.getStatus() == IncidentStatus.RESOLVED) {
+            assignFreedUnits(toRelease);
         }
 
     }
@@ -310,27 +310,32 @@ public class DispatchService {
                     userService.updateUser(user);
                 }
             }
-        }
-    }
-
-
-    private void assignedFreedUnits(List<Integer> unitIds, IncidentType type){
-        for (int unitId: unitIds) {
-
-            Incident next = queueService.nextFor(type);
-            if(next!=null) {
-                next.addAssignedUnit(unitId);
-                updateIncident(next);
-                Unit unit = unitService.getById(unitId);
-                unit.setCallStatus(CallStatus.Responding);
+            // Keep the unit's own status in step with its responders. Deleted units cannot be saved.
+            if (!unit.isDeleted()) {
+                unit.setCallStatus(status);
                 unitService.update(unit);
             }
-
         }
     }
 
-    //Helper that skips history
-    private void updateIncident(Incident incident){
-        incidentService.update(incident);
+
+    /**
+     * Hands each freed unit to the most urgent queued incident of the unit's type, if any.
+     * The queue drops an incident as soon as it is saved with a unit, so each unit goes to a
+     * different incident. The unit's responders are marked Responding.
+     * @param unitIds the units just released by a resolved incident
+     */
+    private void assignFreedUnits(List<Integer> unitIds) {
+        for (int unitId : unitIds) {
+            Unit unit = unitService.getById(unitId);
+            if (unit == null || unit.isDeleted()) continue;
+
+            Incident next = queueService.nextFor(unit.getUnitType());
+            if (next == null) continue;
+
+            next.addAssignedUnit(unitId);
+            if (incidentService.update(next) == null) continue;
+            setUnitsStatus(List.of(unitId), CallStatus.Responding);
+        }
     }
 }
