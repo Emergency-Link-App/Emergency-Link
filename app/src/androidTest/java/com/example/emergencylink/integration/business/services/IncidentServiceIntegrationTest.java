@@ -103,7 +103,7 @@ public class IncidentServiceIntegrationTest {
     }
 
     private int addUnit(String name, IncidentType type, int... members) {
-        Unit unit = new Unit(0, name, type, "Station");
+        Unit unit = new Unit(0, name, type, "Station", CallStatus.Available);
         for (int id : members) unit.addAssignedResponder(id);
         return unitService.add(unit).getId();
     }

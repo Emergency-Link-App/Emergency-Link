@@ -66,7 +66,7 @@ public class DispatchServiceTest {
     }
 
     private Unit addUnit(String name, IncidentType type, User... members) {
-        Unit unit = new Unit(0, name, type, "Station");
+        Unit unit = new Unit(0, name, type, "Station", CallStatus.Available);
         for (User member : members) unit.addAssignedResponder(member.getId());
         return unitService.add(unit);
     }
@@ -459,6 +459,43 @@ public class DispatchServiceTest {
                 .noneMatch(u -> u.getId() == engine.getId()));
         assertTrue(dispatchService.getAvailableUnits(IncidentType.FIRE, List.of(engine.getId())).stream()
                 .anyMatch(u -> u.getId() == engine.getId()));
+    }
+
+    @Test
+    public void deletedUnitIsNotOfferedForANewIncident() {
+        User ann = addResponder("Ann", CallStatus.Available);
+        Unit engine = addUnit("Engine 1", IncidentType.FIRE, ann);
+        unitService.delete(engine.getId());
+
+        assertTrue(dispatchService.getAvailableUnits(IncidentType.FIRE, List.of()).stream()
+                .noneMatch(u -> u.getId() == engine.getId()));
+    }
+
+    @Test
+    public void deletedUnitStaysSelectableOnTheIncidentThatHasIt() {
+        User ann = addResponder("Ann", CallStatus.Available);
+        Unit engine = addUnit("Engine 1", IncidentType.FIRE, ann);
+        unitService.delete(engine.getId());
+
+        assertTrue(dispatchService.getAvailableUnits(IncidentType.FIRE, List.of(engine.getId())).stream()
+                .anyMatch(u -> u.getId() == engine.getId()));
+        assertTrue(dispatchService.getAvailableUnits(IncidentType.EMT, List.of(engine.getId())).stream()
+                .noneMatch(u -> u.getId() == engine.getId()));
+    }
+
+    @Test
+    public void incidentWithADeletedUnitCanStillBeUpdated() {
+        User ann = addResponder("Ann", CallStatus.Available);
+        Unit engine = addUnit("Engine 1", IncidentType.FIRE, ann);
+        Incident created = dispatchService.createIncident(newIncident("Fire", engine.getId()), sessionToken);
+        dispatchService.updateIncident(edited(created, IncidentStatus.RESOLVED, engine.getId()), sessionToken);
+        unitService.delete(engine.getId());
+
+        Incident again = incidentService.getById(created.getId());
+        again.setDescription("Report filed");
+        dispatchService.updateIncident(again, sessionToken);              // no UnitDoesNotExistException
+
+        assertEquals(List.of(engine.getId()), incidentService.getById(created.getId()).getAssignedUnits());
     }
 
     // ---------- findIncidentsByResponder ----------

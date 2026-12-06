@@ -8,6 +8,7 @@ import static org.junit.Assert.assertTrue;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
+import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
@@ -39,9 +40,9 @@ public class SQLIncidentRepositoryUnitTest {
         dbHelper = new AppDatabaseHelper(ApplicationProvider.getApplicationContext(), null);
         repo = new SQLIncidentRepository(dbHelper);
         units = new SQLUnitRegistrationRepository(dbHelper);
-        unitId = units.add(new Unit(0, "Engine 1", IncidentType.FIRE, "Station 1")).getId();
-        otherUnitId = units.add(new Unit(0, "Medic 2", IncidentType.EMT, "Station 2")).getId();
-        thirdUnitId = units.add(new Unit(0, "Ladder 3", IncidentType.FIRE, "Station 3")).getId();
+        unitId = units.add(new Unit(0, "Engine 1", IncidentType.FIRE, "Station 1", CallStatus.Available)).getId();
+        otherUnitId = units.add(new Unit(0, "Medic 2", IncidentType.EMT, "Station 2", CallStatus.Available)).getId();
+        thirdUnitId = units.add(new Unit(0, "Ladder 3", IncidentType.FIRE, "Station 3", CallStatus.Available)).getId();
     }
 
     @After

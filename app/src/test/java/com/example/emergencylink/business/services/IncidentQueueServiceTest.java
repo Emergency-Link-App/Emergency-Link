@@ -431,7 +431,7 @@ public class IncidentQueueServiceTest {
     }
 
     private static Unit unitWith(int id, int responderId) {
-        Unit unit = new Unit(id, "Unit " + id, IncidentType.FIRE, "Station");
+        Unit unit = new Unit(id, "Unit " + id, IncidentType.FIRE, "Station", CallStatus.Available);
         unit.addAssignedResponder(responderId);
         return unit;
     }

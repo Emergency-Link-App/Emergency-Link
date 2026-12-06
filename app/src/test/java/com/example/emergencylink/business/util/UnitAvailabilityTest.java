@@ -23,7 +23,7 @@ public class UnitAvailabilityTest {
     }
 
     private Unit unitOf(int... memberIds) {
-        Unit unit = new Unit(1, "Engine 1", IncidentType.FIRE, "Station");
+        Unit unit = new Unit(1, "Engine 1", IncidentType.FIRE, "Station", CallStatus.Available);
         for (int id : memberIds) unit.addAssignedResponder(id);
         return unit;
     }
