@@ -1,5 +1,6 @@
 package com.example.emergencylink.presentation.view;
 
+import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -9,6 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.emergencylink.R;
+import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.Unit;
 import com.example.emergencylink.presentation.viewModels.UnitListItems;
@@ -30,6 +32,7 @@ public class UnitAdapter extends RecyclerView.Adapter<UnitAdapter.UnitViewHolder
         TextView id;
         TextView type;
         TextView location;
+        TextView status;
         TextView responder;
 
         public UnitViewHolder(@NonNull View itemView) {
@@ -40,6 +43,7 @@ public class UnitAdapter extends RecyclerView.Adapter<UnitAdapter.UnitViewHolder
             type = itemView.findViewById(R.id.textUnitIncidentType);
             location = itemView.findViewById(R.id.textUnitLocation);
             responder = itemView.findViewById(R.id.textUnitResponder);
+            status = itemView.findViewById(R.id.textUnitStatus);
         }
     }
 
@@ -77,6 +81,14 @@ public class UnitAdapter extends RecyclerView.Adapter<UnitAdapter.UnitViewHolder
         holder.location.setText("Location: "
                 + (assignedLocation == null || assignedLocation.trim().isEmpty()
                 ? "Not set" : assignedLocation));
+
+        CallStatus callStatus = unit.getCallStatus();
+        holder.status.setText("Status: " + (callStatus == null ? "Not Set" : callStatus.name()));
+        if(callStatus == CallStatus.Responding){
+            holder.status.setTextColor(Color.RED);
+        }else{
+            holder.status.setTextColor(Color.BLACK);
+        }
 
         holder.responder.setText(unitListItems.getResponderNames());
     }

@@ -35,6 +35,13 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:textColor="@color/text_secondary" />
+
+    <TextView
+        android:id="@+id/textUnitStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/text_secondary" />
+
     <TextView
         android:id="@+id/textUnitResponder"
         android:layout_width="match_parent"
