@@ -70,4 +70,5 @@ dependencies {
     implementation(libs.mapsforge.themes)
     implementation(libs.mapsforge.map.android)
     implementation("com.caverock:androidsvg:1.4")
+
 }
