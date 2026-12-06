@@ -158,7 +158,8 @@ public class DispatchService {
      * are available now, plus the units the incident being edited already has.
      * @param type only include units of this type, or null for every type
      * @param keepUnitIds units the incident being edited already holds; they stay in the list even
-     *        though their responders are busy (use an empty list for a new incident)
+     *        though their responders are busy or the unit has been deleted (use an empty list
+     *        for a new incident)
      * @return a new list of selectable units
      */
     public List<Unit> getAvailableUnits(IncidentType type, List<Integer> keepUnitIds) {
@@ -166,6 +167,15 @@ public class DispatchService {
         for (Unit unit : unitService.find(type)) {
             if (keepUnitIds.contains(unit.getId()) || UnitAvailability.isAvailable(unit, userService)) {
                 result.add(unit);
+            }
+        }
+        // A unit the incident already has stays selectable even if it has since been deleted,
+        // so editing an old incident does not silently drop it.
+        // find() never returns deleted units, so these are not already in the list.
+        for (int unitId : keepUnitIds) {
+            Unit kept = unitService.getById(unitId);
+            if (kept != null && kept.isDeleted() && (type == null || kept.getUnitType() == type)) {
+                result.add(kept);
             }
         }
         return result;

@@ -1,5 +1,7 @@
 package com.example.emergencylink.objects;
 
+import android.telecom.Call;
+
 import java.util.ArrayList;
 
 /**
@@ -15,6 +17,8 @@ public class Unit {
     private IncidentType unitType;
     private String assignedLocation;
     private ArrayList<Integer> assignedResponders;
+    private CallStatus callStatus;
+    private boolean deleted; //soft delete: hidden from lists but kept for incidents that reference it
 
     //Constructors
     public Unit(){
@@ -23,13 +27,15 @@ public class Unit {
         this.unitType = null;
         this.assignedLocation = "";
         this.assignedResponders = new ArrayList<>();
+        this.callStatus = CallStatus.Available;
     }
-    public Unit(int id, String unitName, IncidentType unitType, String assignedLocation){
+    public Unit(int id, String unitName, IncidentType unitType, String assignedLocation, CallStatus callStatus){
         this.id = id;
         this.unitName = unitName;
         this.unitType = unitType;
         this.assignedLocation = assignedLocation;
         this.assignedResponders = new ArrayList<>();
+        this.callStatus = callStatus;
     }
 
     /**
@@ -42,6 +48,8 @@ public class Unit {
         this.unitType = other.getUnitType();
         this.assignedLocation = other.getAssignedLocation();
         this.assignedResponders = new ArrayList<>(other.getAssignedResponders());
+        this.callStatus = other.getCallStatus();
+        this.deleted = other.isDeleted();
     }
 
     //=============================================================
@@ -54,6 +62,8 @@ public class Unit {
     public ArrayList<Integer> getAssignedResponders() {
         return new ArrayList<>(assignedResponders);
     }
+    public CallStatus getCallStatus(){return this.callStatus;}
+    public boolean isDeleted(){return this.deleted;}
 
     //=============================================================
     //SETTERS
@@ -62,6 +72,8 @@ public class Unit {
     public void setUnitName(String unitName){this.unitName = unitName;}
     public void setUnitType(IncidentType unitType){this.unitType = unitType;}
     public void setAssignedLocation(String assignedLocation){this.assignedLocation = assignedLocation;}
+    public void setCallStatus(CallStatus callStatus){this.callStatus = callStatus;}
+    public void setDeleted(boolean deleted){this.deleted = deleted;}
 
     /**
      * Assigns a first responder to this unit. A responder that is already assigned is not

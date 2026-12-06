@@ -10,6 +10,7 @@ import android.provider.ContactsContract;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 import androidx.test.core.app.ApplicationProvider;
 
+import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.Unit;
 
@@ -34,7 +35,7 @@ public class SQLUnitRegistrationRepositoryTest {
 
     @Test
     public void testAddWorksAndReturnsAnID(){
-        Unit test = new Unit(0, "test", IncidentType.FIRE,"Here");
+        Unit test = new Unit(0, "test", IncidentType.FIRE,"Here", CallStatus.Available);
         Unit result = repo.add(test);
 
         assertTrue(result.getId() >0);
@@ -42,8 +43,8 @@ public class SQLUnitRegistrationRepositoryTest {
 
     @Test
     public void testAddWithMultipleReturnsDifferentIDs(){
-        Unit test = new Unit(0, "test", IncidentType.FIRE,"Here");
-        Unit test2 = new Unit(0, "test", IncidentType.FIRE,"Here");
+        Unit test = new Unit(0, "test", IncidentType.FIRE,"Here", CallStatus.Available);
+        Unit test2 = new Unit(0, "test", IncidentType.FIRE,"Here", CallStatus.Available);
         Unit result = repo.add(test);
         Unit result2 = repo.add(test2);
         assertNotEquals(result.getId(), result2.getId());

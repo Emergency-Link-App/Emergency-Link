@@ -1,5 +1,6 @@
 package com.example.emergencylink.persistence.fake;
 
+import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.Unit;
 import com.example.emergencylink.persistence.interfaces.UnitRegistrationRepository;
@@ -100,12 +101,12 @@ public class StubUnitRepository implements UnitRegistrationRepository {
 
     // Adds sample units with assigned first responders.
     private void setupFakeData(){
-        Unit testUnit = new Unit(0, "Engine 1", IncidentType.FIRE, "Location");
+        Unit testUnit = new Unit(0, "Engine 1", IncidentType.FIRE, "Location", CallStatus.Available);
 
         testUnit.addAssignedResponder(1);
         testUnit.addAssignedResponder(7);
 
-        Unit testUnit2 = new Unit(0, "Medic 2", IncidentType.EMT, "Location");
+        Unit testUnit2 = new Unit(0, "Medic 2", IncidentType.EMT, "Location",CallStatus.Available);
 
         testUnit2.addAssignedResponder(3);
         this.add(testUnit);

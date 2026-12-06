@@ -10,6 +10,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
@@ -285,6 +286,7 @@ public class SQLIncidentRepositoryTest{
         values.put(DbContract.Unit.UNIT_NAME, "Test Unit");
         values.put(DbContract.Unit.UNIT_TYPE, IncidentType.FIRE.name());
         values.put(DbContract.Unit.ASSIGNED_LOCATION, "Test");
+        values.put(DbContract.Unit.CALL_STATUS, CallStatus.Available.name());
         return (int)db.insert(DbContract.Unit.TABLE, SQLiteDatabase.CONFLICT_ABORT, values);
     }
 }

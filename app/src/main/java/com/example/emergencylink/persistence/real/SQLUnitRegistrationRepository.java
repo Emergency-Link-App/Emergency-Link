@@ -9,6 +9,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.Unit;
 import com.example.emergencylink.persistence.interfaces.UnitRegistrationRepository;
+import com.example.emergencylink.persistence.real.Converters.UnitConverter;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -46,7 +47,7 @@ public class SQLUnitRegistrationRepository implements UnitRegistrationRepository
         //Begin transaction so failures will roll back.
         db.beginTransaction();
         try {
-            ContentValues values = getValuesFromUnit(unit,false);
+            ContentValues values = UnitConverter.getValuesFromUnit(unit,false);
 
             unitID = (int)db.insert(DbContract.Unit.TABLE,SQLiteDatabase.CONFLICT_ABORT, values);
 
@@ -84,7 +85,7 @@ public class SQLUnitRegistrationRepository implements UnitRegistrationRepository
                 + DbContract.Unit.ID + " = ?";
         try(Cursor cursor = db.query(unitQuery, new String[]{String.valueOf(id)})){
             if(cursor.moveToFirst()){
-                result = getUnitFromCursor(cursor);
+                result = UnitConverter.getUnitFromCursor(cursor);
             }
         }
         if(result != null){
@@ -122,7 +123,7 @@ public class SQLUnitRegistrationRepository implements UnitRegistrationRepository
         try(Cursor cursor = db.query(unitQuery)){
             if(cursor.moveToFirst()){
                 do{
-                    Unit result = getUnitFromCursor(cursor);
+                    Unit result = UnitConverter.getUnitFromCursor(cursor);
                     units.add(result);
                     respondersByUnit.put(result.getId(), new ArrayList<>());
                 }while(cursor.moveToNext());
@@ -175,7 +176,7 @@ public class SQLUnitRegistrationRepository implements UnitRegistrationRepository
         //Begin transaction so failures will roll back.
         db.beginTransaction();
         try{
-            ContentValues values = getValuesFromUnit(unit,true);
+            ContentValues values = UnitConverter.getValuesFromUnit (unit,true);
             String whereClause = DbContract.Unit.ID +" = ?";
             String[] idArg = {String.valueOf(unit.getId())};
             int rows = db.update(DbContract.Unit.TABLE, SQLiteDatabase.CONFLICT_NONE, values, whereClause, idArg);
@@ -202,45 +203,5 @@ public class SQLUnitRegistrationRepository implements UnitRegistrationRepository
         }
 
         return unit;
-    }
-
-    /**
-     * Creates a Unit object using the values in the current database cursor row.
-     *
-     * @param cursor the cursor positioned at a unit record
-     * @return the Unit represented by the current row
-     */
-    private Unit getUnitFromCursor(Cursor cursor){
-        int id = cursor.getInt(cursor.getColumnIndexOrThrow(DbContract.Unit.ID));
-        String unitName = cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Unit.UNIT_NAME));
-        IncidentType type = IncidentType.valueOf(cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Unit.UNIT_TYPE)));
-        String location = cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Unit.ASSIGNED_LOCATION));
-        return new Unit(id,unitName,type,location);
-
-    }
-
-    /**
-     * Converts a Unit object into ContentValues for database insertion or updating.
-     *
-     * @param unit the unit whose values will be converted
-     * @param isUpdated true if updating an existing unit, false if adding a new unit
-     * @return ContentValues containing the unit's database fields
-     */
-    private ContentValues getValuesFromUnit(Unit unit, boolean isUpdated){
-        ContentValues values = new ContentValues();
-
-        /*
-         * InSQL we don't want to set the ID in the content values for new Incidents. Leaving it null
-         * will give us the auto-incremented row numbers.
-         */
-
-        if(isUpdated){
-            values.put(DbContract.Unit.ID, unit.getId());
-        }
-
-        values.put(DbContract.Unit.UNIT_NAME, unit.getUnitName());
-        values.put(DbContract.Unit.UNIT_TYPE, unit.getUnitType().name());
-        values.put(DbContract.Unit.ASSIGNED_LOCATION, unit.getAssignedLocation());
-        return values;
     }
 }

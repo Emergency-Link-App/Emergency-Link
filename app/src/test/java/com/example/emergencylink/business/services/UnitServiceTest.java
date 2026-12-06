@@ -3,12 +3,9 @@ package com.example.emergencylink.business.services;
 import com.example.emergencylink.Exceptions.InvalidIdException;
 import com.example.emergencylink.Exceptions.InvalidUnitException;
 import com.example.emergencylink.Exceptions.UnitDoesNotExistException;
-import com.example.emergencylink.objects.Incident;
-import com.example.emergencylink.objects.IncidentPriority;
-import com.example.emergencylink.objects.IncidentStatus;
+import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.Unit;
-import com.example.emergencylink.persistence.fake.StubIncidentRepository;
 import com.example.emergencylink.persistence.fake.StubUnitRepository;
 import com.example.emergencylink.persistence.interfaces.UnitRegistrationRepository;
 
@@ -21,21 +18,20 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import java.time.Clock;
-import java.time.Instant;
-import java.time.ZoneOffset;
 
 
 public class UnitServiceTest {
 
     private UnitRegistrationRepository mockUnitRepository;
     private UnitService mockUnitService;
-
-    private StubIncidentRepository incidentRepo;
     // Create a mocked repository and UserService before each test
     @Before
     public void setup() {
@@ -51,7 +47,7 @@ public class UnitServiceTest {
         UnitService unitService = initService();
 
         // add 1 unit
-        assertNotNull(unitService.add(new Unit(0, "Alpha Unit", IncidentType.FIRE, "Sector 4")));
+        assertNotNull(unitService.add(new Unit(0, "Alpha Unit", IncidentType.FIRE, "Sector 4", CallStatus.Available)));
     }
 
     /**
@@ -63,9 +59,9 @@ public class UnitServiceTest {
         int numAdded = 3;
         int expected = unitService.getAll().size() + numAdded;
 
-        unitService.add(new Unit(0, "Alpha Unit", IncidentType.FIRE, "Sector 1"));
-        unitService.add(new Unit(0, "Bravo Unit", IncidentType.EMT, "Sector 2"));
-        unitService.add(new Unit(0, "Charlie Unit", IncidentType.POLICE, "Sector 3"));
+        unitService.add(new Unit(0, "Alpha Unit", IncidentType.FIRE, "Sector 1", CallStatus.Available));
+        unitService.add(new Unit(0, "Bravo Unit", IncidentType.EMT, "Sector 2", CallStatus.Available));
+        unitService.add(new Unit(0, "Charlie Unit", IncidentType.POLICE, "Sector 3", CallStatus.Available));
 
         // add multiple units
         int actual = unitService.getAll().size();
@@ -79,8 +75,8 @@ public class UnitServiceTest {
     public void newUnitGetsUniqueId(){
         UnitService unitService = initService();
 
-        Unit unit1 = unitService.add(new Unit(0, "Alpha Unit", IncidentType.FIRE, "Sector 1"));
-        Unit unit2 = unitService.add(new Unit(0, "Bravo Unit", IncidentType.EMT, "Sector 2"));
+        Unit unit1 = unitService.add(new Unit(0, "Alpha Unit", IncidentType.FIRE, "Sector 1", CallStatus.Available));
+        Unit unit2 = unitService.add(new Unit(0, "Bravo Unit", IncidentType.EMT, "Sector 2", CallStatus.Available));
 
         assertNotEquals(unit1.getId(), unit2.getId());
     }
@@ -107,7 +103,7 @@ public class UnitServiceTest {
     @Test(expected = IllegalArgumentException.class)
     public void unitAlreadyHasIdTest(){
         UnitService unitService = mockUnitService;
-        Unit unit = new Unit(1, "Alpha Unit", IncidentType.FIRE, "Sector 1");
+        Unit unit = new Unit(1, "Alpha Unit", IncidentType.FIRE, "Sector 1", CallStatus.Available);
 
         when(mockUnitRepository.add(unit)).thenReturn(null);
 
@@ -123,7 +119,7 @@ public class UnitServiceTest {
     @Test(expected = InvalidUnitException.class)
     public void invalidUnitAddTest(){
         UnitService unitService = mockUnitService;
-        Unit unit = new Unit(0, "", null, "");
+        Unit unit = new Unit(0, "", null, "", CallStatus.Available);
 
         when(mockUnitRepository.add(unit)).thenReturn(null);
 
@@ -165,7 +161,7 @@ public class UnitServiceTest {
     @Test
     public void getByIdGoodTest(){
         UnitService unitService = initService();
-        Unit added = unitService.add(new Unit(0, "Alpha Unit", IncidentType.FIRE, "Sector 1"));
+        Unit added = unitService.add(new Unit(0, "Alpha Unit", IncidentType.FIRE, "Sector 1", CallStatus.Available));
 
         Unit retrieved = unitService.getById(added.getId());
         assertNotNull(retrieved);
@@ -179,7 +175,7 @@ public class UnitServiceTest {
     @Test
     public void updateGoodUnitTest(){
         UnitService unitService = initService();
-        Unit added = unitService.add(new Unit(0, "Alpha Unit", IncidentType.FIRE, "Sector 1"));
+        Unit added = unitService.add(new Unit(0, "Alpha Unit", IncidentType.FIRE, "Sector 1", CallStatus.Available));
 
         added.setUnitName("Updated Alpha");
         added.setAssignedLocation("Sector 5");
@@ -210,7 +206,7 @@ public class UnitServiceTest {
     @Test(expected = UnitDoesNotExistException.class)
     public void updateUnitDoesNotExistTest(){
         UnitService unitService = mockUnitService;
-        Unit unit = new Unit(999, "Ghost Unit", IncidentType.FIRE, "Nowhere");
+        Unit unit = new Unit(999, "Ghost Unit", IncidentType.FIRE, "Nowhere", CallStatus.Available);
 
         when(mockUnitRepository.update(unit)).thenReturn(null);
 
@@ -225,7 +221,7 @@ public class UnitServiceTest {
     @Test(expected = InvalidIdException.class)
     public void updateNegativeIdTest(){
         UnitService unitService = mockUnitService;
-        Unit unit = new Unit(-1, "Bad Unit", IncidentType.FIRE, "Nowhere");
+        Unit unit = new Unit(-1, "Bad Unit", IncidentType.FIRE, "Nowhere", CallStatus.Available);
 
         when(mockUnitRepository.update(unit)).thenReturn(null);
 
@@ -236,7 +232,7 @@ public class UnitServiceTest {
     @Test
     public void findByResponderReturnsTheUnitThatHasThem() {
         UnitService unitService = initService();
-        Unit unit = new Unit(0, "Alpha Unit", IncidentType.FIRE, "Sector 1");
+        Unit unit = new Unit(0, "Alpha Unit", IncidentType.FIRE, "Sector 1", CallStatus.Available);
         unit.addAssignedResponder(50);
         Unit added = unitService.add(unit);
 
@@ -247,11 +243,13 @@ public class UnitServiceTest {
     public void findByResponderReturnsNullWhenInNoUnit() {
         assertNull(initService().findByResponder(9999));
     }
+    // ---------- responders cannot change while the unit is responding ----------
+
     @Test(expected = InvalidUnitException.class)
-    public void changingRespondersIsRefusedWhileUnitIsOnOpenIncident() {
-        UnitService unitService = busyRuleService();
+    public void changingRespondersIsRefusedWhileUnitIsResponding() {
+        UnitService unitService = initService();
         Unit unit = addUnitWithResponders(unitService, "Alpha", 50, 51);
-        putIncidentOnUnit(unit, IncidentStatus.IN_PROGRESS);
+        setCallStatus(unitService, unit, CallStatus.Responding);
 
         Unit edited = unitService.getById(unit.getId());
         edited.addAssignedResponder(52);
@@ -259,10 +257,10 @@ public class UnitServiceTest {
     }
 
     @Test
-    public void removingARespondersIsRefusedAndMessageNamesTheIncident() {
-        UnitService unitService = busyRuleService();
+    public void removingAResponderIsRefusedAndMessageSaysUnitIsResponding() {
+        UnitService unitService = initService();
         Unit unit = addUnitWithResponders(unitService, "Alpha", 50, 51);
-        Incident incident = putIncidentOnUnit(unit, IncidentStatus.NEW);
+        setCallStatus(unitService, unit, CallStatus.Responding);
 
         Unit edited = unitService.getById(unit.getId());
         edited.removeAssignedResponder(51);
@@ -270,15 +268,15 @@ public class UnitServiceTest {
             unitService.update(edited);
             fail("Expected the responder change to be refused");
         } catch (InvalidUnitException e) {
-            assertTrue(e.getMessage().contains("incident " + incident.getId()));
+            assertTrue(e.getMessage().contains("responding"));
         }
     }
 
     @Test
     public void refusedChangeLeavesStoredRespondersUnchanged() {
-        UnitService unitService = busyRuleService();
+        UnitService unitService = initService();
         Unit unit = addUnitWithResponders(unitService, "Alpha", 50, 51);
-        putIncidentOnUnit(unit, IncidentStatus.IN_PROGRESS);
+        setCallStatus(unitService, unit, CallStatus.Responding);
 
         Unit edited = unitService.getById(unit.getId());
         edited.removeAssignedResponder(50);
@@ -293,10 +291,10 @@ public class UnitServiceTest {
     }
 
     @Test
-    public void renamingIsAllowedWhileUnitIsOnOpenIncident() {
-        UnitService unitService = busyRuleService();
+    public void renamingIsAllowedWhileUnitIsResponding() {
+        UnitService unitService = initService();
         Unit unit = addUnitWithResponders(unitService, "Alpha", 50, 51);
-        putIncidentOnUnit(unit, IncidentStatus.IN_PROGRESS);
+        setCallStatus(unitService, unit, CallStatus.Responding);
 
         Unit edited = unitService.getById(unit.getId());
         edited.setUnitName("Alpha (renamed)");
@@ -309,12 +307,11 @@ public class UnitServiceTest {
     }
 
     @Test
-    public void changingRespondersIsAllowedOnceTheIncidentIsResolved() {
-        UnitService unitService = busyRuleService();
+    public void changingRespondersIsAllowedOnceUnitIsAvailableAgain() {
+        UnitService unitService = initService();
         Unit unit = addUnitWithResponders(unitService, "Alpha", 50, 51);
-        Incident incident = putIncidentOnUnit(unit, IncidentStatus.IN_PROGRESS);
-        incident.setStatus(IncidentStatus.RESOLVED);
-        incidentRepo.update(incident);
+        setCallStatus(unitService, unit, CallStatus.Responding);
+        setCallStatus(unitService, unit, CallStatus.Available);
 
         Unit edited = unitService.getById(unit.getId());
         edited.addAssignedResponder(52);
@@ -324,8 +321,21 @@ public class UnitServiceTest {
     }
 
     @Test
-    public void changingRespondersIsAllowedWhenUnitIsNotOnAnyIncident() {
-        UnitService unitService = busyRuleService();
+    public void changingRespondersIsAllowedWhileUnitIsUnavailable() {
+        UnitService unitService = initService();
+        Unit unit = addUnitWithResponders(unitService, "Alpha", 50, 51);
+        setCallStatus(unitService, unit, CallStatus.Unavailable);
+
+        Unit edited = unitService.getById(unit.getId());
+        edited.addAssignedResponder(52);
+        unitService.update(edited);
+
+        assertEquals(3, unitService.getById(unit.getId()).getAssignedResponders().size());
+    }
+
+    @Test
+    public void changingRespondersIsAllowedWhenUnitIsAvailable() {
+        UnitService unitService = initService();
         Unit unit = addUnitWithResponders(unitService, "Alpha", 50, 51);
 
         Unit edited = unitService.getById(unit.getId());
@@ -336,11 +346,11 @@ public class UnitServiceTest {
     }
 
     @Test
-    public void anotherUnitsOpenIncidentDoesNotBlockTheChange() {
-        UnitService unitService = busyRuleService();
+    public void anotherRespondingUnitDoesNotBlockTheChange() {
+        UnitService unitService = initService();
         Unit busy = addUnitWithResponders(unitService, "Busy", 50);
         Unit free = addUnitWithResponders(unitService, "Free", 60);
-        putIncidentOnUnit(busy, IncidentStatus.IN_PROGRESS);
+        setCallStatus(unitService, busy, CallStatus.Responding);
 
         Unit edited = unitService.getById(free.getId());
         edited.addAssignedResponder(61);
@@ -349,33 +359,136 @@ public class UnitServiceTest {
         assertEquals(2, unitService.getById(free.getId()).getAssignedResponders().size());
     }
 
+    // ---------- delete (soft) ----------
+
     @Test
-    public void ruleIsSkippedWhenServiceHasNoIncidentService() {
-        UnitService unitService = initService();              // one-argument constructor
-        Unit unit = addUnitWithResponders(unitService, "Alpha", 50);
+    public void deleteAvailableUnitIsSavedAsDeletedWithoutResponders() {
+        Unit unit = new Unit(5, "Alpha", IncidentType.FIRE, "Sector 1", CallStatus.Available);
+        unit.addAssignedResponder(50);
+        when(mockUnitRepository.getById(5)).thenReturn(unit);
+
+        mockUnitService.delete(5);
+
+        verify(mockUnitRepository).update(argThat(u ->
+                u.getId() == 5 && u.isDeleted() && u.getAssignedResponders().isEmpty()));
+    }
+
+    @Test
+    public void deleteUnavailableUnitIsAllowed() {
+        Unit unit = new Unit(5, "Alpha", IncidentType.FIRE, "Sector 1", CallStatus.Unavailable);
+        when(mockUnitRepository.getById(5)).thenReturn(unit);
+
+        mockUnitService.delete(5);
+
+        verify(mockUnitRepository).update(argThat(Unit::isDeleted));
+    }
+
+    @Test
+    public void deleteRespondingUnitIsRefused() {
+        Unit unit = new Unit(5, "Alpha", IncidentType.FIRE, "Sector 1", CallStatus.Responding);
+        when(mockUnitRepository.getById(5)).thenReturn(unit);
+
+        try {
+            mockUnitService.delete(5);
+            fail("Expected deleting a responding unit to be refused");
+        } catch (InvalidUnitException expected) {
+            // refused
+        }
+
+        verify(mockUnitRepository, never()).update(any());
+    }
+
+    @Test
+    public void deleteUnknownUnitThrows() {
+        when(mockUnitRepository.getById(999)).thenReturn(null);
+
+        try {
+            mockUnitService.delete(999);
+            fail("Expected deleting an unknown unit to throw");
+        } catch (UnitDoesNotExistException expected) {
+            // refused
+        }
+
+        verify(mockUnitRepository, never()).update(any());
+    }
+
+    @Test(expected = InvalidIdException.class)
+    public void deleteWithInvalidIdThrows() {
+        mockUnitService.delete(0);
+    }
+
+    @Test
+    public void deletedUnitIsHiddenFromLists() {
+        UnitService unitService = initService();
+        Unit keep = addUnitWithResponders(unitService, "Keep", 50);
+        Unit remove = addUnitWithResponders(unitService, "Remove", 60);
+        int sizeBefore = unitService.getAll().size();
+
+        unitService.delete(remove.getId());
+
+        assertEquals(sizeBefore - 1, unitService.getAll().size());
+        for (Unit unit : unitService.find(IncidentType.FIRE)) {
+            assertNotEquals(remove.getId(), unit.getId());
+        }
+        assertNull(unitService.findByResponder(60));
+        assertNotNull(unitService.getById(keep.getId()));
+    }
+
+    @Test
+    public void deletedUnitCanStillBeReadById() {
+        UnitService unitService = initService();
+        Unit remove = addUnitWithResponders(unitService, "Remove", 60);
+
+        unitService.delete(remove.getId());
+
+        Unit loaded = unitService.getById(remove.getId());
+        assertNotNull(loaded);
+        assertTrue(loaded.isDeleted());
+        assertEquals("Remove", loaded.getUnitName());
+        assertTrue(loaded.getAssignedResponders().isEmpty());
+    }
+
+    @Test
+    public void deletedUnitsRespondersCanJoinAnotherUnit() {
+        UnitService unitService = initService();
+        Unit removed = addUnitWithResponders(unitService, "Remove", 60);
+
+        unitService.delete(removed.getId());
+
+        Unit added = addUnitWithResponders(unitService, "New", 60);   // would throw if 60 were still taken
+        assertEquals(added.getId(), unitService.findByResponder(60).getId());
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void deletingAUnitTwiceThrows() {
+        UnitService unitService = initService();
+        Unit unit = addUnitWithResponders(unitService, "Remove", 60);
+
+        unitService.delete(unit.getId());
+        unitService.delete(unit.getId());
+    }
+
+    @Test
+    public void updatingADeletedUnitIsRefused() {
+        UnitService unitService = initService();
+        Unit unit = addUnitWithResponders(unitService, "Remove", 60);
+        unitService.delete(unit.getId());
 
         Unit edited = unitService.getById(unit.getId());
-        edited.addAssignedResponder(51);
-        unitService.update(edited);                           // no exception
+        edited.setDeleted(false);                 // trying to undelete through update
+        edited.setUnitName("Back again");
+        try {
+            unitService.update(edited);
+            fail("Expected updating a deleted unit to be refused");
+        } catch (InvalidUnitException expected) {
+            // refused
+        }
 
-        assertEquals(2, unitService.getById(unit.getId()).getAssignedResponders().size());
+        Unit loaded = unitService.getById(unit.getId());
+        assertTrue(loaded.isDeleted());
+        assertEquals("Remove", loaded.getUnitName());
     }
 
-    @Test(expected = InvalidUnitException.class)
-    public void changingRespondersIsRefusedWhenTheUnitIsOneOfSeveralOnAnOpenIncident() {
-        UnitService unitService = busyRuleService();
-        Unit first = addUnitWithResponders(unitService, "Alpha", 50);
-        Unit second = addUnitWithResponders(unitService, "Bravo", 60);
-        Incident incident = new Incident(0, "Title", "Desc", "Location",
-                IncidentStatus.IN_PROGRESS, IncidentType.FIRE, IncidentPriority.HIGH);
-        incident.addAssignedUnit(first.getId());
-        incident.addAssignedUnit(second.getId());
-        incidentRepo.add(incident);
-
-        Unit edited = unitService.getById(second.getId());
-        edited.addAssignedResponder(61);
-        unitService.update(edited);
-    }
     /**
      * Helper method that instantiates a UnitService class
      * @return instance of UnitService
@@ -384,26 +497,16 @@ public class UnitServiceTest {
         return new UnitService(new StubUnitRepository());
     }
 
-    /**
-     * Builds a UnitService that can see incidents (the busy-unit rule is active).
-     * Sets incidentRepo so tests can put incidents on units.
-     */
-    private UnitService busyRuleService() {
-        incidentRepo = new StubIncidentRepository();
-        Clock clock = Clock.fixed(Instant.parse("2026-11-14T15:00:00Z"), ZoneOffset.UTC);
-        return new UnitService(new StubUnitRepository(), new IncidentService(incidentRepo, clock));
-    }
     /** Adds a fire unit with the given responders (ids chosen to avoid the stub's seed responders). */
     private Unit addUnitWithResponders(UnitService unitService, String name, int... responderIds) {
-        Unit unit = new Unit(0, name, IncidentType.FIRE, "Sector 1");
+        Unit unit = new Unit(0, name, IncidentType.FIRE, "Sector 1", CallStatus.Available);
         for (int id : responderIds) unit.addAssignedResponder(id);
         return unitService.add(unit);
     }
-    /** Stores an incident with the given status that holds the given unit. */
-    private Incident putIncidentOnUnit(Unit unit, IncidentStatus status) {
-        Incident incident = new Incident(0, "Title", "Desc", "Location",
-                status, IncidentType.FIRE, IncidentPriority.HIGH);
-        incident.addAssignedUnit(unit.getId());
-        return incidentRepo.add(incident);
+    /** Saves a new call status on the stored unit without changing its responders. */
+    private void setCallStatus(UnitService unitService, Unit unit, CallStatus status) {
+        Unit edited = unitService.getById(unit.getId());
+        edited.setCallStatus(status);
+        unitService.update(edited);
     }
 }

@@ -78,7 +78,7 @@ public class EmergencyLink extends Application {
             this.credentialRepository = new SQLCredentialRepository(dbHelper);
             this.loginService = new LoginService(userRepo, credentialRepository,passwordHasher);
             this.userService = new UserService(userRepo, passwordHasher, credentialRepository);
-            this.unitService = new UnitService(new SQLUnitRegistrationRepository(dbHelper), incidentService);
+            this.unitService = new UnitService(new SQLUnitRegistrationRepository(dbHelper));
             this.dispatchService = new DispatchService(incidentService, userService, unitService, historyService);
             this.addressService = new AddressService(new SQLAddressRepository(dbHelper));
             UserDataSeeder.seedIfEmpty(userService);
@@ -94,7 +94,7 @@ public class EmergencyLink extends Application {
             this.credentialRepository = new StubCredentialRepository();
             this.loginService = new LoginService(userRepo, credentialRepository, new FakeHasher());
             this.userService = new UserService(userRepo, new FakeHasher(),credentialRepository);
-            this.unitService = new UnitService(unitRepo, incidentService);
+            this.unitService = new UnitService(unitRepo);
             this.dispatchService = new DispatchService(incidentService, userService, unitService, historyService);
             this.addressService = new AddressService(new StubAddressRepository());
         }

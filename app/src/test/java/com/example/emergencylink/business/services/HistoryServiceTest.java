@@ -106,7 +106,7 @@ public class HistoryServiceTest {
                 +"} To {"+edited.getPriority().getDisplayValue()+"}"));
         assertTrue(saved.getDescription().contains("Unit assigned: {Fire Unit 1}"));
         assertTrue(saved.getDescription().contains("Unit assigned: {Fire Unit 2}"));
-        assertTrue(saved.getDescription().contains("Unit released: {Police Unit 99}"));
+        assertTrue(saved.getDescription().contains("Unit removed: {Police Unit 99}"));
     }
     @Test
     public void updateHistoryOmitsUnitLinesWhenNoUnitChange() {
