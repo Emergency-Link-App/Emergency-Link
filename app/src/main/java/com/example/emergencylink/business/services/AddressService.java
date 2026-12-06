@@ -1,10 +1,10 @@
 package com.example.emergencylink.business.services;
 
 import com.example.emergencylink.business.util.Strings;
+import com.example.emergencylink.business.validators.AddressValidator;
 import com.example.emergencylink.objects.Coordinate;
 import com.example.emergencylink.persistence.interfaces.AddressRepository;
 
-import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,8 +14,10 @@ import java.util.List;
 public class AddressService {
     private final AddressRepository addressRepository;
     public static final long MINIMUM_LENGTH = 2;
+    private final AddressValidator validator;
     public AddressService(AddressRepository addressRepository){
         this.addressRepository = addressRepository;
+         validator = new AddressValidator();
     }
 
     /**
@@ -38,6 +40,10 @@ public class AddressService {
 
     }
 
+    public int countAll(){
+        return addressRepository.countAll();
+    }
+
     /**
      * Looks up the coordinates for an exact address (case-insensitive).
      * @param address full address, e.g. "300 PORTAGE AVE"
@@ -46,5 +52,13 @@ public class AddressService {
     public Coordinate findByAddress(String address){
         if(Strings.isBlank(address)){return null;}
         return this.addressRepository.getByFullAddress(address.trim());
+    }
+
+    public void addAll(ArrayList<Coordinate> coordinates){
+
+        for(Coordinate coordinate : coordinates){
+            validator.validateOrThrow(coordinate);
+        }
+        addressRepository.addAll(coordinates);
     }
 }

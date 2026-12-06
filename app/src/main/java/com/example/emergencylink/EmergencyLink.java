@@ -7,6 +7,7 @@ import com.example.emergencylink.business.services.DispatchService;
 import com.example.emergencylink.business.services.HistoryService;
 import com.example.emergencylink.business.services.IncidentQueueService;
 import com.example.emergencylink.business.services.UnitService;
+import com.example.emergencylink.business.util.AddressDataSeeder;
 import com.example.emergencylink.business.util.IncidentDataSeeder;
 import com.example.emergencylink.business.services.IncidentService;
 import com.example.emergencylink.business.services.LoginService;
@@ -29,6 +30,7 @@ import com.example.emergencylink.persistence.fake.StubUserRepository;
 import com.example.emergencylink.persistence.interfaces.UserRepository;
 import com.example.emergencylink.persistence.real.AppDatabaseHelper;
 import com.example.emergencylink.persistence.real.DbContract;
+import com.example.emergencylink.persistence.real.SQLAddressRepository;
 import com.example.emergencylink.persistence.real.SQLCredentialRepository;
 import com.example.emergencylink.persistence.real.SQLHistoryRepo;
 import com.example.emergencylink.persistence.real.SQLIncidentRepository;
@@ -78,10 +80,11 @@ public class EmergencyLink extends Application {
             this.userService = new UserService(userRepo, passwordHasher, credentialRepository);
             this.unitService = new UnitService(new SQLUnitRegistrationRepository(dbHelper), incidentService);
             this.dispatchService = new DispatchService(incidentService, userService, unitService, historyService);
-            this.addressService = new AddressService(new StubAddressRepository());
+            this.addressService = new AddressService(new SQLAddressRepository(dbHelper));
             UserDataSeeder.seedIfEmpty(userService);
             IncidentDataSeeder.seedIfEmpty(incidentService,dispatchService,userService);
             UnitDataSeeder.seedIfEmpty(unitService, userService);
+            AddressDataSeeder.seedIfEmpty(addressService, this);
         }else{
             this.incidentRepo = new StubIncidentRepository();
             this.userRepo = new StubUserRepository();
