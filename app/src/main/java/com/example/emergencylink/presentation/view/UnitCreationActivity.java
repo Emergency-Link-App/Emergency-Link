@@ -11,6 +11,7 @@ import androidx.activity.ComponentActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.emergencylink.R;
+import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.Unit;
 import com.example.emergencylink.objects.User;
@@ -183,7 +184,7 @@ public class UnitCreationActivity extends ComponentActivity {
                     name,
                     type,
                     location,
-                    selectedResponders
+                    selectedResponders, CallStatus.Available //Default to available.
             );
 
         } else {

@@ -59,16 +59,16 @@ public class UnitDataSeeder {
         }
 
         //Create units and assign a responder if they exist.
-        Unit fireUnit = new Unit(0,"Fire Unit 1", IncidentType.FIRE,"321 South Park Avenue");
+        Unit fireUnit = new Unit(0,"Fire Unit 1", IncidentType.FIRE,"321 South Park Avenue", CallStatus.Available);
         if(fireFighter !=null){
             fireUnit.addAssignedResponder(fireFighter.getId());
         }
-        Unit emtUnit =  new Unit(0,"Medical Team 1", IncidentType.EMT,"925 Bison Drive");
+        Unit emtUnit =  new Unit(0,"Medical Team 1", IncidentType.EMT,"925 Bison Drive", CallStatus.Available);
         if(emt!=null){
             emtUnit.addAssignedResponder(emt.getId());
         }
 
-        Unit leoUnit =  new Unit(0,"Police Unit 99", IncidentType.POLICE,"65 6th Ave");
+        Unit leoUnit =  new Unit(0,"Police Unit 99", IncidentType.POLICE,"65 6th Ave", CallStatus.Available);
         if(leo!=null){
             leoUnit.addAssignedResponder(leo.getId());
         }

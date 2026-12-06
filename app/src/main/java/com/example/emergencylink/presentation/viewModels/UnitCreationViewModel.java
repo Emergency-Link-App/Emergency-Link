@@ -167,13 +167,14 @@ public class UnitCreationViewModel extends ViewModel {
             String unitName,
             IncidentType type,
             String assignedLocation,
-            List<User> selectedResponders) {
+            List<User> selectedResponders,CallStatus status) {
 
         Unit unit = new Unit(
                 0,
                 unitName,
                 type,
-                assignedLocation
+                assignedLocation,
+                status
         );
 
         // Assign every selected responder.

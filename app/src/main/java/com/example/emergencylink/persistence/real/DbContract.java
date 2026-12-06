@@ -13,7 +13,7 @@ public final class DbContract {
     public static final String TEST_DB_NAME = null;
 
     // this needs to be incremented when we make changes to a table or add a table.
-    public static final int DATABASE_VERSION = 9;
+    public static final int DATABASE_VERSION = 10;
 
     /**
      * Defines the incidents table, which stores information about emergency incidents.
@@ -166,13 +166,17 @@ public final class DbContract {
         public static String UNIT_NAME = "unitName";
         public static String UNIT_TYPE = "unitType";
         public static String ASSIGNED_LOCATION = "assignedLocation";
+        public static String CALL_STATUS = "callStatus";
+        public static String DELETED = "deleted";
 
         /** SQL statement used to create the unit table. */
         public static String CREATE_TABLE = "CREATE TABLE " + TABLE+
                 "("+ID + " INTEGER PRIMARY KEY, "+
                 UNIT_NAME + " TEXT NOT NULL, "+
                 UNIT_TYPE + " TEXT NOT NULL, "+
-                ASSIGNED_LOCATION + " TEXT NOT NULL)";
+                ASSIGNED_LOCATION + " TEXT NOT NULL, " +
+                CALL_STATUS + " TEXT NOT NULL, " +
+                DELETED + " INTEGER NOT NULL DEFAULT 0)";
 
         /** SQL statement used to drop the unit table. */
         public static final String DROP_TABLE = "DROP TABLE IF EXISTS "+TABLE;

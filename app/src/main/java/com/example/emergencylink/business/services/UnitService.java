@@ -4,6 +4,7 @@ import com.example.emergencylink.Exceptions.InvalidIdException;
 import com.example.emergencylink.Exceptions.InvalidUnitException;
 import com.example.emergencylink.Exceptions.UnitDoesNotExistException;
 import com.example.emergencylink.business.validators.UnitValidator;
+import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
@@ -23,24 +24,14 @@ import java.util.Map;
 public class UnitService {
     private final UnitRegistrationRepository unitRepo;
     private final UnitValidator unitValidator;
-    private final IncidentService incidentService;
 
     /**
      * Creates the service with the ability to see which units are on open incidents.
      * @param repo where units are stored
-     * @param incidentService used to find out whether a unit is on an unresolved incident
-     */
-    public UnitService(UnitRegistrationRepository repo, IncidentService incidentService){
-        this.unitRepo = repo;
-        this.unitValidator = new UnitValidator();
-        this.incidentService = incidentService;
-    }
-    /**
-     * Creates the service without the busy-unit rule (for tests that don't need incidents).
-     * @param repo where units are stored
      */
     public UnitService(UnitRegistrationRepository repo){
-        this(repo, null);
+        this.unitRepo = repo;
+        this.unitValidator = new UnitValidator();
     }
 
     /**
@@ -58,12 +49,17 @@ public class UnitService {
     }
 
     /**
-     * Fetch all units from persistence.
+     * Fetch all units that have not been deleted. Deleted units are kept in persistence so
+     * incidents that used them still work, but they are hidden from every list.
      *
-     * @return list containing all units
+     * @return list containing all units that are not deleted
      */
     public ArrayList<Unit> getAll() {
-        return unitRepo.getAll();
+        ArrayList<Unit> units = new ArrayList<>();
+        for (Unit unit : unitRepo.getAll()) {
+            if (!unit.isDeleted()) units.add(unit);
+        }
+        return units;
     }
 
     /**
@@ -86,6 +82,33 @@ public class UnitService {
     }
 
     /**
+     * Soft deletes a unit: it is hidden from every list and its responders are released so they
+     * can join another unit. The unit stays in persistence, so incidents that used it can still
+     * find it with {@link #getById(int)}.
+     * @param id id of the unit to delete
+     * @throws InvalidIdException if the id is less than 1
+     * @throws UnitDoesNotExistException if no unit has that id
+     * @throws IllegalArgumentException if the unit is already deleted
+     * @throws InvalidUnitException if the unit is currently responding to an incident
+     */
+    public void delete(int id){
+        checkNegID(id);
+        Unit unit = unitRepo.getById(id);
+        if(unit == null){
+            throw new UnitDoesNotExistException(id);
+        }
+        if(unit.isDeleted()){
+            throw new IllegalArgumentException("Unit: " + id + " is already deleted");
+        }
+        if(unit.getCallStatus() == CallStatus.Responding){
+            throw new InvalidUnitException("Cannot delete units that are currently responding to an incident");
+        }
+        unit.clearAssignedResponders();
+        unit.setDeleted(true);
+        unitRepo.update(unit);
+    }
+
+    /**
      * Saves changes to an existing unit after validating it.
      * @param unit the edited unit; its id must match a stored unit
      * @throws IllegalArgumentException if the unit is null
@@ -93,6 +116,7 @@ public class UnitService {
      * @throws UnitDoesNotExistException if no unit has that id
      * @throws InvalidUnitException when information about the unit is invalid; it carries every problem found, or  in another unit
      * @throws InvalidUnitException responders changed while the unit is on an open incident
+     * @throws InvalidUnitException if the unit has been deleted
      */
     public void update(Unit unit) {
         if (unit == null) {
@@ -101,6 +125,9 @@ public class UnitService {
 
         checkNegID(unit.getId());
         checkUnitDoesNotExist(unit.getId());
+        if (unitRepo.getById(unit.getId()).isDeleted()) {
+            throw new InvalidUnitException("Unit has been deleted");
+        }
 
         List<String> errors = unitValidator.validate(unit);
         if (!errors.isEmpty()) {
@@ -205,7 +232,7 @@ public class UnitService {
      * @throws InvalidUnitException if the unit is on an open incident and its responders changed
      */
     private void checkResponderChangeNotWhileBusy(Unit unit) {
-        if (incidentService == null) return;
+        if (unit.getCallStatus() == null) return;
 
         Unit stored = unitRepo.getById(unit.getId());
         if (stored == null) return;
@@ -215,13 +242,8 @@ public class UnitService {
                 .equals(new HashSet<>(unit.getAssignedResponders()))) {
             return;
         }
-
-        for (Incident incident : incidentService.getAll()) {
-            if (incident.getAssignedUnits().contains(unit.getId())
-                    && incident.getStatus() != IncidentStatus.RESOLVED) {
-                throw new InvalidUnitException(List.of("Unit is on incident " + incident.getId()
-                        + ", so its responders cannot change until that incident is resolved"));
-            }
+        if(unit.getCallStatus() == CallStatus.Responding){
+            throw new InvalidUnitException("Cannot edit units that are currently responding to an incident");
         }
     }
 }
