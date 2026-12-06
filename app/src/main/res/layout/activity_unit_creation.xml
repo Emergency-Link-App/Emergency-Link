@@ -9,14 +9,31 @@
     android:orientation="vertical"
     android:padding="16dp">
 
-    <!-- Form heading -->
-    <TextView
+    <!-- Form heading + delete -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Create Unit"
-        android:textSize="26sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="20dp" />
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="20dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Create Unit"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/btnDeleteUnit"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Delete unit"
+            android:src="@drawable/ic_delete"
+            android:visibility="gone" />
+    </LinearLayout>
 
     <!-- Type -->
     <TextView

@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.Spinner;
 
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -26,6 +27,7 @@ public class UnitCreationViewInitializer {
     private final EditText locationInput;
     private final Button submitButton;
     private final Button cancelButton;
+    private final ImageButton deleteButton;
 
     private final RecyclerView respondersRecyclerView;
     private final FirstResponderAdapter responderAdapter;
@@ -41,6 +43,7 @@ public class UnitCreationViewInitializer {
 
         submitButton = activity.findViewById(R.id.btnSubmitUnit);
         cancelButton = activity.findViewById(R.id.btnUnitBack);
+        deleteButton = activity.findViewById(R.id.btnDeleteUnit);
 
         // Configure the first responders RecyclerView.
         respondersRecyclerView = activity.findViewById(R.id.recyclerViewFirstResponders);
@@ -58,6 +61,7 @@ public class UnitCreationViewInitializer {
     public EditText getLocationInput() {return locationInput;}
     public Button getSubmitButton() {return submitButton;}
     public Button getCancelButton() {return cancelButton;}
+    public ImageButton getDeleteButton() {return deleteButton;}
 
     public void populateTextFields(Unit unit) {
         nameInput.setText(unit.getUnitName());

@@ -1,9 +1,13 @@
 package com.example.emergencylink.presentation.view;
 
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.InputType;
 import android.view.View;
 import android.widget.AdapterView;
+import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -60,6 +64,9 @@ public class UnitCreationActivity extends ComponentActivity {
 
                 displayAssignedResponders(editingUnit);
 
+                views.getDeleteButton().setVisibility(View.VISIBLE);
+                views.getDeleteButton().setOnClickListener(v -> confirmDelete());
+
             } else {
                 Toast.makeText(
                         this,
@@ -113,6 +120,38 @@ public class UnitCreationActivity extends ComponentActivity {
                 finish();
             });
         }
+    }
+
+    private void confirmDelete() {
+        EditText passwordInput = new EditText(this);
+        passwordInput.setHint("Password");
+        passwordInput.setInputType(
+                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+
+        // Wrap the field so it has side padding inside the dialog.
+        FrameLayout container = new FrameLayout(this);
+        int pad = (int) (20 * getResources().getDisplayMetrics().density);
+        container.setPadding(pad, pad / 2, pad, 0);
+        container.addView(passwordInput);
+
+        new AlertDialog.Builder(this)
+                .setTitle("Confirm delete")
+                .setMessage("Enter your password to delete this unit. This cannot be undone.")
+                .setView(container)
+                .setPositiveButton("Delete", (dialog, which) -> {
+                    String error = viewModel.deleteUnit(
+                            unitId, passwordInput.getText().toString());
+                    if (error == null) {
+                        Toast.makeText(this, "Unit deleted.", Toast.LENGTH_LONG).show();
+                        // Relaunch the list so the deleted unit is no longer shown.
+                        startActivity(new Intent(this, UnitListActivity.class));
+                        finish();
+                    } else {
+                        Toast.makeText(this, error, Toast.LENGTH_LONG).show();
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
     private void updateFirstRespondersList(IncidentType type) {

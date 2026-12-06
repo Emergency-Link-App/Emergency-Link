@@ -9,13 +9,17 @@ import androidx.lifecycle.viewmodel.ViewModelInitializer;
 
 import com.example.emergencylink.EmergencyLink;
 import com.example.emergencylink.Exceptions.IdAlreadyExists;
+import com.example.emergencylink.Exceptions.InvalidCredentialException;
 import com.example.emergencylink.Exceptions.InvalidIdException;
+import com.example.emergencylink.Exceptions.InvalidLoginException;
 import com.example.emergencylink.Exceptions.InvalidUnitException;
 import com.example.emergencylink.Exceptions.UnitDoesNotExistException;
+import com.example.emergencylink.business.services.LoginService;
 import com.example.emergencylink.business.services.UnitService;
 import com.example.emergencylink.business.services.UserService;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.IncidentType;
+import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.objects.Unit;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.objects.UserType;
@@ -23,15 +27,21 @@ import com.example.emergencylink.objects.UserType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Supplier;
 
 public class UnitCreationViewModel extends ViewModel {
 
     private final UserService userService;
     private final UnitService unitService;
+    private final LoginService loginService;
+    private final Supplier<SessionToken> onTokenIssued;
 
-    public UnitCreationViewModel(UserService userService, UnitService unitService) {
+    public UnitCreationViewModel(UserService userService, UnitService unitService, LoginService loginService,
+                                 Supplier<SessionToken> onTokenIssued) {
         this.userService = userService;
         this.unitService = unitService;
+        this.loginService = loginService;
+        this.onTokenIssued = onTokenIssued;
     }
 
     public Unit getUnitById(int unitId) {
@@ -157,7 +167,9 @@ public class UnitCreationViewModel extends ViewModel {
 
                         return new UnitCreationViewModel(
                                 app.getUserService(),
-                                app.getUnitService()
+                                app.getUnitService(),
+                                app.getLoginService(),
+                                app::getSessionToken
                         );
                     }
             );
@@ -244,5 +256,25 @@ public class UnitCreationViewModel extends ViewModel {
 
             return UnitCreationResult.failure(e.getMessage());
         }
+    }
+
+    public String deleteUnit(int unitId, String password){
+        SessionToken token = onTokenIssued.get();
+        if(token ==null) return "You must be logged in to delete a unit.";
+
+        try{
+            loginService.authenticate(token.getUserName(), password);
+
+        } catch (InvalidLoginException | InvalidCredentialException e) {
+            return "Incorrect password.";
+        }
+
+        try {
+            unitService.delete(unitId);
+            return null;
+        } catch (RuntimeException e) {
+            return e.getMessage();
+        }
+
     }
 }
