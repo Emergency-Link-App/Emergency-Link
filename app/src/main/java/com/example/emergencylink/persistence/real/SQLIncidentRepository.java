@@ -14,6 +14,7 @@ import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.persistence.interfaces.IncidentRepository;
 import com.example.emergencylink.persistence.query.IncidentQuery;
+import com.example.emergencylink.persistence.real.Converters.IncidentConverter;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -70,7 +71,7 @@ public class SQLIncidentRepository implements IncidentRepository {
         try{
             //Add the incident to the DB
             incidentId = (int)db.insert(DbContract.Incidents.TABLE, SQLiteDatabase.CONFLICT_ABORT,
-                    getIncidentContentValues(incident));
+                    IncidentConverter.getIncidentContentValues(incident));
             if (incidentId == -1) return null;
             insertUnits(db, incidentId, incident.getAssignedUnits());
             db.setTransactionSuccessful();
@@ -97,7 +98,7 @@ public class SQLIncidentRepository implements IncidentRepository {
                 + " WHERE " + DbContract.Incidents.ID + " = ?";
         try (Cursor cursor = db.query(sql, new String[]{String.valueOf(id)})) {
             if (!cursor.moveToFirst()) return null;
-            result = getIncidentFromCursor(cursor);
+            result = IncidentConverter.getIncidentFromCursor(cursor);
         }
 
         ArrayList<Integer> units = new ArrayList<>();
@@ -128,7 +129,7 @@ public class SQLIncidentRepository implements IncidentRepository {
         try (Cursor cursor = db.query("SELECT * FROM " + DbContract.Incidents.TABLE)) {
             if (cursor.moveToFirst()) {
                 do {
-                    incidents.add(getIncidentFromCursor(cursor));
+                    incidents.add(IncidentConverter.getIncidentFromCursor(cursor));
                 } while (cursor.moveToNext());
             }
         }
@@ -254,7 +255,7 @@ public class SQLIncidentRepository implements IncidentRepository {
         try{
             String[] idArg = {String.valueOf(incident.getId())};
             int rows = db.update(DbContract.Incidents.TABLE, SQLiteDatabase.CONFLICT_NONE,
-                    getIncidentContentValues(incident), DbContract.Incidents.ID + " = ?", idArg);
+                    IncidentConverter.getIncidentContentValues(incident), DbContract.Incidents.ID + " = ?", idArg);
             if(rows == 0) return null;   // no such incident
 
             // Replacing all assignments, so there is no need to work out which were added or removed.
@@ -269,48 +270,6 @@ public class SQLIncidentRepository implements IncidentRepository {
         return incident;
     }
     //Util Functions
-
-    /**
-     * Creates an Incident object using the values in the current database cursor row.
-     *
-     * @param cursor the cursor positioned at an incident record
-     * @return the Incident represented by the current row
-     */
-    private Incident getIncidentFromCursor(Cursor cursor){
-        Incident result = new Incident(
-                cursor.getInt(cursor.getColumnIndexOrThrow(DbContract.Incidents.ID)),
-                cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Incidents.TITLE)),
-                cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Incidents.DESCRIPTION)),
-                cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Incidents.LOCATION)),
-                IncidentStatus.valueOf(cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Incidents.STATUS))),
-                IncidentType.valueOf(cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Incidents.TYPE))),
-                IncidentPriority.valueOf(cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Incidents.PRIORITY)))
-        );
-        String created = cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Incidents.CREATED));
-        String updated = cursor.getString(cursor.getColumnIndexOrThrow(DbContract.Incidents.UPDATED));
-        if (created != null) result.setCreated(Instant.parse(created));
-        if (updated != null) result.setUpdated(Instant.parse(updated));
-        return result;
-    }
-
-    /**
-     * Converts an Incident object into ContentValues for database operations.
-     *
-     * @param incident the incident to convert
-     * @return ContentValues containing the incident's database fields
-     */
-    ContentValues getIncidentContentValues(Incident incident){
-        ContentValues values = new ContentValues();
-        values.put(DbContract.Incidents.TITLE, incident.getTitle());
-        values.put(DbContract.Incidents.DESCRIPTION, incident.getDescription());
-        values.put(DbContract.Incidents.LOCATION, incident.getLocation());
-        values.put(DbContract.Incidents.TYPE, incident.getType().name());
-        values.put(DbContract.Incidents.PRIORITY, incident.getPriority().name());
-        values.put(DbContract.Incidents.STATUS, incident.getStatus().name());
-        if (incident.getCreated() != null) values.put(DbContract.Incidents.CREATED, incident.getCreated().toString());
-        if (incident.getUpdated() != null) values.put(DbContract.Incidents.UPDATED, incident.getUpdated().toString());
-        return values;
-    }
 
     /**
      * Saves the unit assignments of an incident. Must be called inside a transaction.
