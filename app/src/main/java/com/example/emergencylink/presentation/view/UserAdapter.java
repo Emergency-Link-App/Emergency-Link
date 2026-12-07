@@ -28,6 +28,7 @@ public class UserAdapter
     // Holds references to the views in one row.
     public static class UserViewHolder extends RecyclerView.ViewHolder {
         TextView name;
+        TextView username;
         TextView role;
         TextView id;
         TextView type;
@@ -37,6 +38,7 @@ public class UserAdapter
             super(itemView);
 
             name = itemView.findViewById(R.id.textUserName);
+            username = itemView.findViewById(R.id.textUserLoginName);
             role = itemView.findViewById(R.id.textUserRole);
             id = itemView.findViewById(R.id.textUserId);
             type = itemView.findViewById(R.id.textResponderType);
@@ -61,6 +63,9 @@ public class UserAdapter
         User user = users.get(position);
 
         holder.name.setText(user.getFullName());
+        String userName = user.getUserName();
+        holder.username.setText("Username: "
+                + (userName == null || userName.isEmpty() ? "Not set" : userName));
         holder.role.setText("Role: " + getRoleLabel(user.getUserType()));
         holder.id.setText("Id: " + user.getId());
 

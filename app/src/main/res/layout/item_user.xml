@@ -14,6 +14,12 @@
         android:textColor="@color/text_secondary"
         android:textSize="18sp"
         android:textStyle="bold" />
+    <!-- Login username. -->
+    <TextView
+        android:id="@+id/textUserLoginName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/text_secondary" />
 
     <!-- User role (First Responder, Dispatcher, etc.). -->
     <TextView
