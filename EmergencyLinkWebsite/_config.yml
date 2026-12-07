@@ -34,6 +34,7 @@ github_username:  chuc1@myumanitoba.ca
 theme: minimal-mistakes-jekyll
 plugins:
   - jekyll-feed
+  - jekyll-include-cache
 
 # Exclude from processing.
 # The following items will not be processed, by default.
