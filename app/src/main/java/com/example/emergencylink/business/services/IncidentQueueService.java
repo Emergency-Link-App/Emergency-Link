@@ -8,6 +8,7 @@ import com.example.emergencylink.business.util.UserObserver;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
+import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.QueueEntry;
 import com.example.emergencylink.objects.Unit;
 import com.example.emergencylink.objects.User;
@@ -263,6 +264,21 @@ public class IncidentQueueService implements IncidentObserver, UserObserver {
         }
         it.add(copy);            // if the loop ran out, this adds at the end
         return true;
+    }
+
+    /**
+     * returns the first incident of with a matching incident type from the queue.
+     * @param type the type of the incident being searched for.
+     * @return an incident or null if no incident of that type is found.
+     */
+    public Incident nextFor(IncidentType type){
+        synchronized (queue){
+            return queue.stream()
+                    .filter(e-> e.getType() == type)
+                    .findFirst()
+                    .map(Incident::new)
+                    .orElse(null);
+        }
     }
 
     /**

@@ -17,6 +17,7 @@ import com.example.emergencylink.Exceptions.InvalidIdException;
 import com.example.emergencylink.Exceptions.InvalidIncidentException;
 import com.example.emergencylink.Exceptions.UnitDoesNotExistException;
 import com.example.emergencylink.business.util.FakeHasher;
+import com.example.emergencylink.business.util.ResponseTimeEstimator;
 import com.example.emergencylink.objects.CallStatus;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
@@ -45,6 +46,7 @@ public class DispatchServiceTest {
     private UserService userService;
     private UnitService unitService;
     private SessionToken sessionToken;
+    private IncidentQueueService mockIncidentQueueService;
 
     @Before
     public void setUp() {
@@ -53,8 +55,12 @@ public class DispatchServiceTest {
         userService = new UserService(new StubUserRepository(), new FakeHasher(), new StubCredentialRepository());
         incidentService = new IncidentService(new StubIncidentRepository(), clock);
         unitService = new UnitService(new StubUnitRepository());
+
+        //Mocking IncidentQueueService and nextFor so we don't need to test queue service in here.
+        this.mockIncidentQueueService = mock(IncidentQueueService.class);
+        when(mockIncidentQueueService.nextFor(any(IncidentType.class))).thenReturn(null);
         dispatchService = new DispatchService(incidentService, userService, unitService,
-                new HistoryService(new StubHistoryRepo()));
+                new HistoryService(new StubHistoryRepo()),mockIncidentQueueService);
         sessionToken = new SessionToken(1, "TimAllen", "Allen", "Tim", UserType.Dispatcher);
     }
 
@@ -198,11 +204,12 @@ public class DispatchServiceTest {
     public void createIncidentRecordsHistoryForAddedIncident() {
         IncidentService incidentMock = mock(IncidentService.class);
         HistoryService historyMock = mock(HistoryService.class);
-        DispatchService dispatch = new DispatchService(incidentMock, userService, unitService, historyMock);
+        IncidentQueueService mockIncidentQueueService = mock(IncidentQueueService.class);
+        DispatchService dispatch = new DispatchService(incidentMock, userService, unitService, historyMock,mockIncidentQueueService);
         Incident input = new Incident(0, "T", "D", "L", IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW);
         Incident saved = new Incident(5, "T", "D", "L", IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW);
         when(incidentMock.add(input)).thenReturn(saved);
-
+        when(mockIncidentQueueService.nextFor(any(IncidentType.class))).thenReturn(null);
         Incident result = dispatch.createIncident(input, sessionToken);
 
         assertSame(saved, result);
@@ -358,7 +365,7 @@ public class DispatchServiceTest {
         User ann = addResponder("Ann", CallStatus.Available);
         Unit engine = addUnit("Engine 1", IncidentType.FIRE, ann);
         HistoryService historyMock = mock(HistoryService.class);
-        DispatchService dispatch = new DispatchService(incidentService, userService, unitService, historyMock);
+        DispatchService dispatch = new DispatchService(incidentService, userService, unitService, historyMock,mockIncidentQueueService);
         Incident created = dispatch.createIncident(newIncident("Fire", Incident.NO_UNIT), sessionToken);
 
         dispatch.updateIncident(edited(created, IncidentStatus.NEW, engine.getId()), sessionToken);
@@ -641,7 +648,7 @@ public class DispatchServiceTest {
         Unit second = addUnit("Engine 2", IncidentType.FIRE, ben);
         Unit third = addUnit("Engine 3", IncidentType.FIRE, cat);
         HistoryService historyMock = mock(HistoryService.class);
-        DispatchService dispatch = new DispatchService(incidentService, userService, unitService, historyMock);
+        DispatchService dispatch = new DispatchService(incidentService, userService, unitService, historyMock,mockIncidentQueueService);
         Incident created = dispatch.createIncident(newIncident("Fire", first.getId()), sessionToken);
 
         dispatch.updateIncident(edited(created, IncidentStatus.NEW, second.getId(), third.getId()), sessionToken);

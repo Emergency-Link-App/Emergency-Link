@@ -39,6 +39,7 @@ import com.example.emergencylink.persistence.real.SQLUserRepository;
 
 import java.security.SecureRandom;
 import java.time.Clock;
+import java.util.concurrent.CompletableFuture;
 
 public class EmergencyLink extends Application {
     private HistoryService historyService;
@@ -79,12 +80,23 @@ public class EmergencyLink extends Application {
             this.loginService = new LoginService(userRepo, credentialRepository,passwordHasher);
             this.userService = new UserService(userRepo, passwordHasher, credentialRepository);
             this.unitService = new UnitService(new SQLUnitRegistrationRepository(dbHelper));
-            this.dispatchService = new DispatchService(incidentService, userService, unitService, historyService);
+            incidentQueueService= new IncidentQueueService(incidentService,userService,unitService, new ResponseTimeEstimator());
+            this.dispatchService = new DispatchService(incidentService, userService, unitService, historyService,incidentQueueService);
             this.addressService = new AddressService(new SQLAddressRepository(dbHelper));
+
             UserDataSeeder.seedIfEmpty(userService);
             IncidentDataSeeder.seedIfEmpty(incidentService,dispatchService,userService);
             UnitDataSeeder.seedIfEmpty(unitService, userService);
-            AddressDataSeeder.seedIfEmpty(addressService, this);
+
+            /*
+            *  Loading addresses takes a while, run as background process so app launches smoothly on
+            *  first launch
+            */
+            CompletableFuture.runAsync(()->{
+                AddressDataSeeder.seedIfEmpty(addressService, this);
+            });
+
+
         }else{
             this.incidentRepo = new StubIncidentRepository();
             this.userRepo = new StubUserRepository();
@@ -95,11 +107,11 @@ public class EmergencyLink extends Application {
             this.loginService = new LoginService(userRepo, credentialRepository, new FakeHasher());
             this.userService = new UserService(userRepo, new FakeHasher(),credentialRepository);
             this.unitService = new UnitService(unitRepo);
-            this.dispatchService = new DispatchService(incidentService, userService, unitService, historyService);
+            this.incidentQueueService = new IncidentQueueService(incidentService,userService,unitService, new ResponseTimeEstimator());
+            this.dispatchService = new DispatchService(incidentService, userService, unitService, historyService,incidentQueueService);
             this.addressService = new AddressService(new StubAddressRepository());
         }
-        this.incidentQueueService = new IncidentQueueService(incidentService, userService, unitService, new ResponseTimeEstimator());
-        this.incidentQueueService.start();
+        incidentQueueService.start();
     }
 
     public UserService getUserService(){

@@ -32,6 +32,7 @@ public class DispatchService {
     private final UserService userService;
     private final UnitService unitService;
     private final HistoryService historyService;
+    private final IncidentQueueService queueService;
 
     /**
      * Creates the service.
@@ -41,11 +42,13 @@ public class DispatchService {
      * @param incidentHistory used to record what happened to an incident
      */
     public DispatchService(IncidentService incidentService, UserService userService,
-                           UnitService unitService, HistoryService incidentHistory){
+                           UnitService unitService, HistoryService incidentHistory,
+                           IncidentQueueService queueService){
         this.incidentService = incidentService;
         this.userService = userService;
         this.unitService = unitService;
         this.historyService = incidentHistory;
+        this.queueService = queueService;
     }
 
     /**
@@ -128,6 +131,11 @@ public class DispatchService {
         setUnitsStatus(toTake, CallStatus.Responding);
         historyService.recordEdit(updatedIncident, oldIncident, sessionToken,
                 unitNames(toTake), unitNames(toRelease));
+
+        if (updatedIncident.getStatus() == IncidentStatus.RESOLVED) {
+            assignFreedUnits(toRelease);
+        }
+
     }
 
     /**
@@ -302,6 +310,32 @@ public class DispatchService {
                     userService.updateUser(user);
                 }
             }
+            // Keep the unit's own status in step with its responders. Deleted units cannot be saved.
+            if (!unit.isDeleted()) {
+                unit.setCallStatus(status);
+                unitService.update(unit);
+            }
+        }
+    }
+
+
+    /**
+     * Hands each freed unit to the most urgent queued incident of the unit's type, if any.
+     * The queue drops an incident as soon as it is saved with a unit, so each unit goes to a
+     * different incident. The unit's responders are marked Responding.
+     * @param unitIds the units just released by a resolved incident
+     */
+    private void assignFreedUnits(List<Integer> unitIds) {
+        for (int unitId : unitIds) {
+            Unit unit = unitService.getById(unitId);
+            if (unit == null || unit.isDeleted()) continue;
+
+            Incident next = queueService.nextFor(unit.getUnitType());
+            if (next == null) continue;
+
+            next.addAssignedUnit(unitId);
+            if (incidentService.update(next) == null) continue;
+            setUnitsStatus(List.of(unitId), CallStatus.Responding);
         }
     }
 }
