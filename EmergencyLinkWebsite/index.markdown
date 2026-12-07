@@ -4,3 +4,6 @@
 
 layout: home
 ---
+
+# Test markdown
+This is a test post.
