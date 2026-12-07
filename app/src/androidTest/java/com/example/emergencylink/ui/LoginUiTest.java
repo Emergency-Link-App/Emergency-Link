@@ -22,9 +22,14 @@ import org.junit.runner.RunWith;
  * User story:
  *  As a manager, I want to make sure only my employees have access to critical parts of my system,
  *  in order to protect essential functionalities.
+ *
+ *  Acceptance Criteria:
+ *      When a user attempts to login with their credentials their credentials should be validated if
+ *      they are not valid they are warned that their credentials are incorrect, otherwise, dispatchers
+ *      are brought to the MainMenu and First Responders are brought to the first responder view.
  */
 @RunWith(AndroidJUnit4.class)
-public class LoginAcceptanceTest {
+public class LoginUiTest {
 
     @Rule
     public ActivityScenarioRule<LoginActivity> rule = new ActivityScenarioRule<>(LoginActivity.class);
@@ -37,7 +42,7 @@ public class LoginAcceptanceTest {
     }
 
     @Test
-    public void userCanLogin() {
+    public void dispatcherCanLogin() {
         // seeded dispatcher account (see UserDataSeeder)
         login("dispatch", "test");
 
@@ -52,5 +57,11 @@ public class LoginAcceptanceTest {
         // user stays on the login page and sees an error
         onView(withId(R.id.login_error_msg)).check(matches(isDisplayed()));
         onView(withId(R.id.login_confirm_button)).check(matches(isDisplayed()));
+    }
+
+    @Test
+    public void firstResponderCanLogin(){
+        login("firstR","test");
+        onView(withId(R.id.frl_profile)).check(matches(isDisplayed()));
     }
 }
