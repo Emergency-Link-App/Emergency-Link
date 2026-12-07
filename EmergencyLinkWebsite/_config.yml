@@ -30,7 +30,8 @@ twitter_username: jekyllrb
 github_username:  chuc1@myumanitoba.ca
 
 # Build settings
-theme: minima
+# theme: minima
+theme: minimal-mistakes-jekyll
 plugins:
   - jekyll-feed
 
