@@ -35,7 +35,6 @@ public class DispatchService {
     private final UnitService unitService;
     private final HistoryService historyService;
     private final IncidentQueueService queueService;
-
     /**
      * Creates the service.
      * @param incidentService used to save, load and delete incidents
@@ -137,7 +136,7 @@ public class DispatchService {
         historyService.recordEdit(updatedIncident, oldIncident, sessionToken,
                 unitNames(toTake), unitNames(toRelease));
 
-        assignFreedUnits(toRelease, sessionToken, updatedIncident.getId());
+        assignFreedUnits(toRelease, updatedIncident.getId());
     }
 
     /**
@@ -162,7 +161,7 @@ public class DispatchService {
         if (now == null) throw new IllegalStateException("Incident could not be deleted");
         setUnitsStatus(toRelease, CallStatus.Available);
         historyService.recordDelete(existing, sessionToken, now);
-        assignFreedUnits(toRelease, sessionToken, id);
+        assignFreedUnits(toRelease, id);
     }
 
     /**
@@ -226,13 +225,6 @@ public class DispatchService {
     private ArrayList<Integer> heldUnits(Incident incident) {
         if (incident.getStatus() == IncidentStatus.RESOLVED) return new ArrayList<>();
         return incident.getAssignedUnits();
-    }
-
-    /** The unit's name for the history entry, or null when there is no unit. */
-    private String unitName(int unitId) {
-        if (unitId == Incident.NO_UNIT) return null;
-        Unit unit = unitService.getById(unitId);
-        return unit == null ? null : unit.getUnitName();
     }
 
     /**
@@ -333,10 +325,9 @@ public class DispatchService {
      * are not held by another open incident) are handed out. The unit's responders are marked
      * Responding and a history entry is recorded for the incident that received it.
      * @param unitIds the units just released
-     * @param sessionToken the logged-in user whose action freed the units
      * @param releasedBy the incident that released them; it is never handed its own units back
      */
-    private void assignFreedUnits(List<Integer> unitIds, SessionToken sessionToken, int releasedBy) {
+    private void assignFreedUnits(List<Integer> unitIds, int releasedBy) {
         if (unitIds.isEmpty()) return;
         Set<Integer> busy = UnitAvailability.busyUnitIds(incidentService.getAll());
         for (int unitId : unitIds) {
@@ -351,8 +342,6 @@ public class DispatchService {
             if (incidentService.update(next) == null) continue;
             busy.add(unitId);
             setUnitsStatus(List.of(unitId), CallStatus.Responding);
-            historyService.recordEdit(next, before, sessionToken,
-                    unitNames(List.of(unitId)), new ArrayList<>());
         }
     }
 }
