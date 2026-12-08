@@ -11,7 +11,7 @@ header:
 #   caption: ""
   actions:
     - label: "Learn More"
-      url: ""
+      url: "/vision_statement"
     - label: "Download"
       url: ""
 
