@@ -80,7 +80,7 @@ public class EmergencyLink extends Application {
             this.loginService = new LoginService(userRepo, credentialRepository,passwordHasher);
             this.userService = new UserService(userRepo, passwordHasher, credentialRepository);
             this.unitService = new UnitService(new SQLUnitRegistrationRepository(dbHelper));
-            incidentQueueService= new IncidentQueueService(incidentService,userService,unitService, new ResponseTimeEstimator());
+            incidentQueueService= new IncidentQueueService(incidentService,unitService, new ResponseTimeEstimator());
             this.dispatchService = new DispatchService(incidentService, userService, unitService, historyService,incidentQueueService);
             this.addressService = new AddressService(new SQLAddressRepository(dbHelper));
 
@@ -107,7 +107,7 @@ public class EmergencyLink extends Application {
             this.loginService = new LoginService(userRepo, credentialRepository, new FakeHasher());
             this.userService = new UserService(userRepo, new FakeHasher(),credentialRepository);
             this.unitService = new UnitService(unitRepo);
-            this.incidentQueueService = new IncidentQueueService(incidentService,userService,unitService, new ResponseTimeEstimator());
+            this.incidentQueueService = new IncidentQueueService(incidentService,unitService, new ResponseTimeEstimator());
             this.dispatchService = new DispatchService(incidentService, userService, unitService, historyService,incidentQueueService);
             this.addressService = new AddressService(new StubAddressRepository());
         }

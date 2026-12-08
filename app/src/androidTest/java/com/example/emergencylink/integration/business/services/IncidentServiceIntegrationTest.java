@@ -75,7 +75,7 @@ public class IncidentServiceIntegrationTest {
         incidentService = new IncidentService(new SQLIncidentRepository(dbHelper),clock);
         HistoryService history = new HistoryService(new StubHistoryRepo());
         unitService = new UnitService(new SQLUnitRegistrationRepository(dbHelper));
-        IncidentQueueService incidentQueueService = new IncidentQueueService(incidentService,userService,unitService, new ResponseTimeEstimator());
+        IncidentQueueService incidentQueueService = new IncidentQueueService(incidentService, unitService, new ResponseTimeEstimator());
         dispatch = new DispatchService(incidentService, userService, unitService, history, incidentQueueService);
         token = new SessionToken(1, "phill","Peggy","Hill", UserType.Dispatcher);
         userService.add(User.FirstResponder("Bobby", "Hill", "bhill", CallStatus.Available, IncidentType.FIRE));
