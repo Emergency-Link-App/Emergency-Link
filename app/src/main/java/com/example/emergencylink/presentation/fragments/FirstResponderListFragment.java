@@ -57,6 +57,7 @@ public class FirstResponderListFragment extends Fragment {
 
         //set up intent for routing to user profile
         Intent userProfile = new Intent(view.getContext(), UserActivity.class);
+        userProfile.putExtra(UserActivity.EXTRA_EDIT_MODE, true);
 
         //observe changes in error message
         //display page prompt if there is none

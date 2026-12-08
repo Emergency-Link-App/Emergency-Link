@@ -13,6 +13,7 @@ import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.SessionToken;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * View model for the first responder list activity fragment
@@ -23,9 +24,9 @@ public class FirstResponderListViewModel extends ViewModel {
     private final MutableLiveData<String> errorMsg = new MutableLiveData<>(null);
     private final MutableLiveData<List<Incident>> incidents = new MutableLiveData<>(null);
     private final DispatchService dispatchService;
-    private final SessionToken token;
+    private final Supplier<SessionToken> token;
 
-    public FirstResponderListViewModel(DispatchService dispatchService, SessionToken token){
+    public FirstResponderListViewModel(DispatchService dispatchService, Supplier<SessionToken> token){
         this.dispatchService = dispatchService;
         this.token = token;
     }
@@ -37,8 +38,8 @@ public class FirstResponderListViewModel extends ViewModel {
      *         or null if the lookup failed (see {@link #getErrorMsg()})
      */
     public List<Incident> fetchLatestIncidents(int limit){
+        int userId = token.get().getUserId();
 
-        int userId = token.getUserId();
         List<Incident> result = null;
 
         try{
@@ -72,7 +73,7 @@ public class FirstResponderListViewModel extends ViewModel {
             throw new IllegalStateException("Application is not available");
         }
 
-        return new FirstResponderListViewModel(app.getDispatchService(), app.getSessionToken());
+        return new FirstResponderListViewModel(app.getDispatchService(), app::getSessionToken);
     }
     );
 

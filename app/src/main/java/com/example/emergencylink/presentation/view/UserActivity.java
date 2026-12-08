@@ -5,14 +5,12 @@ import android.os.Bundle;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentTransaction;
-import androidx.lifecycle.ViewModelProvider;
 
 
 import com.example.emergencylink.R;
 import com.example.emergencylink.presentation.components.SystemBarInsets;
 import com.example.emergencylink.presentation.fragments.UserEditFragment;
 import com.example.emergencylink.presentation.fragments.UserPreviewFragment;
-import com.example.emergencylink.presentation.viewModels.UserViewModel;
 
 /**
  * Base activity for all user centered pages
@@ -20,22 +18,20 @@ import com.example.emergencylink.presentation.viewModels.UserViewModel;
  */
 public class UserActivity extends FragmentActivity {
 
+    /** intent extra: true to open the profile of the logged-in user, false (default) to register a new user */
+    public static final String EXTRA_EDIT_MODE = "EDIT_MODE";
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_user);
         SystemBarInsets.applyTo(findViewById(R.id.userRoot));
 
-        //set up view model
-        UserViewModel viewModel = new ViewModelProvider(this, ViewModelProvider.Factory.from(UserViewModel.initializer))
-                .get(UserViewModel.class);
+        //edit mode is decided by the caller, not by whether a session exists
+        boolean isEditMode = getIntent().getBooleanExtra(EXTRA_EDIT_MODE, false);
 
-        //set up page fragments
-        Fragment previewFragment = new UserPreviewFragment();
-        Fragment editFragment = new UserEditFragment();
-
-        //select initial fragment to display
-        Fragment initFragment = (viewModel.hasToken()) ? previewFragment : editFragment;
+        //select initial fragment to display: profile preview if editing, empty form if registering
+        Fragment initFragment = isEditMode ? new UserPreviewFragment() : UserEditFragment.newInstance(false);
 
         // Get fragment manager and begin fragment transaction
         FragmentTransaction fragmentTransaction = getSupportFragmentManager().beginTransaction();

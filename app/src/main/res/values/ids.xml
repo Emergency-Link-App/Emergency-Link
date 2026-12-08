@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <item name="btnDashboardIncidents" type="id" />
+    <item name="btnDashboardUsers" type="id" />
+    <item name="btnDashboardUnits" type="id" />
+    <item name="btnDashboardHistory" type="id" />
 </resources>
