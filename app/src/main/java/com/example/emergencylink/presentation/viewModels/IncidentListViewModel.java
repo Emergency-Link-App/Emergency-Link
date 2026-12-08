@@ -31,7 +31,7 @@ public class IncidentListViewModel extends ViewModel {
     private IncidentType typeFilter = null;
     private IncidentStatus statusFilter = null;
     private IncidentPriority priorityFilter = null;
-    private IncidentSortOption sortOption = IncidentSortOption.PRIORITY_HIGH_FIRST;
+    private IncidentSortOption sortOption = IncidentSortOption.STATUS_NEW_FIRST;
     // Hides incidents with no unit assigned. On by default; unassigned incidents show on the queue screen.
     private boolean assignedOnly = true;
 

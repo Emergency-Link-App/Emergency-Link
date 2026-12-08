@@ -51,6 +51,7 @@ public class IncidentsActivity extends ComponentActivity {
 
         // Initialize the incident screen controls.
         views = new IncidentsViewInitializer(this);
+        views.getAssignedOnlyCheckBox().setChecked(viewModel.isAssignedOnly());
 
         // Load the initial incident list.
         viewModel.loadIncidents();
@@ -82,6 +83,12 @@ public class IncidentsActivity extends ComponentActivity {
         views.getPriorityFilterSpinner().setOnItemSelectedListener(filterListener);
 
         views.getSortSpinner().setOnItemSelectedListener(filterListener);
+
+        // Show or hide incidents that have no unit assigned.
+        views.getAssignedOnlyCheckBox().setOnCheckedChangeListener((button, isChecked) -> {
+            viewModel.setAssignedOnly(isChecked);
+            updateToggleLabel();
+        });
 
         // Reset all filters.
         views.getClearFiltersButton().setOnClickListener(
@@ -138,7 +145,8 @@ public class IncidentsActivity extends ComponentActivity {
 
         boolean active = views.getTypeFilterSpinner().getSelectedItemPosition() != 0
                         || views.getStatusFilterSpinner().getSelectedItemPosition() != 0
-                        || views.getPriorityFilterSpinner().getSelectedItemPosition() != 0;
+                        || views.getPriorityFilterSpinner().getSelectedItemPosition() != 0
+                        || !views.getAssignedOnlyCheckBox().isChecked();
 
         String label = "Filter & Sort" + (active ? " (active)" : "");
 
