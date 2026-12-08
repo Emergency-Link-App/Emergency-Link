@@ -48,7 +48,7 @@ import java.util.List;
 /**
  * Story: As a Manager I want the changes made to incidents to be tracked so that I can
  * review incidents and see what happened.
- * <p>
+ *
  * Acceptance Criteria:
  *    - Editing an incident from the incident list saves the change.
  *    - From the main menu users can open the History screen and show an incident's history.
