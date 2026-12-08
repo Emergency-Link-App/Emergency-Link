@@ -6,9 +6,9 @@ layout: splash
 excerpt: "EmergencyLink centralizes incident intake, first responder assignment, live status updates, and action history in one role-based emergency dispatch application."
 
 header:
-  overlay_image: "" #/assets/images/test.jpg
-#   overlay_filter: #c51f1f
-#   caption: ""
+  overlay_image: /assets/images/overlay.jpg
+  overlay_filter: rgba(0,0,0,0.65)
+  caption: "Photo credit: [**Oscar Sánchez**](https://www.pexels.com/photo/firefighters-attending-to-emergency-19832610/)"
   actions:
     - label: "Learn More"
       url: "/vision_statement"

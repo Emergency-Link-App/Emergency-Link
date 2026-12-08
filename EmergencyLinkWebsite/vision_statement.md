@@ -4,8 +4,9 @@ classes: wide
 title: Vision Statement
 excerpt: "Emergency Link"
 header:
-  overlay_image: "" #/assets/images/unsplash-image-1.jpg
-#   caption: "Photo credit: [**Unsplash**](https://unsplash.com)"
+  overlay_image: /assets/images/overlay.jpg
+  overlay_filter: rgba(0,0,0,0.65)
+  caption: "Photo credit: [**Oscar Sánchez**](https://www.pexels.com/photo/firefighters-attending-to-emergency-19832610/)"
   
 ---
 
