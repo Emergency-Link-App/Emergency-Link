@@ -1,0 +1,39 @@
+Charles Chu:
+  name        : "Charles Chu"
+  bio         : "What do you want, jewels? I am a very extravagant man."
+  avatar      : "" #"/assets/images/bio-photo-2.jpg"
+  location    : "Winnipeg, Manitoba" 
+  links:
+    - label: "Email"
+      icon: "fas fa-fw fa-square-envelope"
+      url: "mailto:chuc1@myumanitoba.ca"
+
+Kevin Burston:
+  name        : "Kevin Burston"
+  bio         : "What do you want, jewels? I am a very extravagant man."
+  avatar      : "" #"/assets/images/bio-photo-2.jpg"
+  location    : "Winnipeg, Manitoba" 
+  links:
+    - label: "Email"
+      icon: "fas fa-fw fa-square-envelope"
+      url: "mailto:burstonk@myumanitoba.ca"
+
+Labib Mahmud:
+  name        : "Labib Mahmud"
+  bio         : "What do you want, jewels? I am a very extravagant man."
+  avatar      : "" #"/assets/images/bio-photo-2.jpg"
+  location    : "Winnipeg, Manitoba" 
+  links:
+    - label: "Email"
+      icon: "fas fa-fw fa-square-envelope"
+      url: "mailto:mahmudl@myumanitoba.ca"
+
+Ikram Dhillon:
+  name        : "Ikram Dhillon"
+  bio         : "What do you want, jewels? I am a very extravagant man."
+  avatar      : "" #"/assets/images/bio-photo-2.jpg"
+  location    : "Winnipeg, Manitoba" 
+  links:
+    - label: "Email"
+      icon: "fas fa-fw fa-square-envelope"
+      url: "mailto:dhillois@myumanitoba.ca"
