@@ -1,12 +1,18 @@
 package com.example.emergencylink.business.util;
 
-import com.example.emergencylink.business.services.UserService;
-import com.example.emergencylink.objects.CallStatus;
+import com.example.emergencylink.objects.Incident;
+import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.Unit;
-import com.example.emergencylink.objects.User;
-import com.example.emergencylink.objects.UserType;
 
-/** Decides whether a unit can be sent to an incident. */
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
+
+/**
+ * Decides whether a unit can be sent to an incident. Incidents are the source of truth: a unit
+ * is busy while an unresolved incident has it assigned, and its responders are busy because
+ * their unit is.
+ */
 public final class UnitAvailability {
     private UnitAvailability() {}
 
@@ -20,22 +26,37 @@ public final class UnitAvailability {
     }
 
     /**
-     * A unit is available when it has at least one member and every member is a first
-     * responder whose call status is Available.
+     * Collects the ids of every unit held by an unresolved incident.
+     * @param incidents the incidents to look through; null entries are skipped
+     * @return a new set of busy unit ids
+     */
+    public static Set<Integer> busyUnitIds(Collection<Incident> incidents) {
+        Set<Integer> busy = new HashSet<>();
+        if (incidents == null) return busy;
+        for (Incident incident : incidents) {
+            if (incident == null || incident.getStatus() == IncidentStatus.RESOLVED) continue;
+            busy.addAll(incident.getAssignedUnits());
+        }
+        return busy;
+    }
+
+    /**
+     * A unit is available when it has first responders and is not held by any unresolved incident.
      * @param unit the unit to check
-     * @param userService used to look up each member's current status
+     * @param busyUnitIds ids of units held by unresolved incidents, from {@link #busyUnitIds}
      * @return true if the unit can be assigned to an incident right now
      */
-    public static boolean isAvailable(Unit unit, UserService userService) {
-        if (!hasResponders(unit)) return false;
-        for (int responderId : unit.getAssignedResponders()) {
-            User member = userService.getById(responderId);
-            if (member == null
-                    || member.getUserType() != UserType.FirstResponder
-                    || member.getCallStatus() != CallStatus.Available) {
-                return false;
-            }
-        }
-        return true;
+    public static boolean isAvailable(Unit unit, Set<Integer> busyUnitIds) {
+        return hasResponders(unit) && !busyUnitIds.contains(unit.getId());
+    }
+
+    /**
+     * A unit is available when it has first responders and is not held by any unresolved incident.
+     * @param unit the unit to check
+     * @param incidents every stored incident
+     * @return true if the unit can be assigned to an incident right now
+     */
+    public static boolean isAvailable(Unit unit, Collection<Incident> incidents) {
+        return isAvailable(unit, busyUnitIds(incidents));
     }
 }

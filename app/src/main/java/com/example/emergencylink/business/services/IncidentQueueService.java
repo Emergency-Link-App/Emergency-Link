@@ -4,15 +4,12 @@ import com.example.emergencylink.business.util.IncidentObserver;
 import com.example.emergencylink.business.util.QueueListener;
 import com.example.emergencylink.business.util.ResponseTimeEstimator;
 import com.example.emergencylink.business.util.UnitAvailability;
-import com.example.emergencylink.business.util.UserObserver;
 import com.example.emergencylink.objects.Incident;
 import com.example.emergencylink.objects.IncidentPriority;
 import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.QueueEntry;
 import com.example.emergencylink.objects.Unit;
-import com.example.emergencylink.objects.User;
-import com.example.emergencylink.objects.UserType;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -20,14 +17,16 @@ import java.util.Comparator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.ListIterator;
+import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Keeps an in-memory queue of open incidents that have no unit yet, most urgent first,
  * and tells subscribers whenever it changes. Each queued incident comes with an estimated wait
- * for a unit to become free.
+ * for a unit to become free. Unit availability is derived from incidents, so watching incidents
+ * is enough to keep both the queue and its estimates current.
  */
-public class IncidentQueueService implements IncidentObserver, UserObserver {
+public class IncidentQueueService implements IncidentObserver {
     /**
      * Queue order: higher priority first, then the oldest incident first (so nothing waits
      * forever), then the lowest id so the order is always the same.
@@ -47,15 +46,13 @@ public class IncidentQueueService implements IncidentObserver, UserObserver {
         return Integer.compare(a.getId(), b.getId());
     };
     private final IncidentService incidentService;
-    private final UserService userService;
     private final LinkedList<Incident> queue = new LinkedList<>();
     private final List<QueueListener> listeners = new CopyOnWriteArrayList<>();
     private final ResponseTimeEstimator estimator;
     private final UnitService unitService;
-    public IncidentQueueService(IncidentService incidentService, UserService userService,
+    public IncidentQueueService(IncidentService incidentService,
                                 UnitService unitService, ResponseTimeEstimator estimator) {
         this.incidentService = incidentService;
-        this.userService = userService;
         this.unitService = unitService;
         this.estimator = estimator;
     }
@@ -90,15 +87,17 @@ public class IncidentQueueService implements IncidentObserver, UserObserver {
         }
 
         //Gathering the numbers the estimate needs.
+        List<Incident> incidents = incidentService.getAll();
+        Set<Integer> busy = UnitAvailability.busyUnitIds(incidents);
         int total = 0;       // units that have first responders
-        int available = 0;   // of those, units that can be sent right now
+        int available = 0;   // of those, units not held by an open incident
         for (Unit unit : unitService.getAll()) {
             if (UnitAvailability.hasResponders(unit)) {
                 total++;
-                if (UnitAvailability.isAvailable(unit, userService)) available++;
+                if (UnitAvailability.isAvailable(unit, busy)) available++;
             }
         }
-        Duration average = estimator.averageHandlingTime(incidentService.getAll());
+        Duration average = estimator.averageHandlingTime(incidents);
 
         //Building one entry per waiting incident, in queue order.
         LinkedList<QueueEntry> result = new LinkedList<>();
@@ -111,20 +110,18 @@ public class IncidentQueueService implements IncidentObserver, UserObserver {
     }
 
     /**
-     * Starts the service: subscribes to incident and user changes, then builds the queue
+     * Starts the service: subscribes to incident changes, then builds the queue
      * from the database.
      */
     public void start() {
         // Subscribe first, so a change that happens while we build is not missed.
         incidentService.addObserver(this);
-        userService.addObserver(this);
         rebuild();
     }
 
-    /** Stops watching incidents and users, and empties the queue. */
+    /** Stops watching incidents, and empties the queue. */
     public void stop() {
         incidentService.removeObserver(this);
-        userService.removeObserver(this);
         synchronized (queue) {
             queue.clear();
         }
@@ -154,8 +151,7 @@ public class IncidentQueueService implements IncidentObserver, UserObserver {
         synchronized (queue) {
             changed = addIfQualifies(incident);
         }
-        // Only bother subscribers if the queue really changed.
-        if (changed) publish();
+        publishIfAffected(changed);
     }
 
     /**
@@ -173,7 +169,7 @@ public class IncidentQueueService implements IncidentObserver, UserObserver {
             boolean added = addIfQualifies(incident);
             changed = removed || added;
         }
-        if (changed) publish();
+        publishIfAffected(changed);
     }
 
     /**
@@ -186,24 +182,7 @@ public class IncidentQueueService implements IncidentObserver, UserObserver {
         synchronized (queue) {
             changed = removeById(incidentId);
         }
-        if (changed) publish();
-    }
-
-    /**
-     * A user was saved. A first responder's availability moves everyone's estimate, so
-     * subscribers are sent a refreshed queue. Other kinds of user are ignored.
-     * @param user the user that was saved
-     */
-    @Override
-    public void onUserUpdated(User user) {
-        if (user.getUserType() != UserType.FirstResponder) return;
-
-        // With nothing waiting there is nothing to re-estimate.
-        boolean anyWaiting;
-        synchronized (queue) {
-            anyWaiting = !queue.isEmpty();
-        }
-        if (anyWaiting) publish();
+        publishIfAffected(changed);
     }
 
     // ===============================================
@@ -216,6 +195,19 @@ public class IncidentQueueService implements IncidentObserver, UserObserver {
      */
     private static int rank(IncidentPriority priority) {
         return priority == null ? 0 : priority.getLevel();
+    }
+
+    /**
+     * Publishes after an incident event. The queue may not have changed, but any incident can take
+     * or release a unit, which moves every estimate; so with anything waiting, always publish.
+     * @param queueChanged whether the event added or removed a queued incident
+     */
+    private void publishIfAffected(boolean queueChanged) {
+        boolean anyWaiting;
+        synchronized (queue) {
+            anyWaiting = !queue.isEmpty();
+        }
+        if (queueChanged || anyWaiting) publish();
     }
 
     /**
@@ -272,9 +264,19 @@ public class IncidentQueueService implements IncidentObserver, UserObserver {
      * @return an incident or null if no incident of that type is found.
      */
     public Incident nextFor(IncidentType type){
+        return nextFor(type, Incident.NEW_ID);
+    }
+
+    /**
+     * returns the first incident with a matching incident type from the queue, skipping one incident.
+     * @param type the type of the incident being searched for.
+     * @param excludeId id of an incident to skip, e.g. the one that just released the unit
+     * @return an incident or null if no other incident of that type is found.
+     */
+    public Incident nextFor(IncidentType type, int excludeId){
         synchronized (queue){
             return queue.stream()
-                    .filter(e-> e.getType() == type)
+                    .filter(e-> e.getType() == type && e.getId() != excludeId)
                     .findFirst()
                     .map(Incident::new)
                     .orElse(null);

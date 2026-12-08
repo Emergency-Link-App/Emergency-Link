@@ -69,7 +69,7 @@ public class DispatchServiceIntegrationTest {
                 new RealPasswordHasher(new SecureRandom()), new SQLCredentialRepository(dbHelper));
         incidentService = new IncidentService(new SQLIncidentRepository(dbHelper), Clock.systemUTC());
         unitService = new UnitService(new SQLUnitRegistrationRepository(dbHelper));
-        queueService = new IncidentQueueService(incidentService, userService, unitService, new ResponseTimeEstimator());
+        queueService = new IncidentQueueService(incidentService, unitService, new ResponseTimeEstimator());
         queueService.start();   // the queue only fills while it is watching incidents
         dispatch = new DispatchService(incidentService, userService, unitService,
                 new HistoryService(new StubHistoryRepo()), queueService);
@@ -342,6 +342,28 @@ public class DispatchServiceIntegrationTest {
     }
 
     @Test
+    public void unassigningAUnitHandsItToTheQueuedIncidentButNeverBackToItself() {
+        Incident first = dispatch.createIncident(newIncident("First fire", engineId), token);
+        Incident waiting = dispatch.createIncident(newIncident("Waiting fire"), token);
+
+        // First stays open with no unit, so it joins the queue too; the engine must go to the other one.
+        dispatch.updateIncident(edited(first, "First fire", IncidentStatus.IN_PROGRESS), token);
+
+        assertTrue(unitsOf(first).isEmpty());
+        assertEquals(Arrays.asList(engineId), unitsOf(waiting));
+    }
+
+    @Test
+    public void deletingHandsTheFreedUnitToTheQueuedIncident() {
+        Incident first = dispatch.createIncident(newIncident("First fire", engineId), token);
+        Incident waiting = dispatch.createIncident(newIncident("Waiting fire"), token);
+
+        dispatch.deleteIncident(first.getId(), token);
+
+        assertEquals(Arrays.asList(engineId), unitsOf(waiting));
+    }
+
+    @Test
     public void respondersOfTheReassignedUnitAreMarkedResponding() {
         Incident first = dispatch.createIncident(newIncident("First fire", engineId), token);
         dispatch.createIncident(newIncident("Waiting fire"), token);
@@ -429,13 +451,14 @@ public class DispatchServiceIntegrationTest {
     }
 
     @Test
-    public void removingAUnitWithoutResolvingDoesNotHandItToTheQueue() {
+    public void removingAUnitWithoutResolvingHandsItToTheQueue() {
         Incident first = dispatch.createIncident(newIncident("Fire", engineId, ladderId), token);
         Incident waiting = dispatch.createIncident(newIncident("Waiting fire"), token);
 
         dispatch.updateIncident(edited(first, "Fire", IncidentStatus.IN_PROGRESS, engineId), token);
 
-        assertTrue(unitsOf(waiting).isEmpty());
-        assertEquals(CallStatus.Available, statusOf("Dana"));
+        assertEquals(Arrays.asList(engineId), unitsOf(first));
+        assertEquals(Arrays.asList(ladderId), unitsOf(waiting));
+        assertEquals(CallStatus.Responding, statusOf("Dana"));
     }
 }

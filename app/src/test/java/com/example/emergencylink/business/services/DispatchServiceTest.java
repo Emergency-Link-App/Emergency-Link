@@ -6,6 +6,8 @@ import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -45,6 +47,7 @@ public class DispatchServiceTest {
     private IncidentService incidentService;
     private UserService userService;
     private UnitService unitService;
+    private StubUnitRepository unitRepo;
     private SessionToken sessionToken;
     private IncidentQueueService mockIncidentQueueService;
 
@@ -54,11 +57,12 @@ public class DispatchServiceTest {
         when(clock.instant()).thenReturn(Instant.parse("2026-01-01T00:00:00Z"));
         userService = new UserService(new StubUserRepository(), new FakeHasher(), new StubCredentialRepository());
         incidentService = new IncidentService(new StubIncidentRepository(), clock);
-        unitService = new UnitService(new StubUnitRepository());
+        unitRepo = new StubUnitRepository();
+        unitService = new UnitService(unitRepo);
 
         //Mocking IncidentQueueService and nextFor so we don't need to test queue service in here.
         this.mockIncidentQueueService = mock(IncidentQueueService.class);
-        when(mockIncidentQueueService.nextFor(any(IncidentType.class))).thenReturn(null);
+        when(mockIncidentQueueService.nextFor(any(IncidentType.class), anyInt())).thenReturn(null);
         dispatchService = new DispatchService(incidentService, userService, unitService,
                 new HistoryService(new StubHistoryRepo()),mockIncidentQueueService);
         sessionToken = new SessionToken(1, "TimAllen", "Allen", "Tim", UserType.Dispatcher);
@@ -130,23 +134,26 @@ public class DispatchServiceTest {
     }
 
     @Test
-    public void createWithBusyMemberIsRejected() {
+    public void createWithAUnitHeldByAnOpenIncidentIsRejected() {
         User ann = addResponder("Ann", CallStatus.Available);
-        User busy = addResponder("Busy", CallStatus.Responding);
-        Unit engine = addUnit("Engine 1", IncidentType.FIRE, ann, busy);
+        Unit engine = addUnit("Engine 1", IncidentType.FIRE, ann);
+        dispatchService.createIncident(newIncident("First fire", engine.getId()), sessionToken);
+        int before = incidentService.getAll().size();
 
         assertThrows(FirstResponderUnavailableException.class,
-                () -> dispatchService.createIncident(newIncident("Fire", engine.getId()), sessionToken));
-        assertEquals(CallStatus.Available, statusOf(ann));   // nothing was changed
+                () -> dispatchService.createIncident(newIncident("Second fire", engine.getId()), sessionToken));
+        assertEquals(before, incidentService.getAll().size());   // nothing was saved
     }
 
     @Test
-    public void createWithUnavailableMemberIsRejected() {
+    public void storedCallStatusDoesNotDecideAvailability() {
+        // Only incidents make a unit busy; a responder's stored status is display only.
         User off = addResponder("Off", CallStatus.Unavailable);
         Unit engine = addUnit("Engine 1", IncidentType.FIRE, off);
 
-        assertThrows(FirstResponderUnavailableException.class,
-                () -> dispatchService.createIncident(newIncident("Fire", engine.getId()), sessionToken));
+        Incident created = dispatchService.createIncident(newIncident("Fire", engine.getId()), sessionToken);
+
+        assertEquals(List.of(engine.getId()), unitsOf(created));
     }
 
     @Test
@@ -209,7 +216,7 @@ public class DispatchServiceTest {
         Incident input = new Incident(0, "T", "D", "L", IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW);
         Incident saved = new Incident(5, "T", "D", "L", IncidentStatus.NEW, IncidentType.EMT, IncidentPriority.LOW);
         when(incidentMock.add(input)).thenReturn(saved);
-        when(mockIncidentQueueService.nextFor(any(IncidentType.class))).thenReturn(null);
+        when(mockIncidentQueueService.nextFor(any(IncidentType.class), anyInt())).thenReturn(null);
         Incident result = dispatch.createIncident(input, sessionToken);
 
         assertSame(saved, result);
@@ -434,10 +441,11 @@ public class DispatchServiceTest {
     @Test
     public void availableUnitsExcludeBusyAndEmptyUnits() {
         User free = addResponder("Free", CallStatus.Available);
-        User busy = addResponder("Busy", CallStatus.Responding);
+        User busy = addResponder("Busy", CallStatus.Available);
         Unit freeUnit = addUnit("Free unit", IncidentType.FIRE, free);
-        addUnit("Busy unit", IncidentType.FIRE, busy);
+        Unit busyUnit = addUnit("Busy unit", IncidentType.FIRE, busy);
         addUnit("Empty unit", IncidentType.FIRE);
+        dispatchService.createIncident(newIncident("Fire", busyUnit.getId()), sessionToken);
 
         List<Unit> available = dispatchService.getAvailableUnits(IncidentType.FIRE, List.of());
 
@@ -555,9 +563,10 @@ public class DispatchServiceTest {
     @Test
     public void createWithOneBusyUnitAmongSeveralChangesNothing() {
         User ann = addResponder("Ann", CallStatus.Available);
-        User busy = addResponder("Busy", CallStatus.Responding);
+        User busy = addResponder("Busy", CallStatus.Available);
         Unit free = addUnit("Engine 1", IncidentType.FIRE, ann);
         Unit taken = addUnit("Engine 2", IncidentType.FIRE, busy);
+        dispatchService.createIncident(newIncident("Other fire", taken.getId()), sessionToken);
 
         assertThrows(FirstResponderUnavailableException.class, () -> dispatchService.createIncident(
                 newIncident("Fire", free.getId(), taken.getId()), sessionToken));
@@ -655,5 +664,72 @@ public class DispatchServiceTest {
 
         verify(historyMock).recordEdit(any(Incident.class), any(Incident.class), eq(sessionToken),
                 eq(List.of("Engine 2", "Engine 3")), eq(List.of("Engine 1")));
+    }
+
+    // ---------- handing freed units to the queue ----------
+
+    @Test
+    public void removingAUnitFromAnOpenIncidentHandsItToTheQueue() {
+        User ann = addResponder("Ann", CallStatus.Available);
+        Unit engine = addUnit("Engine 1", IncidentType.FIRE, ann);
+        Incident created = dispatchService.createIncident(newIncident("Fire", engine.getId()), sessionToken);
+        Incident waiting = dispatchService.createIncident(newIncident("Waiting", Incident.NO_UNIT), sessionToken);
+        when(mockIncidentQueueService.nextFor(IncidentType.FIRE, created.getId()))
+                .thenReturn(incidentService.getById(waiting.getId()));
+
+        dispatchService.updateIncident(edited(created, IncidentStatus.IN_PROGRESS, Incident.NO_UNIT), sessionToken);
+
+        assertEquals(List.of(engine.getId()), unitsOf(waiting));
+        assertEquals(CallStatus.Responding, statusOf(ann));
+    }
+
+    @Test
+    public void deletingAnIncidentHandsItsUnitsToTheQueue() {
+        User ann = addResponder("Ann", CallStatus.Available);
+        Unit engine = addUnit("Engine 1", IncidentType.FIRE, ann);
+        Incident created = dispatchService.createIncident(newIncident("Fire", engine.getId()), sessionToken);
+        Incident waiting = dispatchService.createIncident(newIncident("Waiting", Incident.NO_UNIT), sessionToken);
+        when(mockIncidentQueueService.nextFor(IncidentType.FIRE, created.getId()))
+                .thenReturn(incidentService.getById(waiting.getId()));
+
+        dispatchService.deleteIncident(created.getId(), sessionToken);
+
+        assertEquals(List.of(engine.getId()), unitsOf(waiting));
+    }
+
+    @Test
+    public void aFreedUnitWithoutRespondersIsNotHandedOut() {
+        User ann = addResponder("Ann", CallStatus.Available);
+        Unit engine = addUnit("Engine 1", IncidentType.FIRE, ann);
+        Incident created = dispatchService.createIncident(newIncident("Fire", engine.getId()), sessionToken);
+        Incident waiting = dispatchService.createIncident(newIncident("Waiting", Incident.NO_UNIT), sessionToken);
+        when(mockIncidentQueueService.nextFor(any(IncidentType.class), anyInt()))
+                .thenReturn(incidentService.getById(waiting.getId()));
+        // The unit loses its members behind the service's back (stored data out of step).
+        Unit stored = unitService.getById(engine.getId());
+        stored.clearAssignedResponders();
+        unitRepo.update(stored);
+
+        dispatchService.deleteIncident(created.getId(), sessionToken);
+
+        assertTrue(unitsOf(waiting).isEmpty());
+    }
+
+    @Test
+    public void handingOutAFreedUnitIsRecordedInHistory() {
+        User ann = addResponder("Ann", CallStatus.Available);
+        Unit engine = addUnit("Engine 1", IncidentType.FIRE, ann);
+        HistoryService historyMock = mock(HistoryService.class);
+        DispatchService dispatch = new DispatchService(incidentService, userService, unitService,
+                historyMock, mockIncidentQueueService);
+        Incident created = dispatch.createIncident(newIncident("Fire", engine.getId()), sessionToken);
+        Incident waiting = dispatch.createIncident(newIncident("Waiting", Incident.NO_UNIT), sessionToken);
+        when(mockIncidentQueueService.nextFor(IncidentType.FIRE, created.getId()))
+                .thenReturn(incidentService.getById(waiting.getId()));
+
+        dispatch.updateIncident(edited(created, IncidentStatus.RESOLVED, engine.getId()), sessionToken);
+
+        verify(historyMock).recordEdit(argThat(i -> i != null && i.getId() == waiting.getId()),
+                any(Incident.class), eq(sessionToken), eq(List.of("Engine 1")), eq(List.of()));
     }
 }
