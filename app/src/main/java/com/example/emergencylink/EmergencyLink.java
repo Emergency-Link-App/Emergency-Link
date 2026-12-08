@@ -125,9 +125,13 @@ public class EmergencyLink extends Application {
     public LoginService getLoginService(){return this.loginService;}
     public HistoryService getHistoryService(){return this.historyService;}
     public UnitService getUnitService(){return this.unitService;}
+
+    //Use this as a consumer: Consumer<SessionToken>
     public void setSessionToken(SessionToken sessionToken) {
         this.sessionToken = sessionToken;
     }
+
+    //Pass this along as a supplier ex: Supplier<SessionToken>
     public SessionToken getSessionToken(){
         return this.sessionToken;
     }

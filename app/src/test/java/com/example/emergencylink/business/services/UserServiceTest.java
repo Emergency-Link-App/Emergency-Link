@@ -660,4 +660,10 @@ public class UserServiceTest {
             verify(mockStubCredentialRepository, never()).update(any());
         }
     }
+
+
+    @Test
+    public void createValidFirstResponder(){
+
+    }
 }
