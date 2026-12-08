@@ -43,7 +43,7 @@ import java.util.List;
 /**
  * Story: As a Dispatcher I want incidents to be automatically queued and assigned to available
  * first responders based on their current availability, with an estimated time to completion.
- * <p>
+ *
  * Acceptance Criteria:
  *    - Incidents waiting for a unit are listed in the queue with an estimated wait.
  *    - Resolving an incident frees its unit, which is automatically assigned to the most urgent
