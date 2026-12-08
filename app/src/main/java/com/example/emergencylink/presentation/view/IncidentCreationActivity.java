@@ -302,4 +302,8 @@ public class IncidentCreationActivity extends ComponentActivity {
             ).show();
         }
     }
+
+    public boolean hasAvailableUnits() {
+        return !availableUnits.isEmpty();
+    }
 }
