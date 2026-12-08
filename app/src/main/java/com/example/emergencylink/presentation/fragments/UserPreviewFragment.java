@@ -102,7 +102,7 @@ public class UserPreviewFragment extends Fragment {
 
         //set up transaction manager
         FragmentTransaction fragmentTransaction = getParentFragmentManager().beginTransaction()
-                .replace(R.id.user_fragment_container, new UserEditFragment())
+                .replace(R.id.user_fragment_container, UserEditFragment.newInstance(true))
                 .addToBackStack(null);
 
         //commit transaction

@@ -32,6 +32,21 @@ import com.example.emergencylink.presentation.viewModels.UserViewModel;
 
 public class UserEditFragment extends Fragment {
 
+    private static final String ARG_EDIT_MODE = "EDIT_MODE";
+
+    /**
+     * Create the user form
+     * @param isEditMode true to edit the logged-in user, false to register a new user
+     * @return the fragment
+     */
+    public static UserEditFragment newInstance(boolean isEditMode){
+        UserEditFragment fragment = new UserEditFragment();
+        Bundle args = new Bundle();
+        args.putBoolean(ARG_EDIT_MODE, isEditMode);
+        fragment.setArguments(args);
+        return fragment;
+    }
+
     //inflate the fragment. at this stage of the life cycle you are just attaching the host to te fragment mainly
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -47,7 +62,7 @@ public class UserEditFragment extends Fragment {
         UserViewModel viewModel = new ViewModelProvider(this, ViewModelProvider.Factory.from(UserViewModel.initializer))
                 .get(UserViewModel.class);
 
-        final boolean IS_EDIT_MODE = viewModel.hasToken();    //true if page is in edit mode
+        final boolean IS_EDIT_MODE = getArguments() != null && getArguments().getBoolean(ARG_EDIT_MODE, false);    //true if page is in edit mode
 
         //reference page views
         EditText username = view.findViewById(R.id.use_username_field);
@@ -135,6 +150,7 @@ public class UserEditFragment extends Fragment {
                 , (UserType) userType.getSelectedItem()
                 , (CallStatus) callStatus.getSelectedItem()
                 , (IncidentType) incidentType.getSelectedItem()
+                , IS_EDIT_MODE
                 , () -> onConfirmClick(IS_EDIT_MODE, (UserType) userType.getSelectedItem())
         ));
 

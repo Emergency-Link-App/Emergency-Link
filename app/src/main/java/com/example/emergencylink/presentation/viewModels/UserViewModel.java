@@ -10,6 +10,7 @@ import com.example.emergencylink.EmergencyLink;
 import com.example.emergencylink.Exceptions.UserAlreadyExistsException;
 import com.example.emergencylink.Exceptions.UserDoesNotExistException;
 import com.example.emergencylink.Exceptions.ValidationException;
+import com.example.emergencylink.business.services.LoginService;
 import com.example.emergencylink.business.services.UserService;
 import com.example.emergencylink.business.util.Strings;
 import com.example.emergencylink.objects.CallStatus;
@@ -18,6 +19,9 @@ import com.example.emergencylink.objects.SessionToken;
 import com.example.emergencylink.objects.User;
 import com.example.emergencylink.objects.UserType;
 import com.example.emergencylink.presentation.styles.ErrorMessageStyles;
+
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * view model for the user preview and user edit fragment (user activity)
@@ -34,11 +38,16 @@ public class UserViewModel extends ViewModel {
     private final MutableLiveData<String> errorMsg = new MutableLiveData<>(null);
     private final MutableLiveData<User> user = new MutableLiveData<>(null);
     private final UserService userService;
-    private final SessionToken token;
+    private final Supplier<SessionToken> tokenSupplier;
+    private final Consumer<SessionToken> tokenConsumer;
+    private final LoginService loginService;
 
-    public UserViewModel(UserService userService, SessionToken token){
+    public UserViewModel(UserService userService, Supplier<SessionToken> tokenSupplier,
+                         Consumer<SessionToken> tokenConsumer, LoginService loginService){
         this.userService = userService;
-        this.token = token;
+        this.tokenSupplier = tokenSupplier;
+        this.tokenConsumer = tokenConsumer;
+        this.loginService = loginService;
     }
 
 
@@ -51,7 +60,7 @@ public class UserViewModel extends ViewModel {
 
         try{
             //fetch user data
-            user = userService.getById(token.getUserId());
+            user = userService.getById(tokenSupplier.get().getUserId());
 
             //reset error message
             errorMsg.setValue(null);
@@ -74,6 +83,7 @@ public class UserViewModel extends ViewModel {
      * @param userType of user
      * @param callStatus of user
      * @param respType of user
+     * @param isEditMode true to update the logged-in user, false to register a new one
      * @param callback of user
      */
     public void onUpdate(String username
@@ -83,17 +93,18 @@ public class UserViewModel extends ViewModel {
             , UserType userType
             , CallStatus callStatus
             , IncidentType respType
+            , boolean isEditMode
             , Runnable callback){
 
         //set call status depending on edit mode
         CallStatus defCallStatus = CallStatus.Available;
-        if(hasToken()) defCallStatus = callStatus;
+        if(isEditMode) defCallStatus = callStatus;
 
         try{
 
             User user;
-            if(hasToken()){
-                user = User.FromRecord(token.getUserId(), fName, lName, username, password, userType, defCallStatus, respType);
+            if(isEditMode){
+                user = User.FromRecord(tokenSupplier.get().getUserId(), fName, lName, username, password, userType, defCallStatus, respType);
 
                 //update user
                 userService.updateUser(user);
@@ -105,6 +116,11 @@ public class UserViewModel extends ViewModel {
 
                 //add to persistence
                 userService.add(user);
+                //Get SessionToken
+                SessionToken token = loginService.authenticate(username,password);
+
+                tokenConsumer.accept(token);
+
             }
 
 
@@ -120,7 +136,7 @@ public class UserViewModel extends ViewModel {
             ErrorMessageStyles.StyleErrorMessage(e.toString(),"first", this.fName);
             ErrorMessageStyles.StyleErrorMessage(e.toString(),"last", this.lName);
             ErrorMessageStyles.StyleErrorMessage(e.toString(),"user type", this.userType);
-            if(hasToken()) ErrorMessageStyles.StyleErrorMessage(e.toString(),"call", this.callStatus);
+            if(isEditMode) ErrorMessageStyles.StyleErrorMessage(e.toString(),"call", this.callStatus);
             ErrorMessageStyles.StyleErrorMessage(e.toString(),"incident", this.incidentType);
 
         } catch (IllegalStateException | IllegalArgumentException e) {
@@ -140,15 +156,14 @@ public class UserViewModel extends ViewModel {
                     throw new IllegalStateException("Application is not available");
                 }
 
-                return new UserViewModel(app.getUserService(), app.getSessionToken());
+                return new UserViewModel(app.getUserService(),
+                        app::getSessionToken,
+                        app::setSessionToken,
+                        app.getLoginService()
+                        );
             }
     );
 
-    /**
-     * Check whether page is in edit mode
-     * @return true if page is in edit mode
-     */
-    public boolean hasToken(){ return token != null;}
 
     //getters
     public MutableLiveData<Boolean> getUsername() { return username;}
