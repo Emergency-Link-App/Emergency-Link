@@ -7,8 +7,6 @@ title: Contributors
 excerpt: "Emergency Link"
 header:
   overlay_image: /assets/images/overlay.jpg
-  overlay_filter: rgba(0,0,0,0.65)
-  caption: "Photo credit: [**Oscar Sánchez**](https://www.pexels.com/photo/firefighters-attending-to-emergency-19832610/)"
 ---
 
 Emergency Link was developed by Charles Chu, Ikram Dhillon, Kevin Burston, and Labib Mahmud as a group project for COMP 3350: Software Engineering 1 during the Winter 2026 semester.

@@ -5,9 +5,6 @@ title: Vision Statement
 excerpt: "Emergency Link"
 header:
   overlay_image: /assets/images/overlay.jpg
-  overlay_filter: rgba(0,0,0,0.65)
-  caption: "Photo credit: [**Oscar Sánchez**](https://www.pexels.com/photo/firefighters-attending-to-emergency-19832610/)"
-  
 ---
 
 EmergencyLink is a 911 emergency dispatch application that streamlines the workflow of emergency dispatchers and first responders by centralizing incident management, first responder coordination, notifications, and emergency response tracking. It empowers emergency dispatchers to quickly and efficiently send first responders to support callers.
