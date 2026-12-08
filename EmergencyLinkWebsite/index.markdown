@@ -16,32 +16,32 @@ header:
       url: ""
 
 feature_row1:
-  - image_path: "" #/assets/images/unsplash-gallery-image-1-th.jpg
+  - image_path: /assets/images/full_lifecycle.jpg
     alt: "Full Incident Lifecycle"
     title: "Full Incident Lifecycle"
     excerpt: "Create, edit, and delete incidents as situations evolve."
-  - image_path: "" #/assets/images/unsplash-gallery-image-2-th.jpg
+  - image_path: /assets/images/roles.jpg
     alt: "Role-Based Views & Access"
     title: "Role-Based Views & Access"
     excerpt: "Dedicated Dispatch View and First Responder View backed by secure password login and user account management."
-  - image_path: "" #/assets/images/unsplash-gallery-image-3-th.jpg
+  - image_path: /assets/images/unit_creation.jpg
     alt: "First Responder Unit Creation"
     title: "First Responder Unit Creation"
     excerpt: "Dispatch accounts can spin up and manage first responder units ready for assignment."
-  - image_path: "" #/assets/images/unsplash-gallery-image-3-th.jpg
+  - image_path: /assets/images/history.jpg
     alt: "Incident Action History"
     title: "Incident Action History"
     excerpt: "Inspect a chronological log of actions taken against an incident for accountability and post-event review."
-  - image_path: "" #/assets/images/unsplash-gallery-image-3-th.jpg
+  - image_path: /assets/images/filtering_sorting.jpg
     alt: "Fast Sorting & Filtering"
     title: "Fast Sorting & Filtering"
     excerpt: "Filter and sort incidents and users to surface urgent cases and locate records without digging."
-  - image_path: "" #/assets/images/unsplash-gallery-image-3-th.jpg
-    # alt: "Fast Sorting & Filtering"
-    title: "Learn More"
+  - image_path: /assets/images/learn_more.jpg
+    alt: "Find out More"
+    title: "Find out More"
     excerpt: "Find out more about available features."
     url: "#test-link"
-    btn_label: "Learn More"
+    btn_label: "More Features"
     btn_class: "btn--inverse"
 
 ---
