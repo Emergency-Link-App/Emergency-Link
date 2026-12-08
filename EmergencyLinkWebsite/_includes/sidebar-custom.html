@@ -1,0 +1,5 @@
+{% if page.authors %}
+{% for item in site.data.authors-custom %}
+{% include author-custom.html author=item.name %}
+{% endfor %}
+{% endif %}

@@ -1,7 +1,7 @@
-Charles Chu:
+Charles Chu :
   name        : "Charles Chu"
   bio         : "What do you want, jewels? I am a very extravagant man."
-  avatar      : "" #"/assets/images/bio-photo-2.jpg"
+  #avatar      : "" #"/assets/images/bio-photo-2.jpg"
   location    : "Winnipeg, Manitoba" 
   links:
     - label: "Email"
@@ -11,7 +11,7 @@ Charles Chu:
 Kevin Burston:
   name        : "Kevin Burston"
   bio         : "What do you want, jewels? I am a very extravagant man."
-  avatar      : "" #"/assets/images/bio-photo-2.jpg"
+  #avatar      : "" #"/assets/images/bio-photo-2.jpg"
   location    : "Winnipeg, Manitoba" 
   links:
     - label: "Email"
@@ -21,7 +21,7 @@ Kevin Burston:
 Labib Mahmud:
   name        : "Labib Mahmud"
   bio         : "What do you want, jewels? I am a very extravagant man."
-  avatar      : "" #"/assets/images/bio-photo-2.jpg"
+  #avatar      : "" #"/assets/images/bio-photo-2.jpg"
   location    : "Winnipeg, Manitoba" 
   links:
     - label: "Email"
@@ -31,7 +31,7 @@ Labib Mahmud:
 Ikram Dhillon:
   name        : "Ikram Dhillon"
   bio         : "What do you want, jewels? I am a very extravagant man."
-  avatar      : "" #"/assets/images/bio-photo-2.jpg"
+  #avatar      : "" #"/assets/images/bio-photo-2.jpg"
   location    : "Winnipeg, Manitoba" 
   links:
     - label: "Email"
