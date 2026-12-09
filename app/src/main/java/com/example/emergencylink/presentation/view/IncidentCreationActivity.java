@@ -1,6 +1,5 @@
 package com.example.emergencylink.presentation.view;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.View;
@@ -45,7 +44,7 @@ public class IncidentCreationActivity extends ComponentActivity {
     //Creates the add incident page
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // Check whether an incident ID was passed from MainActivity.
+        // Check whether an incident ID was passed from IncidentsActivity.
         incidentId = getIntent().getIntExtra("INCIDENT_ID", -1);
         viewModel = getViewModel();
         setContentView(R.layout.activity_incident_creation);
@@ -100,12 +99,8 @@ public class IncidentCreationActivity extends ComponentActivity {
 
         views.getSubmitButton().setOnClickListener(view -> submitIncident());
 
-        // route back to main activity
-        views.getCancelButton().setOnClickListener(view -> {
-            Intent mainActivity = new Intent(this, MainActivity.class);
-            startActivity(mainActivity);
-            finish();
-        });
+        // route back to the screen that opened this one (incident list or queue)
+        views.getCancelButton().setOnClickListener(view -> finish());
         views.getSelectUnitsButton().setOnClickListener(v -> showUnitPicker());
 
         //setup autocomplete
