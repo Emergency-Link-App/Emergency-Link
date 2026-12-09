@@ -1,11 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/mapRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
-    <org.mapsforge.map.android.view.MapView
-        android:id="@+id/mapView"
+
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"/>
+        android:layout_height="match_parent">
+
+        <org.mapsforge.map.android.view.MapView
+            android:id="@+id/mapView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:layout_constraintBottom_toBottomOf="parent" />
+
+        <!-- Read-only incident details, shown over the map when a marker is tapped.
+             Opaque and clickable so the map underneath doesn't show through or take taps. -->
+        <androidx.fragment.app.FragmentContainerView
+            android:id="@+id/mapIncidentContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="?android:attr/colorBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:padding="16dp"
+            android:visibility="gone" />
+    </FrameLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>
