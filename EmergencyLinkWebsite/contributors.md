@@ -17,12 +17,22 @@ The experience has been a valuable part of our development as computer science s
 
 ## Charles Chu
 
+#### Contributions
+
+* test
+
+#### Technical Skills Gained
+
 * Breaking work into iterations: Building the app over three iterations taught us to deliver functionality in manageable increments instead of trying to complete everything at once.
 * Unit and Integration testing with Junit and mockito.
 * Selecting and Implementing design patterns where necessary.
-* Working with andriod studio and gradle
+* Working with andriod studio and gradle.
 
 ## Ikram Dhillon
+
+#### Contributions
+
+#### Technical Skills Gained
 
 * Android front-end development using Java and implementing reusable XML layout components.
 * Working with Git and GitLab for version control, branching, merging, and resolving merge conflicts.
@@ -32,6 +42,10 @@ The experience has been a valuable part of our development as computer science s
 
 ## Kevin Burston
 
+#### Contributions
+
+#### Technical Skills Gained
+
 * Unit & Integration Testing with Junit.
 * Integrating a SQL database with a Java project.
 * Creating and using stubs to help with initial iteration and testing.
@@ -40,9 +54,22 @@ The experience has been a valuable part of our development as computer science s
 
 ## Labib Mahmud
 
-* Unit and integration testing with JUnit, using Mockito and test doubles
-* Applying design patterns effectively
-* Android front-end development with AndroidX
+#### Contributions
+
+* Priority-ordered incident queue with estimated wait times and live updates.Implemented using the observer pattern.
+* First Responder Management.
+* Emergency Incident Management.
+* Incident related UI elements/pages.
+* User and Incident Filtering and Sorting.
+* SQLite schema design and migration.
+* Testing (unit, integrated and end-to-end).
+* Code review.
+
+#### Technical Skills Gained
+
+* Unit and integration testing with JUnit, using Mockito and test doubles.
+* Applying design patterns effectively.
+* Android front-end development with AndroidX.
 * Writing SQL for joins, subqueries, and transactions in java.
-* Debugging with Android Studio and Logcat 
+* Debugging with Android Studio and Logcat. 
 
