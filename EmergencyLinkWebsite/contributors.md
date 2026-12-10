@@ -13,7 +13,7 @@ Emergency Link was developed by Charles Chu, Ikram Dhillon, Kevin Burston, and L
 
 Working on Emergency Link has been both challenging and rewarding. The project has given us the opportunity to apply concepts from our coursework to a collaborative software development process, while also learning how to navigate the practical challenges that come with building a product as a team. Along the way, we’ve strengthened our technical skills and gained experience with communication, planning, dividing responsibilities, and adapting when things don’t go exactly as expected.
 
-The experience has been a valuable part of our development as computer science students. Below are some of the key lessons and skills we’ve gained so far:
+The experience has been a valuable part of our development as computer science students. Below are some of our individual contributions as well as, key lessons and skills we’ve gained so far:
 
 ## Charles Chu
 
