@@ -10,7 +10,7 @@ Charles Chu :
 
 Kevin Burston:
   name        : "Kevin Burston"
-  bio         : "What do you want, jewels? I am a very extravagant man."
+  bio         : "Motivated CS student who values learning, personal growth, and building practical skills. Committed to hard work, curiosity, and teamwork."
   #avatar      : "" #"/assets/images/bio-photo-2.jpg"
   location    : "Winnipeg, Manitoba" 
   links:
@@ -30,7 +30,7 @@ Labib Mahmud:
 
 Ikram Dhillon:
   name        : "Ikram Dhillon"
-  bio         : "What do you want, jewels? I am a very extravagant man."
+  bio         : "Developer who enjoys creating clean, dependable software and finding simple solutions to complex problems."
   #avatar      : "" #"/assets/images/bio-photo-2.jpg"
   location    : "Winnipeg, Manitoba" 
   links:
