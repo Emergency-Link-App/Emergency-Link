@@ -19,7 +19,12 @@ The experience has been a valuable part of our development as computer science s
 
 #### Contributions
 
-* test
+* User management logic and UI.
+* First Responder logic and UI.
+* Login and User creation UI.
+* Styling and UI consistency.
+* Implemented static site for project presentation.
+* Code reviews and basic project management.
 
 #### Technical Skills Gained
 
