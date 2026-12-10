@@ -50,10 +50,10 @@ During active emergencies, switching between disconnected notes, radio chatter, 
 
 ## Intended users
 
-* 911 Emergency Dispatchers: Log, edit, prioritize, and filter active incidents quickly while creating first responder units and assigning them to incidents.
+* **911 Emergency Dispatchers:** Log, edit, prioritize, and filter active incidents quickly while creating first responder units and assigning them to incidents.
 
-* First Responders: Access a dedicated responder view with assigned incident details and real-time status/location/note updates so teams arrive briefed rather than waiting on fragmented updates.
+* **First Responders:** Access a dedicated responder view with assigned incident details and real-time status/location/note updates so teams arrive briefed rather than waiting on fragmented updates.
 
-* Emergency Service Managers: Review chronological action histories on incidents and track operational performance and response efficiency over time.
+* **Emergency Service Managers:** Review chronological action histories on incidents and track operational performance and response efficiency over time.
 
 {% include feature_row id="feature_row1"%}

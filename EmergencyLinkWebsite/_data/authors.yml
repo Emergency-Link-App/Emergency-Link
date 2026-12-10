@@ -1,39 +1,55 @@
 Charles Chu :
   name        : "Charles Chu"
-  bio         : "What do you want, jewels? I am a very extravagant man."
+  bio         : "software developer focused on building reliable, user-friendly applications. I enjoy solving practical problems, learning new technologies, and turning ideas into useful products."
   #avatar      : "" #"/assets/images/bio-photo-2.jpg"
   location    : "Winnipeg, Manitoba" 
   links:
     - label: "Email"
       icon: "fas fa-fw fa-square-envelope"
       url: "mailto:chuc1@myumanitoba.ca"
+    - label: "GitLab"
+      icon: "fab fa-fw fa-gitlab"
+      url: "https://code.cs.umanitoba.ca/chuc1"
 
 Kevin Burston:
   name        : "Kevin Burston"
-  bio         : "What do you want, jewels? I am a very extravagant man."
+  bio         : "Motivated CS student who values learning, personal growth, and building practical skills. Committed to hard work, curiosity, and teamwork."
   #avatar      : "" #"/assets/images/bio-photo-2.jpg"
   location    : "Winnipeg, Manitoba" 
   links:
     - label: "Email"
       icon: "fas fa-fw fa-square-envelope"
       url: "mailto:burstonk@myumanitoba.ca"
+    - label: "GitLab"
+      icon: "fab fa-fw fa-gitlab"
+      url: "https://code.cs.umanitoba.ca/burstonk"
+    
+    
 
 Labib Mahmud:
   name        : "Labib Mahmud"
-  bio         : "What do you want, jewels? I am a very extravagant man."
+  bio         : "Motivated and responsible individual who values learning, personal growth, and professional development. Committed to hard work, honesty, and teamwork."
   #avatar      : "" #"/assets/images/bio-photo-2.jpg"
   location    : "Winnipeg, Manitoba" 
   links:
     - label: "Email"
       icon: "fas fa-fw fa-square-envelope"
       url: "mailto:mahmudl@myumanitoba.ca"
+    - label: "GitLab"
+      icon: "fab fa-fw fa-gitlab"
+      url: "https://code.cs.umanitoba.ca/mahmudl"
+    
 
 Ikram Dhillon:
   name        : "Ikram Dhillon"
-  bio         : "What do you want, jewels? I am a very extravagant man."
+  bio         : "Developer who enjoys creating clean, dependable software and finding simple solutions to complex problems."
   #avatar      : "" #"/assets/images/bio-photo-2.jpg"
   location    : "Winnipeg, Manitoba" 
   links:
     - label: "Email"
       icon: "fas fa-fw fa-square-envelope"
       url: "mailto:dhillois@myumanitoba.ca"
+    - label: "GitLab"
+      icon: "fab fa-fw fa-gitlab"
+      url: "https://code.cs.umanitoba.ca/dhillois"
+    
