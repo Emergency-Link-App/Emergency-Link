@@ -7,6 +7,9 @@ Charles Chu :
     - label: "Email"
       icon: "fas fa-fw fa-square-envelope"
       url: "mailto:chuc1@myumanitoba.ca"
+    - label: "GitLab"
+      icon: "fab fa-fw fa-gitlab"
+      url: "https://code.cs.umanitoba.ca/chuc1"
 
 Kevin Burston:
   name        : "Kevin Burston"
@@ -17,6 +20,11 @@ Kevin Burston:
     - label: "Email"
       icon: "fas fa-fw fa-square-envelope"
       url: "mailto:burstonk@myumanitoba.ca"
+    - label: "GitLab"
+      icon: "fab fa-fw fa-gitlab"
+      url: "https://code.cs.umanitoba.ca/burstonk"
+    
+    
 
 Labib Mahmud:
   name        : "Labib Mahmud"
@@ -27,6 +35,10 @@ Labib Mahmud:
     - label: "Email"
       icon: "fas fa-fw fa-square-envelope"
       url: "mailto:mahmudl@myumanitoba.ca"
+    - label: "GitLab"
+      icon: "fab fa-fw fa-gitlab"
+      url: "https://code.cs.umanitoba.ca/mahmudl"
+    
 
 Ikram Dhillon:
   name        : "Ikram Dhillon"
@@ -37,3 +49,7 @@ Ikram Dhillon:
     - label: "Email"
       icon: "fas fa-fw fa-square-envelope"
       url: "mailto:dhillois@myumanitoba.ca"
+    - label: "GitLab"
+      icon: "fab fa-fw fa-gitlab"
+      url: "https://code.cs.umanitoba.ca/dhillois"
+    
