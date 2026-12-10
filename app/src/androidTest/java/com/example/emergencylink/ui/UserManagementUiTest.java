@@ -21,6 +21,18 @@ import com.example.emergencylink.presentation.view.MainActivity;
 import org.junit.Rule;
 import org.junit.Test;
 
+/**
+ * User story:
+ *  As a manager I want to be able to see the users username in the User List.
+ *
+ * Acceptance Criteria:
+ *
+ * - Managers can view the list of users and their usernames.
+ * - Users can be filtered by user type.
+ * - Users can be filtered by status.
+ * - Users can be filtered by incident type.
+ * - All filters can be reset to their default values.
+ */
 public class UserManagementUiTest {
 
     @Rule
