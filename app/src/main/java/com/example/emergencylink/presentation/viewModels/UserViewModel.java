@@ -52,15 +52,15 @@ public class UserViewModel extends ViewModel {
 
 
     /**
-     * fetch the incident that was clicked from persistence
-     * @return the latest incident assigned to a first responder or null if there are none assigned
+     * Fetches the logged-in user and publishes it so the pages can show or hide their prompt.
+     * @return the logged-in user, or null if there is none
      */
     public User fetchUser(){
-        User user = null;
+        User found = null;
 
         try{
             //fetch user data
-            user = userService.getById(tokenSupplier.get().getUserId());
+            found = userService.getById(tokenSupplier.get().getUserId());
 
             //reset error message
             errorMsg.setValue(null);
@@ -70,8 +70,9 @@ public class UserViewModel extends ViewModel {
             //set the error message
             errorMsg.setValue(e.getMessage());
         }
+        user.setValue(found);
 
-        return user;
+        return found;
     }
 
     /**

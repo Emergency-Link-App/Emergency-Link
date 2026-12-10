@@ -209,8 +209,8 @@ public class UserEditFragment extends Fragment {
             fName.setText(user.getFirstName());
             lName.setText(user.getLastName());
             userType.setSelection(user.getUserType().ordinal());
-            callStatus.setSelection(user.getCallStatus().ordinal());
-            incidentType.setSelection(user.getIncidentType().ordinal());
+            if (user.getCallStatus() != null) callStatus.setSelection(user.getCallStatus().ordinal());
+            if (user.getIncidentType() != null) incidentType.setSelection(user.getIncidentType().ordinal());
         }
     }
 
