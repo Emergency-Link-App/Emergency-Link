@@ -205,7 +205,7 @@ public class UserEditFragment extends Fragment {
 
         if(user != null){
             username.setText(user.getUserName());
-            password.setText(user.getPassword());  //TODO
+            password.setText(user.getPassword());
             fName.setText(user.getFirstName());
             lName.setText(user.getLastName());
             userType.setSelection(user.getUserType().ordinal());
