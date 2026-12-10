@@ -32,6 +32,12 @@ The experience has been a valuable part of our development as computer science s
 
 #### Contributions
 
+* Incident logic.
+* Incident assignment logic.
+* Unit management logic and UI.
+* Integration testing.
+* Code reviews and basic project management.
+
 #### Technical Skills Gained
 
 * Android front-end development using Java and implementing reusable XML layout components.
