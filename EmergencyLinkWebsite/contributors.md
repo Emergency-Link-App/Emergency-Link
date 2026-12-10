@@ -81,7 +81,7 @@ The experience has been a valuable part of our development as computer science s
 * User and Incident Filtering and Sorting.
 * SQLite schema design and migration.
 * Testing (unit, integrated and end-to-end).
-* Code review.
+* Code reviews and basic project management.
 
 #### Technical Skills Gained
 
