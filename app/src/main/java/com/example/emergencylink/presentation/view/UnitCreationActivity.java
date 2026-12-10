@@ -106,20 +106,11 @@ public class UnitCreationActivity extends ComponentActivity {
 
         views.getSubmitButton().setOnClickListener(view -> submitUnit());
 
-        // Route back to main activity.
-        if(unitId == defaultUnit){
-            views.getCancelButton().setOnClickListener(view -> {
-                Intent mainActivity = new Intent(this, MainActivity.class);
-                startActivity(mainActivity);
-                finish();
-            });
-        }else{
-            views.getCancelButton().setOnClickListener(view -> {
-                Intent mainActivity = new Intent(this, UnitListActivity.class);
-                startActivity(mainActivity);
-                finish();
-            });
-        }
+        // Cancel always returns to the unit list, whether creating or editing a unit.
+        views.getCancelButton().setOnClickListener(view -> {
+            startActivity(new Intent(this, UnitListActivity.class));
+            finish();
+        });
     }
 
     private void confirmDelete() {
