@@ -74,10 +74,8 @@ The experience has been a valuable part of our development as computer science s
 
 #### Contributions
 
-* Priority-ordered incident queue with estimated wait times and live updates.Implemented using the observer pattern.
 * First Responder Management.
-* Emergency Incident Management.
-* Incident related UI elements/pages.
+* Incident Management, Priority Queue and UI.
 * User and Incident Filtering and Sorting.
 * SQLite schema design and migration.
 * Testing (unit, integrated and end-to-end).
