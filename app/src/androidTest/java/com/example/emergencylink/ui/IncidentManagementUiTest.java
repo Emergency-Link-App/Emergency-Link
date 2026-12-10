@@ -224,7 +224,7 @@ public class IncidentManagementUiTest {
                 .atPosition(1)
                 .perform(click());
 
-        // Select Lowest first.
+        // Change sorting option.
         onView(withId(R.id.spinnerSort))
                 .perform(click());
 
@@ -237,7 +237,7 @@ public class IncidentManagementUiTest {
         onView(withId(R.id.btnClearFilters))
                 .perform(click());
 
-        // Verify that the filters returned to their default values.
+        // Verify that all filters returned to their defaults.
         onView(withId(R.id.spinnerFilterType))
                 .check(matches(withSpinnerText("All Types")));
 
@@ -248,7 +248,7 @@ public class IncidentManagementUiTest {
                 .check(matches(withSpinnerText("All Statuses")));
 
         onView(withId(R.id.spinnerSort))
-                .check(matches(withSpinnerText("Priority (Highest first)")));
+                .check(matches(withSpinnerText("Status (New first)")));
     }
 
     @Test
@@ -282,8 +282,11 @@ public class IncidentManagementUiTest {
         onView(withId(R.id.btnIncidentBack))
                 .perform(click());
 
-        // Verify that we returned to MainActivity.
-        onView(withId(R.id.btnDashboardIncidents))
+        // Verify that we returned to the Incident List view.
+        onView(withId(R.id.recyclerViewIncidents))
+                .check(matches(isDisplayed()));
+
+        onView(withId(R.id.btnCreateIncident))
                 .check(matches(isDisplayed()));
     }
 
