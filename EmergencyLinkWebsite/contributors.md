@@ -44,6 +44,13 @@ The experience has been a valuable part of our development as computer science s
 
 #### Contributions
 
+* SQLite repo implementation.
+* Login logic and password hashing.
+* Map implementations
+* History logic.
+* Project management and authoring releases.
+* Code reviews.
+
 #### Technical Skills Gained
 
 * Unit & Integration Testing with Junit.
