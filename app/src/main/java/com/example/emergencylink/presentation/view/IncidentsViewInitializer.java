@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.Spinner;
 import android.widget.TextView;
 
@@ -32,6 +33,8 @@ public class IncidentsViewInitializer {
     private final Spinner statusFilterSpinner;
     private final Spinner priorityFilterSpinner;
     private final Spinner sortSpinner;
+    // Hides incidents with no unit when checked.
+    private final CheckBox assignedOnlyCheckBox;
 
     // Incident list views.
     private final TextView noIncidentsText;
@@ -51,6 +54,7 @@ public class IncidentsViewInitializer {
         statusFilterSpinner = activity.findViewById(R.id.spinnerFilterStatus);
         priorityFilterSpinner = activity.findViewById(R.id.spinnerFilterPriority);
         sortSpinner = activity.findViewById(R.id.spinnerSort);
+        assignedOnlyCheckBox = activity.findViewById(R.id.checkAssignedOnly);
 
         noIncidentsText = activity.findViewById(R.id.textNoIncidents);
         filtersPanel = activity.findViewById(R.id.layoutFilters);
@@ -108,6 +112,11 @@ public class IncidentsViewInitializer {
         return sortSpinner;
     }
 
+    // Return the "assigned incidents only" checkbox.
+    public CheckBox getAssignedOnlyCheckBox() {
+        return assignedOnlyCheckBox;
+    }
+
     // Return the empty incident message.
     public TextView getNoIncidentsText() {
         return noIncidentsText;
@@ -155,5 +164,6 @@ public class IncidentsViewInitializer {
         statusFilterSpinner.setSelection(0);
         priorityFilterSpinner.setSelection(0);
         sortSpinner.setSelection(0);
+        assignedOnlyCheckBox.setChecked(true);
     }
 }

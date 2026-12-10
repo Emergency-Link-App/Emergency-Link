@@ -15,9 +15,6 @@ import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.QueueEntry;
 import com.example.emergencylink.objects.Unit;
-import com.example.emergencylink.objects.User;
-import com.example.emergencylink.objects.UserType;
-import com.example.emergencylink.testutil.TestUser;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -31,17 +28,15 @@ public class IncidentQueueServiceTest {
     private static final Instant T0 = Instant.parse("2026-01-01T00:00:00Z");
 
     private IncidentService incidentService;
-    private UserService userService;
     private UnitService unitService;
     private IncidentQueueService queue;
 
     @Before
     public void setUp() {
         incidentService = mock(IncidentService.class);
-        userService = mock(UserService.class);
         unitService = mock(UnitService.class);
         when(unitService.getAll()).thenReturn(new ArrayList<>());
-        queue = new IncidentQueueService(incidentService, userService, unitService, new ResponseTimeEstimator());
+        queue = new IncidentQueueService(incidentService, unitService, new ResponseTimeEstimator());
     }
 
     // ===============================================
@@ -209,11 +204,10 @@ public class IncidentQueueServiceTest {
     // ===============================================
 
     @Test
-    public void startRegistersAsObserverOfBothServices() {
+    public void startRegistersAsIncidentObserver() {
         queue.start();
 
         verify(incidentService).addObserver(queue);
-        verify(userService).addObserver(queue);
     }
 
     @Test
@@ -223,7 +217,6 @@ public class IncidentQueueServiceTest {
         queue.stop();
 
         verify(incidentService).removeObserver(queue);
-        verify(userService).removeObserver(queue);
         assertTrue(queue.getQueue().isEmpty());
     }
 
@@ -254,12 +247,26 @@ public class IncidentQueueServiceTest {
     }
 
     @Test
+    public void aUnitHeldOnlyByAResolvedIncidentIsFree() {
+        when(unitService.getAll()).thenReturn(new ArrayList<>(List.of(unitWith(1, 101))));
+        Incident done = incident(50, IncidentPriority.HIGH, T0);
+        done.addAssignedUnit(1);
+        done.setStatus(IncidentStatus.RESOLVED);
+        when(incidentService.getAll()).thenReturn(new ArrayList<>(List.of(done)));
+
+        queue.onIncidentAdded(incident(1, IncidentPriority.HIGH, T0));
+
+        assertEquals(Duration.ZERO, queue.getQueue().getFirst().getEstimatedWait());
+    }
+
+    @Test
     public void estimatesFollowUnitAvailability() {
-        // Two units can respond; only the first has every member Available.
+        // Two units can respond; the second is held by an open incident, so only the first is free.
         // Nothing is resolved, so the average is the 30-minute default.
         when(unitService.getAll()).thenReturn(new ArrayList<>(List.of(unitWith(1, 101), unitWith(2, 102))));
-        when(userService.getById(101)).thenReturn(responder(CallStatus.Available));
-        when(userService.getById(102)).thenReturn(responder(CallStatus.Responding));
+        Incident holding = incident(50, IncidentPriority.HIGH, T0);
+        holding.addAssignedUnit(2);
+        when(incidentService.getAll()).thenReturn(new ArrayList<>(List.of(holding)));
 
         queue.onIncidentAdded(incident(1, IncidentPriority.CRITICAL, T0));
         queue.onIncidentAdded(incident(2, IncidentPriority.HIGH, T0));
@@ -347,41 +354,44 @@ public class IncidentQueueServiceTest {
     }
 
     // ===============================================
-    // USER (RESPONDER) CHANGES
+    // INCIDENTS OUTSIDE THE QUEUE
     // ===============================================
 
     @Test
-    public void responderChangeRefreshesSubscribersWhenSomethingIsWaiting() {
+    public void releasingAUnitElsewhereRefreshesSubscribersWhenSomethingIsWaiting() {
         queue.onIncidentAdded(incident(1, IncidentPriority.HIGH, T0));
         Recorder recorder = new Recorder();
         queue.subscribe(recorder);
 
-        queue.onUserUpdated(TestUser.aFirstResponder().build());
+        // An incident that never was in the queue is resolved, freeing its unit.
+        Incident other = incident(2, IncidentPriority.HIGH, T0);
+        other.addAssignedUnit(7);
+        other.setStatus(IncidentStatus.RESOLVED);
+        queue.onIncidentUpdated(other);
 
         assertEquals(2, recorder.received.size());   // immediate call + the refresh
     }
 
     @Test
-    public void responderChangeWithEmptyQueueDoesNotPublish() {
+    public void incidentOutsideTheQueueWithEmptyQueueDoesNotPublish() {
         Recorder recorder = new Recorder();
         queue.subscribe(recorder);
 
-        queue.onUserUpdated(TestUser.aFirstResponder().build());
+        Incident other = incident(2, IncidentPriority.HIGH, T0);
+        other.addAssignedUnit(7);
+        queue.onIncidentUpdated(other);
 
         assertEquals(1, recorder.received.size());
     }
 
     @Test
-    public void nonResponderChangeIsIgnored() {
-        queue.onIncidentAdded(incident(1, IncidentPriority.HIGH, T0));
-        Recorder recorder = new Recorder();
-        queue.subscribe(recorder);
+    public void nextForSkipsTheExcludedIncident() {
+        queue.onIncidentAdded(incident(1, IncidentPriority.CRITICAL, T0));
+        queue.onIncidentAdded(incident(2, IncidentPriority.LOW, T0));
+        IncidentType type = IncidentType.values()[0];
 
-        User other = mock(User.class);
-        when(other.getUserType()).thenReturn(firstTypeOtherThanResponder());
-        queue.onUserUpdated(other);
-
-        assertEquals(1, recorder.received.size());
+        assertEquals(1, queue.nextFor(type).getId());
+        assertEquals(2, queue.nextFor(type, 1).getId());
     }
 
     // ===============================================
@@ -423,21 +433,10 @@ public class IncidentQueueServiceTest {
         throw new IllegalStateException("No status other than RESOLVED");
     }
 
-    private static UserType firstTypeOtherThanResponder() {
-        for (UserType t : UserType.values()) {
-            if (t != UserType.FirstResponder) return t;
-        }
-        throw new IllegalStateException("No user type other than FirstResponder");
-    }
-
     private static Unit unitWith(int id, int responderId) {
         Unit unit = new Unit(id, "Unit " + id, IncidentType.FIRE, "Station", CallStatus.Available);
         unit.addAssignedResponder(responderId);
         return unit;
-    }
-
-    private static User responder(CallStatus status) {
-        return User.FirstResponder("A", "B", "user" + status, status, IncidentType.FIRE);
     }
 
     @Test

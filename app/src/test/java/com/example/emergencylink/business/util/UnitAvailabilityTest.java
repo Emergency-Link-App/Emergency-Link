@@ -1,73 +1,81 @@
 package com.example.emergencylink.business.util;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
-import com.example.emergencylink.business.services.UserService;
 import com.example.emergencylink.objects.CallStatus;
+import com.example.emergencylink.objects.Incident;
+import com.example.emergencylink.objects.IncidentPriority;
+import com.example.emergencylink.objects.IncidentStatus;
 import com.example.emergencylink.objects.IncidentType;
 import com.example.emergencylink.objects.Unit;
-import com.example.emergencylink.objects.User;
 
-import org.junit.Before;
 import org.junit.Test;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
 public class UnitAvailabilityTest {
-    private UserService userService;
 
-    @Before
-    public void setUp() {
-        userService = mock(UserService.class);
-    }
-
-    private Unit unitOf(int... memberIds) {
-        Unit unit = new Unit(1, "Engine 1", IncidentType.FIRE, "Station", CallStatus.Available);
+    private Unit unitOf(int unitId, int... memberIds) {
+        Unit unit = new Unit(unitId, "Engine " + unitId, IncidentType.FIRE, "Station", CallStatus.Available);
         for (int id : memberIds) unit.addAssignedResponder(id);
         return unit;
     }
 
-    private void member(int id, CallStatus status) {
-        when(userService.getById(id)).thenReturn(
-                User.FirstResponder("F" + id, "L", "user" + id, status, IncidentType.FIRE));
+    private Incident holding(IncidentStatus status, int... unitIds) {
+        Incident incident = new Incident("T", "D", "L", status, IncidentType.FIRE, IncidentPriority.HIGH);
+        for (int id : unitIds) incident.addAssignedUnit(id);
+        return incident;
+    }
+
+    private static IncidentStatus open() {
+        for (IncidentStatus s : IncidentStatus.values()) {
+            if (s != IncidentStatus.RESOLVED) return s;
+        }
+        throw new IllegalStateException("No status other than RESOLVED");
     }
 
     @Test
     public void unitWithoutRespondersHasNoRespondersAndIsNotAvailable() {
-        assertFalse(UnitAvailability.hasResponders(unitOf()));
-        assertFalse(UnitAvailability.isAvailable(unitOf(), userService));
+        assertFalse(UnitAvailability.hasResponders(unitOf(1)));
+        assertFalse(UnitAvailability.isAvailable(unitOf(1), new ArrayList<Incident>()));
     }
 
     @Test
-    public void unitWithAllMembersAvailableIsAvailable() {
-        member(1, CallStatus.Available);
-        member(2, CallStatus.Available);
-        assertTrue(UnitAvailability.isAvailable(unitOf(1, 2), userService));
+    public void unitWithRespondersAndNoIncidentsIsAvailable() {
+        assertTrue(UnitAvailability.isAvailable(unitOf(1, 10, 11), new ArrayList<Incident>()));
     }
 
     @Test
-    public void oneRespondingMemberMakesTheUnitUnavailable() {
-        member(1, CallStatus.Available);
-        member(2, CallStatus.Responding);
-        assertFalse(UnitAvailability.isAvailable(unitOf(1, 2), userService));
+    public void unitHeldByAnOpenIncidentIsNotAvailable() {
+        assertFalse(UnitAvailability.isAvailable(unitOf(1, 10), List.of(holding(open(), 1))));
     }
 
     @Test
-    public void oneUnavailableMemberMakesTheUnitUnavailable() {
-        member(1, CallStatus.Unavailable);
-        assertFalse(UnitAvailability.isAvailable(unitOf(1), userService));
+    public void unitHeldOnlyByAResolvedIncidentIsAvailable() {
+        assertTrue(UnitAvailability.isAvailable(unitOf(1, 10),
+                List.of(holding(IncidentStatus.RESOLVED, 1))));
     }
 
     @Test
-    public void aMemberWhoDoesNotExistMakesTheUnitUnavailable() {
-        when(userService.getById(1)).thenReturn(null);
-        assertFalse(UnitAvailability.isAvailable(unitOf(1), userService));
+    public void anotherUnitBeingHeldDoesNotAffectThisOne() {
+        assertTrue(UnitAvailability.isAvailable(unitOf(1, 10), List.of(holding(open(), 2))));
     }
 
     @Test
-    public void aMemberWhoIsNotAFirstResponderMakesTheUnitUnavailable() {
-        when(userService.getById(1)).thenReturn(User.Dispatcher("Peggy", "Hill", "phill"));
-        assertFalse(UnitAvailability.isAvailable(unitOf(1), userService));
+    public void busyUnitIdsCollectsUnitsOfOpenIncidentsOnly() {
+        Set<Integer> busy = UnitAvailability.busyUnitIds(List.of(
+                holding(open(), 1, 2),
+                holding(IncidentStatus.RESOLVED, 3),
+                holding(open(), 4)));
+        assertEquals(Set.of(1, 2, 4), busy);
+    }
+
+    @Test
+    public void busyUnitIdsOfNullIsEmpty() {
+        assertTrue(UnitAvailability.busyUnitIds(null).isEmpty());
     }
 }

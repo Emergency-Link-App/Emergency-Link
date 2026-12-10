@@ -51,6 +51,7 @@ public class MapViewModel extends ViewModel {
      */
     public LiveData<List<MapMarker>> getMarkers() { return markers; }
 
+
     /**
      * Looks up each incident and publishes a marker for every one that can be placed on the map.
      * @param incidentIds ids of the incidents to show; null shows nothing

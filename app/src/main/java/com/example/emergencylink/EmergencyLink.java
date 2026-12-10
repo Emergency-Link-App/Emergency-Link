@@ -80,7 +80,7 @@ public class EmergencyLink extends Application {
             this.loginService = new LoginService(userRepo, credentialRepository,passwordHasher);
             this.userService = new UserService(userRepo, passwordHasher, credentialRepository);
             this.unitService = new UnitService(new SQLUnitRegistrationRepository(dbHelper));
-            incidentQueueService= new IncidentQueueService(incidentService,userService,unitService, new ResponseTimeEstimator());
+            incidentQueueService= new IncidentQueueService(incidentService,unitService, new ResponseTimeEstimator());
             this.dispatchService = new DispatchService(incidentService, userService, unitService, historyService,incidentQueueService);
             this.addressService = new AddressService(new SQLAddressRepository(dbHelper));
 
@@ -107,7 +107,7 @@ public class EmergencyLink extends Application {
             this.loginService = new LoginService(userRepo, credentialRepository, new FakeHasher());
             this.userService = new UserService(userRepo, new FakeHasher(),credentialRepository);
             this.unitService = new UnitService(unitRepo);
-            this.incidentQueueService = new IncidentQueueService(incidentService,userService,unitService, new ResponseTimeEstimator());
+            this.incidentQueueService = new IncidentQueueService(incidentService,unitService, new ResponseTimeEstimator());
             this.dispatchService = new DispatchService(incidentService, userService, unitService, historyService,incidentQueueService);
             this.addressService = new AddressService(new StubAddressRepository());
         }
@@ -125,9 +125,13 @@ public class EmergencyLink extends Application {
     public LoginService getLoginService(){return this.loginService;}
     public HistoryService getHistoryService(){return this.historyService;}
     public UnitService getUnitService(){return this.unitService;}
+
+    //Use this as a consumer: Consumer<SessionToken>
     public void setSessionToken(SessionToken sessionToken) {
         this.sessionToken = sessionToken;
     }
+
+    //Pass this along as a supplier ex: Supplier<SessionToken>
     public SessionToken getSessionToken(){
         return this.sessionToken;
     }
