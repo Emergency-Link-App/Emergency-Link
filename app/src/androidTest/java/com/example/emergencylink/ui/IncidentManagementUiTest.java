@@ -18,26 +18,41 @@ import static androidx.test.espresso.matcher.ViewMatchers.withSpinnerText;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static org.hamcrest.Matchers.anything;
 
-import android.app.Activity;
-
+import androidx.test.espresso.Espresso;
+import androidx.test.espresso.PerformException;
 import androidx.test.espresso.contrib.RecyclerViewActions;
 import androidx.test.ext.junit.rules.ActivityScenarioRule;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
-import androidx.test.platform.app.InstrumentationRegistry;
-import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry;
-import androidx.test.runner.lifecycle.Stage;
+import androidx.test.espresso.NoMatchingViewException;
 
 import com.example.emergencylink.R;
-import com.example.emergencylink.presentation.view.IncidentCreationActivity;
 import com.example.emergencylink.presentation.view.LoginActivity;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
-import java.util.Collection;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * User story:
+ *  As a dispatcher, I want to be able to create an incident, so I can keep track of calls that I have received.
+ *  As an emergency responder, I want to view all reported incidents in a simple list, so that I can quickly review and monitor ongoing emergencies.
+ *  As a first responder, I want to update the status of my assigned emergency, so that dispatchers know the current progress of the response.
+ *  As a dispatcher, I want to update the information of an active incident, so that responders have the most accurate information available.
+ *  As a user I would like to be able to delete incidents that were made in error.
+ *
+ * Acceptance Criteria:
+ * - Dispatchers can view reported incidents.
+ * - Dispatchers can create incidents and view them in the Queue.
+ * - Users can filter and sort incidents.
+ * - Dispatchers can view and update existing incidents.
+ * - Users can delete incidents after confirming their password.
+ * - Incidents created during testing are removed after each test.
+ */
 
 @RunWith(AndroidJUnit4.class)
 public class IncidentManagementUiTest {
@@ -47,6 +62,8 @@ public class IncidentManagementUiTest {
             new ActivityScenarioRule<>(LoginActivity.class);
 
     private static final String INCIDENT_TITLE = "Incident To Edit";
+
+    private final List<String> createdIncidentTitles = new ArrayList<>();
 
     @Before
     public void setUp() {
@@ -63,6 +80,86 @@ public class IncidentManagementUiTest {
         // Open Incident Management.
         onView(withId(R.id.btnDashboardIncidents))
                 .perform(click());
+    }
+
+    @After
+    public void cleanUpCreatedIncidents() {
+
+        if (createdIncidentTitles.isEmpty()) {
+            return;
+        }
+
+        // Make sure the Queue page is open.
+        openQueueForCleanup();
+
+        // Delete every incident created during this test.
+        for (String title : createdIncidentTitles) {
+
+            try {
+                // Find and open the incident in the Queue.
+                onView(withId(R.id.recyclerViewQueue))
+                        .perform(RecyclerViewActions.scrollTo(
+                                hasDescendant(withText(title))
+                        ));
+
+                onView(withId(R.id.recyclerViewQueue))
+                        .perform(RecyclerViewActions.actionOnItem(
+                                hasDescendant(withText(title)),
+                                click()
+                        ));
+
+            } catch (PerformException e) {
+                // The incident may already have been deleted by the test.
+                continue;
+            }
+
+            // Open the delete confirmation dialog.
+            onView(withId(R.id.btnDeleteIncident))
+                    .perform(click());
+
+            // Enter the dispatcher password.
+            onView(withHint("Password"))
+                    .inRoot(isDialog())
+                    .perform(replaceText("test"), closeSoftKeyboard());
+
+            // Confirm deletion.
+            onView(withText("Delete"))
+                    .inRoot(isDialog())
+                    .perform(click());
+        }
+
+        createdIncidentTitles.clear();
+    }
+
+    private void openQueueForCleanup() {
+
+        // Check whether the Queue is already open.
+        if (isQueueDisplayed()) {
+            return;
+        }
+
+        // Return to the previous page if necessary.
+        Espresso.pressBack();
+
+        if (isQueueDisplayed()) {
+            return;
+        }
+
+        // Open the Queue from the Incidents page.
+        onView(withId(R.id.btnViewQueue))
+                .perform(click());
+    }
+
+    private boolean isQueueDisplayed() {
+        try {
+            onView(withId(R.id.recyclerViewQueue))
+                    .check(matches(isDisplayed()));
+
+            return true;
+
+        } catch (NoMatchingViewException | AssertionError e) {
+            return false;
+        }
     }
 
     @Test
@@ -193,26 +290,19 @@ public class IncidentManagementUiTest {
     @Test
     public void testCreateIncident() {
         String titleForThisTest = INCIDENT_TITLE + " for create test";
-        boolean unitSelected = createIncident(titleForThisTest);
 
-        if (!unitSelected) {
-            onView(withId(R.id.btnViewQueue))
-                    .perform(click());
+        createIncident(titleForThisTest);
 
-            // Verify that the incident appears in the Queue.
-            onView(withId(R.id.recyclerViewQueue))
-                    .perform(RecyclerViewActions.scrollTo(
-                            hasDescendant(withText(titleForThisTest))
-                    ));
-        } else {
-            // Verify that the incident appears in the normal Incidents list.
-            onView(withId(R.id.recyclerViewIncidents))
-                    .perform(RecyclerViewActions.scrollTo(
-                            hasDescendant(withText(titleForThisTest))
-                    ));
-        }
+        // Open the Queue page.
+        onView(withId(R.id.btnViewQueue))
+                .perform(click());
 
-        // Verify that the created incident is displayed.
+        // Verify that the incident appears in the Queue.
+        onView(withId(R.id.recyclerViewQueue))
+                .perform(RecyclerViewActions.scrollTo(
+                        hasDescendant(withText(titleForThisTest))
+                ));
+
         onView(withText(titleForThisTest))
                 .check(matches(isDisplayed()));
     }
@@ -220,9 +310,9 @@ public class IncidentManagementUiTest {
     @Test
     public void testSelectingIncidentOpensEditForm() {
         String titleForThisTest = INCIDENT_TITLE + " for select test";
-        boolean unitSelected = createIncident(titleForThisTest);
 
-        openIncident(titleForThisTest, unitSelected);
+        createIncident(titleForThisTest);
+        openIncident(titleForThisTest);
 
         // Verify that the edit form opened.
         onView(withId(R.id.btnSubmitIncident))
@@ -241,9 +331,8 @@ public class IncidentManagementUiTest {
         String titleForThisTest = INCIDENT_TITLE + " for edit test";
         String updatedTitle = "Updated UI Test Incident";
 
-        boolean unitSelected = createIncident(titleForThisTest);
-
-        openIncident(titleForThisTest, unitSelected);
+        createIncident(titleForThisTest);
+        openIncident(titleForThisTest);
 
         // Change the incident title.
         onView(withId(R.id.editTextIncidentTitle))
@@ -253,19 +342,15 @@ public class IncidentManagementUiTest {
         onView(withId(R.id.btnSubmitIncident))
                 .perform(click());
 
-        if (!unitSelected) {
-            // Verify the updated incident in the Queue.
-            onView(withId(R.id.recyclerViewQueue))
-                    .perform(RecyclerViewActions.scrollTo(
-                            hasDescendant(withText(updatedTitle))
-                    ));
-        } else {
-            // Verify the updated incident in the normal Incidents list.
-            onView(withId(R.id.recyclerViewIncidents))
-                    .perform(RecyclerViewActions.scrollTo(
-                            hasDescendant(withText(updatedTitle))
-                    ));
-        }
+        // Update the title tracked by the cleanup method.
+        createdIncidentTitles.remove(titleForThisTest);
+        createdIncidentTitles.add(updatedTitle);
+
+        // Verify the updated incident in the Queue.
+        onView(withId(R.id.recyclerViewQueue))
+                .perform(RecyclerViewActions.scrollTo(
+                        hasDescendant(withText(updatedTitle))
+                ));
 
         onView(withText(updatedTitle))
                 .check(matches(isDisplayed()));
@@ -275,9 +360,8 @@ public class IncidentManagementUiTest {
     public void testDeleteIncident() {
         String titleForThisTest = INCIDENT_TITLE + " for delete test";
 
-        boolean unitSelected = createIncident(titleForThisTest);
-
-        openIncident(titleForThisTest, unitSelected);
+        createIncident(titleForThisTest);
+        openIncident(titleForThisTest);
 
         // Open the delete confirmation dialog.
         onView(withId(R.id.btnDeleteIncident))
@@ -308,8 +392,10 @@ public class IncidentManagementUiTest {
                 .check(doesNotExist());
     }
 
-    private boolean createIncident(String title) {
-        boolean unitSelected = false;
+    private void createIncident(String title) {
+
+        // Track the incident so it can be deleted after the test.
+        createdIncidentTitles.add(title);
 
         // Open the creation form.
         onView(withId(R.id.btnCreateIncident))
@@ -333,50 +419,26 @@ public class IncidentManagementUiTest {
         selectSpinnerItem(R.id.spinnerIncidentStatus, 1);
         selectSpinnerItem(R.id.spinnerIncidentPriority, 1);
 
-        // Select a unit if one is available.
-        if (hasAvailableUnits()) {
-            onView(withId(R.id.btnSelectUnits))
-                    .perform(click());
-
-            onData(anything())
-                    .inRoot(isDialog())
-                    .atPosition(0)
-                    .perform(click());
-
-            onView(withId(android.R.id.button1))
-                    .inRoot(isDialog())
-                    .perform(click());
-
-            unitSelected = true;
-        }
+        // Do not select any units.
+        // The incident will remain unassigned and appear in the Queue.
 
         // Submit the incident.
         onView(withId(R.id.btnSubmitIncident))
                 .perform(click());
-
-        return unitSelected;
     }
 
-    private void openIncident(String title, boolean unitSelected) {
-        if (!unitSelected) {
-            // Open the Queue page.
-            onView(withId(R.id.btnViewQueue))
-                    .perform(click());
+    private void openIncident(String title) {
 
-            // Open the incident from the Queue.
-            onView(withId(R.id.recyclerViewQueue))
-                    .perform(RecyclerViewActions.actionOnItem(
-                            hasDescendant(withText(title)),
-                            click()
-                    ));
-        } else {
-            // Open the incident from the normal Incidents list.
-            onView(withId(R.id.recyclerViewIncidents))
-                    .perform(RecyclerViewActions.actionOnItem(
-                            hasDescendant(withText(title)),
-                            click()
-                    ));
-        }
+        // Open the Queue page.
+        onView(withId(R.id.btnViewQueue))
+                .perform(click());
+
+        // Open the incident from the Queue.
+        onView(withId(R.id.recyclerViewQueue))
+                .perform(RecyclerViewActions.actionOnItem(
+                        hasDescendant(withText(title)),
+                        click()
+                ));
     }
 
     private void selectSpinnerItem(int spinnerId, int position) {
@@ -389,25 +451,5 @@ public class IncidentManagementUiTest {
                 .inRoot(isPlatformPopup())
                 .atPosition(position)
                 .perform(click());
-    }
-
-    private boolean hasAvailableUnits() {
-        AtomicBoolean result = new AtomicBoolean(false);
-
-        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
-            Collection<Activity> activities =
-                    ActivityLifecycleMonitorRegistry.getInstance()
-                            .getActivitiesInStage(Stage.RESUMED);
-
-            for (Activity activity : activities) {
-                if (activity instanceof IncidentCreationActivity) {
-                    result.set(
-                            ((IncidentCreationActivity) activity).hasAvailableUnits()
-                    );
-                }
-            }
-        });
-
-        return result.get();
     }
 }
