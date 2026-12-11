@@ -55,7 +55,6 @@ public class IncidentQuery implements Query {
      *
      * @return a new query builder
      */
-    //Todo: Fix the naming of the this. BuilderFactory doesn't make sense.
     public static Builder BuilderFactory() { return new Builder(); }
 
     public int getId() { return id; }

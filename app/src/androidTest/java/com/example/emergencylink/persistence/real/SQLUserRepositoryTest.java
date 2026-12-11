@@ -48,19 +48,4 @@ public class SQLUserRepositoryTest {
 
         assertEquals("Mace Windu",result.getFullName());
     }
-
-    //ToDo fix this test. It relies on data seeder which maybe is shouldn't.
-//    @Test
-//    public void testFindFunctionsWithAllFields(){
-//        String expected = "test";
-//        UserQuery query = UserQuery.builder().userName(expected).build();
-//        User result = repo.find(query).getFirst();
-//        assertNotNull(result);
-//        assertEquals(expected,result.getUserName());
-//
-//        query = UserQuery.builder().firstName("Pan").build();
-//        result = repo.find(query).getFirst();
-//        assertNotNull(result);
-//        assertEquals("Pan",result.getFirstName());
-//    }
 }

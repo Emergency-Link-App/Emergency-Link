@@ -49,10 +49,6 @@ public class FirstResponderPrevFragment extends Fragment {
         Button refreshButton = view.findViewById(R.id.fr_refresh_button);
         TextView pagePrompt = view.findViewById(R.id.frp_no_incident);
 
-        /*
-        TODO implement this
-        TextView assignedTo = findViewById(R.id.fr_assignedTo);
-        */
 
         //populate page
         Incident incident = refreshPage(incidentId, viewModel);
