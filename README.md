@@ -86,3 +86,9 @@ Run the instrumented tests with a coverage report:
 Report: `app/build/reports/coverage/androidTest/debug/connected/index.html`
 
 In Android Studio, you can also right-click the `test` or `androidTest` folder (or any single test class) and choose **Run Tests**.
+
+# Running the web server
+
+1. In terminal go to docs
+2. run `bundle install`
+3. run `bundle exec jekyll serve`
