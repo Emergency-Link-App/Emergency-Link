@@ -12,7 +12,7 @@ header:
     - label: "Learn More"
       url: "/vision_statement"
     - label: "Download"
-      url: "/assets/app-debug.apk"
+      url: ""
       icon: "/assets/images/android-logo.png"
       primary: true
       download: "Emergency Link.apk"
