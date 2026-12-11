@@ -37,13 +37,13 @@ feature_row1:
     alt: "Fast Sorting & Filtering"
     title: "Fast Sorting & Filtering"
     excerpt: "Filter and sort incidents and users to surface urgent cases and locate records without digging."
-  - image_path: /assets/images/learn_more.jpg
-    alt: "Find out More"
-    title: "Find out More"
-    excerpt: "Find out more about available features."
-    url: "#test-link"
-    btn_label: "More Features"
-    btn_class: "btn--inverse"
+  - image_path: /assets/images/maps.jpg
+    alt: "Built-in Maps"
+    title: "Built-in Maps"
+    excerpt: "Map your way through it."
+    url: "/demonstration"
+    btn_label: "Learn More"
+    btn_class: "btn--main btn--overide"
 
 mocks:
   - title: "Turn incoming calls into organized, actionable incidents."
@@ -91,7 +91,5 @@ During active emergencies, switching between disconnected notes, radio chatter, 
 
 </div>
 </div>
-
-
 
 {% include feature_row id="feature_row1"%}

@@ -85,6 +85,7 @@
 
 .btn--main {
   background-color: #6366F1;
+  color: white !important;
 }
 
 .btn--main:hover,
@@ -109,7 +110,7 @@
   width: 100vw;
   margin-inline: calc(50% - 50vw);
   margin-bottom: var(--padding);
-  padding: var(--padding);
+  padding: calc(var(--padding) * 0.5);
 
   display: flex;
   justify-content: center;
