@@ -1,0 +1,39 @@
+.feature {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 24px;
+
+  img {
+    width: min(72vw, 280px);
+    aspect-ratio: 9 / 20;
+    object-fit: cover;
+  }
+
+  .feature-row-cont {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 48px;
+
+    .feature-row {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 12px;
+
+      p {
+        margin: unset;
+        font-size: 1.25em;
+        align-self: center;
+      }
+
+      img {        
+        width: 48px;
+        aspect-ratio: 1;
+      }
+    }    
+  }  
+}
