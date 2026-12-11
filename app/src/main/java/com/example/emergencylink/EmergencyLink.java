@@ -69,7 +69,7 @@ public class EmergencyLink extends Application {
 
         //Instantiate Repositories
         if(production){
-            AppDatabaseHelper dbHelper = AppDatabaseHelper.getInstance(this, DbContract.DATABASE_NAME);
+            AppDatabaseHelper dbHelper = AppDatabaseHelper.getInstance(this, getDatabaseName());
 
             this.incidentRepo = new SQLIncidentRepository(dbHelper);
             this.userRepo = new SQLUserRepository(dbHelper);
@@ -112,6 +112,14 @@ public class EmergencyLink extends Application {
             this.addressService = new AddressService(new StubAddressRepository());
         }
         incidentQueueService.start();
+    }
+
+    /**
+     * The name of the database to open. Instrumented tests override this to use an
+     * in-memory database so they never touch the on-device one.
+     */
+    protected String getDatabaseName() {
+        return DbContract.DATABASE_NAME;
     }
 
     public UserService getUserService(){
