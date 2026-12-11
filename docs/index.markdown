@@ -43,7 +43,20 @@ feature_row1:
     btn_label: "More Features"
     btn_class: "btn--inverse"
 
+# pageData:
+#   - title: "test title"
+#     image_path: "/assets/images/logo_nb_nc.png"
+#     rows:
+#     - text: "test row1"
+#     - text: "test row2"
+
+rows:
+  - text: "test1"
+  - text: "test2"
 ---
+
+{% include feature-prop.html rows=page.rows %}
+
 ## Built for High-Stakes Clarity
 
 During active emergencies, switching between disconnected notes, radio chatter, and spreadsheets creates delays and blind spots. EmergencyLink standardizes how incidents are logged, assigned, and tracked from initial call to resolution; giving dispatchers speed, responders context, and managers full operational visibility.

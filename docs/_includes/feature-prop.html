@@ -1,14 +1,20 @@
+{% assign rows = include.rows %}
+
 <div class="feature-cont">
+
     <div class="feature">
+
         <img src="/assets/images/test.png" alt="feature" />
 
         <div class="feature-row-cont">
+            {% for row in rows: %}
             <div class="feature-row">
-                <img src="/assets/images/check.png"  />
-                <p>test</p>
+                <img src="/assets/images/check.png"  />                
+                <p>{{row.text}}</p>                
             </div>
-
+            {% endfor %}
         </div>
 
     </div>
+
 </div>
