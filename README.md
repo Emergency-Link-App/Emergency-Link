@@ -1,79 +1,94 @@
-# Emergency Link
+# EmergencyLink
 
-# Dependencies
-Uses maps forge library for maps: https://github.com/mapsforge/mapsforge
+# Project Overview
 
+EmergencyLink is an Android 911 emergency dispatch application that streamlines the workflow of dispatchers and first responders by centralizing incident management, first responder coordination, and emergency response tracking. It uses role-based workflows: users log in and immediately see the tools for their role.
 
-**Available Features**:
-1. Created, Edit, and Delete, Incidents
-2. Create and Edit Users
-3. Login with a secure password.
-4. Create First Responder Units. Available after logging in with a Dispatch account.
-5. View History of actions taken against incidents.
-6. Use the First Responder View.
-7. Dispatch View
-8. Sort & Filter Incidents and Users.
+**Features**
+- **Incidents:** create, edit, and delete incidents, then sort and filter them by type, status, and priority.
+- **Users:** sign up as a Dispatcher or First Responder, log in with a securely hashed password, and view, sort, and filter users (Dispatcher only).
+- **Dispatch view:** manage the incident queue, assign units to incidents, and see incidents on an offline map.
+- **First Responder view:** view assigned incidents and edit your own profile.
+- **Unit management:** group first responders into units (Dispatcher only).
+- **History:** view a log of every create, edit, and delete action taken on an incident.
 
-# How To Use Emergency Link
-## Users
+**Default accounts** (seeded on first launch)
 
-### Create Users
-After launching the app click the "Sign Up" button to create a user account with different types.
+| Role            | Username   | Password |
+|-----------------|------------|----------|
+| Dispatcher      | `dispatch` | `test`   |
+| First Responder | `firstR`   | `test`   |
 
-### View Users
+More documentation:
+- [Vision Statement](documentation/VisionStatement.md)
+- [Architecture](ARCHITECTURE.md) ([diagram](documentation/Project_Architecture.svg))
+- [Retrospective](documentation/RETROSPECTIVE.md)
+- [Contribution Guidelines](CONTRIBUTION.md)
 
-You can view a list of users in the system by logging in as a dispatcher. From the dispatch view you 
-can click the View Users Button. 
-The view users feature also has the ability to sort and filter using the available drop-down menus at the top.
+# Android Studio & SDK Requirements
 
-### Edit Users
+| Requirement             | Version                                 |
+|-------------------------|-----------------------------------------|
+| Android Studio          | A release that supports AGP 9.4.1       |
+| Android Gradle Plugin   | 9.4.1                                   |
+| Gradle (wrapper)        | 9.6.0                                   |
+| JDK                     | 17 or newer (source/target is Java 11)  |
+| Kotlin                  | 2.2.10                                  |
+| Compile / Target SDK    | API 37                                  |
+| Minimum SDK             | API 26 (Android 8.0)                    |
 
-First Responders can edit their profile by clicking the "Profile" button in the top right corner of the 
-first Responder view.
+Install the **Android SDK Platform 37** through Android Studio's SDK Manager. To run the app or the instrumented tests, you also need an emulator or physical device running API 26 or higher.
 
-## Login
-Login with the secure password created during user creation.
-Default Credentials: 
-- Dispatcher: Username: "dispatch", password: "test" 
-- First Responder: Username: "firstR", password: "test"
-  (drop quotations when typing in username/password.)
+Key libraries: [Mapsforge](https://github.com/mapsforge/mapsforge) 0.25.0 for offline maps (the Manitoba map ships in `app/src/main/assets/Manitoba.map`), AndroidX SQLite, Material Components, and AndroidSVG.
 
-Logging in with a first responder will bring you to our first responder view where you can also edit
-your profile and view incidents that are assigned to you.
-Logging in with a dispatcher gives you access to our dispatch features, such as creating incidents,
-managing units, and view history.
+# Build & Run Instructions
 
-## Incidents
-### Create Incidents
-After Logging in you can click the "Create Incident" button on the main activity you will be brought
-to our Incident Creation form. From here the user can select a type and enter the details required 
-to describe an incident.
+**Android Studio**
+1. Clone the repository and open the project root in Android Studio.
+2. Let Gradle sync finish. Android Studio will offer to install any missing SDK components.
+3. Start an emulator or connect a device, select the `app` run configuration, and press **Run**.
 
-### View Incidents
-In the dispatch view you can filter & sort incidents based on their type, status, priority.
+**Command line** (from the project root, on Windows use `gradlew.bat`)
 
+Build a debug APK:
 
-### Edit Incidents
+    ./gradlew assembleDebug
 
-When logged in as a dispatcher selecting an Incident from the Incident List will bring up the user 
-to the Incident Edit Page.
+The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
-### Delete Incidents
-Available in the incident edit view. Click on an incident from the incident list view and click on the red 
-garbage can icon in the top right corner. This feature is only available in Dispatch view.
+Build and install it on a connected device or running emulator:
 
-## History
-It is now possible to view a history of changes made to incidents. By clicking the History button 
-you will be brought to the history list view. From here you can enter an Incident Id then click "Show List" 
-and a list of all actions taken against the incident will be listed and categorized by action type: "Edit", "Create", "Delete"
-With the date time, and description of changes made.
+    ./gradlew installDebug
 
-## Unit Management
-From the dispatch view you can manage groups of first responders. Click the Create Unit Button.
+# Test Execution Instructions
 
-# Running Integration Tests with Coverage
-It is possible run integration tests and get a coverage report using the following command:
+The project has two test suites:
+
+- **Unit tests** (`app/src/test`): JUnit 4 and Mockito tests for the business, object, and query layers. They run on the JVM and need no device.
+- **Instrumented tests** (`app/src/androidTest`): integration tests for services, SQLite repository tests, and Espresso UI tests. They need a running emulator or connected device.
+
+Run the unit tests:
+
+    ./gradlew testDebugUnitTest
+
+Report: `app/build/reports/tests/testDebugUnitTest/index.html`
+
+Run the instrumented tests:
+
+    ./gradlew connectedDebugAndroidTest
+
+Report: `app/build/reports/androidTests/connected/debug/index.html`
+
+Run the instrumented tests with a coverage report:
 
     ./gradlew createDebugCoverageReport
-    
-Reports will appear in /app/build/reports/coverage/androidTest/debug/connected/index.html
+
+Report: `app/build/reports/coverage/androidTest/debug/connected/index.html`
+
+In Android Studio, you can also right-click the `test` or `androidTest` folder (or any single test class) and choose **Run Tests**.
+
+# Running the web server
+
+1. In terminal go to docs
+2. run `bundle install`
+3. run `bundle exec jekyll serve`

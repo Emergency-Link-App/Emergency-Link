@@ -11,4 +11,4 @@ header:
 
 Watch how EmergencyLink handles an emergency call from initial dispatcher login and unit setup through incident creation, responder review, status updates, and audit log verification.
 
-{% include video id="-PVofD2A9t8" provider="youtube" %}
+{% include video id="-EXpIl0G2Pmg" provider="youtube" %}
