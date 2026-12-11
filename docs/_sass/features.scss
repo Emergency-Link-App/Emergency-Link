@@ -3,10 +3,14 @@
 //////////////////////////////////////// 
 
 .feature-cont {
+  --padding: 2.5rem;
+
   display: flex;
-  flex-flow: row wrap;
+  flex-flow: column nowrap;
   justify-content: center;
-  gap: 32px;
+  gap: calc(var(--padding) * 2.5);
+  padding-top: var(--padding);
+  padding-bottom: var(--padding);
 }
 
 .feature {
@@ -65,7 +69,7 @@
 }
 
 // second child. reverse the img and text
-.feature:nth-of-type(2) {
+.feature:nth-of-type(even) {
   flex-direction: row;
 }
 
