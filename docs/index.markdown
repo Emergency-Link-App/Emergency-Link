@@ -46,6 +46,7 @@ feature_row1:
 mocks:
   - title: "test title"
     image_src: "/assets/images/test.png"
+    description: "test description"
     rows:
     - text: "test row1"
     - text: "test row2"

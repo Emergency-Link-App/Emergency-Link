@@ -7,10 +7,15 @@
 
     <div class="feature-row-cont">
 
+        <div class="feature-title-block">
+            <p class="feature-title">{{ data.title }}</p>
+            <p>{{ data.description }}</p>
+        </div>
+
         {% for row in data.rows: %}
         <div class="feature-row">
-            <img src="/assets/images/check.png"  />                
-            <p>{{row.text}}</p>                
+            <img src="/assets/images/check.png" />
+            <p>{{row.text}}</p>
         </div>
         {% endfor %}
 

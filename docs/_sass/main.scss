@@ -1,6 +1,6 @@
 .feature {
   display: flex;
-  flex-direction: row;
+  flex-direction: row-reverse;
   flex-wrap: nowrap;
   justify-content: center;
   align-items: center;
@@ -15,9 +15,23 @@
   .feature-row-cont {
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    align-self: flex-start;
     align-items: flex-start;
-    gap: 48px;
+    gap: 8px;
+
+    .feature-title-block {
+
+      padding-bottom: 24px;
+      
+      .feature-title{
+        padding-bottom: 8px;
+        font-size: 1.75em;
+      }
+
+      p {
+        margin: unset;
+      }
+    }
 
     .feature-row {
       display: flex;
@@ -27,14 +41,13 @@
 
       p {
         margin: unset;
-        font-size: 1.25em;
         align-self: center;
       }
 
-      img {        
-        width: 48px;
+      img {
+        width: 32px;
         aspect-ratio: 1;
       }
-    }    
-  }  
+    }
+  }
 }
