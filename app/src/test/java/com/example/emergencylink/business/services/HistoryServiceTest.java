@@ -1,10 +1,12 @@
 package com.example.emergencylink.business.services;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
@@ -26,6 +28,7 @@ import org.mockito.ArgumentCaptor;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.Arrays;
 
 public class HistoryServiceTest {
@@ -121,5 +124,39 @@ public class HistoryServiceTest {
         HistoryItem saved = captureSaved();
         assertTrue(saved.getDescription().contains("Title changed: From {t} To {t2}"));
         assertFalse(saved.getDescription().contains("Unit"));
+    }
+
+    @Test
+    public void getAllByIDReturnsOnlyItemsForThatIncident() {
+        StubHistoryRepo realRepo = new StubHistoryRepo();
+        HistoryService realService = new HistoryService(realRepo);
+        realRepo.add(new HistoryItem(ActionType.CREATE, 1, 1, NOW, "Created incident 1"));
+        realRepo.add(new HistoryItem(ActionType.EDIT, 1, 1, NOW, "Edited incident 1"));
+        realRepo.add(new HistoryItem(ActionType.CREATE, 1, 2, NOW, "Created incident 2"));
+
+        ArrayList<HistoryItem> items = realService.getAllByID(1);
+
+        assertEquals(2, items.size());
+        for (HistoryItem item : items) {
+            assertEquals(1, item.getIncidentId());
+        }
+        assertEquals("Created incident 1", items.get(0).getDescription());
+        assertEquals("Edited incident 1", items.get(1).getDescription());
+    }
+
+    @Test
+    public void getAllByIDReturnsEmptyListWhenIncidentHasNoHistory() {
+        StubHistoryRepo realRepo = new StubHistoryRepo();
+        HistoryService realService = new HistoryService(realRepo);
+        realRepo.add(new HistoryItem(ActionType.CREATE, 1, 1, NOW, "Created incident 1"));
+
+        assertTrue(realService.getAllByID(5).isEmpty());
+    }
+
+    @Test
+    public void getAllByIDRejectsNonPositiveId() {
+        assertThrows(IllegalArgumentException.class, () -> service.getAllByID(0));
+        assertThrows(IllegalArgumentException.class, () -> service.getAllByID(-1));
+        verifyNoInteractions(repo);
     }
 }
