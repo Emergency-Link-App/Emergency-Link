@@ -1,25 +1,27 @@
 {% assign mocks = include.mocks %}
 
-{% for data in mocks %}
-<div id="{{ data.title }}" class="feature">
+<div class="feature-cont">
+    {% for data in mocks limit:2 %}
+    <div id="{{ data.title }}" class="feature">
 
-    <img src="{{ data.image_src }}" alt="feature" />
+        <img src="{{ data.image_src }}" alt="feature" />
 
-    <div class="feature-row-cont">
+        <div class="feature-row-cont">
 
-        <div class="feature-title-block">
-            <p class="feature-title">{{ data.title }}</p>
-            <p>{{ data.description }}</p>
+            <div class="feature-title-block">
+                <p class="feature-title">{{ data.title }}</p>
+                <p>{{ data.description }}</p>
+            </div>
+
+            {% for row in data.rows: %}
+            <div class="feature-row">
+                <img src="/assets/images/check.png" />
+                <p>{{row.text}}</p>
+            </div>
+            {% endfor %}
+
         </div>
-
-        {% for row in data.rows: %}
-        <div class="feature-row">
-            <img src="/assets/images/check.png" />
-            <p>{{row.text}}</p>
-        </div>
-        {% endfor %}
 
     </div>
-
+    {% endfor %}
 </div>
-{% endfor %}

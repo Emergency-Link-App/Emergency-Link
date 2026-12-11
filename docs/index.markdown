@@ -50,6 +50,12 @@ mocks:
     rows:
     - text: "test row1"
     - text: "test row2"
+  - title: "test title 2"
+    image_src: "/assets/images/test.png"
+    description: "test description 2"
+    rows:
+    - text: "test row1.2"
+    - text: "test row2.2"
 ---
 
 {% include feature-prop.html mocks=page.mocks %}

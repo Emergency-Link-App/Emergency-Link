@@ -1,3 +1,10 @@
+.feature-cont {
+  display: flex;
+  flex-flow: row nowrap;
+  justify-content: center;
+  gap: 32px;
+}
+
 .feature {
   display: flex;
   flex-direction: row-reverse;
@@ -25,7 +32,8 @@
       
       .feature-title{
         padding-bottom: 8px;
-        font-size: 1.75em;
+        font-size: 1.25em;
+        font-weight: 500;
       }
 
       p {
@@ -50,4 +58,9 @@
       }
     }
   }
+}
+
+// second child. reverse the img and text
+.feature:nth-of-type(2) {
+  flex-direction: row;
 }
