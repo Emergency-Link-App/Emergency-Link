@@ -13,6 +13,8 @@ header:
       url: "/vision_statement"
     - label: "Download"
       url: ""
+      icon: "/assets/images/android-logo.png"
+      primary: true
 
 feature_row1:
   - image_path: /assets/images/full_lifecycle.jpg
