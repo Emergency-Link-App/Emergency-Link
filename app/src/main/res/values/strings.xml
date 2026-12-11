@@ -43,4 +43,5 @@
     <string name="queue_empty">No incidents are waiting for a unit.</string>
     <string name="queue_back">Back</string>
     <string name="profile">Profile</string>
+    <string name="edit_incident">Edit Incident</string>
 </resources>

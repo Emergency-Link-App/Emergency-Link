@@ -12,7 +12,8 @@
         android:layout_height="wrap_content"
         android:textSize="20sp"
         android:textStyle="bold"
-        android:text="History"/>
+        android:text="History"
+        android:textColor="@color/text_primary"/>
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -33,7 +34,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:text="Show List" />
+            android:text="Show List"
+            style="@style/button.primary"/>
 
     </LinearLayout>
 
@@ -43,6 +45,8 @@
         android:layout_height="wrap_content"
         android:paddingTop="16dp"
         android:text="No history to show"
+        android:textStyle="bold"
+        android:textColor="@android:color/darker_gray"
         android:visibility="gone" />
 
     <androidx.recyclerview.widget.RecyclerView

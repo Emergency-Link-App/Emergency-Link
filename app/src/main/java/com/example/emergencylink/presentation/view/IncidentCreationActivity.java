@@ -7,6 +7,7 @@ import android.widget.AdapterView;
 import android.widget.AutoCompleteTextView;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 import android.app.AlertDialog;
 
@@ -51,11 +52,15 @@ public class IncidentCreationActivity extends ComponentActivity {
         SystemBarInsets.applyTo(findViewById(R.id.incidentRoot));
         views = new IncidentCreationViewInitializer(this);
 
+        TextView heading = findViewById(R.id.incidentHeading);
+
         if (incidentId == -1) {
             setTitle("Create Incident");
+            heading.setText("Create Incident");
             views.getSubmitButton().setText("Create Incident");
         } else {
             setTitle("Edit Incident");
+            heading.setText("Edit Incident");   // the heading now follows the mode
             views.getSubmitButton().setText("Save Changes");
         }
 
