@@ -20,6 +20,17 @@ import static androidx.test.espresso.matcher.ViewMatchers.withEffectiveVisibilit
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.Visibility;
 
+
+/**
+ * User story:
+ * As a Dispatcher, I want to view incidents on a map so I can see what is going on in an area.
+ *
+ *  Acceptance Criteria:
+ *    1. When a dispatcher successfully logs in, they are brought to the Main Menu.
+ *    2. When the dispatcher opens Incident Management and selects View Map, the Map screen is displayed.
+ *    3. When an incident marker is selected, the incident details are displayed.
+ *    4. When no incident is selected, the incident details panel remains hidden.
+ */
 @RunWith(AndroidJUnit4.class)
 public class MapUiTest {
 
