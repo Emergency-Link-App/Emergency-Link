@@ -140,6 +140,6 @@
 
 .feature__wrapper {
   timeline-trigger: var(--view-timeline) view();
-  animation: var(--animation-name) var(--animation-duration) var(--animation-easing) var(--animation-fill-mode);
+  animation: var(--animation-name_) var(--animation-duration) var(--animation-easing) var(--animation-fill-mode);
   animation-trigger: var(--view-timeline) var(--animation-trigger-mode);
 }
