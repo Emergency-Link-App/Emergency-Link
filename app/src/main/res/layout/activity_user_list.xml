@@ -15,6 +15,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Users"
+        android:textColor="@color/text_primary"
         android:textSize="24sp"
         android:textStyle="bold"
         android:paddingBottom="8dp" />
@@ -37,6 +38,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="User Type"
+                android:textStyle="bold"
                 android:textColor="@color/text_primary"
                 android:textSize="12sp" />
 
@@ -56,6 +58,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Call Status"
+                android:textStyle="bold"
                 android:textColor="@color/text_primary"
                 android:textSize="12sp" />
 
@@ -75,6 +78,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Incident Type"
+                android:textStyle="bold"
                 android:textColor="@color/text_primary"
                 android:textSize="12sp" />
 
@@ -91,6 +95,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="No users found."
+        android:textStyle="bold"
         android:textSize="14sp"
         android:textColor="@android:color/darker_gray"
         android:gravity="center"

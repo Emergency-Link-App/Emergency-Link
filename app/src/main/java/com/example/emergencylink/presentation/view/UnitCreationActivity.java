@@ -46,14 +46,18 @@ public class UnitCreationActivity extends ComponentActivity {
         views = new UnitCreationViewInitializer(this);
         SystemBarInsets.applyTo(findViewById(R.id.unitCreationRoot));
 
+        TextView heading = findViewById(R.id.unitHeading);
+
         if (unitId == defaultUnit) {
             setTitle("Create Unit");
+            heading.setText("Create Unit");
             views.getSubmitButton().setText("Create Unit");
 
             displayAssignedResponders(null);
 
         } else {
             setTitle("Edit Unit");
+            heading.setText("Edit Unit");
             views.getSubmitButton().setText("Save Changes");
 
             editingUnit = viewModel.getUnitById(unitId);
