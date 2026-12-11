@@ -2,21 +2,23 @@
 // MOCK UPS
 //////////////////////////////////////// 
 
-.feature-cont {
-  --padding: 2.5rem;
+:root {
+  --padding: 4em;
+}
 
+.feature-cont {
   display: flex;
   flex-flow: column nowrap;
-  justify-content: center;
-  gap: calc(var(--padding) * 2.5);
-  padding-top: var(--padding);
+  // align-items: flex-end;
+  gap: calc(var(--padding) * 1.5);
+  padding-top: calc(var(--padding) - 2em);
   padding-bottom: var(--padding);
 }
 
 .feature {
   display: flex;
   flex-direction: row-reverse;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
   gap: 24px;
@@ -71,6 +73,7 @@
 // second child. reverse the img and text
 .feature:nth-of-type(even) {
   flex-direction: row;
+  // align-self: flex-start;
 }
 
 //////////////////////////////////////// 
@@ -92,6 +95,34 @@
 
 .hero-btns {
   margin-right: 8px;
+}
+
+//////////////////////////////////////// 
+// HIGHLIGHTED TEXT
+//////////////////////////////////////// 
+
+.highlight {
+  box-sizing: border-box;
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  margin-bottom: var(--padding);
+  padding: var(--padding);
+
+  display: flex;
+  justify-content: center;
+
+  div {
+    max-width: 1280px;
+
+    ul {
+      margin-bottom: unset;
+
+      li:last-child,
+      p:last-child {
+        margin: unset;
+      }
+    }
+  }
 }
 
 //////////////////////////////////////// 

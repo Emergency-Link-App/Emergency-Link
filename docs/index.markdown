@@ -62,6 +62,9 @@ mocks:
 
 {% include feature-prop.html mocks=page.mocks %}
 
+<div class="highlight" markdown="1">
+<div markdown="1">
+
 ## Built for High-Stakes Clarity
 
 During active emergencies, switching between disconnected notes, radio chatter, and spreadsheets creates delays and blind spots. EmergencyLink standardizes how incidents are logged, assigned, and tracked from initial call to resolution; giving dispatchers speed, responders context, and managers full operational visibility.
@@ -73,5 +76,10 @@ During active emergencies, switching between disconnected notes, radio chatter, 
 * **First Responders:** Access a dedicated responder view with assigned incident details and real-time status/location/note updates so teams arrive briefed rather than waiting on fragmented updates.
 
 * **Emergency Service Managers:** Review chronological action histories on incidents and track operational performance and response efficiency over time.
+
+</div>
+</div>
+
+
 
 {% include feature_row id="feature_row1"%}
