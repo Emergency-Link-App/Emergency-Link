@@ -46,18 +46,30 @@ feature_row1:
     btn_class: "btn--inverse"
 
 mocks:
-  - title: "test title"
-    image_src: "/assets/images/test.png"
-    description: "test description"
+  - title: "Turn incoming calls into organized, actionable incidents."
+    image_src: "/assets/images/fig1.png"
+    description: "Create and update incident records in one place, then sort and filter incidents to quickly find the ones that need attention. Keep a history of actions taken so dispatch teams can follow what’s happened as a response unfolds."
     rows:
-    - text: "test row1"
-    - text: "test row2"
-  - title: "test title 2"
-    image_src: "/assets/images/test.png"
-    description: "test description 2"
+    - text: "Create, edit, and manage incidents from a centralized dispatch view."
+    - text: "Find incidents faster with sorting and filtering."
+    - text: "Keep the response record clear with a history of actions taken."
+    - text: "Support coordinated dispatch with incident information organized for your team."
+  - title: "See the incidents that need attention, all in one place."
+    image_src: "/assets/images/fig2.png"
+    description: "Keep incoming and active incidents organized in a single queue. Help dispatchers stay focused as priorities shift."
     rows:
-    - text: "test row1.2"
-    - text: "test row2.2"
+    - text: "Get a clear overview of incidents in the dispatch workflow."
+    - text: "One queue, clear visibility into incidents needing dispatcher attention."
+    - text: "Stay organized during busy shifts with incidents gathered in one place."
+    - text: "Stay focused when calls stack up."
+  - title: "Keep your response units organized and ready for dispatch."
+    image_src: "/assets/images/fig3.png"
+    description: "Create and manage first responder units from a Dispatch account, so your team has a clear place to organize the units used in the response workflow."
+    rows:
+    - text: "Create first responder units for your dispatch team."
+    - text: "Keep unit information organized in one place."
+    - text: "Support a smoother dispatch workflow with units ready to coordinate around incidents."
+    - text: "Built for dispatcher access through the Dispatch account."
 ---
 
 {% include feature-prop.html mocks=page.mocks %}

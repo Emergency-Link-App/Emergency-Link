@@ -9,7 +9,6 @@
 .feature-cont {
   display: flex;
   flex-flow: column nowrap;
-  // align-items: flex-end;
   gap: calc(var(--padding) * 1.5);
   padding-top: calc(var(--padding) - 2em);
   padding-bottom: var(--padding);
@@ -32,9 +31,14 @@
   .feature-row-cont {
     display: flex;
     flex-direction: column;
-    align-self: flex-start;
     align-items: flex-start;
     gap: 8px;
+    width: 50%;
+    max-width: 100%;
+
+    p {
+      font-weight: 300;
+    }
 
     .feature-title-block {
 
@@ -73,7 +77,6 @@
 // second child. reverse the img and text
 .feature:nth-of-type(even) {
   flex-direction: row;
-  // align-self: flex-start;
 }
 
 //////////////////////////////////////// 
