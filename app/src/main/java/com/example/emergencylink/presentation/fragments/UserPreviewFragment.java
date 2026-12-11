@@ -89,8 +89,8 @@ public class UserPreviewFragment extends Fragment {
             fName.setText(user.getFirstName());
             lName.setText(user.getLastName());
             userType.setText(user.getUserType().name());
-            callStatus.setText(user.getCallStatus() ==null ? user.getCallStatus().getDisplayValue() : "N\\A");
-            incidentType.setText(user.getIncidentType()==null?  user.getIncidentType().getDisplayValue(): "N\\A");
+            callStatus.setText(user.getCallStatus() != null ? user.getCallStatus().getDisplayValue() : "N/A");
+            incidentType.setText(user.getIncidentType() != null ? user.getIncidentType().getDisplayValue() : "N/A");
         }
     }
 
