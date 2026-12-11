@@ -40,7 +40,7 @@
       {% if page.header.actions %}
         <p>
         {% for action in page.header.actions %}
-          <a href="{{ action.url | relative_url }}" class="btn {% if action.primary %}btn--main{% else %}btn--light-outline{% endif %} btn--large hero-btns">
+          <a href="{{ action.url | relative_url }}" class="btn {% if action.primary %}btn--main{% else %}btn--light-outline{% endif %} btn--large hero-btns" {% if action.download %} download="{{action.download}}" {% endif %}>
             
             {{ action.label | default: site.data.ui-text[locale].more_label | default: "Learn More" }}
             {% if action.icon %}
