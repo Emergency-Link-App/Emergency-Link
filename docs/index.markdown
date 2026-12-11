@@ -72,7 +72,6 @@ mocks:
     - text: "Support a smoother dispatch workflow with units ready to coordinate around incidents."
     - text: "Built for dispatcher access through the Dispatch account."
 ---
-
 {% include feature-prop.html mocks=page.mocks %}
 
 <div class="highlight" markdown="1">
