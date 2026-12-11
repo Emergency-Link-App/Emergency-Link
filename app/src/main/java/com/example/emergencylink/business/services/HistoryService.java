@@ -74,7 +74,6 @@ public class HistoryService{
     public void recordEdit(Incident edited, Incident old, SessionToken sessionToken,
                            List<String> unitsAssigned, List<String> unitsRemoved) {
         ArrayList<String> changes = new ArrayList<>();
-        changes.add("Incident " + edited.getId() +" edited: ");
         if (!edited.getDescription().equals(old.getDescription())) {
             changes.add(String.format(Locale.ROOT, "Description changed: From {%s} To {%s}", old.getDescription(), edited.getDescription()));
         }
@@ -103,15 +102,18 @@ public class HistoryService{
                 changes.add(String.format(Locale.ROOT, "Unit assigned: {%s}", name));
             }
         }
-        String description = String.join(";\n", changes);
-
-        //Check that anything actually changed. If it did add to the repo.
-        if (!Strings.isBlank(description)) {
-            HistoryItem item = new HistoryItem(ActionType.EDIT, sessionToken.getUserId(),
-                    edited.getId(), edited.getUpdated(), description);
-            validator.validateOrThrow(item);
-            repo.add(item);
+        // Nothing changed, so there is nothing to record.
+        if (changes.isEmpty()) {
+            return;
         }
+
+        // The header goes in front of the list, with no separator after it.
+        String description = "Incident " + edited.getId() + " edited:\n" + String.join(";\n", changes);
+
+        HistoryItem item = new HistoryItem(ActionType.EDIT, sessionToken.getUserId(),
+                edited.getId(), edited.getUpdated(), description);
+        validator.validateOrThrow(item);
+        repo.add(item);
     }
 
     /**
