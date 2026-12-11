@@ -10,7 +10,8 @@
 # Review documentation to determine if you should use `theme` or `remote_theme`
 # https://mmistakes.github.io/minimal-mistakes/docs/quick-start-guide/#installing-the-theme
 
-theme                  : "minimal-mistakes-jekyll"
+# theme                  : "minimal-mistakes-jekyll"
+remote_theme             : "mmistakes/minimal-mistakes@4.28.1"
 # remote_theme           : "mmistakes/minimal-mistakes"
 minimal_mistakes_skin    : "dark" # "air", "aqua", "contrast", "dark", "dirt", "neon", "mint", "plum", "sunrise", "catppuccin_latte", "catppuccin_mocha"
 
@@ -24,7 +25,7 @@ name                     : "A03 Group 6"
 description              : "EmergencyLink is a role-based 911 emergency dispatch and response coordination platform built to speed up incident intake, unit assignment, and field status updates. It gives dispatchers a fast, low-friction console to log and prioritize calls, alerts first responders with structured incident context, and maintains an audit log and KPI view so managers can review operations and cut response times."
 url                      : # the base hostname & protocol for your site e.g. "https://mmistakes.github.io"
 baseurl                  : # the subpath of your site, e.g. "/blog"
-repository               : "comp3350-fall2026/a03-g06-emergencylink" # GitHub username/repo-name e.g. "mmistakes/minimal-mistakes"
+repository               : #"comp3350-fall2026/a03-g06-emergencylink" # GitHub username/repo-name e.g. "mmistakes/minimal-mistakes"
 teaser                   : # path of fallback teaser image, e.g. "/assets/images/500x300.png"
 logo                     : "assets/images/logo_nb_nc.png" # path of logo image to display in the masthead, e.g. "/assets/images/88x88.png"
 masthead_title           : # overrides the website title displayed in the masthead, use " " for no title
