@@ -12,7 +12,7 @@
         android:layout_height="wrap_content"
         android:textSize="20sp"
         android:textStyle="bold"
-        android:text="History" />
+        android:text="History"/>
 
     <LinearLayout
         android:layout_width="match_parent"
