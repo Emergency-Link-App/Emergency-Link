@@ -136,7 +136,7 @@ public class DispatchService {
         historyService.recordEdit(updatedIncident, oldIncident, sessionToken,
                 unitNames(toTake), unitNames(toRelease));
 
-        assignFreedUnits(toRelease, updatedIncident.getId());
+        assignFreedUnits(toRelease, updatedIncident.getId(),sessionToken);
     }
 
     /**
@@ -161,7 +161,7 @@ public class DispatchService {
         if (now == null) throw new IllegalStateException("Incident could not be deleted");
         setUnitsStatus(toRelease, CallStatus.Available);
         historyService.recordDelete(existing, sessionToken, now);
-        assignFreedUnits(toRelease, id);
+        assignFreedUnits(toRelease, id,sessionToken);
     }
 
     /**
@@ -327,7 +327,7 @@ public class DispatchService {
      * @param unitIds the units just released
      * @param releasedBy the incident that released them; it is never handed its own units back
      */
-    private void assignFreedUnits(List<Integer> unitIds, int releasedBy) {
+    private void assignFreedUnits(List<Integer> unitIds, int releasedBy, SessionToken sessionToken) {
         if (unitIds.isEmpty()) return;
         Set<Integer> busy = UnitAvailability.busyUnitIds(incidentService.getAll());
         for (int unitId : unitIds) {
@@ -342,6 +342,15 @@ public class DispatchService {
             if (incidentService.update(next) == null) continue;
             busy.add(unitId);
             setUnitsStatus(List.of(unitId), CallStatus.Responding);
+
+            // Record the automatic unit assignment in the incident's history.
+            historyService.recordEdit(
+                    next,
+                    before,
+                    sessionToken,
+                    unitNames(List.of(unitId)),
+                    List.of()
+            );
         }
     }
 }
