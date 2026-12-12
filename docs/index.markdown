@@ -11,8 +11,7 @@ header:
   actions:
     - label: "Learn More"
       url: "/vision_statement"
-    - label: "Download"
-      url: ""
+    
 
 feature_row1:
   - image_path: /assets/images/full_lifecycle.jpg
