@@ -38,7 +38,7 @@ feature_row1:
     alt: "Find out More"
     title: "Find out More"
     excerpt: "Find out more about available features."
-    url: "#test-link"
+    url: "/demonstration"
     btn_label: "More Features"
     btn_class: "btn--inverse"
 
